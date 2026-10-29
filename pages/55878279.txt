@@ -1,0 +1,107 @@
+=== Phân quyền tài khoản | id 55878279 | v7 | sửa 2026-10-20 bởi Nguyễn Thành Trung BA EP | https://confluence-sds.softdreams.vn:8090/pages/viewpage.action?pageId=55878279
+ | Modal Thêm vai trò | Modal | Cửa sổ thêm vai trò mới, mở trên màn danh sách vai trò | Hiển thị khi bấm Thêm mới ở màn danh sách vai trò | 
+ | ↳ Nút đóng (X) | Icon Button | Đóng modal | Luôn enable | Đóng modal, không lưu (như nút Thoát, xem FR-06)
+ | ↳ Mã vai trò | Text Input | Mã định danh của vai trò. Người dùng tự đặt | Bắt buộc 
+Mặc định trống, placeholder "Ví dụ: THU_NGAN"
+ | Hiện viền đỏ và thông báo lỗi dưới ô khi sai (xem bảng Validate bên dưới)
+ | ↳ Tên vai trò | Text Input | Tên hiển thị của vai trò | Bắt buộc 
+ | Hiện viền đỏ và thông báo lỗi dưới ô khi bỏ trống
+ | ↳ Danh sách Phân quyền | List (tab dọc) | 11 mục module: Bán hàng & Đơn hàng, Hóa đơn, Sản phẩm, Kho, Khách hàng & Đối tác, Khuyến mãi & Thẻ, Nhà hàng, Thu chi, Nhân sự & Phân quyền, Báo cáo, Cài đặt. Nguồn: danh mục quyền  | Mặc định chọn mục "Bán hàng & Đơn hàng" | Bấm một mục thì vùng quyền cuộn tới module đó
+ | ↳ Ô Tìm quyền | Text Input (có icon tìm) | Tìm quyền theo từ khóa (FR-03) | Không bắt buộc
+Không giới hạn độ dài, cho phép mọi ký tự
+Mặc định trống, placeholder "Tìm quyền, ví dụ: hủy, xuất excel, giá…"
+Tìm không phân biệt dấu
+ | Hiện module, nhóm, quyền khớp, tô sáng chữ khớp, tự mở thẻ có kết quả
+ | ↳ Toggle "Toàn quyền trên tất cả danh mục" | Toggle | Chọn hoặc bỏ chọn mọi quyền  | Mặc định tắt
+Tự bật khi đã chọn đủ mọi quyền, tự tắt khi bỏ chọn một quyền bất kỳ
+ | Bật: chọn mọi quyền. Tắt: bỏ chọn mọi quyền. Hiển thị toast kèm Hoàn tác
+ | ↳ Tiêu đề module | Text | Tiêu đề cỡ lớn của từng module, các module xếp liền nhau trong vùng cuộn có thanh cuộn riêng |  | 
+ | ↳ Thẻ nhóm chức năng | Card (thu gọn/mở rộng) | 38 nhóm, cấu trúc giống nhau. Dòng thẻ gồm checkbox chọn cả nhóm, tên nhóm và mũi tên mở/đóng | Mặc định đóng | Bấm vào thẻ thì mở/đóng danh sách quyền của nhóm
+ | ↳↳ Checkbox chọn cả nhóm | Checkbox | Chọn tất cả quyền của nhóm | Chỉ ở trạng thái chọn khi đã chọn đủ quyền trong nhóm, không có trạng thái một phần 
+Mặc định không chọn
+ | Tích: chọn mọi quyền của nhóm và tự mở thẻ. Bỏ tích: bỏ mọi quyền và đóng thẻ
+ | ↳ Nút "Thoát" | Button (phụ) | Hủy việc thêm vai trò | Luôn enable | Đóng modal, không lưu
+ | ↳ Nút "Thêm mới" | Button (chính) | Tạo vai trò với các quyền đã chọn | Luôn enable, kiểm tra lỗi sau khi bấm (xem hành vi bên dưới) | Kiểm tra bắt buộc và ít nhất 1 quyền, gọi lưu, thành công thì đóng modal và làm mới danh sách (FR-06)
+### 2.2. Tổng hợp theo module
+ |  | Module | Tên module | Số nhóm chức năng | Số quyền | Quyền có quyền con
+ | 01 | Bán hàng & Đơn hàng | 4 | 30 | 5
+ | 08 | Thu chi | 2 | 8 | —
+ | 09 | Nhân sự & Phân quyền | 3 | 12 | —
+ | 10 | Báo cáo | 1 | 49 | 3
+ | 11 | Cài đặt | 5 | 18 | —
+ |  | Tổng | 38 | 222 | 8
+### 2.3. Danh mục phân quyền theo module
+#### 2.3.1. Bán hàng & Đơn hàng
+4 nhóm chức năng · 30 quyền (đã tính quyền con)
+ |  | Nhóm chức năng | Quyền con | Ghi chú
+ | Bán hàng | - Điều chỉnh thông tin sản phẩm   ↳ Xem thông tin   ↳ Sửa đơn giá- In khu vực chế biến | Quyền “Điều chỉnh thông tin sản phẩm” hiện có 2 quyền con: Xem thông tin / Sửa đơn giá.
+ | Quản lý đơn hàng | - Xem đơn   ↳ Xem đơn hàng   ↳ Xem tổng tiền- Thêm một hoặc nhiều đơn hàng- Sửa đơn- Xóa đơn đã hủy- Hủy hàng- In/ Chia sẻ đơn hàng- Hoàn thành/ Thanh toán nợ đơn hàng- Trả hàng- Thay thế đơn- Sao chép đơn- Nhập/ Xuất Excel- Cấu hình- Quản lý (Truy cập cửa hàng)- Gộp đơn/Hủy gộp- Tách đơn/Hủy tách | Quyền “Xem đơn” hiện có 2 quyền con: Xem đơn hàng / Xem tổng tiền.Tên gốc “Th
+ | Quản lý ca | - Xem ca   ↳ Xem danh sách   ↳ Đối soát giao dịch- Quyền mở ca | Quyền “Xem ca” hiện có 2 quyền con: Xem danh sách / Đối soát giao dịch.Tên gốc “Xem danh sách ” đã chuẩn hóa thành “Xem danh sách”.
+ | Nhật ký xăng dầu | - Xem- Xóa nhật ký- Tạo đơn hàng   ↳ Sửa (số lượng, giá cả)   ↳ Lưu/Thanh toán đơn- Tiện ích   ↳ Gộp đơn- Cấu hình- Đánh dấu kiểm định- Kết xuất Excel | Quyền “Tạo đơn hàng” hiện có 2 quyền con: Sửa (số lượng, giá cả) / Lưu/Thanh toán đơn.Quyền “Tiện ích” hiện có 1 quyền con: Gộp đơn.
+Chỉ hiển thị với loại hình kinh doanh Xăng dầu
+#### 2.3.2. Hóa đơn
+2 nhóm chức năng · 11 quyền (đã tính quyền con)
+ |  | Nhóm chức năng | Quyền con | Ghi chú
+ | Quản lý hóa đơn | - Xem- Sửa hóa đơn chưa phát hành- Phát hành- Gửi mail- In/ Chia sẻ hóa đơn- Lấy dữ liệu hóa đơn- Quản lý (Truy cập cửa hàng) | 
+ | Cấu hình Hóa đơn điện tử | - Xem- Thêm mã thiết bị- Sửa- Kết nối Easy-Invoice | 
+#### 2.3.3. Sản phẩm
+5 nhóm chức năng · 26 quyền (đã tính quyền con)
+ |  | Nhóm chức năng | Quyền con | Ghi chú
+ | Quản lý sản phẩm | - Xem- Thêm- Sửa- Xóa- Nhập/ Xuất excel- In mã vạch | 
+ | Quản lý nhóm sản phẩm | - Xem- Thêm- Sửa- Xóa- Nhập/ Xuất excel | 
+ | Quản lý bán kèm | - Xem- Thêm- Sửa- Xóa | 
+ | Cài đặt bảng giá | - Xem- Xem sản phẩm trong bảng giá- Thêm- Thêm sản phẩm vào bảng giá- Sửa- Sửa giá sản phẩm- Xóa- Xóa sản phẩm | 
+ | Quản lý liệu trình | - Xem- Sửa- Sử dụng | Chỉ hiển thị với loại hình kinh doanh Nails/Spa
+#### 2.3.4. Kho
+5 nhóm chức năng · 23 quyền (đã tính quyền con)
+ |  | Nhóm chức năng | Quyền con | Ghi chú
+ | Quản lý kho | - Xem- Thêm- Sửa- Xóa | 
+ | Quản lý nhập kho | - Xem- Thêm- Sửa- Xóa | 
+ | Quản lý xuất kho | - Xem- Thêm- Sửa- Xóa | 
+ | Chuyển kho | - Xem- Thêm- Sửa- Xóa | 
+ | Kiểm kê kho | - Xem- Thêm- Sửa- Xóa- Cân bằng- In- Xuất Excel | 
+#### 2.3.5. Khách hàng & Đối tác
+3 nhóm chức năng · 13 quyền (đã tính quyền con)
+ |  | Nhóm chức năng | Quyền con | Ghi chú
+ | Quản lý khách hàng/ nhà cung cấp | - Xem- Thêm- Sửa- Xóa- Nhập/ Xuất excel | 
+ | Quản lý công nợ | - Xem- Thêm- Sửa- Xóa | 
+ | Quản lý điểm | - Xem điểm- Nạp tiền- Cộng điểm- Trừ điểm | 
+#### 2.3.6. Khuyến mãi & Thẻ
+3 nhóm chức năng · 12 quyền (đã tính quyền con)
+ |  | Nhóm chức năng | Quyền con | Ghi chú
+ | Voucher/ Chương trình khuyến mãi | - Xem- Thêm- Sửa- Xóa- Áp dụng | 
+ | Quản lý Danh sách thẻ | - Xem- Thêm- Sửa- Xóa- Sắp xếp | 
+ | Quản lý Chính sách thẻ | - Xem- Sửa | 
+#### 2.3.7. Nhà hàng
+5 nhóm chức năng · 20 quyền (đã tính quyền con)
+ |  | Nhóm chức năng | Quyền con | Ghi chú
+ | Quản lý bếp | - Xem- Chờ chế biến (Xong một hoặc nhiều)- Đã xong/ Chờ cung ứng (Xong một hoặc nhiều) | 
+ | Quản lý khu vực chế biến | - Xem- Thêm- Sửa- Xóa | 
+ | Quản lý bàn | - Xem- Thêm- Sửa- Xóa | 
+ | Quản lý khu vực | - Xem- Thêm- Sửa- Xóa | 
+ | Quản lý đặt bàn | - Xem- Thêm- Xóa- Xác nhận/ Chọn bàn- Hủy đặt chỗ | 
+#### 2.3.8. Thu chi
+2 nhóm chức năng · 8 quyền (đã tính quyền con)
+ |  | Nhóm chức năng | Quyền con | Ghi chú
+ | Quản lý thu | - Xem- Thêm- Sửa- Xóa | 
+ | Quản lý chi | - Xem- Thêm- Sửa- Xóa | 
+#### 2.3.9. Nhân sự & Phân quyền
+3 nhóm chức năng · 12 quyền (đã tính quyền con)
+ |  | Nhóm chức năng | Quyền con | Ghi chú
+ | Quản lý nhân viên | - Xem- Thêm- Sửa | 
+ | Quản lý vai trò (quyền) | - Xem- Thêm- Sửa- Xóa- Sao chép/ Nhân bản | 
+ | Quản lý bác sĩ | - Xem bác sĩ- Thêm bác sĩ- Sửa bác sĩ- Xóa bác sĩ | Chỉ hiển thị với loại hình kinh doanh Dược
+#### 2.3.10. Báo cáo
+1 nhóm chức năng · 49 quyền (đã tính quyền con)
+ |  | Nhóm chức năng | Quyền con | Ghi chú
+ | Báo cáo – Xem | - Doanh thu theo sản phẩm- Lợi nhuận- Hàng hóa bán ra- Lợi nhuận sản phẩm- Thống kê tồn kho- Sản phẩm bán chạy- Hoạt động gần đây- Báo cáo công nợ khách hàng- Báo cáo chi tiết tồn kho- Báo cáo doanh thu- Doanh thu nhân viên theo đơn hàng- Doanh thu nhân viên theo sản phẩm- Báo cáo cuối ngày- Báo cáo nhật ký Gas- Báo cáo Hạn sử dụng- Sổ doanh thu bán hàng hoá, dịch vụ- S2a-HKD: B
+ | Báo cáo – Kết xuất PDF | - Doanh thu theo sản phẩm- Lợi nhuận- Hàng hóa bán ra- Lợi nhuận sản phẩm- Thống kê tồn kho- Sản phẩm bán chạy- Hoạt động gần đây- Báo cáo công nợ khách hàng- Báo cáo chi tiết tồn kho- Báo cáo doanh thu- Doanh thu nhân viên theo đơn hàng- Doanh thu nhân viên theo sản phẩm- PDF Báo cáo nhật ký Gas- Báo cáo Hạn sử dụng- Sổ doanh thu bán hàng hoá, dịch vụ- S2a-HKD: Báo cáo
+ | Báo cáo – Kết xuất Excel | - Doanh thu theo sản phẩm- Lợi nhuận- Hàng hóa bán ra- Lợi nhuận sản phẩm- Thống kê tồn kho- Sản phẩm bán chạy- Hoạt động gần đây- Báo cáo công nợ khách hàng- Báo cáo chi tiết tồn kho- Báo cáo doanh thu- Doanh thu nhân viên theo đơn hàng- Doanh thu nhân viên theo sản phẩm- Excel Báo cáo nhật ký Gas- Báo cáo Hạn sử dụng- Sổ doanh thu bán hàng hoá, dịch vụ- S2a-HKD: Báo
+#### 2.3.11. Cài đặt
+5 nhóm chức năng · 18 quyền (đã tính quyền con)
+ |  | Nhóm chức năng | Quyền con | Ghi chú
+ | Quản lý cửa hàng, chi nhánh | - Xem- Thêm- Sửa- Xóa- Thay đổi công ty/ Đổi phiên làm việc | 
+ | Cấu hình cửa hàng/ Bán hàng | - Xem- Sửa | 
+ | Cài đặt hiển thị chức năng | - Xem- Sửa/ Ẩn/ Hiện | 
+ | Thiết lập mẫu in | - Xem- Thêm- Sửa- Xóa- Lấy lại dữ liệu mẫu in mặc định | 
+ | Thiết lập máy in | - Xem- Thêm (LAN/ Bluetooth)- Sửa- Xóa | 
