@@ -1,0 +1,511 @@
+=== Tích hợp Giao Hàng Nhanh | id 55873982 | v117 | sửa 2026-10-28 bởi Vũ Khánh Huyền BA Pos | https://confluence-sds.softdreams.vn:8090/pages/viewpage.action?pageId=55873982
+
+# 
+## Lịch sử thay đổi
+ |  | # | Người thay đổi | Ngày | Nội dung
+ | 1 | Hồng, Trang, Huyền | 2026-10-07 | Thêm mới
+ | 2 | Hồng | 2026-10-12 | Bổ sung FR-02 — khối khai báo khối lượng từng sản phẩm khi đơn ≥20kg (cảnh báo, khóa COD/Bảo hiểm/Hình thức kiểm hàng/Phương thức gửi hàng tới khi khai đủ, kiểm tra tổng khớp với khối lượng kiện hàng)
+ | 3 | Hồng | 2026-10-19 | Thay đổi luồng kết nối với GHN - Thay nhập Token API bằng nhập SĐT + OTP + Mã shop
+## 1. Mục đích
+Cho phép chủ shop kết nối trực tiếp tài khoản GHN ngay trong EasyPOS (không cần thao tác ngoài hệ thống), và cho phép nhân viên bán hàng tạo đơn giao hàng qua GHN ngay tại màn bán hàng — so sánh phí với Goship/SPX Express đang có, theo dõi trạng thái vận chuyển tập trung trong EasyPOS thay vì phải tra cứu chéo trên hệ thống GHN.
+## 2. Câu chuyện nghiệp vụ
+### 2.1 Phần mềm đã/chưa đáp ứng
+- Đã đáp ứng: Tạo đơn, so sánh phí, theo dõi trạng thái, đối soát COD cho Goship và SPX Express ngay trong màn Bán hàng/Đơn hàng
+- Chưa đáp ứng: Không có cách kết nối tài khoản GHN, tạo đơn GHN, hay xem trạng thái vận chuyển GHN trong EasyPOS
+- Cấu trúc nghiệp vụ liên quan: Cơ chế xác thực của GHN khác hẳn SPX — SPX dùng User ID/Secret Key nhập tay sẵn có, còn GHN dùng cơ chế đối tác (affiliate) xác thực qua OTP: EasyPOS gửi yêu cầu OTP về số điện thoại chủ shop, chủ shop nhập OTP đó để EasyPOS được cấp quyền tạo shop GHN mới hoặc tham gia (làm nhân viên) một shop GHN đã có sẵn (nguồn: brainstorm Mục 2, đối chiếu tài liệu GHN developer — xác nhận qua nhiều lần tra cứu, không suy đoán).
+### 2.2 Khó khăn đang gặp phải
+Người dùng phải thao tác trên 2 hệ thống tách biệt cho mỗi đơn gửi GHN: tạo đơn bán trong EasyPOS, rồi tự tạo vận đơn thủ công trên GHN — dễ lệch số liệu (địa chỉ, cân nặng, COD) giữa 2 bên, và không theo dõi được trạng thái giao hàng tập trung. Chưa có số liệu cụ thể (thời gian tốn thêm mỗi đơn, tần suất người dùng gặp sai lệch) — cần hỏi CSKH/BA phụ trách khách hàng dùng GHN hiện tại.
+### 2.3 Mong muốn
+- Chủ shop muốn kết nối trực tiếp tài khoản GHN ngay trong EasyPOS để không phải thao tác thủ công bên ngoài.
+- Nhân viên bán hàng muốn tạo đơn giao GHN ngay tại màn bán hàng, so sánh phí với Goship/SPX, để chọn phương án tối ưu cho khách.
+- Nhân viên bán hàng và chủ shop muốn theo dõi trạng thái vận chuyển GHN tập trung trong EasyPOS, không phải tra cứu chéo trên web/app GHN.
+## 3. Luồng nghiệp vụ chính
+Figma: https://www.figma.com/design/7yOQ1RJx3slIOkZeT2j7sY/EasyPos---KhanhBui---Design?node-id=7526-128639&t=t9NwCucPXs6IyX9a-0
+### FR-01 — Kết nối tài khoản GHN
+Màn hình: Thẻ "Giao Hàng Nhanh" tại màn Cấu hình vận chuyển (Cài đặt) hiện khối giới thiệu kèm dòng "Trước khi kết nối, bạn cần định danh tài khoản GHN:" + 2 link hướng dẫn, nút "Kết nối" mở modal "Kết nối tài khoản Giao Hàng Nhanh".
+ |  | # | Tên trường | Định dạng | Bắt buộc? | Validate | Ghi chú
+ | 1 | Hướng dẫn định danh tài khoản cá nhân | Text link |  |  | https://www.facebook.com/GHNExpress/posts/pfbid099qgmj75J15pf5hDkW77Fz48ueiKdtByxvjceY5mmSEZdJBNuRwHNsGPnX5hJRvyl
+ |  | Đăng ký | Text link |  |  | https://sso.ghn.vn/v2/ssoLogin
+ | 2 | Hướng dẫn định danh tài khoản doanh nghiệp | Text link |  |  | https://www.facebook.com/GHNExpress/posts/pfbid035zuq53mMFW9BFUrVWM4YV33Qh7APZNs1FEvwU1XK7WKa6cMFCpaepPpVx3bVzRe6l
+ | 3 | Số điện thoại chủ shop | Freetext (số) | Có | Trống → báo "Vui lòng nhập số điện thoại.", khóa nút "Lấy OTP". Sai định dạng số điện thoại → báo lỗi tại trường | SĐT phải trùng với tài khoản GHN đã đăng ký
+ | 4 | Mã OTP | Freetext (số) | Có | Trống/sai/hết hạn → xem bảng Lỗi/ngoại lệ | Hiện sau khi bấm "Lấy OTP"; label kèm số điện thoại đã che 2 đầu (vd "Mã OTP (đã gửi tới 09xx***789)"); kèm đồng hồ đếm ngược hết hạn (10 phút — theo BR-ghn-express-001) và link "Gửi lại OTP" 
+ | 5 | Mã shop GHN | Freetext | Có | Trống → báo "Vui lòng nhập Mã shop GHN.", khóa nút "Kết nối" | Chỉ hỗ trợ shop GHN đã có sẵn — không có lựa chọn "tạo shop mới". Tương ứng trường shop_id trong API GHN "Thêm nhân viên bằng OTP"
+Luồng xử lý:
+ |  | Hạng mục | Nội dung
+ | Mục tiêu | Cho phép chủ shop tự kết nối tài khoản GHN ngay trong EasyPOS, không cần thao tác ngoài hệ thống
+ | Tác nhân | Người có quyền cấu hình vận chuyển (thường là chủ shop)
+ | Điều kiện tiên quyết | Đã đăng nhập; có quyền cấu hình vận chuyển; GHN đang ở trạng thái "Chưa kết nối"
+ |  | Bước | Điều kiện để thực hiện | Người dùng làm gì | Hệ thống phản hồi gì
+ | 1 | Không có | Vào Cấu hình vận chuyển, bấm "Kết nối" ở thẻ GHN | Mở modal kết nối, hiện 2 link hướng dẫn định danh tài khoản + ô nhập Số điện thoại chủ shop
+ | 2 | Modal đang mở | Nhập số điện thoại, bấm "Lấy OTP" | Trống/sai định dạng → khóa nút, báo lỗi tại trường. Hợp lệ → gọi GHN gửi mã OTP tới số đã nhập, chuyển sang màn nhập OTP
+ | 3 | Đã gửi OTP thành công | (Hệ thống tự động) | Hiện ô nhập Mã OTP (label kèm số đã che) + đồng hồ đếm ngược hết hạn, và ô nhập Mã shop GHN
+ | 4 | Màn nhập OTP đang hiện | Nhập mã OTP và Mã shop GHN, bấm "Kết nối" | Thiếu OTP hoặc thiếu Mã shop GHN → khóa nút, báo lỗi tại trường tương ứng. Đủ dữ liệu → gọi GHN xác thực OTP và kiểm tra Mã shop GHN. Kết quả cụ thể xem bảng Lỗi/ngoại lệ bên dưới
+ | 4b | Màn nhập OTP đang hiện | Bấm "Gửi lại OTP" | Đang trong cooldown → báo "Bạn vừa gửi mã, vui lòng thử lại sau {X} giây." (số giây cụ thể — xem Open Questions). Hết cooldown → GHN gửi mã OTP mới, khởi động lại đồng hồ đếm ngược hết hạn
+ | 5 | Trước khi kết nối thành công | Bấm ✕/"Hủy" | Đóng modal, không lưu kết nối; mã OTP đã cấp vẫn còn hiệu lực tới khi hết hạn tự nhiên
+ | 6 (tự động) | Kết nối thành công | (Hệ thống tự động) | Thẻ GHN chuyển sang "Đã kết nối"; toàn bộ thiết lập địa chỉ lấy hàng và cấu hình vận chuyển mặc định đang dùng chung cho Goship/SPX cũng tự động áp dụng cho GHN — không cần cấu hình lại riêng
+Lỗi/ngoại lệ (kết quả bước 2 & 4):
+ |  | Tình huống | Thông báo hiển thị | Hành động hệ thống
+ | Số điện thoại sai định dạng | "Vui lòng nhập đúng số điện thoại." | Giữ nguyên modal, khóa nút "Lấy OTP"
+ | Số điện thoại chưa có tài khoản GHN nào | "Số điện thoại này chưa đăng ký tài khoản GHN." | Giữ màn nhập số điện thoại, không gửi OTP
+ | GHN lỗi hệ thống khi gửi OTP | "Không thể gửi mã OTP lúc này. Vui lòng thử lại sau." | Giữ màn nhập số điện thoại, cho thử lại
+ | Mã OTP sai hoặc hết hạn | "Mã OTP không đúng hoặc đã hết hạn. Vui lòng kiểm tra lại hoặc gửi lại mã mới." | Giữ màn nhập OTP, giữ nguyên dữ liệu đã nhập
+ | Mã shop GHN không tồn tại | "Mã shop GHN không tồn tại. Vui lòng kiểm tra lại." | Giữ màn, báo lỗi tại trường Mã shop GHN, không tạo kết nối
+ | Số điện thoại đã xác thực không thuộc shop theo Mã shop GHN đã nhập | "Số điện thoại không thuộc shop này. Vui lòng kiểm tra lại Mã shop GHN." | Giữ màn, báo lỗi tại trường Mã shop GHN, không tạo kết nối
+ | Shop theo Mã shop GHN đã được kết nối với EasyPOS trước đó | "Shop này đã được kết nối với EasyPOS." | Hiển thị trạng thái "Đã kết nối", không tạo kết nối trùng
+ | GHN xác nhận thành công | "Kết nối Giao Hàng Nhanh thành công!" | Lưu thông tin kết nối (số điện thoại + mã shop GHN) và trạng thái kết nối, đóng modal
+ | GHN trả lỗi khác hoặc kết quả chưa rõ | "Không thể kết nối lúc này. Vui lòng thử lại sau." | Giữ modal và dữ liệu đã nhập; KHÔNG tự động gửi lại thao tác; cho người dùng thử lại sau khi xác định được kết quả thật
+Nguồn: GHN developer docs affiliate/get-otp và affiliate/add-staff-by-otp. GHN trả cùng 1 mã lỗi (OTP_NOT_VALID) cho cả 2 trường hợp OTP sai và OTP hết hạn — không phân biệt được qua API, nên gộp chung 1 thông báo thay vì tách riêng. Các tình huống Mã shop GHN ánh xạ theo mã lỗi GHN: không tồn tại → "Shop khong ton tai"; SĐT không thuộc shop → CLIENT_NOT_BELONG_OF_SHOP; đã là nhân viên/đã kết nối → CLIENT_HAVE_EXISTED (cả 2 — EasyPOS viết lại thành thông báo tiếng Việt thân thiện, không hiển thị nguyên văn message/code kỹ thuật từ GHN).
+Quy tắc nghiệp vụ:
+ |  | Mã BR | Mô tả
+ | BR-ghn-express-001 | Mã OTP xác thực tài khoản GHN có hiệu lực 10 phút (120 giây) kể từ khi gửi, hết hạn thì phải "Gửi lại OTP" để nhận mã mới (nguồn: GHN developer docs affiliate/get-otp, trường response data.TTL). Chưa xác nhận cooldown giữa 2 lần gửi và giới hạn số lần gửi/giờ
+### FR-02 — Tạo đơn vận chuyển GHN từ đơn bán hàng
+Màn hình: Tại màn Bán hàng, tab "Chi tiết đơn hàng" + tab "ĐVVC" (màn hiện có cho Goship/SPX, bổ sung GHN vào danh sách đơn vị) — không phải màn/popup riêng.
+ |  | # | Tên trường | Định dạng | Bắt buộc? | Validate | Ghi chú
+ | 1 | Địa chỉ người nhận (tên, SĐT, địa chỉ) | Theo quy tắc chung màn Chi tiết đơn hàng đã có | Có | Giống quy tắc chung đang áp dụng cho Goship/SPX | 
+ | 2 | Thông tin kiện hàng (cân nặng, kích thước) | Số | Có | Cân nặng tối đa 50kg; mỗi chiều dài/rộng/cao tối đa 200cm — vượt giới hạn báo lỗi tại trường tương ứng | 
+ | 3 | Thu hộ (COD) | Radio: "Thu hộ (COD)" / "Không COD" + số tiền | Không (mặc định "Không COD") | Số tiền tối đa theo BR-ghn-express-001 | Chỉ hiện ô nhập số tiền khi chọn "Thu hộ (COD)"
+ | 4 | Bảo hiểm hàng hóa | Radio: "Mua bảo hiểm hàng hóa" / "Không mua" + giá trị khai báo | Không (mặc định "Không mua") | Giá trị khai báo tối đa theo BR-ghn-express-002; giá trị khai càng cao, phí bảo hiểm cộng thêm càng lớn | Chỉ hiện ô nhập giá trị khi chọn "Mua bảo hiểm hàng hóa"
+ | 5 | Hình thức kiểm hàng | Radio: Không cho xem hàng / Cho xem không thử / Cho xem và thử hàng | Có | Mặc định chọn "Không cho xem hàng" | 
+ | 6 | Phương thức gửi hàng | Radio: GHN đến lấy tại shop (mặc định) / Gửi tại bưu cục GHN | Có | Chọn "Gửi tại bưu cục" thì phải chọn thêm địa điểm cụ thể — danh sách bưu cục lấy theo quận/huyện của địa chỉ lấy hàng đang dùng cho đơn | 
+ | 7 | Mã giảm giá GHN | Freetext | Không |  | 
+ | 8 | Ghi chú cho tài xế | Freetext | Không |  | 
+ | 9 | Khối lượng từng sản phẩm trong đơn | Số, đơn vị g/kg | Có — chỉ hiện khi tổng khối lượng kiện hàng (trường 2) từ 20kg trở lên | Phải khai đủ khối lượng cho tất cả sản phẩm trong đơn mới được thao tác tiếp trường 3-6; tổng khối lượng cộng dồn từ trường này phải khớp với khối lượng kiện hàng đã nhập ở trường 2 — lệch thì báo lỗi, chưa cho thao tác tiếp (BR-ghn-express-004) | Đơn vị (g/kg) hiển thị tương ứng đã chọn ở khối bên trái — không có lựa chọn đổi đơn vị riêng tại đây
+ | 10 | Tổng khối lượng đơn hàng | Read-only text |  |  | Hệ thống tự cộng dồn thành để hiển thị (BR-ghn-express-004)
+Ghi chú: gói dịch vụ (phân loại theo cân nặng) do hệ thống tự xác định từ cân nặng đã khai ở trường 2, không phải lựa chọn của nhân viên bán hàng Khi tổng khối lượng đạt từ 20kg trở lên (ngưỡng chuyển sang service_type_id=5), hệ thống bắt khai báo khối lượng riêng từng sản phẩm (trường 9) trước khi cho thao tác tiếp — xem chi tiết ở bước 4 trong luồng xử lý và BR-ghn-express-004.
+Luồng xử lý:
+ |  | Hạng mục | Nội dung
+ | Mục tiêu | Cho phép nhân viên bán hàng tạo vận đơn GHN ngay trong luồng bán hàng, so sánh phí với Goship/SPX trước khi chọn (giải quyết khó khăn ở Mục 2.4)
+ | Tác nhân | Nhân viên bán hàng
+ | Điều kiện tiên quyết | GHN đã kết nối (FR-01); đơn hàng chưa hủy/đóng và chưa có vận đơn GHN
+ |  | Bước | Điều kiện để thực hiện | Người dùng làm gì | Hệ thống phản hồi gì
+ | 1 | Không có | Tại màn Bán hàng, nhân viên bán hàng chọn vận chuyển cho đơn đang tạo (hoặc đơn đang xử lý dở) | Đơn đã hủy hoặc đã có vận đơn GHN → không cho tạo vận đơn mới, mở vận đơn hiện có nếu có hoặc báo đơn không đủ điều kiện
+ | 2 | Đơn đủ điều kiện | Nhập địa chỉ người nhận + thông tin kiện hàng tại "Chi tiết đơn hàng", mở tab "ĐVVC" | Giữ nguyên thao tác so sánh phí đang có cho Goship/SPX; bổ sung GHN vào danh sách đơn vị
+ | 3 | Đã đủ địa chỉ + kiện hàng | (Hệ thống tự động) | Gọi dịch vụ tính phí vận chuyển của GHN. GHN phục vụ địa chỉ và trả phí → hiện số phí để so sánh. GHN không phục vụ địa chỉ hoặc dịch vụ lỗi → hiện "Không khả dụng" kèm lý do theo cơ chế tab ĐVVC hiện có. Chưa nhận được kết quả tính phí → báo chưa tính được phí, cho thử lại, chưa cho chọn GHN
+ | 4 | Phí GHN đã hiển thị hợp lệ | Chọn "GHN" trong danh sách | Hiện khối field riêng của GHN (bảng field ở trên).
+Nếu tổng khối lượng kiện hàng từ 20kg trở lên → hiện thêm cảnh báo và yêu cầu khai khối lượng riêng cho từng sản phẩm; Các trường Thu hộ, Bảo hiểm, Hình thức kiểm hàng, Phương thức gửi hàng bị khóa và hệ thống tự cộng dồn hiển thị "Tổng khối lượng đơn hàng" read-only tới khi khai đủ (BR-ghn-express-004).
+Số điện thoại/địa chỉ người nhận sai định dạng → "Vui lòng nhập đúng số điện thoại người nhận.";
+Vượt COD → "Số tiền thu hộ tối đa 50.000.000đ."; 
+Vượt giá trị bảo hiểm → "Giá trị khai báo tối đa 5.000.000đ." — báo lỗi tại trường tương ứng, giữ dữ liệu, chưa cho tạo vận đơn; 
+Tổng khối lượng từng sản phẩm không khớp trường 2 → xem bảng Lỗi/ngoại lệ bên dưới
+ | 5 | Đang ở khối field riêng GHN | Thay đổi COD hoặc bật/tắt/sửa giá trị bảo hiểm | Gọi lại dịch vụ tính phí, cập nhật phí dự kiến. Phí không tính được hoặc địa chỉ/dịch vụ không khả dụng → báo lỗi tại phần phí, khóa thao tác tiếp tục tới khi có phí hợp lệ
+ | 6 | Phí GHN hợp lệ | Kiểm tra lại thông tin người gửi/nhận, kiện hàng, COD, bảo hiểm, hình thức kiểm hàng, phương thức gửi, người trả phí, bấm "Thanh toán" | Chuẩn bị gửi yêu cầu tạo vận đơn GHN cùng lúc hoàn tất thanh toán đơn bán
+ | 7 | Đã bấm "Thanh toán" | (Hệ thống tự động) | Gửi yêu cầu tạo đơn hàng tới GHN — nội dung gửi đi xem bảng dưới đây; kết quả xem bảng Lỗi/ngoại lệ bên dưới
+Nội dung gửi sang GHN khi tạo đơn (bước 7):
+ |  | Nhóm | Thông tin gửi đi | Trường trong API GHN | Nguồn/ghi chú
+ | Người gửi | Tên, số điện thoại, địa chỉ | from_name, from_phone, from_address (+ from_ward_name, from_district_name, from_province_name) | Mặc định theo địa chỉ lấy hàng đang dùng chung (FR-01 bước 5), không phải nhập lại
+ | Người nhận | Tên, số điện thoại, địa chỉ | to_name, to_phone, to_address (+ to_ward_name, to_district_name, to_province_name) | Đã nhập ở bước 2
+ | Kiện hàng | Cân nặng, kích thước, mô tả hàng hóa | weight, length, width, height, content | Đã nhập ở bước 2
+ | Kiện hàng | Danh sách sản phẩm | items[] (name, code, quantity, price, kèm weight/kích thước riêng từng sản phẩm) | Lấy từ đơn bán hàng gốc — bắt buộc gửi kèm khi kiện hàng thuộc gói "Hàng nặng" (≥20kg/nhiều kiện); khối lượng riêng từng sản phẩm lấy từ trường 9, khai theo BR-ghn-express-004
+ | Dịch vụ | Gói dịch vụ theo cân nặng | service_type_id (2 = dưới 20kg, 5 = từ 20kg trở lên) | Hệ thống tự xác định từ cân nặng đã khai, không phải lựa chọn của nhân viên bán hàng
+ | Thanh toán | Người trả cước (Shop/Người nhận) | payment_type_id (1 = Shop, 2 = Người nhận) | Theo cấu hình mặc định hoặc chọn riêng cho đơn
+ | Thanh toán | Thu hộ (COD) và số tiền | cod_amount | Theo lựa chọn ở bước 4, nếu có
+ | Thanh toán | Bảo hiểm hàng hóa và giá trị khai báo | insurance_value | Theo lựa chọn ở bước 4, nếu có
+ | Thanh toán | Mã giảm giá GHN | coupon | Theo lựa chọn ở bước 4, nếu có
+ | Giao nhận | Hình thức kiểm hàng | required_note (KHONGCHOXEMHANG / CHOXEMHANGKHONGTHU / CHOTHUHANG) | Theo lựa chọn ở bước 4
+ | Giao nhận | Phương thức gửi hàng (GHN lấy tại shop / bưu cục cụ thể) | pick_station_id (0 = GHN lấy tại shop; khác 0 = mã bưu cục) | Theo lựa chọn ở bước 4
+ | Giao nhận | Ghi chú cho tài xế | note | Theo lựa chọn ở bước 4, nếu có
+ | Đối chiếu | Mã đơn nội bộ | client_order_code | Hệ thống tự sinh theo BR-ghn-express-003, dùng để chống tạo vận đơn trùng khi phải gọi lại
+Lỗi/ngoại lệ (bước 4 và kết quả bước 7):
+ |  | Tình huống | Thông báo hiển thị | Hành động hệ thống
+ | (Bước 4) Tổng khối lượng khai báo từng sản phẩm (trường 9) không khớp khối lượng kiện hàng đã nhập ở trường 2 | "Tổng khối lượng khai báo từng sản phẩm ({Y}kg) không khớp với khối lượng kiện hàng đã khai báo ({X}kg)." | Giữ dữ liệu đã khai, chưa mở khóa các trường Thu hộ, Bảo hiểm hàng hóa, Hình thức kiểm hàng, Phương thức gửi hàng (BR-ghn-express-004)
+ | GHN trả lỗi kiểm tra dữ liệu | "Thông tin chưa hợp lệ, vui lòng kiểm tra lại {tên trường}." — chỉ rõ đúng trường/địa chỉ cần sửa | Giữ nguyên dữ liệu trên form để sửa
+ | GHN xác nhận tạo thành công | "Tạo vận đơn GHN thành công. Mã vận đơn: {mã}." | Lưu mã vận đơn và phí GHN trả về; đơn chuyển trạng thái "Chờ lấy hàng"
+ | Mất kết nối/timeout, hoặc EasyPOS không lưu được kết quả sau khi GHN đã tạo đơn | "Đang xác minh kết quả với GHN, vui lòng đợi trong giây lát." | Giữ đơn ở trạng thái "Đang xác minh", KHÔNG gọi tạo đơn lần nữa; đối chiếu bằng mã đơn nội bộ (BR-ghn-express-003) với GHN trước khi cho thử lại, tránh tạo vận đơn trùng
+ | GHN từ chối do kết nối hết hiệu lực hoặc cấu hình shop không còn hợp lệ | "Kết nối GHN đã hết hiệu lực. Vui lòng kết nối lại." | Giữ nguyên đơn bán, không tạo vận đơn
+Quy tắc nghiệp vụ:
+ |  | Mã BR | Mô tả
+ | BR-ghn-express-001 | Thu hộ (COD) tối đa 50.000.000đ/đơn (giới hạn cố định từ GHN).
+ | BR-ghn-express-002 | Bảo hiểm hàng hóa — giá trị khai báo tối đa 5.000.000đ/đơn (giới hạn cố định từ GHN).
+ | BR-ghn-express-003 | Mỗi đơn vận chuyển GHN dùng 1 mã đơn nội bộ riêng để đối chiếu với GHN khi cần thử lại sau lỗi/timeout, tránh tạo vận đơn trùng (tham chiếu ở FR-02 bước 7 khi mất kết nối/timeout).
+ | BR-ghn-express-004 | Đơn hàng có tổng khối lượng kiện hàng từ 20kg trở lên (service_type_id=5): bắt buộc khai báo khối lượng riêng cho từng sản phẩm trong đơn (trường 9) trước khi cho thao tác các trường Thu hộ, Bảo hiểm hàng hóa, Hình thức kiểm hàng, Phương thức gửi hàng; hệ thống tự cộng dồn thành "Tổng khối lượng đơn hàng" hiển thị read-only. Tổng này phải khớp với khối lượng kiện hàng đã nhập ở trường 2 (khối thông tin sản phẩm bên trái) — lệch thì báo lỗi, chưa cho thao tác tiếp trường 3-6 (xem bảng Lỗi/ngoại lệ).
+### FR-03 — In vận đơn GHN
+#### 4.3.1. Màn hình chức năng
+Giao diện - Trigger in vận đơn theo thứ tự: Thao tác tại Quản lý vận đơn - In tại chi tiết vận đơn - In tại chi tiết hoá đơn khi thanh toán ở màn bán hàng
+Giao diện - Lựa chọn khổ giấy in 
+Giao diện tổng thể
+ |  | STT | Thành phần | Tên trường | Loại control | Giá trị mặc định | Bắt buộc | Mô tả
+ | 1 | ① Quản lý vận đơn – cột Thao tác | Icon "In vận đơn" | Icon button (Ghost, size S, icon Printer) | — | — | Chỉ có ở dòng vận đơn GHN đang Chờ lấy hàng (BR-01). Tooltip: "In vận đơn". Bấm thì mở popup In vận đơn GHN cho vận đơn của dòng đó, không mở Chi tiết vận đơn.
+ | 2 | ② Chi tiết vận đơn – footer | Nút "In vận đơn" | Button L Primary, icon Printer | — | — | Chỉ hiện khi vận đơn đang Chờ lấy hàng (BR-01). Đứng sau nút "Hủy vận đơn" (Secondary).
+ | 3 | ③ Chi tiết hoá đơn (sau Thanh toán) – footer | Nút "In vận đơn" | Button L Primary, icon Printe | — | — | Chỉ hiện theo điều kiện riêng của điểm vào ③ (BR-01). Đứng sau nút "In hoá đơn".
+ | 4 | ④ Popup In vận đơn GHN – header | Tiêu đề "In vận đơn GHN" và nút "✕" | Modal header | — | — | Popup rộng 480. Bấm "✕" giống bấm "Hủy".
+ | 5 | ④ Popup – nội dung | Mã vận đơn | Nhãn chỉ đọc | Mã vận đơn GHN đang in | — | Hiển thị dạng "Mã vận đơn: {mã}". Không sửa được.
+ | 6 | ④ Popup – nội dung | Khổ in | Radio group (dọc) | Xem BR-03 | Có | 3 giá trị cố định: "A5" · "80 x 80 mm" · "52 x 70 mm". Luôn có đúng một giá trị được chọn, không nhập tay.
+ | 7 | ④ Popup – footer | Nút "Hủy" | Button L Secondary | — | — | Đóng popup, không gọi GHN. Vẫn bấm được khi đang xử lý (BR-04).
+ | 8 | ④ Popup – footer | Nút "In" | Button L Primary | — | — | Khi đang xử lý, nhãn đổi thành "Đang tạo lệnh in…" và nút bị khoá (BR-04).
+#### 4.3.2. Luồng xử lý
+ |  | Hạng mục | Mô tả
+ | Mục đích UC | In nhãn của một vận đơn GHN để dán lên kiện hàng ngay trong EasyPOS, không phải đăng nhập trang GHN.
+ | Tác nhân | Nhân viên bán hàng, thu ngân, nhân viên kho.
+ | Điều kiện kích hoạt | Người dùng bấm "In vận đơn" tại một trong 3 điểm: ① icon ở cột Thao tác màn Quản lý vận đơn (tab GHN); ② nút ở popup Chi tiết vận đơn; ③ nút ở popup Chi tiết hoá đơn hiện sau khi Thanh toán.
+ | Điều kiện tiên quyết | Cửa hàng đã kết nối GHN (FR-01); vận đơn đã tạo thành công và có mã vận đơn GHN (FR-02); vận đơn đang ở trạng thái C01 Chờ lấy hàng (BR-01).
+ | Kết quả | Thành công: trang in của GHN mở ở tab mới, đúng khổ đã chọn; EasyPOS không lưu file in hay token (BR-02). Thất bại: không mở trang in, popup giữ nguyên kèm câu lỗi để thử lại.
+Main flow – Luồng chính
+ |  | Bước | Hành động người dùng | Phản hồi hệ thống
+ | 1 | Bấm "In vận đơn" tại ①, ② hoặc ③ | Mở popup "In vận đơn GHN" với mã vận đơn tương ứng và khổ in chọn sẵn (BR-03). Không gọi GHN.
+ | 2 | Chọn khổ in | Ghi nhận lựa chọn. Chưa gọi GHN.
+ | 3 | Bấm "In" | Mở ngay một tab trống (trong cùng thao tác bấm, để trình duyệt không chặn); đổi nhãn nút thành "Đang tạo lệnh in…", khoá nút In và nhóm Khổ in (BR-04).Lấy Token và ShopId GHN của cửa hàng; kiểm tra lại vận đơn vẫn ở C01 Chờ lấy hàng theo trạng thái đã ghi nhận (BR-01); gọi API "In đơn" (gen-token) của GHN với đúng một mã vận đơn (BR-02).
+ | 4 | — | Nhận token từ GHN, ghép thành link trang in theo khổ đã chọn (BR-03). Không lưu token.
+ | 5 | — | Chuyển tab trống ở bước 3 sang link trang in; đóng popup; giữ nguyên màn nguồn (bộ lọc và trang đang xem ở ①). Lưu khổ in vừa dùng làm mặc định cho lần sau (BR-03).
+Alternative flow – Luồng rẽ nhánh
+ |  | Bước | Điều kiện | Phản hồi hệ thống
+ | 1a | Vận đơn không ở trạng thái C01 Chờ lấy hàng (BR-01) | ① không hiện icon In ở dòng đó (ô Thao tác để trống phần In); ② và ③ không hiện nút "In vận đơn".
+ | 1b | Người dùng in lại vận đơn đã in trước đó (token cũ đã hết hạn) | Thực hiện như luồng chính từ bước 1. Mỗi lần bấm "In" tạo một token mới (BR-02). Không báo lỗi token hết hạn.
+ | 2a | Người dùng bấm "Hủy", "✕" hoặc phím Esc (kể cả khi đang xử lý) | Đóng popup, giữ nguyên màn nguồn. Chưa bấm "In" thì không gọi GHN. Đang xử lý thì đóng tab trống, bỏ qua kết quả trả về sau đó, không mở trang in (BR-04).
+Exception flow – Luồng lỗi
+ |  | Bước | Điều kiện | Thông báo hiển thị | Phản hồi hệ thống
+ | 3b | BE kiểm tra lại thấy vận đơn không còn ở C01 Chờ lấy hàng (GHN vừa lấy hàng, hoặc đơn vừa bị huỷ ở FR-05) | "Vận đơn đã được GHN lấy hàng hoặc đã kết thúc, không in được." | BE: Không gọi GHN. FE: Hiện câu lỗi dạng toast ở màn nguồn, đóng popup, làm mới trạng thái vận đơn (ẩn thao tác In theo BR-01).  
+ | 3c | GHN báo vận đơn không tồn tại hoặc không thuộc tài khoản (ORDER_NOT_FOUND, CLIENT_NOT_OWNER_OF_SHOP) | "Vận đơn không tồn tại trên GHN hoặc không thuộc tài khoản GHN đang kết nối." | BE: Không tạo link; ghi log lỗi kèm mã vận đơn và mã lỗi GHN.
+ | 3d | GHN từ chối xác thực (Token hoặc ShopId không hợp lệ, kết nối đã hết hiệu lực) | "Kết nối GHN đã hết hiệu lực. Vui lòng kết nối lại." | BE: Không tạo link; ghi log lỗi. Câu báo giống FR-02 để người dùng nhận ra cùng một nguyên nhân.
+ | 3e | GHN lỗi hệ thống (SERVER_ERROR_COMMON) hoặc quá thời gian chờ (theo timeout gọi GHN đang dùng chung trong EasyPOS) | "Không tạo được lệnh in. Vui lòng thử lại." | BE: Không tự gọi lại; ghi log lỗi.
+ | 5b | Trình duyệt vẫn chặn tab mới (người dùng đã tắt cho phép cửa sổ bật lên) | "Trình duyệt đã chặn cửa sổ in. Vui lòng cho phép mở cửa sổ mới rồi in lại." | FE: Bỏ token vừa nhận; lần bấm sau tạo token mới (BR-02).
+#### 4.3.3. Quy tắc nghiệp vụ
+ |  | BR-ID | Quy tắc nghiệp vụ
+ | BR-01 | Điều kiện in. Chỉ hiện thao tác "In vận đơn" khi vận đơn GHN đã có mã vận đơn và trạng thái quy đổi là C01 Chờ lấy hàng (GHN: ready_to_pick, picking, money_collect_picking). Trong trạng thái này được in lại không giới hạn số lần. Mọi trạng thái khác (C02 trở đi, gồm cả C09 Đã hủy, C10 Lỗi đơn và trạng thái "Đang xác minh" của FR-02) thì ẩn thao tác In ở cả 3 điểm vào. Khi vận đơn rời C01 (GHN đã lấy hàng, hoặc đơn bị huỷ ở FR-05), thao tác In ẩn ngay khi EasyPOS nhận được trạng thái mới. Riêng điểm vào ③ (Chi tiết hoá đơn sau Thanh toán): chỉ hiện nút khi chính lần Thanh toán đó đã tạo vận đơn GHN thành công.
+ | BR-02 | In từng vận đơn, không lưu token. Mỗi lần bấm "In" in đúng một vận đơn: gọi API In đơn một lần với danh sách mã chỉ gồm mã vận đơn đó, và nhận một token mới. EasyPOS không lưu và không dùng lại token (token GHN hết hạn sau khoảng 30 phút), không tải hay lưu file PDF. Không có chức năng in hàng loạt. Không in tự động: luôn đi qua popup chọn khổ in, kể cả ngay sau Thanh toán.
+ | BR-03 | Khổ in. Bắt buộc chọn đúng một khổ, mỗi khổ ứng với một trang in của GHN: "A5" → trang in A5 (printA5); "80 x 80 mm" → trang in 80x80 (print80x80); "52 x 70 mm" → trang in 52x70 (print52x70). Lần đầu mặc định "A5". Các lần sau mặc định là khổ đã in gần nhất, lưu trên trình duyệt đang dùng (đổi máy hoặc trình duyệt thì quay về "A5").
+ | BR-04 | Chống bấm lặp. Từ lúc bấm "In" tới khi có kết quả (mở trang in hoặc báo lỗi), nút "In" và nhóm Khổ in bị khoá; một lần bấm chỉ tạo một token. Nút "Hủy", "✕" và phím Esc vẫn dùng được; đóng popup khi đang xử lý thì kết quả trả về sau đó bị bỏ qua, không mở trang in.
+### FR-04 — Xem chi tiết vận đơn
+Màn hình: Popup "Chi tiết vận đơn", gồm 2 tab: "Thông tin vận đơn" và "Lịch sử giao hàng". Mở từ màn Danh sách vận đơn
+Phạm vi hiển thị button "Chi tiết vận đơn":
+- Màn Danh sách vận đơn
+- Màn Danh sách đơn hàng
+Nội dung hiển thị — tab "Thông tin vận đơn":
+ |  | Nhóm | Thông tin hiển thị | Trường API | Nguồn/ghi chú
+ | Đơn hàng gốc | Danh sách sản phẩm (tên, số lượng, đơn giá), Tổng tiền thu | — (không phải field GHN) | Lấy từ đơn bán hàng gốc đã gắn với vận đơn này
+ | Chung | Mã vận đơn | order_code | Do GHN cấp khi tạo đơn thành công (FR-02)
+ | Chung | Đơn vị vận chuyển | — | Cố định "GHN"
+ | Chung | Trạng thái | status | Trạng thái GHN hiện tại, gom theo bảng ánh xạ 4 nhóm (xem BR-ghn-express-005)
+ | Chung | Ngày tạo | — | EasyPOS tự ghi nhận khi tạo vận đơn thành công, không phải field GHN
+ | Chung | Ngày giao dự kiến | expected_delivery_time | GHN trả về khi tạo đơn
+ | Chung | Mã đơn nội bộ | client_order_code | Theo BR-ghn-express-003
+ | Chung | Hình thức kiểm hàng | required_note | Theo lựa chọn đã chọn ở FR-02
+ | Chung | Phương thức gửi hàng | pick_station_id | Theo lựa chọn đã chọn ở FR-02
+ | Người gửi/nhận | Tên, số điện thoại, địa chỉ | from_name/from_phone/from_address, to_name/to_phone/to_address | Người gửi mặc định theo hồ sơ shop; người nhận theo thông tin đã nhập ở FR-02
+ | Chi phí | Tổng phí, phí dịch vụ, phí bảo hiểm, phí thu hộ, phí bưu cục, phụ phí vùng xa, giảm giá voucher, phí hoàn (nếu có) | total, service_fee, insurance_fee, cod_fee, pick_station_fee, pick_remote_areas_fee/deliver_remote_areas_fee, coupon_value, return/r2s_fee | GHN trả về khi tính phí/tạo đơn (FR-02)
+ | Chi phí | Người trả cước | payment_type_id | Shop / Người nhận, theo cấu hình mặc định hoặc lựa chọn riêng của đơn
+ | Kiện hàng | Cân nặng, kích thước, mô tả hàng hóa | weight, length, width, height, content | Theo thông tin đã nhập ở FR-02
+ | Thanh toán | Tiền thu hộ (COD), tiền thu khi giao thất bại | cod_amount, cod_failed_amount | Theo thông tin đã nhập ở FR-02
+(Đã xác nhận GHN có dịch vụ "Lấy thông tin đơn hàng" riêng — EasyPOS gọi dịch vụ này khi mở popup để làm mới dữ liệu, thay vì chỉ dựa vào dữ liệu đã lưu khi tạo đơn.)
+Nội dung hiển thị — tab "Lịch sử giao hàng":
+Hiển thị timeline các lần GHN cập nhật trạng thái, kèm thời điểm tương ứng. Timeline được dựng từ chuỗi cập nhật đã nhận được, không phải 1 trường trạng thái tĩnh.
+Luồng xử lý:
+ |  | Hạng mục | Nội dung
+ | Mục tiêu | Cho phép nhân viên bán hàng/chủ shop theo dõi trạng thái vận chuyển GHN tập trung trong EasyPOS (giải quyết khó khăn ở Mục 2.4)
+ | Tác nhân | Hệ thống (nhận cập nhật từ GHN, chạy ngầm); Nhân viên bán hàng/chủ shop (xem)
+ | Điều kiện tiên quyết | Đơn đã có vận đơn GHN (FR-02)
+ |  | Bước | Điều kiện để thực hiện | Người dùng làm gì | Hệ thống phản hồi gì
+ | 1 | Không có | Mở "Chi tiết vận đơn" từ danh sách/chi tiết đơn hàng | Hiện popup, mặc định ở tab "Thông tin vận đơn"
+ | 2 | Popup đang mở | Chuyển sang tab "Lịch sử giao hàng" | Hiện timeline các lần cập nhật trạng thái đã nhận, kèm thời điểm
+ | 3 (ngầm) | Không có | (Không cần người dùng mở popup) | GHN gửi thông báo mỗi khi trạng thái đơn thay đổi; hệ thống tự cập nhật — xem bảng Lỗi/ngoại lệ bên dưới
+Lỗi/ngoại lệ (xử lý cập nhật trạng thái từ GHN):
+ |  | Tình huống | Hành động hệ thống
+ | Cập nhật khớp đúng mã vận đơn/đơn nội bộ | Cập nhật trạng thái hiện tại và thêm vào lịch sử
+ | Cập nhật trùng lặp (GHN gửi lại) | Không tạo thêm dòng lịch sử trùng
+ | Cập nhật không khớp đơn nào hoặc không hợp lệ | Không cập nhật nhầm đơn khác; ghi nhận riêng để kiểm tra
+ | Cập nhật đến sai thứ tự hoặc cũ hơn trạng thái hiện tại | Không làm lùi trạng thái đơn đang hiển thị; vẫn lưu vào lịch sử
+ | Cập nhật không đến hoặc đến trễ | Giữ nguyên trạng thái gần nhất, hiển thị thời điểm cập nhật cuối cùng; không tự suy đoán trạng thái mới
+ | Trạng thái GHN trả về chưa có trong bảng ánh xạ nhóm | Hiển thị đúng trạng thái GHN trả về; không tự xếp nhầm vào nhóm Ngoại lệ, Hoàn trả hoặc Hủy
+Quy tắc nghiệp vụ:
+ |  | Mã BR | Mô tả
+ | BR-ghn-express-005 | Trạng thái vận đơn GHN được gom vào 4 nhóm hiển thị dùng chung với các đơn vị vận chuyển khác: Giao đi (đang xử lý/đang giao/đã giao — theo dõi bình thường), Ngoại lệ (giao thất bại, hư hỏng, thất lạc... — cảnh báo nổi bật), Hoàn trả (đơn tự chuyển sang luồng hoàn — ngoài phạm vi SRS này, xem FR-06), Hủy (đóng luồng giao, vẫn giữ lịch sử). Khi trạng thái nhóm Giao đi đạt "Giao thành công" và đơn có thu hộ, dữ liệu COD được dùng cho đối soát (FR-07, ngoài phạm vi SRS này).
+### FR-05 — Xử lý ngoại lệ, hủy đơn và hoàn hàng
+Mục tiêu: Cho phép nhân viên hủy đơn hàng đã tạo vận đơn GHN ngay tại màn Danh sách đơn hàng (menu "⋮" → "Hủy"). Hủy đơn hàng sẽ hủy luôn vận đơn GHN trong một thao tác và không thể hoàn tác, nhưng chỉ thực hiện được khi GHN chưa đến lấy hàng ("Chờ lấy hàng"). Nếu GHN từ chối hoặc có lỗi thì đơn hàng và vận đơn đều giữ nguyên, hệ thống báo một thông báo lỗi chung.
+#### UC-01 — Hủy đơn hàng có vận đơn GHN
+ |  | STT | Thành phần | Tên trường | Loại control | Bắt buộc | Mô tả
+ | 1 | Cột Thao tác – menu "⋮" | Mục "Hủy" | Menu item | Không | Dùng lại màn hình sẵn có. Với đơn có vận đơn GHN: chỉ cho chọn khi vận đơn còn ở trạng thái "Chờ lấy hàng" và "Đang lấy hàng"(BR-ghn-express-007), ngược lại ẩn thao tác Huỷ này.
+ | 3 | Popup xác nhận hủy | Nút "Huỷ bỏ" | Button secondary | — | Đóng popup, giữ nguyên đơn hàng và vận đơn.
+ | 4 | Popup xác nhận hủy | Nút "Xác nhận" | Button primary | — | Bấm xong khóa cho tới khi có kết quả (BR-ghn-express-013).
+ | 5 | Cột Trạng thái | Trạng thái đơn | Badge | — | Hủy thành công → "Đã hủy" (như các đơn đã hủy hiện có).
+### Luồng xử lý
+ |  | Hạng mục | Mô tả
+ | Mục đích UC | Hủy đơn hàng và vận đơn GHN gắn với đơn đó trong một thao tác, tránh đơn đã hủy trong EasyPOS mà vận đơn vẫn tiếp tục giao ở GHN.
+ | Điều kiện kích hoạt | Người dùng chọn "Hủy" ở menu "⋮" của đơn có vận đơn GHN.
+ | Điều kiện tiên quyết | Shop đang kết nối GHN (FR-01); vận đơn GHN của đơn còn "Chờ lấy hàng".
+ | Kết quả | Thành công: đơn hàng và vận đơn cùng "Đã hủy". Thất bại: giữ nguyên đơn hàng và vận đơn, báo lỗi "Huỷ đơn hàng thất bại" như hệ thống hiện tại.
+Main flow – Luồng chính
+ |  | Bước | Hành động người dùng | Phản hồi hệ thống
+ | 1 | Chọn "Hủy" trên đơn có vận đơn GHN | Hiển thị popup xác nhận
+ | 2 | Bấm "Xác nhận hủy" | Khóa nút; kiểm tra vận đơn còn "Chờ lấy hàng" và "Đang lấy hàng" theo trạng thái đã ghi nhận (BR-ghn-express-007, BR-ghn-express-008)
+ | 3 | — | Gửi yêu cầu hủy vận đơn sang GHN, mỗi lần một vận đơn (BR-ghn-express-011)
+ | 4 | — | GHN xác nhận hủy → chuyển đơn hàng và vận đơn sang "Đã hủy", ghi lịch sử đơn hàng (BR-ghn-express-009)
+ | 5 | — | Hiển thị "Hủy đơn hàng thành công"
+Alternative flow – Luồng rẽ nhánh
+ |  | Bước | Điều kiện | Phản hồi hệ thống
+ | 1b | Vận đơn không còn "Chờ lấy hàng" | Không hiển thị button "Hủy" (BR-ghn-express-007)
+ | 2a | Bấm "Không hủy" hoặc đóng popup | Đóng popup, giữ nguyên đơn hàng và vận đơn
+Exception flow – Luồng lỗi
+Mọi lỗi dưới đây dùng chung một thông báo (BR-ghn-express-012): "Huỷ đơn hàng thất bại." 
+ |  | Bước | Điều kiện | Phản hồi hệ thống
+ | 2b | Vận đơn vừa chuyển khỏi "Chờ lấy hàng" (trạng thái mới về sau khi người dùng mở màn hình) | Không gửi GHN; đóng popup, làm mới trạng thái đơn
+ | 3a | Kết nối GHN của shop không còn hiệu lực | Không hủy; cần kết nối lại GHN (FR-01)
+ | 3b | GHN từ chối vì vận đơn không còn hủy được | Không hủy đơn hàng (BR-ghn-express-009)
+ | 3c | GHN báo không tìm thấy vận đơn hoặc lỗi hệ thống | Không hủy; cho người dùng thử lại
+API Hủy đơn hàng https://developer.ghn.vn/en/docs/order/cancel
+ |  | Tham số | Mô tả
+ | order_codes | Mã vận đơn cần hủy.
+ | reason_code | Lý do hủy; v1 gửi cố định GHN-CANCEL-OTHER  (các mã khác: GHN-CO001, GHN-CO002, GHN-CO003 — Reason Codes).
+### 3.1. Luồng xử lý
+ |  | Hạng mục | Mô tả
+ | Mục đích UC | Ghi nhận các trạng thái ngoại lệ GHN báo về (giao thất bại, hoàn thất bại, thất lạc, hư hỏng, tiêu hủy, sự cố thủ công) kèm lý do, để người dùng theo dõi được tình trạng đơn ngay trong EasyPOS mà không phải tra cứu trên hệ thống GHN.
+ | Tác nhân | Hệ thống GHN: gửi webhook khi trạng thái đơn thay đổi. Hệ thống POS: nhận, ghi nhận, ánh xạ và hiển thị. Người dùng: xem.
+ | Điều kiện kích hoạt | GHN gửi webhook switch_status cho vận đơn đã tạo từ FR-02.
+ | Điều kiện tiên quyết | Đơn đã có vận đơn GHN; webhook GHN đã được cấu hình trỏ về EasyPOS.
+Main flow – Luồng chính
+ |  | Bước | Hành động người dùng | Phản hồi hệ thống
+ | 1 | — (hệ thống tự động) | Nhận webhook switch_status, đối chiếu vận đơn theo mã vận đơn/mã đơn nội bộ (client_order_code, BR-ghn-express-003)
+ | 2 | — | Cập nhật trạng thái hiện tại và thêm một dòng vào lịch sử giao hàng; nếu Status thuộc nhóm có lý do thì lưu kèm Reason và ReasonCode (BR-ghn-express-014)
+ | 3 | — | Ánh xạ trạng thái GHN sang nhóm trạng thái ( Xem bảng trạng thái hiển thị mục 3.7.4 Tích hợp SPX) dùng chung theo (FR-04: Giao đi / Ngoại lệ / Hoàn trả / Hủy; trạng thái cuối thành công hiển thị nhóm "Kết thúc" như bảng FR-07)
+ | 4 | Mở màn Danh sách vận đơn | Hiển thị badge trạng thái
+Exception flow – Luồng lỗi
+ |  | Bước | Điều kiện | Phản hồi hệ thống
+ | 2d | Status nhận được chưa có trong bảng ánh xạ nhóm | Hiển thị đúng trạng thái GHN trả về; không tự xếp vào nhóm Ngoại lệ/Hoàn trả/Hủy (kế thừa FR-04)
+### 3.2. Dữ liệu nhận từ webhook GHN
+Nguồn: https://developer.ghn.vn/en/docs/webhook/callback-order-status — event switch_status.
+ |  | Trường | Kiểu | Mô tả | EasyPOS dùng để
+ | Status | String | Trạng thái mới của đơn (xem Order Status Codes) | Cập nhật trạng thái vận đơn, ánh xạ nhóm trạng thái ( Xem bảng trạng thái hiển thị mục 3.7.4 Tích hợp SPX), làm điều kiện cho phép hủy (BR-ghn-express-007)
+ | IsPartialReturn | Bool | Đơn có phải hoàn một phần hay không | Chuyển tiếp cho FR-06
+ | PartialReturnCode | String | Mã hoàn một phần phát sinh trên đơn | Chuyển tiếp cho FR-06
+Nhóm mã lý do GHN sẽ gặp ở FR-05 (nguồn: https://developer.ghn.vn/en/docs/master-data/reason-code):
+ |  | Nhóm mã | Áp dụng cho Status | Ví dụ nội dung
+ | GHN-CO* | cancel | Pickup quá lâu · Hết hàng · Người nhận không muốn đơn hàng nữa · Lý do khác
+ | GHN-DFC* | delivery_fail | Khách đổi lịch giao · Khách đổi địa chỉ · Không liên lạc được/chặn số · Khách không nghe máy · Khách từ chối vì không được xem hàng · Khách nói không đặt hàng · Tai nạn/thời tiết xấu · Nhân viên gặp vấn đề
+ | GHN-RFE* | return_fail | Người nhận hàng hoàn đổi lịch · Đổi địa chỉ hoàn · Từ chối vì sai hàng · Từ chối vì hàng hỏng · Không liên lạc được · Nhân viên gặp vấn đề
+### 3.3. Trạng thái GHN và điều kiện cho phép hủy
+Bảng tra cứu dùng chung cho UC-01 (điều kiện enable nút hủy) và UC-02 (ánh xạ nhóm trạng thái ( Xem bảng trạng thái hiển thị mục 3.7.4 Tích hợp SPX)). https://developer.ghn.vn/en/docs/master-data/order-status
+ |  | Status GHN | Ý nghĩa | nhóm trạng thái ( Xem bảng trạng thái hiển thị mục 3.7.4 Tích hợp SPX) | Cho phép hủy?
+ | ready_to_pick | Đơn đã tạo, chờ GHN đến lấy | Giao đi | Có
+ | picking | Tài xế đang trên đường đến lấy | Giao đi | Có
+ | money_collect_picking | Đang thu tiền khi lấy hàng | Giao đi | Không
+ | picked | Đã lấy hàng từ shop | Giao đi | Không
+ | storing | Đang ở kho GHN | Giao đi | Không
+ | sorting | Đang phân loại | Giao đi | Không
+ | transporting | Đang luân chuyển giữa các kho | Giao đi | Không
+ | delivering | Đang giao cho người nhận | Giao đi | Không
+ | money_collect_delivering | Đang thu tiền khi giao | Giao đi | Không
+ | delivered | Giao thành công | Kết thúc | Không
+ | delivery_fail | Giao thất bại | Ngoại lệ | Không
+ | waiting_to_return | Chờ hoàn về người gửi | Ngoại lệ | Không
+ | return | Đã yêu cầu hoàn | Hoàn trả | Không
+ | return_transporting | Hàng hoàn đang luân chuyển | Hoàn trả | Không
+ | return_sorting | Hàng hoàn đang phân loại | Hoàn trả | Không
+ | returning | Đang trên đường hoàn về người gửi | Hoàn trả | Không
+ | return_fail | Hoàn thất bại | Ngoại lệ  | Không
+ | returned | Đã hoàn về người gửi | Hoàn trả | Không
+ | cancel | Đã hủy | Hủy | Không
+ | exception | Sự cố cần xử lý thủ công | Ngoại lệ | Không
+ | lost | Thất lạc | Ngoại lệ | Không
+ | damage | Hư hỏng | Ngoại lệ | Không
+ | scrap | Đã tiêu hủy | Ngoại lệ | Không
+#### 4. Quy tắc nghiệp vụ
+Đánh số tiếp dải mã đã dùng trong tài liệu (BR-ghn-express-001 → 005 thuộc FR-01, FR-02, FR-04).
+ |  | BR-ID | Quy tắc nghiệp vụ
+ | BR-ghn-express-006 | Điểm bắt đầu hủy: Việc hủy luôn bắt nguồn từ thao tác "Hủy đơn hàng"; hủy vận đơn GHN là hệ quả kèm theo. Không có thao tác "Hủy vận đơn" độc lập trong EasyPOS.
+ | BR-ghn-express-007 | Điều kiện cho phép hủy: Chỉ cho phép hủy khi trạng thái GHN đã lưu của vận đơn = ready_to_pick và picking . Mọi trạng thái khác (từ money_collect_picking trở đi) đều không cho hủy — ẩn/không enable nút "Hủy đơn hàng"
+ | BR-ghn-express-009 | Hủy đồng thời: Chỉ khi GHN trả result = true mới chuyển cả đơn hàng và vận đơn sang "Đã hủy". Nếu GHN từ chối hoặc lỗi, không hủy đơn hàng
+ | BR-ghn-express-010 | Sau hủy: Vận đơn không còn dùng được nhưng giữ nguyên order_code để tra cứu (khớp BR-ghn-express-016); khóa thao tác "In vận đơn". Đơn hàng gốc đã hủy không được tạo vận đơn GHN mới 
+ | BR-ghn-express-011 | Mỗi lần gọi API Hủy đơn hàng chỉ gửi đúng 1 mã trong order_codes. 
+ | BR-ghn-express-012 | Thông báo lỗi chung: Mọi trường hợp hủy không thành công đều hiển thị cùng một thông báo: "Huỷ đơn hàng thất bại."
+ | BR-ghn-express-013 |  Nút "Xác nhận hủy" bị disable ngay khi người dùng bấm và chỉ mở lại khi có phản hồi từ BE (debounce phía FE). Trong một phiên xác nhận chỉ có một yêu cầu hủy được gửi đi.
+ | BR-ghn-express-014 | Ghi nhận lý do vào CDSL: Mỗi lần webhook switch_status báo trạng thái thuộc nhóm {ready_to_pick, delivery_fail, return_fail, damage, lost, cancel}, đều có trả về lý do
+### Luồng huỷ đơn với đơn hàng kết nối phát hành hoá đơn
+ | Trường hợp
+ | Xử lý tại POS
+ | Xử lý hóa đơn
+ | Đơn hàng đã phát hành hóa đơn hợp lệ
+ | Sinh đơn hàng thay thế
+ | Sinh hóa đơn điều chỉnh giảm
+ | Đơn hàng có kết nối hóa đơn nhưng chưa phát hành
+ | Hủy đơn hàng
+ | Xóa hóa đơn
+ | Đơn hàng đã tạo hóa đơn nháp
+ | Người dùng hủy đơn hàng
+ | Xóa hóa đơn nháp tại POS và EI
+ | Tài khoản kết nối phát hành hóa đơn qua Viettel / Ngô Gia Phát
+ | Người dùng hủy đơn hàng
+ | Người dùng liên hệ thủ công với đơn vị phát hành để yêu cầu xóa hóa đơn
+### FR-06  Hoàn trả hàng
+#### .1. Phạm vi xử lý đơn hoàn vận chuyển
+Mục tiêu: Khi GHN hoàn hàng về shop, nhân viên theo dõi và xác nhận nhận lại hàng tại màn Đơn hoàn vận chuyển; hệ thống tạo đơn Trả hàng, nhập lại kho và sinh hóa đơn điều chỉnh.
+Nguyên tắc: tái sử dụng toàn bộ giao diện và logic hoàn trả của SPX (Tích hợp Shopee Express mục 3.12 — màn "Đơn hoàn vận chuyển", popup "Chi tiết vận đơn hoàn", modal "Xác nhận nhận hàng", Luồng A/B theo hóa đơn điện tử, BR-00 → BR-14). Không mô tả lại giao diện; Tài liệu này chỉ nêu điểm khác của GHN.
+ |  | Status GHN | Hiển thị | Tương đương SPX | Cho xác nhận hàng hoàn ?
+ |  return, return_transporting, return_sorting, returning | Đang hoàn | 6001 | Không
+ | waiting_to_return | Chờ xử lý | 3001 (On hold) | Không
+ | return_fail | Hoàn thất bại | 6002 | Không — hiển thị lý do; GHN tiếp tục hoàn nên trạng thái tự chuyển tiếp
+ | returned | Đã hoàn | 6003 | Có (nếu hóa đơn hợp lệ)
+Hai tình huống hoàn:
+ |  |  | Hoàn toàn bộ | Giao một phần
+ | Khi nào | Giao thất bại, khách từ chối cả đơn | Khách nhận một phần, phần còn lại quay về
+ | Nhận biết | Đơn gốc chuyển sang nhóm trạng thái hoàn | Webhook update_partial_return trên đơn gốc, kèm PartialReturnCode
+ | Mã vận đơn hoàn | Không có mã riêng — dùng mã vận đơn gốc | PartialReturnCode
+ | Trạng thái đơn gốc | Đi tiếp tới returned | Kết thúc ở delivered; phần quay về theo dõi bằng PartialReturnCode
+ | Sản phẩm hoàn | Toàn bộ sản phẩm đơn bán gốc | Nhân viên SL nhận (mục 2.3)
+#### 2. Điểm khác so với giao diện/logic SPX
+2.1. Màn danh sách và popup chi tiết 
+Link giao diện: https://www.figma.com/design/hohvLHTDW8bHhdBRcxFWPM/Untitled?node-id=1049-13675&t=IXiwx4WhRNVOaGVd-1
+ |  | Nội dung | SPX | GHN
+ | Cột "Vận đơn hoàn", header popup | reverse_tracking_no | Hoàn toàn bộ: "—" (tra cứu bằng mã gốc). Giao một phần: PartialReturnCode
+ | Cột "Hình thức hoàn" | Theo allow_partial_delivery + so sánh item_list | "Hoàn một phần" khi đơn gốc có PartialReturnCode, ngược lại "Hoàn toàn bộ" (BR-ghn-express-020)
+ | Lý do hoàn | Không có | Có lý do hoàn. hiển thị 1 subtext trong UI . Để biết lý do hoàn: đọc Reason/ReasonCode trong callback hoặc trong API Get Order
+ | Badge "Đã thanh toán" phí hoàn | Có | Bỏ (GHN không có trạng thái thanh toán phí hoàn)
+ | Bảng phí | fee_info.* | Theo ánh xạ bên dưới
+ | Sản phẩm đơn hoàn 1 phần |  | - GHN gửi webhook đơn hoàn 1 phần, kèm PartialReturnCode.
+- Event chỉ báo có sự kiện, không kèm danh sách sản phẩm. Hệ thống gọi Order Info theo PartialReturnCode để lấy sản phẩm và số lượng hoàn.
+- Dữ liệu được lấy lại mỗi lần mở chi tiết hoặc modal xác nhận hàng hoàn. Nếu chưa lấy được thì không cho xác nhận, báo lỗi và cho thử lại.
+Ánh xạ phí — API Fee of Order Info:
+2.2. Đồng bộ dữ liệu từ GHN
+- Nhận trạng thái qua webhook switch_status; sự kiện update_partial_return cho biết có giao một phần và cho PartialReturnCode.
+2.3. Sản phẩm hoàn của đơn giao một phần
+Khác với SPX, Với đơn giao một phần, modal "Xác nhận nhận hàng" liệt kê toàn bộ sản phẩm của đơn bán gốc, cột "SL nhận" do nhân viên nhập theo hàng thực tế nhận về (mặc định 0, tối đa bằng SL đã bán). Các bước còn lại (SL nhập kho, hàng lỗi, tồn kho, phiếu kho, hóa đơn điều chỉnh) giữ nguyên như SPX (BR-ghn-express-021).
+#### 3. Luồng xử lý
+Main flow (giống SPX, chỉ nêu bước có khác biệt):
+ |  | Bước | Hành động | Phản hồi hệ thống
+ | 1 | GHN báo đơn chờ hoàn (waiting_to_return) | waiting_to_return không tạo hồ sơ, chỉ tạo khi sang return. Banner "{n} đơn hàng giao không thành công" ở màn Quản lý vận đơn.
+- Bấm dòng → popup Chi tiết vận đơn có lý do giao không thành công và nút "Giao lại" / "Chuyển hoàn".
+- Chuyển hoàn → hộp xác nhận → gọi GHN yêu cầu hoàn.
+- GHN báo return → tạo hồ sơ ở "Đơn hoàn vận chuyển" → tiếp bước 1.
+ | 2 | Nhân viên mở màn "Đơn hoàn vận chuyển" | Đồng bộ trạng thái hiện tại các đơn chưa xử lý bằng Order Info (BR-ghn-express-023)
+ | 3 | GHN báo returned | Hiện nút "Xác nhận hàng hoàn" nếu hóa đơn cho phép (BR-ghn-express-022, BR-ghn-express-024)
+ | 4 | Nhân viên bấm "Xác nhận hàng hoàn" | Kiểm tra hồ sơ chưa xác nhận trước đó (BR-ghn-express-028); lấy lại trạng thái và phí mới nhất; mở modal. Không gọi API GHN để hoàn tất
+ | 5 | Nhân viên kiểm hàng, nhập SL nhập kho, bấm "Xác nhận" | Tạo đơn Trả hàng, đơn gốc → "Bị trả hàng"; nhập kho toàn bộ SL nhận, xuất kho phần chênh lệch kèm lý do; sinh hóa đơn điều chỉnh nếu Luồng A; chuyển hồ sơ sang "Đã xử lý" (BR-ghn-express-025 → 027)
+Alternative / Exception flow:
+ |  | Bước | Điều kiện | Phản hồi hệ thống
+ | 1a | return_fail | Hiển thị "Hoàn thất bại" + lý do, giữ "Cần xử lý", không cho xác nhận; khi GHN báo tiếp thì tự cập nhật
+ | 4a | Hóa đơn điện tử chưa hợp lệ/chưa phát hành/đang kiểm tra | Không mở modal; hồ sơ vẫn hiện kèm cảnh báo (BR-ghn-express-024)
+ | 5a | Đơn chưa liên kết hóa đơn khi mở modal nhưng được liên kết trước khi bấm "Xác nhận" | Kiểm tra lại hóa đơn lúc xác nhận: hợp lệ → Luồng A; chưa hợp lệ → không hoàn tất, giữ "Cần xử lý"
+ | 5b | Tạo chứng từ kho thất bại | Không chuyển "Đã xử lý", giữ "Cần xử lý" để thử lại
+ | 5c | Chứng từ kho xong nhưng hóa đơn điều chỉnh thất bại | Giữ "Chờ xử lý hóa đơn"; thử lại chỉ tiếp tục phần hóa đơn
+#### 4. Phí vận chuyển, bảo hiểm, COD trên đơn hàng và hóa đơn
+Dùng lại cơ chế sẵn có theo cấu hình Loại tính phí vận chuyển (dùng chung Goship/SPX/GHN):
+ |  | Cấu hình | Phí vào đơn bán | Lên hóa đơn
+ | Không tính toán | Không | Không
+ | Thành một dòng hàng hóa | Tổng phí GHN thành một dòng duy nhất | Có
+Phí bảo hiểm, COD, bưu cục, vùng xa là thành phần của tổng phí GHN, không tách dòng, không tạo sản phẩm riêng; insurance_value chỉ là căn cứ tính phí. Phí chỉ vào đơn bán khi người nhận trả cước (payment_type_id = 2); shop trả cước thì là chi phí của shop.
+Khi trả hàng — dòng phí trên hóa đơn điều chỉnh:
+ |  | Trường hợp | Dòng phí
+ | Hoàn toàn bộ, khách trả cước, phí đã thành dòng hàng hóa | Điều chỉnh giảm cả dòng phí
+ | Giao một phần | Giữ nguyên dòng phí; chỉ điều chỉnh phần sản phẩm hoàn
+ | Shop trả cước, hoặc "Không tính toán" | Không có dòng phí → không điều chỉnh
+ | Phí chuyển hoàn (return), phí trả về người gửi (r2s) | Không lên hóa đơn khách — chi phí của shop với GHN, chỉ hiển thị và dùng đối soát (FR-07)
+#### 5. Quy tắc nghiệp vụ
+ |  | Mã BR | Mô tả
+ | BR-ghn-express-019 | FR-06 áp dụng toàn bộ giao diện, logic kho và logic hóa đơn của SPX mục 3.12; chỉ khác các điểm ở mục 2 và 4.
+ | BR-ghn-express-020 | Đơn là giao một phần khi đơn gốc nhận được PartialReturnCode, ngược lại là hoàn toàn bộ.
+ | BR-ghn-express-022 | Nút "Xác nhận hàng hoàn" chỉ hiện khi trạng thái hiện tại của đơn hoàn là returned, hồ sơ chưa xác nhận và điều kiện hóa đơn cho phép.
+ | BR-ghn-express-024 | Đơn đã liên kết hóa đơn điện tử nhưng hóa đơn chưa hợp lệ/chưa phát hành/đang kiểm tra: chặn xác nhận, không tạo đơn Trả hàng, vẫn hiện trong danh sách kèm cảnh báo cho tới khi hóa đơn hợp lệ.
+ | BR-ghn-express-025 | Đơn Trả hàng, tồn kho, phiếu kho, hóa đơn điều chỉnh chỉ phát sinh sau khi nhân viên xác nhận nhận hàng thực tế; trạng thái webhook một mình không làm phát sinh các thứ này. Đơn Trả hàng gắn với đơn bán gốc, đơn gốc chuyển "Bị trả hàng".
+ | BR-ghn-express-026 | Nhập kho toàn bộ theo "SL nhận", sau đó sinh phiếu xuất kho riêng cho phần chênh lệch SL nhận − SL nhập kho kèm lý do. Tồn kho cuối cùng chỉ tính theo "SL nhập kho".
+ | BR-ghn-express-027 | Hóa đơn điều chỉnh chỉ sinh ở Luồng A, tính theo "SL nhập kho"; combo/khuyến mãi kế thừa giá và phân bổ chiết khấu của đơn gốc; sản phẩm ngừng kinh doanh vẫn được ghi nhận hoàn.
+ | BR-ghn-express-028 | webhook trùng không được tạo trùng đơn Trả hàng, tồn kho, phiếu kho hay hóa đơn.
+#### 6. Edge case
+ |  | Edge case | Cách xử lý
+ | return_fail rồi GHN hoàn lại thành công | Trạng thái tự cập nhật (returning → returned), lịch sử giữ các mốc đã nhận
+ | Đơn hết lượt giao, shop xác nhận giao lại rồi mới hoàn | Có thêm r2s, hiển thị ở "Phí trả về người gửi", không lên hóa đơn khách (BR-ghn-express-030)
+ | đơn ở waiting_to_return lâu. Vì GHN không có thời hạn tự hoàn  | Cập nhật trạng thái theo GHN, không tự chuyển trạng thái
+Các tình huống khác (combo, sản phẩm ngừng kinh doanh, hóa đơn chưa hợp lệ, tạo chứng từ lỗi giữa chừng) xử lý đúng như SPX 3.12.
+### FR-07 — Đối soát COD
+Màn hình đối soát giống hoàn toàn với SPX
+Giao diện gồm: màn "Danh sách phiếu đối soát" và hộp thoại "Tạo phiếu đối soát" (2 bước: Chọn vận đơn → Nhập số liệu đối tác).
+Giao diện "Danh sách phiếu đối soát"
+ |  | STT | Thành phần | Tên trường | Loại control | Giá trị mặc định | Bắt buộc | Mô tả
+ | 1 | Header | Nút "Tạo phiếu đối soát" | Button L Primary, icon Plus | — | — | Mở popup Tạo phiếu đối soát – Bước 1.
+ | 2 | Header | Nút "Nhập file" | Button L Secondary | — | — | Dùng cho ĐVVC nhập tay số liệu (như SPX). GHN: không dùng, vì số liệu đối tác lấy từ API.
+ | 3 | Bộ lọc | Khoảng ngày | Date range picker | 7 ngày gần nhất  | Không | Định dạng DD/MM/YYYY – DD/MM/YYYY. Lọc theo Ngày đối soát.
+ | 4 | Bộ lọc | Tìm kiếm | Search field | Trống | Không | Placeholder: "Tìm theo mã phiếu đối soát (mã vận đơn/đơn hàng xem trong chi tiết)". Tối đa 50 ký tự, chữ và số. Bấm "Tìm kiếm" để lọc.
+ | 5 | Bảng | Các cột | Data table | Ngày đối soát mới nhất trước  | — | STT · Mã phiếu đối soát (kèm Ngày tạo) · Ngày đối soát · Đơn vị vận chuyển · Số vận đơn · Đối soát hệ thống · Đối soát ĐVVC · Chênh lệch (kèm tag "Khớp" xanh / "Lệch" đỏ) · Ngày cập nhật · Thao tác. Tiền định dạng 1.000.000đ.
+ | 6 | Bảng – cột Thao tác | Icon Xem · Tải · Xóa | Icon button | — | — | Xem: mở Chi tiết phiếu (màn ③). Tải: xuất file phiếu đối soát. Xóa: xóa phiếu (luồng 1c).
+ | 7 | Bảng | Phân trang | Pager | Trang 1 | — | Như các màn danh sách hiện có.
+Giao diện "Tạo phiếu đối soát"
+ | STT | Thành phần | Tên trường | Loại control | Giá trị mặc định | Bắt buộc | Mô tả
+ | 8 | Header | Tiêu đề và nút "✕" | Modal header | — | — | Tiêu đề "Tạo phiếu đối soát"; nút "✕" ở góc phải.
+ | 9 | Stepper | Các bước | Stepper 2 bước | Bước 1 | — | (1) "Chọn vận đơn" – "Chọn các vận đơn cần đối soát"; (2) GHN: "Số liệu đối soát" – "So sánh số liệu với đơn vị vận chuyển" (SPX: "Nhập số liệu đối tác"). Bước đã xong hiện dấu ✓. 
+ | 10 | Bước 1 – bộ lọc | Tìm kiếm | Search field | Trống | Không | Placeholder: "Tìm theo mã vận đơn, mã đơn hàng". Tối đa 50 ký tự; cho phép chữ, số và dấu "-".
+ | 11 | Bước 1 – bộ lọc | Đơn vị vận chuyển | Dropdown | ĐVVC đầu tiên trong danh sách | Có | Nguồn: danh sách ĐVVC cửa hàng đã kết nối. Hiển thị tên ĐVVC, ví dụ "Giao Hàng Nhanh".
+ | 12 | Bước 1 – bộ lọc | Khoảng ngày tạo | Date range picker | 7 ngày gần nhất | Có | Hiển thị "DD/MM/YYYY – DD/MM/YYYY", chọn trên lịch, không nhập tay.
+ | 13 | Bước 1 | Dòng gợi ý | Text kèm icon Info | — | — | "Chỉ hiển thị vận đơn của đơn vị vận chuyển đã chọn và chưa được đối soát."
+ | 14 | Bước 1 – bảng | Các cột | Data table + checkbox | Không dòng nào được chọn | — | ☐ (checkbox ở header chọn cả trang) · Mã vận đơn (link màu xanh) · Mã đơn hàng · Người nhận (tên; dòng dưới là SĐT, chữ xám) · COD (đ) · Phí hệ thống (đ) · Trạng thái (tag). Có phân trang.
+ | 15 | Bước 1 – thanh chọn | Thông tin đã chọn | Text + link | "Đã chọn 0/{Y} vận đơn" | — | Bên trái: "Đã chọn {X}/{Y} vận đơn" và link "Bỏ chọn tất cả". Bên phải: link "Chọn toàn bộ vận đơn phù hợp".
+ | 16 | Bước 1 – footer | Nút "Hủy" · "Tiếp tục" | Button L Secondary · Primary | — | — | "Tiếp tục" disabled khi chưa chọn vận đơn nào. Ảnh SPX ghi "Lưu"; GHN dùng "Tiếp tục".
+ | 17 | Bước 1 | Thanh tiến độ | Progress bar + text | Ẩn | — | Hiện khi đang lấy dữ liệu từ GHN: "Đang lấy dữ liệu từ GHN: {x}/{y} vận đơn". Trong lúc này "Tiếp tục" disabled.
+ | 18 | Bước 2 – Thông tin phiếu đối soát | Mã phiếu | Textbox chỉ đọc | Mã dự kiến, ví dụ "DS20261007-01" | — | Định dạng DS{yyyyMMdd}-{nn}.
+ | 19 | Bước 2 – Thông tin phiếu đối soát | Đơn vị vận chuyển | Textbox chỉ đọc | ĐVVC đã chọn ở Bước 1 | — | —
+ | 20 | Bước 2 – Thông tin phiếu đối soát | Ghi chú | Textbox | Trống | Không | Placeholder: "Nhập ghi chú cho phiếu đối soát". Tối đa 500 ký tự, cho phép mọi ký tự.
+ | 21 | Bước 2 – Danh sách vận đơn | Tìm kiếm | Search field | Trống | Không | Placeholder: "Tìm theo mã vận đơn, mã đơn hàng". Tối đa 50 ký tự. Chỉ lọc dòng đang hiển thị.
+ | 22 | Bước 2 – bảng | Các cột | Data table | — | — | STT · Mã vận đơn · Mã đơn hàng · Loại (tag "Giao đi" / "Giao một phần" / "Hoàn") · COD hệ thống · COD ĐVVC · Phí hệ thống · Phí ĐVVC · Phí hoàn · Người trả phí · Thực nhận HT · Thực nhận ĐVVC · Chênh lệch · Kết quả · Xóa. Cột số căn phải.
+ | 23 | Bước 2 – bảng | COD ĐVVC · Phí ĐVVC | Ô số | Giá trị lấy từ GHN | — | GHN: hiển thị dạng chữ chỉ đọc. Ở dòng có Kết quả "Ngoại lệ" thì là ô nhập: chỉ chữ số, số nguyên ≥ 0, tối đa 12 chữ số, tự thêm dấu chấm phân cách hàng nghìn.
+ | 24 | Bước 2 – bảng | Phí hoàn | Số chỉ đọc | 0 | — | GHN: cột mới so với SPX.
+ | 25 | Bước 2 – bảng | Người trả phí | Tag | — | — | "Người bán trả" (tag xanh) / "Khách trả" (tag cam). Có thể kèm icon TriangleAlert, tooltip "Người trả phí đã thay đổi".
+ | 26 | Bước 2 – bảng | Kết quả | Tag | — | — | "Khớp" (xanh lá) · "Lệch" (đỏ) · "Chưa chuyển COD" (vàng) · "Ngoại lệ" (cam) · "Lỗi lấy dữ liệu" (xám, kèm link "Lấy lại" và tooltip lý do lỗi).
+ | 27 | Bước 2 – bảng | Chi tiết phí | Dòng mở rộng | Thu gọn | — | Bấm vào dòng để mở. Bảng nhỏ 3 cột Hệ thống · ĐVVC · Chênh lệch cho các dòng: Cước chính · Bảo hiểm · Phí thu hộ · Phí bưu cục · Phí hoàn · Phí trả về người gửi · Giảm giá. 
+ | 28 | Bước 2 – bảng | Icon Xóa | Icon button (Trash2) | — | — | Tooltip: "Bỏ khỏi phiếu".
+ | 29 | Bước 2 – chân bảng | Tổng số liệu | Text | — | — | "Tổng {n} vận đơn" · "Đối soát hệ thống ⓘ: {số} đ" · "Đối soát ĐVVC ⓘ: {số} đ" · "Chênh lệch ⓘ: {số} đ". Icon ⓘ có tooltip giải thích cách tính.
+ | 30 | Bước 2 – thông báo | Nút "Lấy lại dữ liệu" | Button Secondary, nằm trong thông báo | Ẩn | — | Hiện cùng thông báo dữ liệu đã cũ.
+ | 31 | Bước 2 – footer | Nút "Quay lại" · "Tạo phiếu" | Button L Secondary (icon ChevronLeft) · Primary | — | — | "Tạo phiếu" disabled khi bảng không còn dòng nào được tính vào phiếu, hoặc còn ô nhập ở dòng "Ngoại lệ" để trống.
+Giao diện "Xem chi tiết đối soát"
+ |  | STT | Thành phần | Tên trường | Loại control | Giá trị mặc định | Bắt buộc | Mô tả
+ | 30 | Header | Tiêu đề, nút "✕", dòng thời gian | Modal header + text | — | — | Tiêu đề "Phiếu đối soát {mã}". Dòng dưới, chữ xám: "Ngày tạo: DD/MM/YYYY · Cập nhật: HH:mm DD/MM/YYYY bởi {tên người dùng}".
+ | 31 | Thông tin chung | Đơn vị vận chuyển · Ngày đối soát · Số vận đơn · Ghi chú | Cặp nhãn – giá trị chỉ đọc | — | — | Xếp 4 cột trên một hàng; Đơn vị vận chuyển có logo.
+ | 32 | Số liệu đối soát | Bảng tổng | Data table | — | — | 3 dòng: "Tổng COD thu hộ" · "Tổng phí vận chuyển" · "Chênh lệch" (in đậm, kèm tag "Khớp"/"Lệch"). 3 cột: "Hệ thống" · "ĐVVC" · "Lệch".
+ | 33 | Danh sách vận đơn | Bảng + ô tìm kiếm | Data table | — | — | Cột như bảng UI dòng 22, bỏ cột Xóa. Ô tìm kiếm như dòng 21.
+ | 34 | Footer | Nút "Đóng" | Button L Secondary | — | — | Nút  "Đóng".
+#### 4.7.2. Luồng xử lý
+ |  | Hạng mục | Mô tả
+ | Mục đích UC | Đối chiếu COD và phí vận chuyển của các vận đơn GHN đã kết thúc giữa số EasyPOS ghi nhận lúc tạo vận đơn (dữ liệu đầu) và số GHN ghi nhận thực tế (dữ liệu cuối), rồi lưu thành phiếu đối soát.
+ | Tác nhân | Kế toán, chủ shop (người có quyền đối soát, BR-11).
+ | Điều kiện kích hoạt | Người dùng bấm "Tạo phiếu đối soát" ở màn Danh sách phiếu đối soát, hoặc Xem / Tải / Xóa một phiếu đã có.
+ | Điều kiện tiên quyết | Cửa hàng đã kết nối GHN (FR-01); có vận đơn GHN thoả BR-01.
+ | Kết quả | Thành công: phiếu đối soát được lưu gồm dữ liệu đầu, dữ liệu cuối và chênh lệch của từng vận đơn; các vận đơn trong phiếu được đánh dấu đã đối soát (BR-10). Thất bại: không lưu phiếu, vận đơn vẫn ở trạng thái chưa đối soát.
+Main flow – Luồng chính
+ |  | Bước | Hành động người dùng | Phản hồi hệ thống
+ | 1 | Mở màn Danh sách phiếu đối soát | Hệ thống kiểm tra quyền (BR-11) và hiển thị các phiếu trong khoảng ngày mặc định.
+ | 2 | Bấm "Tạo phiếu đối soát", chọn Đơn vị vận chuyển "Giao Hàng Nhanh" và khoảng ngày tạo | Hệ thống hiển thị Bước 1 với các vận đơn GHN của cửa hàng thoả BR-01, kèm dữ liệu đầu đã lưu lúc tạo vận đơn (BR-02). Bước này chưa lấy số liệu từ GHN.
+ | 3 | Tick chọn vận đơn, bấm "Tiếp tục" | Hệ thống hiện tiến độ và lấy dữ liệu cuối của từng vận đơn đã chọn từ GHN qua API Thông tin đơn và API Phí của đơn hàng (BR-03, BR-08).
+ | 4 | — | Hệ thống kiểm tra trạng thái GHN trả về vẫn thoả BR-01; tính Lệch COD, Lệch phí, Chênh lệch (BR-05); xác định kết quả từng dòng (BR-04) và gắn nhãn "Cần kiểm tra" (BR-06); đặt Mã phiếu dự kiến (BR-09). Chưa lưu gì.
+ | 5 | — | Hệ thống hiển thị Bước 2 với bảng so sánh và tổng số liệu.
+ | 6 | Kiểm tra số liệu, nhập Ghi chú (nếu cần), bấm "Tạo phiếu" | Hệ thống kiểm tra quyền (BR-11) và thời hạn của dữ liệu cuối (BR-07), tự tính lại chênh lệch và tổng từ dữ liệu cuối đã lấy ở bước 3, rồi lưu cùng lúc: phiếu và tổng số liệu, các dòng được tính vào phiếu, và đánh dấu các vận đơn đó đã đối soát (BR-09, BR-10). Không lấy lại số liệu từ GHN. Hệ thống báo "Tạo phiếu đối soát thành công.", đóng popup, phiếu mới hiện đầu danh sách.
+Alternative flow – Luồng rẽ nhánh
+ |  | Bước | Điều kiện | Phản hồi hệ thống
+ | 1a | Bấm icon Xem ở một phiếu | Hệ thống mở Chi tiết phiếu (màn ③) với số liệu đã lưu, không lấy lại từ GHN.
+ | 1b | Bấm icon Tải ở một phiếu | Hệ thống xuất file phiếu đối soát gồm thông tin phiếu và danh sách vận đơn như màn ③, theo mẫu file đang dùng cho SPX. 
+ | 1c | Bấm icon Xóa ở một phiếu, rồi xác nhận "Xóa phiếu đối soát {mã}? Các vận đơn trong phiếu sẽ quay về trạng thái chưa đối soát." | Hệ thống kiểm tra quyền (BR-11), xóa phiếu và đưa các vận đơn trong phiếu về chưa đối soát (BR-10), rồi báo "Đã xóa phiếu đối soát.". 
+ | 2a | Không có vận đơn nào thoả BR-01 trong khoảng ngày đã chọn | Bảng Bước 1 hiện "Không có vận đơn cần đối soát".
+ | 2b | Bấm "Hủy" (Bước 1) hoặc "✕" (Bước 1 hay Bước 2) | Hệ thống đóng popup, không lưu gì.
+ | 2c | Bấm "Chọn toàn bộ vận đơn phù hợp" hoặc tick khiến số vận đơn đã chọn vượt giới hạn (BR-08) | Hệ thống chỉ chọn đến giới hạn và báo "Mỗi phiếu đối soát tối đa {n} vận đơn." (giới hạn theo sluong call api batch)
+ | 3a | Bấm "Hủy" hoặc "✕" khi đang lấy dữ liệu cuối | Hệ thống đóng popup, dừng lấy số liệu của các vận đơn còn lại, bỏ qua kết quả GHN trả về sau đó. Không lưu gì.
+ | 3b | Vận đơn Giao một phần (C12) | Hệ thống lấy thêm phí của vận đơn hoàn một phần qua API Phí của đơn hàng và cộng vào Phí ĐVVC của dòng (BR-03).
+ | 5a | Dòng "Chưa chuyển COD" | Dòng không được tính vào tổng và không được lưu vào phiếu; vận đơn vẫn chưa đối soát để đối soát lần sau (BR-04).
+ | 5b | Bấm icon Xóa ở một dòng | Dòng được bỏ khỏi phiếu, tổng tính lại. Vận đơn vẫn chưa đối soát.
+ | 5c | Bấm "Quay lại" | Hệ thống về Bước 1, giữ các vận đơn đã chọn. Bấm "Tiếp tục" lần nữa thì số liệu được lấy lại từ GHN từ đầu.
+Exception flow – Luồng lỗi
+ |  | Bước | Điều kiện | Thông báo hiển thị | Phản hồi hệ thống
+ | 1d | Người dùng không có quyền đối soát | Không hiện nút "Tạo phiếu đối soát" và icon Xóa. Nếu vẫn thực hiện được thao tác thì báo "Bạn không có quyền thực hiện thao tác này." | Hệ thống từ chối, không thay đổi dữ liệu (BR-11).
+ | 3c | GHN báo vận đơn không tồn tại | Kết quả "Lỗi lấy dữ liệu", tooltip: "Không tìm thấy vận đơn trên GHN." | Không thử lại. Dòng không được tính vào phiếu.
+ | 3d | GHN báo vận đơn không thuộc tài khoản GHN đang kết nối | Kết quả "Lỗi lấy dữ liệu", tooltip: "Vận đơn không thuộc tài khoản GHN đang kết nối." | Không thử lại. Dòng không được tính vào phiếu.
+ | 3e | GHN từ chối vì kết nối GHN của cửa hàng đã hết hiệu lực | "Kết nối GHN đã hết hiệu lực. Vui lòng kết nối lại." | Hệ thống dừng lấy số liệu cho toàn bộ vận đơn, giữ người dùng ở Bước 1 với các vận đơn đã chọn.
+ | 3f | GHN đang lỗi hoặc không phản hồi kịp, sau khi đã thử lại theo BR-08 | Kết quả "Lỗi lấy dữ liệu", tooltip: "GHN đang lỗi, vui lòng thử lại." | Dòng không được tính vào phiếu; có link "Lấy lại" (luồng 5b).
+ | 4a | Trạng thái GHN trả về không còn thoả BR-01 | "Có {n} vận đơn đã đổi trạng thái và được bỏ khỏi phiếu." | Hệ thống cập nhật trạng thái các vận đơn đó theo GHN và bỏ chúng khỏi Bước 2. Vận đơn vẫn chưa đối soát.
+ | 6a | Có vận đơn vừa được người khác đưa vào phiếu khác trong lúc đang tạo phiếu | "Có vận đơn đã được đối soát ở phiếu khác. Vui lòng kiểm tra lại." | Không lưu gì của phiếu này. Hệ thống bỏ các vận đơn đó khỏi Bước 2.
+ | 6b | Không lưu được phiếu | "Không thể tạo phiếu đối soát. Vui lòng thử lại." | Không lưu phần nào của phiếu, không đánh dấu vận đơn. Giữ nguyên Bước 2 để người dùng thử lại.
+#### 4.7.3. Quy tắc nghiệp vụ
+ |  | BR-ID | Quy tắc nghiệp vụ
+ | BR-01 | Vận đơn được đối soát. Chỉ lấy vận đơn GHN của cửa hàng, chưa nằm trong phiếu đối soát nào, và có trạng thái quy đổi thuộc: C04 Giao thành công · C12 Giao một phần · C07 Đã hoàn · C08 Thất lạc / hư hỏng · C11 Hoàn thất bại · C13 Sự cố – xử lý thủ công. GHN không có mã thuộc C11, nên với GHN thực tế gồm delivered, returned, lost, damage, scrap, exception. C09 Đã hủy và các trạng thái chưa kết thúc không được đối soát. Bảng ánh xạ ở cuối mục này.
+ | BR-02 | Dữ liệu đầu. Dữ liệu của hệ thống sẽ lấy phí được trả về từ response đầu tiên và không cập nhật lại, kể cả khi GHN gửi webhook thay đổi COD, phí hay người trả phí. Gồm: COD HT = cod_amount gửi khi tạo đơn; người trả phí = payment_type_id (1, 4, 5 = Người bán trả; 2 = Khách trả); Phí HT = total_fee trong kết quả API Tạo đơn (một con số, không lưu chi tiết từng loại phí).
+ | BR-03 | Dữ liệu cuối. Lấy tại thời điểm bấm "Tiếp tục" ở Bước 1 bằng API Thông tin đơn và API Phí của đơn hàng (tham số order_code). Trạng thái ← status. COD ĐVVC ← cod_amount nếu is_cod_collected = true, ngược lại 0. Đã chuyển COD ← is_cod_transferred, cod_transfer_date. Người trả phí ← payment_type_id. Phí ĐVVC = tổng mọi khoản phí API trả về, lưu thành một con số: lấy detail.total; nếu response không có total thì cộng các khoản main_service + insurance + cod_fee + station_do + station_pu + return + r2s − coupon (khoản nào không có thì tính 0). Không tách và không lưu riêng phí trả hàng, Phí trả về người gửi hay bất kỳ loại phí nào. Vận đơn C12: cộng thêm tổng phí của mã hoàn một phần (PartialReturnCode) vào Phí ĐVVC.
+ | BR-04 | Kết quả từng dòng. Xét lần lượt, gặp điều kiện nào trước thì lấy kết quả đó: (1) một trong hai API lỗi → "Lỗi lấy dữ liệu"; (2) COD ĐVVC > 0 mà is_cod_transferred = false → "Chưa chuyển COD"; (3) Chênh lệch = 0 → "Khớp"; (4) còn lại → "Lệch". Chỉ dòng "Khớp" và "Lệch" được tính vào tổng và được lưu vào phiếu.
+ | BR-05 | Công thức chung cho mọi dòng. Áp dụng như nhau cho mọi trạng thái và mọi người trả phí: Lệch COD = COD ĐVVC − COD HT; Lệch phí = Phí ĐVVC − Phí HT; Chênh lệch = Lệch COD − Lệch phí. Khoản nào không phát sinh thì bằng 0 (ví dụ đơn hoàn: COD ĐVVC = 0, Phí ĐVVC đã gồm mọi phí GHN tính cho đơn). Tổng của phiếu chỉ cộng các dòng được tính vào phiếu (BR-04): Đối soát hệ thống = Σ COD HT − Σ Phí HT; Đối soát ĐVVC = Σ COD ĐVVC − Σ Phí ĐVVC; Chênh lệch phiếu = Đối soát ĐVVC − Đối soát hệ thống (bằng tổng Chênh lệch các dòng); bằng 0 là "Khớp", khác 0 là "Lệch". Người trả phí đầu và cuối khác nhau thì dòng kèm cảnh báo "Người trả phí đã thay đổi"; cách tính không đổi.
+ | BR-06 | Mã phiếu. "DS" + ngày tạo (yyyyMMdd) + "-" + số thứ tự trong ngày (2 chữ số), ví dụ DS20261007-01; duy nhất theo cửa hàng (theo cách sinh mã của SPX). Bước 2 chỉ hiển thị mã dự kiến; mã chính thức cấp trong transaction lưu phiếu. Nếu mã dự kiến đã bị phiếu khác dùng thì lấy số thứ tự tiếp theo.
+ | BR-07 | Mỗi vận đơn chỉ thuộc một phiếu. Lưu phiếu, lưu chi tiết và đánh dấu vận đơn đã đối soát trong cùng một transaction. Vận đơn đã đối soát không hiện ở Bước 1 nữa. Xóa phiếu thì các vận đơn trong phiếu quay về chưa đối soát.
+Bảng trạng thái 
+ | # | Unified (EasyPOS) | Nhóm | SPX status_code | Goship code | GHN status
+ | C01 | Chờ lấy hàng | Giao đi | 1001 Pending Pickup | 900 New order · 901 Awaiting pickup · 902 In pickup | ready_to_pick · picking · money_collect_picking
+ | C02 | Đang vận chuyển | Giao đi | 2001 In Transit | 903 Picked up · 918 In warehouse · 919 In transit to hub | picked · storing · sorting · transporting
+ | C03 | Đang giao | Giao đi | 2006 Delivering | 904 In delivery | delivering · money_collect_delivering
+ | C04 | Giao thành công | Kết thúc | 4001 Delivered (không phát sinh đơn hoàn) | 905 Delivered | delivered (IsPartialReturn = false)
+ | C05 | Gặp sự cố | Ngoại lệ | 3001 On Hold (gặp sự cố/tạm giữ) · 5001 Pickup Failed | 906 Delivery failed · 915 Delayed pickup/delivery | delivery_fail · return_fail (chưa kết thúc, GHN tiếp tục trả hàng)
+ | C06 | Đang hoàn / Chuyển hoàn | Hoàn trả | 6001 Returning | 907 Return in transit | waiting_to_return · return · return_transporting · return_sorting · returning
+ | C07 | Đã hoàn | Hoàn trả | 6003 Returned | 908 Returned | returned
+ | C08 | Thất lạc / hư hỏng | Ngoại lệ | 5003 Lost · 5002 Damaged | 917 Lost goods | lost · damage · scrap (đã tiêu hủy)
+ | C09 | Đã hủy | Hủy | 7001 Cancelled | 914 Cancelled | cancel
+ | C10 | Lỗi đơn | Ngoại lệ | ret_code lỗi khi tạo đơn | 1000 Order error | code ≠ 200 khi gọi API tạo đơn
+ | C11 | Hoàn thất bại | Ngoại lệ | 6002 Return Failed (lỗi phía ĐVVC, xử lý ngoài hệ thống) | — | —
+ | C12 | Giao một phần | Kết thúc | 4001 Delivered (có phát sinh đơn hoàn – reverse_tracking_no) | 916 Partial delivery | delivered (IsPartialReturn = true – có PartialReturnCode)
+ | C13 | Sự cố – xử lý thủ công | Ngoại lệ | — | — | exception

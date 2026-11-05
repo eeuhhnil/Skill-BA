@@ -1,0 +1,2259 @@
+=== Tài liệu nghiệp vụ Hoá đơn TMĐT | id 50706487 | v3 | sửa 2026-09-05 bởi Nguyễn Hạnh Kiều Trang BA EP | https://confluence-sds.softdreams.vn:8090/pages/viewpage.action?pageId=50706487
+*A – Tạo mới, M – Sửa đổi, D – Xóa bỏ
+ | Ngày
+thay đổi
+ | Vị trí
+thay đổi
+ | A*
+M, D
+ | Người chỉnh sửa
+ | Đầu mối
+ | Mô tả thay đổi
+ | Ghi chú
+ | 23/12/2025
+ | 
+ | A 
+ | TrangNHK
+ | 
+ | Khởi tạo tài liệu
+ | 
+ | 04/12/2025
+ | 
+ | A
+ | TrangNHK | 
+ | Bổ sung đẩy hoá đơn (đơn hàng) với thông tin từ người mua yêu cầu xuất hoá đơn
+ | 
+ | 
+ | 
+ | 
+ |  | 
+ | 
+ | 
+# 1. Ý nghĩa
+Tài liệu mô tả nghiệp vụ xử lý và quản lý hoá đơn điện tử cho các đơn hàng phát sinh từ những sàn thương mại điện tử mà hệ thống tích hợp (Shopee, TikTok Shop, Lazada,…). Mục tiêu là chuẩn hoá toàn bộ quá trình từ khi đơn hàng đủ điều kiện xuất hoá đơn cho đến khi hoá đơn được phát hành, điều chỉnh và đối soát; đảm bảo dữ liệu hoá đơn luôn khớp với dữ liệu đơn hàng và tuân thủ quy định về hoá đơn điện tử.
+Cụ thể, nghiệp vụ này quy định:
+- Nguyên tắc và điều kiện sinh hoá đơn cho đơn hàng TMĐT theo hình thức tự động và thủ công, dựa trên cấu hình của từng công ty.
+- Quy tắc lấy dữ liệu lập hoá đơn, bao gồm cả trường hợp người mua yêu cầu xuất hoá đơn và cung cấp thông tin xuất hoá đơn.
+- Quy tắc xử lý hoá đơn trong các nghiệp vụ đồng bộ đơn hàng, hoàn trả, huỷ đơn và điều chỉnh hoá đơn.
+- Quy tắc gửi và phát hành hoá đơn sang các nhà cung cấp hoá đơn điện tử (EI, Ngô Gia Phát, Viettel,…) tương ứng với từng hình thức phát hành.
+- Đồng bộ trạng thái đơn hàng TMĐT với trạng thái hoá đơn trong hệ thống, đảm bảo dữ liệu phục vụ kế toán, báo cáo doanh thu và tuân thủ quy định pháp lý.
+# 2. NỘI DUNG 
+## 2.1 Mô tả chung về yêu cầu 
+Hệ thống cần kết nối với dịch vụ hoá đơn điện tử để tự động sinh, phát hành và quản lý hoá đơn cho đơn hàng TMĐT, dựa trên dữ liệu đơn hàng và trạng thái được đồng bộ từ các sàn. Việc sinh và phát hành hoá đơn được điều khiển theo cấu hình của từng công ty: trạng thái đơn hàng cho phép xuất hoá đơn, hình thức phát hành, loại hoá đơn, cách hiển thị thông tin sản phẩm trên hoá đơn.
+Phạm vi xử lý gồm:
+- Đơn hàng TMĐT đủ điều kiện (đã giao/hoàn thành theo cấu hình) → Hệ thống xác nhận trạng thái và sinh hoá đơn tương ứng.
+- Đơn hàng có thông tin yêu cầu xuất hoá đơn từ người mua → Hệ thống lập hoá đơn theo thông tin người mua cung cấp.
+- Đơn hàng phát sinh hoàn trả/huỷ → Hệ thống xác nhận trạng thái và sinh hoá đơn điều chỉnh phù hợp, tham chiếu hoá đơn gốc.
+- Cấu hình hoá đơn → Hệ thống lưu và áp dụng cấu hình cho các lần xuất hoá đơn tiếp theo.
+## 2.2 Yêu cầu người dùng
+ | STT | Yêu cầu người dùng
+ | Yêu cầu phần mềm
+ | 1 | Xem danh sách và trạng thái đơn hàng TMĐT
+ | Lưu trữ, đồng bộ đơn hàng và trạng thái đơn hàng từ các sàn
+ | 2
+ | Tạo/đẩy hoá đơn tương ứng với đơn hàng (tự động & thủ công)
+ | Kiểm tra cấu hình, điều kiện và sinh/phát hành hoá đơn hợp lệ
+ | 3
+ | Lập hoá đơn theo thông tin xuất hoá đơn do người mua cung cấp
+ | Lấy dữ liệu xuất hoá đơn từ người mua và ưu tiên áp dụng khi lập hoá đơn
+ | 4
+ | Bổ sung, theo dõi trạng thái hoàn trả cho đơn hàng TMĐT
+ | Ghi nhận và đồng bộ trạng thái đơn hoàn trả
+ | 5
+ | Đồng bộ hoá đơn với đơn hàng hoàn trả
+ | Sinh hoá đơn điều chỉnh tương ứng đơn hoàn, tham chiếu hoá đơn gốc
+ | 6
+ | Cấu hình cách xuất hoá đơn
+ | Lưu và áp dụng cấu hình (hình thức phát hành, loại hoá đơn, hiển thị biến thể…)
+## 2.3 Tổng quát
+Nghiệp vụ được triển khai qua ba nhóm chức năng chính:
+- Khởi tạo & đẩy hoá đơn cho đơn hàng (mục 3.7): tự động khi đơn đủ điều kiện theo cấu hình, hoặc thủ công khi người dùng chọn "Đẩy hoá đơn"; hỗ trợ nhiều hình thức phát hành và nhiều nhà cung cấp hoá đơn.
+- Khởi tạo & đẩy hoá đơn điều chỉnh cho đơn hoàn (mục 3.6): tự động sinh hoá đơn điều chỉnh khi đơn hoàn ở trạng thái hợp lệ, tham chiếu hoá đơn bán hàng gốc.
+- Cấu hình hoá đơn (mục 3.8): thiết lập các tham số điều khiển việc lập và hiển thị nội dung hoá đơn.
+Các dữ liệu và trường hợp cần phân tích, xử lý khi tích hợp với các sàn (Shopee, TikTok Shop, Lazada) bao gồm:
+- Đơn hàng TMĐT: nguồn dữ liệu API/webhook của các sàn; chuẩn hoá trạng thái đơn hàng giữa các sàn; dữ liệu đơn hàng (thông tin chung, khách hàng & địa chỉ nhận, sản phẩm, vận chuyển & kiện hàng, thanh toán, huỷ đơn & hoàn trả nếu có); dữ liệu tài chính (giá trị hàng hoá, chiết khấu từ shop, chiết khấu từ sàn, phí vận chuyển, phí sàn, thuế, doanh thu, thanh toán của người mua).
+- Đơn hoàn trả TMĐT: chuẩn hoá trạng thái đơn hoàn giữa các sàn; xác định loại yêu cầu hoàn (hoàn hàng và hoàn tiền, chỉ hoàn tiền, thay thế sản phẩm); mapping dữ liệu giữa đơn hoàn và đơn gốc; cập nhật hoá đơn, trạng thái đơn hàng và doanh thu.
+- Báo cáo doanh thu TMĐT: xây dựng bộ lọc báo cáo; xác định các trường hợp doanh thu (đơn hoàn thành, hoàn trả toàn bộ, hoàn trả một phần, bị huỷ, được đền bù, thay thế sản phẩm – TikTok Shop); xây dựng file xuất mẫu báo cáo.
+## 3. CHI TIẾT CÁC CHỨC NĂNG 
+### 3.6. Khởi tạo & đẩy hoá đơn điều chỉnh (đơn hàng hoàn)
+#### 3.6.1. Đặc tả giao diện người dùng
+#### 3.6.2. Đặc tả chức năng 
+ | Mục tiêu:
+ | Hệ thống sinh hoá đơn tự động sinh hoá đơn điều chỉnh và gửi sang hệ thống hoá đơn
+ | Tác nhân kích hoạt:
+ | Đơn hoàn đổi trạng thái "ACCEPTED"
+ | Điều kiện tiên quyết:
+ | Hệ thống đã kết nối với hoá đơn, có đơn hàng hoàn trả
+ | Điều kiện sau:
+ | Hệ thống sinh hoá đơn điều chỉnh và gửi dữ liệu hoá đơn thành công
+Quy tắc nghiệp vụ (Business Rules)
+ | Mã BR
+ | Mô tả
+ | BR 
+ | Quy tắc sinh hoá đơn điều chỉnh
+Hoá đơn điều chỉnh:
+- Chỉ áp dụng cho đơn hàng bán trên sàn TMĐT đã phát sinh hoàn trả
+- Chỉ áp dụng khi đơn bán hàng gốc đã xuất hoá đơn thành công
+- Hệ thống tự động sinh hoá đơn điều chỉnh (chỉ sinh hoá đơn điều chỉnh khi đơn hoàn được COMPLETED
+- Tham chiếu mã hoá đơn gốc
+Trường hợp đồng bộ đơn hàng đã có đơn hoàn trả:
+- Sinh hai hoá đơn tương ứng với đơn hàng và đơn hoàn trả (kể cả trường hợp hoàn trả 1 phần, tất cả hoặc điều chỉnh)
+ | BR 
+ | Quy tắc truy xuất dữ liệu hoá đơn bán hàng gốc
+Hệ thống truy xuất dữ liệu chiết khấu từ đơn hàng ban đầu (bao gồm order_sn, product_id, model_id)
+ | BR 
+ | Quy tắc gọi API cho hoá đơn điều chỉnh
+* Đối với EI
+- Hệ thống call API adjustInvoice
+* Đối với Ngô Gia Phát
+- Hệ thống call API adjustInvoice
+* Đối với Viettel
+- Hệ thống call API createInvoiceWithCode (truyền dữ liệu hoá đơn điều chỉnh)
+#### 3.6.3. Mô tả CSDL 
+ |  | Bảng [ecommerce.invoice]
+ | Name
+ | Type
+ | Description
+ | id
+ | INT
+ | id 
+ | com_id
+ | INT
+ | id công ty
+ | bill_id
+ | INT
+ | id đơn hàng hoàn trảLưu id (bill)
+ | order_code
+ | VARCHAR(400)
+ | Mã đơn hoàn trảLưu order_code (bill)
+ | shop_id
+ | VARCHAR(50)
+ | id shop
+ | customer_id | INT | Xem xét lấy dữ liệu return_pickup_info (return_info)
+ | customer_name | NVARCHAR(400)
+ | customer_phone | VARCHAR(50)
+ | customer_address | NVARCHAR(400)
+ | customer_taxcode | VARCHAR(14)
+ | buyer | NVARCHAR(400)
+ | pattern | VARCHAR(50) | Lưu value của code = 'invoice_pattern' (dbo.config)
+ | no | INT | Số HĐ
+ | arising_date | DATETIME | Ngày tạo HĐ
+ | publish_date
+ | DATETIME
+ | Ngày phát hành HĐ
+ | payment_method
+ | NVARCHAR(50)
+ |  
+ | total_pre_tax
+ | DECIMAL(21,6)
+ | - Nếu chọn là Hóa đơn bán hàng thì hiển thị label là Tổng tiền còn nếu là Hóa đơn GTGT thì hiển thị là Tổng tiền trước thuế
+- Thành tiền trước thuế của các dòng HH, DV - Thành tiền trước thuế của dòng có CK
+ | vat_rate
+ | INT
+ | Thuế suất
+ | vat_amount
+ | DECIMAL(21,6)
+ | -  Chỉ hiển thị nếu chọn là Hóa đơn GTGT
+- Tiền thuế của các dòng HH, DV - Tiền thuế của dòng có CK
+- Nếu với loại hình là HĐ nhiều thuế thì có bao nhiêu dòng có thuế suất thì sẽ có bấy nhiêu dòng Tổng tiền thuế 
+Ví dụ trên HĐ có 3 dòng nhưng có 2 loại thuế 5% và 8% thì có 2 dòng Tổng tiền thuế (5%) và Tổng tiền thuế 8%
+ | total_amount
+ | DECIMAL(21,6)
+ | - Tổng tiền thanh toán = tổng tiền trước thuế + tiền thuế
+- Cho phép chỉnh sửa
+- Lưu vào total_amount bảng invoice
+Nếu totalAmount tính toán lại - totalAmount 
+từ sàn > 0 và = 1đ
+--> vat_amount = totalAmount sàn - total_pre_tax
+--> totalAmount = total_pre_tax + vat_mount
+Check apply_discount = 1 và shipping_fee_type = 1, Nếu totalAmount tính toán lại - totalAmount từ sàn > 1đ hoặc < 0
+ | type
+ | INT
+ |  
+ | status
+ | INT
+ |  
+ | tax_check_status
+ | INT
+ |  
+ | tax_authority_code
+ | VARCHAR(23)
+ |  
+ | tax_error_message
+ | NVARCHAR(255)
+ |  
+ | extra | VARCHAR(100) | 
+ | creator | INT | 
+ | updater
+ | INT
+ |  
+ | fkey
+ | VARCHAR(100)
+ | FE gửi lên fkey là dãy 12 ký tự số và chữ bất kỳ không trùng nhau (chỉ chữ thường)
+ | error_publish | NTEXT | 
+ | currency_unit | VARCHAR(10) | 
+ | amount
+ | DECIMAL(21,6)
+ |  
+ | product_discount_amount
+ | DECIMAL(21,6)
+ |  
+ | create_time
+ | DATETIME
+ | Thời gian tạo
+ | update_time
+ | DATETIME
+ | Thời gian cập nhật
+ |  | Bảng [ecommerce.invoice_product]
+ | Name
+ | Type
+ | Description
+ | id
+ | INT
+ | id 
+ | invoice_ecommerce_id
+ | INT
+ | id công ty
+ | code
+ | INT
+ | id đơn hàng (đơn hoàn)Lưu id (bill)
+ | position
+ | VARCHAR(400)
+ | Số thứ tự hiển thị trong danh sách sản phẩm
+ | feature
+ | VARCHAR(50)
+ | Tính chất sản phẩm
+ | name | INT | Tên sản phẩm- Sản phẩm thông thường là HHDV:Lưu product_name (bill_product)
+- Sản phẩm khác:
+- Nếu chiết khấu trên sàn là 1 dòng hàng hoá, tên mặc định là "Chiết khấu" - discount_type = 1 (ecommerce.config) 
+ | normalized_name | NVARCHAR(400) | Tên chuẩn hoá của sản phẩm
+ | quantity | VARCHAR(50) | Số lượng sản phẩmLưu quantity (bill_product)
+Nếu chiết khấu trên sàn là 1 dòng hàng hoá - discount_type = 1 (ecommerce.config) → quantity = 0
+ | unit | NVARCHAR(400) | Đơn vị tính của sản phẩm
+ | unit_price | VARCHAR(14) | Đơn giá của sản phẩm- unit_price = 0 (config): Đơn giá gốc trên sàn → Lưu trực tiếp unit_price (bill_product)
+- unit_price = 1 (config): Đơn giá gốc trên sàn/(1+thuế suất)
+- TH 1 thuế (invoice_type = 1): Đơn giá = Đơn giá gốc trên sàn/(1+thuế suất) = unit_price/(1+vat_rate/100) (vat_rate ở bảng config)
+- TH nhiều thuế: 
+- Với dòng có tính chất là KM thì unit_price = 0
+ | discount_amount | NVARCHAR(400) | Chiết khấu của sản phẩm
+- discount_type = 0 (config): Chiết khấu theo sản phẩm (chỉ hiển thị trong trường hợp này)
+- apply_discount = 0 (config) → Lấy từ seller_discount
+- apply_discount = 1 (config) → Lấy seller_discount + platform_discount
+- invoice_type = 0 (config): Hoá đơn bán hàng → Lưu giá trị theo apply_discount
+- invoice_type = 1 (config): Hoá đơn GTGT 1 thuế → Lưu giá trị theo apply_discount/(1+vat_rate/100)
+ | total_pre_tax | VARCHAR(50) | Tổng tiền trước thuế của sản phẩm
+- Nếu dòng sản phẩm có tính chất là HH, DV
+- invoice_type = 0 (config): Hoá đơn bán hàng → total_pre_tax = (Số lượng * đơn giá - Chiết khấu sản phẩm)
+- invoice_type = 1 (config): Hoá đơn GTGT 1 thuế → total_pre_tax = Thành tiền sau thuế/(1+vat_rate-100)
+- Nếu dòng sản phẩm có tính chất là KM → total_pre_tax = 0
+ | vat_rate | INT | Thuế suất của sản phẩm
+Chỉ hiển thị nếu invoice_type = 2 (HĐ nhiều thuế)
+Mặc định để trống
+Với loại hình nhiều thuế khi xuất HĐ mà bỏ trống thì sẽ báo lỗi yêu cầu khách hàng bắt buộc nhập
+ | vat_amount | DATETIME | Số tiền sản phẩm chịu thuế
+- Chỉ hiển thị nếu chọn là Hóa đơn GTGT
+- Tiền thuế = Tổng tiền trước thuế x vat_rate
+ | total_amount
+ | DATETIME
+ | Tổng tiền sản phẩm sau thuế
+- Chỉ hiển thị trên FE nếu invoice_type = 2 (HĐ nhiều thuế)
+- Nếu dòng sản phẩm có tính chất là HH, DV thì tính thành tiền sau thuế = số lượng x đơn giá sau thuế (quantity x unit_price ở bảng bill)
+- Với dòng có tính chất là KM thì giá trị = 0
+ | creator | INT
+ | Id người khởi tạo
+ | updater
+ | INT
+ | Id người cập nhật
+ | create_time | DATETIME
+ | Thời gian khởi tạo
+ | update_time | DATETIME
+ | Thời gian cập nhật
+ | amount | DECIMAL(21,6)
+ |  
+#### 3.6.4. API điều chỉnh hoá đơn
+##### a. Tài liệu tích hợp 
+Tích hợp hoá đơn điện tử EasyEnvoice & Tích hợp hoá đơn điện tử Ngô Gia Phát 
+Cấu trúc XML (EasyInvoice & Ngô Gia Phát)
+ | Thẻ XML
+ | Yêu cầu
+ | Trường dữ liệu trong DB
+ | Ý nghĩa trường
+ | Invoices/Inx/Invoice/Ikey
+ | x
+ | Gửi ikey (ecommerce.invoice)
+ |  
+ | Invoices/Inx/Invoice/CusCode
+ |  
+ | Gửi id của khách lẻ
+ | Mã KH
+ | Invoices/Inx/Invoice/Buyer
+ |  
+ | __
+ | Tên người mua hàng
+ | Invoices/Inx/Invoice/CusName
+ |  
+ | Gửi customer_name (ecommerce.invoice)
+ | Tên khách hàng
+ | Invoices/Inx/Invoice/CusEmails
+ |  
+ | __
+ | Email của khách hàng
+ | Invoices/Inx/Invoice/CusAddress
+ |  
+ | __
+ | Địa chỉ KH
+ | Invoices/Inx/Invoice/CusPhone
+ |  
+ | __
+ | Số điện thoại KH
+ | Invoices/Inx/Invoice/CusTaxCode
+ |  
+ | __
+ | Mã số thuế của khách hàng
+ | Invoices/Inx/Invoice/PaymentMethod
+ | x
+ | Gửi value của code = 'payment_method' (ecommerce.config)
+ | Hình thức thanh toán
+ | Invoices/Inx/Invoice/ArisingDate
+ |  
+ | Gửi arising_date (ecommerce.invoice)
+ | Ngày phát sinh hóa đơn
+ | Invoices/Inx/Invoice/ExchangeRate
+ |  
+ | __
+ | Tỷ giá chuyển đổi
+ | Invoices/Inx/Invoice/CurrencyUnit
+ |  
+ | Gửi currency_unit (ecommerce.invoice)
+ | Đơn vị tiền tệ
+ | Invoices/Inx/Invoice/Products/Product/No
+ | 
+ | __ | Số thứ tự. Ví dụ
+<No>Số thứ tự</No>
+ | Invoices/Inx/Invoice/Products/Product/Code
+ | 
+ | Gửi code (ecommerce.invoice_product) | Mã code của sản phẩm
+ | Invoices/Inx/Invoice/Products/Product/ProdName
+ | x
+ | Gửi name (ecommerce.invoice_product) | Tên sản phẩm
+ | Invoices/Inx/Invoice/Products/Product/ProdUnit
+ | 
+ | Gửi unit (ecommerce.invoice_product) | Đơn vị tính
+ | Invoices/Inx/Invoice/Products/Product/Feature
+ | x
+ | Gửi feature (ecommerce.invoice_product) | Loại sản phẩm
+ | Invoices/Inx/Invoice/Products/Product/ProdQuantity
+ | 
+ | Gửi quantity (ecommerce.invoice_product) | Số lượng sản phẩm
+ | Invoices/Inx/Invoice/Products/Product/ProdPrice
+ | 
+ | Gửi unit_price (ecommerce.invoice_product) | Đơn giá
+ | Invoices/Inx/Invoice/Products/Product/Discount
+ |  
+ | __ | Tỷ lệ chiết khấu
+ | Invoices/Inx/Invoice/Products/Product/DiscountAmount
+ |  
+ | Gửi discount_amount (ecommerce.invoice_product) | Tổng tiền chiết khấu
+ | Invoices/Inx/Invoice/Products/Product/Total
+ | x
+ | Gửi total_pre_tax (ecommerce.invoice_product) | Tổng tiền trước thuế
+ | Invoices/Inx/Invoice/Products/Product/VATRate
+ |  
+ | Gửi vat_rate (ecommerce.invoice_product) | Thuế suất
+ | Invoices/Inx/Invoice/Products/Product/VATAmount
+ | x
+ | Gửi vat_amount (ecommerce.invoice_product) | Tiền thuế
+ | Invoices/Inx/Invoice/Products/Product/Amount
+ | x
+ | Gửi total_amount (ecommerce.invoice_product) | Tổng tiền sau thuế
+ | Invoices/Inx/Invoice/Products/Product/Extra
+ |  
+ | __ | Thông tin bổ sung. Định dạng json có các thuộc tính theo quy ước riêng nếu phát sinh
+ | Invoices/Inx/Invoice/Total
+ | x
+ | Gửi total_pre_tax (ecommerce.invoice)
+ | Tổng tiền hàng trước thuế 
+ | Invoices/Inx/Invoice/VATRate
+ | x
+ | Gửi vat_rate (ecommerce.invoice)
+ | Thuế suất
+ | Invoices/Inx/Invoice/VATAmount
+ | x
+ | Gửi vat_amount (ecommerce.invoice)
+ | Tiền thuế
+ | Invoices/Inx/Invoice/Amount
+ | x
+ | Gửi total_amount (ecommerce.invoice)
+ | Tổng tiền hàng sau thuế
+ | Invoices/Inx/Invoice/AmountInWords
+ | x
+ |  | Số tiền bằng chữ. Gọi hàm convert từ số ở bill.total_amount ra chữ
+ | Invoices/Inx/Invoice/Extra
+ |  
+ | Gửi extra (ecommerce.invoice)
+ | 
+##### Tích hợp hoá đơn điện tử Viettel
+250
+Cấu trúc dữ liệu mẫu lập hoá đơn Viettel
+{   "generalInvoiceInfo":{ //Thông tin chung của hóa đơn   },   "buyerInfo":{      //thông tin người bán   },   "sellerInfo":{      //thông tin người mua   },   "payments":[           //thông tin thanh toán   ],   "itemInfo":[      //thông tin hàng hóa   ],     "metadata":[ //thông tin trường động   ],   "meterReading":      //thông tin đặc biệt dành cho hóa đơn điện nước   ],   "summarizeInfo":{  //thông tin tổng hợp tiền của hóa đơn   },   "taxBreakdowns":[  //thông tin gom nhóm tiền hóa đơn theo thuế suất   ]}
+ | Dữ liệu đầu vào
+ | Yêu cầu
+ | Trường dữ liệu trong DB
+ | Ý nghĩa trường
+ | generalInvoiceInfo: Chứa thông tin cơ bản của hoá đơn
+ | invoiceType
+ | 
+ | __
+ | Mã loại hóa đơn chỉ nhận các giá trị sau:
+Thông tư 32: 01GTKT, 02GTTT, 07KPTQ, 03XKNB, 04HGDL, 01BLP. Tuân thủ theo quy định ký hiệu loại hóa đơn của Thông tư hướng dẫn thi hành nghị định số 51/2010/NĐ-CP. Chi tiết xem PL1 Thông tư 39/2014/TT-BTC. 
+Thông tư 78: 1, 2, 3, 4, 5, 6. Tuân thủ theo đúng Thông tư 78/2021/TT-BTC
+Lưu ý: tại một thời điểm, doanh nghiệp có thể sử dụng nhiều loại hóa đơn.
+ | templateCode
+ | x 
+ | Gửi value của code = invoice_template (dbo.config) của company_id tương ứng
+ | Ký hiệu mẫu hóa đơn, tuân thủ theo quy định ký hiệu mẫu hóa đơn của Thông tư hướng dẫn thi hành
+Thông tư 32: Nghị định số 51/2010/NĐ-CP
+Ví dụ 01GTKT0/001, trong đó
+01GTKT: ký hiệu loại hóa đơn
+0: số liên, đối với hóa đơn điện tử luôn là 0
+001: số thứ tự tăng dần theo số lượng mẫu DN đăng ký với cơ quan thuế
+Chi tiết xem PL1 Thông tư 39/2014/TT-BTC
+Thông tư 78: Ví dụ: 1/001 trong đó
+1: Ký hiệu loại hóa đơn
+001: Thứ tự tăng dần theo số lượng mẫu DN đăng ký với cơ quan thuế
+Chi tiết tại khoản 1, Điều 3 Thông tư 78/2019/TT-BTC
+Lưu ý: tại một thời điểm, doanh nghiệp có thể có nhiều mẫu hóa đơn.
+ | invoiceSeries
+ | x
+ | Gửi value của code = pattern (ecommerce.invoice) của company_id tương ứng
+ | Là “Ký hiệu hóa đơn” tuân thủ theo quy tắc tạo ký hiệu hóa đơn của Thông tư hướng dẫn thi hành
+Thông tư 32: Nghị định số 51/2010/NĐ-CP.
+Ví dụ AA/20E.
+Chi tiết xem PL1 Thông tư 39/2014/TT-BTC
+Thông tư 78: Ví dụ: K20TYY
+Chi tiết tại khoản 1, Điều 3 Thông tư 78/2019/TT-BTC
+Lưu ý: Tại một thời điểm, doanh nghiệp có thể có nhiều ký hiệu hóa đơn.
+Đối với hóa đơn theo TT78, người dùng không bắt buộc phải truyền đúng hai chữ số trong ký hiệu theo đúng năm phát hành hóa đơn. Trường hợp người dùng truyền sai (năm quá khứ hoặc tương lai), hệ thống vẫn lưu ký hiệu theo năm
+Ví dụ: Người dùng lập hóa đơn với ký hiệu K18TAA, có ngày phát hành trong năm 2023, nếu truyền giá trị K50TAA, hệ thống vẫn sẽ lưu ký hiệu hóa đơn sau khi lập là K23TAA.
+ | invoiceIssuedDate
+ |  
+ | Gửi publish_date (ecommerce.invoice)
+ | Ngày lập hóa đơn, tuân theo nguyên tắc đảm bảo về trình tự thời gian trong 1 ký hiệu hóa đơn của một mẫu hóa đơn với một mã số thuế cụ thể: số hóa đơn sau phải được lập với thời gian lớn hơn hoặc bằng số hóa đơn trước.
+Lưu ý:
+- Thời gian chính xác đến giờ phút giây
+- Trong trường hợp không gửi ngày lập sang, hệ thống tự động lấy theo thời gian hiện tại trên hệ thống với múi giờ GMT+7.
+- Dữ liệu truyền vào là thời gian dạng milliseconds kiểu long trong mục 5.1
+Hệ thống ghi nhận đến chỉ số giây. Có thể tham khảo công thức tính tại: https://currentmillis.com/
+ | DetailedListNo
+ |  
+ | __
+ | Số bảng kê (Số của bảng kê các loại hàng hóa, dịch vụ đã bán kèm theo hóa đơn hoặc hóa đơn chiết khấu thương mại)
+Sin thẻ SBKe
+ | DetailedListDate
+ |  
+ | __
+ | Ngày bảng kê (Ngày của bảng kê các loại hàng hóa, dịch vụ đã bán kèm theo hóa đơn hoặc hóa đơn chiết khấu thương mại) NBKe
+ | currencyCode
+ | x 
+ | Gửi currency_unit (ecommerce.invoice)
+ | Mã tiền tệ dùng cho hóa đơn có chiều dài 3 ký tự theo quy định của ngân hàng nhà nước Việt Nam. Ví dụ: USD, VND, EUR…
+ | adjustmentType
+ |  
+ | Chỉ sử dụng 1 & 3
+ | Trạng thái điều chỉnh hóa đơn:
+1: Hóa đơn gốc (hóa đơn đã phát hành, hóa đơn bị điều chỉnh, hóa đơn bị thay thế)
+3: Hóa đơn thay thế
+5: Hóa đơn điều chỉnh
+7: Hóa đơn xóa bỏ
+Không truyền sẽ mặc định là 1
+ | adjustedNote
+ | 
+ | __
+ | Lý do sai sót
+Cho phép nhập chuỗi ký tự tối đa 255 ký tự.
+Không bắt buộc truyền.
+Đặt trong generalInvoiceInfo
+ | adjustmentInvoiceType
+ |  
+ | __
+ | Loại điều chỉnh đối với hóa đơn điều chỉnh
+1: Hóa đơn điều chỉnh tiền
+2: Hóa đơn điều chỉnh thông tin
+Bắt buộc nhập nếu adjustmentType = 5
+ | originalInvoiceId
+ |  
+ | Gửi số hoá đơn của hoá đơn gốc
+ | Số hóa đơn của hóa đơn gốc trong trường hợp lập hóa đơn là:
+    Hóa đơn thay thế
+    Hóa đơn điều chỉnh
+Số hóa đơn có dạng AA20E00000001, trong đó
+    AA20E: ký hiệu hóa đơn
+    00000001: số thứ tự tăng dần
+Chi tiết xem PL1 Thông tư 39/2014/TT-BTC
+ | originalInvoiceIssueDate
+ | x
+ | Gửi publish_date (ecommerce.invoice) của hoá đơn gốc | Thời gian lập hóa đơn gốc, bắt buộc trong trường hợp lập hóa đơn thay thế và hóa đơn điều chỉnh. Dùng để tìm kiếm hóa đơn gốc của hóa đơn thay thế, điều chỉnh
+ | additionalReferenceDesc
+ | 
+ | __ | Thông tin tham khảo nếu có kèm theo của hóa đơn: văn bản thỏa thuận giữa bên mua và bên bán về việc thay thế, điều chỉnh hóa đơn. Bắt buộc khi lập hóa đơn thay thế, hóa đơn điều chỉnh.
+ | additionalReferenceDate
+ | 
+ | __ | Thời gian phát sinh văn bản thỏa thuận giữa bên mua và bên bán, bắt buộc khi lập hóa đơn thay thế, hóa đơn điều chỉnh.
+- Dữ liệu truyền vào là thời gian dạng milisecond kiểu long trong mục 5.1
+ | paymentStatus
+ | x
+ | * Trường hợp cấu hình xuất hoá đơn với trạng thái đơn hàng "Đã giao"- payment_method = 'Apple Pay', 'Credit / Debit Card', 'MIXEDCARD', 'SPayLater', 'ShopeePay', 'ShopeePay Linked Bank Account', 'Payment waived' → Gửi trạng thái thanh toán "Đã thanh toán"
+- payment_method = 'COD', 'Cash on Delivery' → Gửi trạng thái thanh toán "Chưa thanh toán"
+* Trường hợp cấu hình xuất hoá đơn với trạng thái đơn hàng "Hoàn thành" → Luôn gửi trạng thái thanh toán "Đã thanh toán" | Trạng thái thanh toán của hóa đơn
+True: Đã thanh toán
+False: Chưa thanh toán
+ | cusGetInvoiceRight
+ | 
+ | __ | Cho phép người dùng tra cứu hóa đơn hay không.
+Mặc định true.
+Nếu để giá trị false thì sẽ không view được hóa đơn lên
+ | exchangeRate
+ | 
+ | __ |  Tỷ giá ngoại tệ tại thời điểm lập hóa đơn quy đổi ra VND
+Lưu ý:
+- Phần nguyên được nhập tối đa 11 chữ số, phần thập phân tối đa là 2 chữ số
+- Bắt buộc truyền nếu lập hóa đơn ngoại tệ, nếu không truyền mặc định =1
+Lưu ý: Trường hợp truyền giá trị 0 hoặc “0” cho trường validation thì bắt buộc truyền exchangeRate
+ | transactionUuid
+ | x
+ | Gửi uuid | transactionUuid để kiểm trùng giao dịch lập hóa đơn, được sinh ra từ hệ thống của bên đối tác, là duy nhất với mỗi hóa đơn. Trong trường hợp gửi transactionUuid thì bên hệ thống đối tác sẽ tự quản lý để đảm bảo tính duy nhất của transactionUuid. Với mỗi transactionUuid, khi đã gửi một transactionUuid với một hóa đơn A thì mọi request lập hóa đơn với cùng transactionUuid sẽ trả về hóa đơn A chứ không lập hóa đơn khác.
+Khuyến cáo: sử dụng UUID V4 để tránh bị trùng số.
+Tham khảo: https://en.wikipedia.org/wiki/Universally_unique_identifier
+ | certificateSerial
+ | 
+ | __ | Được sử dụng khi lập hóa đơn sử dụng USB Token.
+Serial Number của chứng thư số của doanh nghiệp, chứng thư số này đã được doanh nghiệp đẩy lên trên hệ thống khi đăng ký sử dụng USB Token.
+Định dạng Hex.
+Ví dụ: 5404FFFEB7033FB316D672201B7BA4FE
+ | originalInvoiceType
+ |  
+ | __ | Loại hóa đơn gốc
+Truyền giá trị số với ý nghĩa như sau
+0- Không phải hóa đơn giấy/hóa đơn không tồn tại trên hệ thống
+1-Hóa đơn TT78
+2-Hóa đơn theo QĐ 1209
+3-Hóa đơn điện tử/giấy TT32
+4-Hóa đơn giấy TT 78
+Không truyền thì mặc định sẽ là 0
+ | originalTemplateCode
+ |  
+ | __ | Bắt buộc truyền nếu originalInvoiceType là 1, 2, 3 hoặc 4
+Ví dụ mẫu TT32: 01GTKT0/001
+Ví dụ mẫu TT78: 1/0224 sẽ truyền là 1
+2/001 sẽ truyền là 2.... tương tự các loại hóa đơn khác ( đối với tt78 sẽ truyền theo invoiceType )
+ | reservationCode
+ | x
+ | Gửi fkey (ecommerce.invoice) | - Mã bí mật đã được cấp cho MST
+- Yêu cầu này thực hiện thêm mới API phát hành hóa đơn có mã bí mật sử dụng chữ ký server
+- Thông tin đầu ra tương tự như API createInvoice/{supplierTaxCode}, trong đó reservationCode trong response chính là reservationCode trong Input.
+- Trong trường hợp hệ thống gặp lỗi/chậm không thế trả kết quả ngay thì trả kết quả sau 10s.
+ | adjustAmount20
+ |  
+ |  | Trường giảm giá 20% đối với hóa đơn bán hàng: Trường nhận giá trị “Tỷ lệ % theo doanh thu”.
+Giá trị truyền vào thuộc một trong các giá trị “0, 1, 2, 3, 5”.
+Ví dụ: “adjustAmount20”: “2”
+Lưu ý: 
+Giá trị “0” đối với trường hợp giảm trên từng hàng hóa.
+Khi truyền giá trị “0” thì phải truyền tham số adjustRatio hợp lệ cho ít nhất một hàng hóa có tính chất khác ghi chú.
+ | invoiceNote
+ | 
+ | Gửi string note cho ghi chú với hoá đơn điều chỉnh | Được sử dụng như là 1 dòng ghi chú ở dưới danh sách hàng hóa, khi thay thế điều chỉnh hệ thống sẽ tự sinh ra dòng “ Điều chỉnh / thay thế cho hóa đơn ... ngày .... “ . Khi điều chỉnh trên web sẽ tự sinh còn api thì phải truyền vào
+Lưu ý: Không tự sinh nếu bỏ kiểm tra dữ liệu đầu vào
+ | validation
+ | 
+ | __ | Được sử dụng để điều hướng bỏ qua việc kiểm tra ràng buộc và tính toán lại các trường thông tin tiền của hàng hóa và hóa đơn:
+- Trường hợp truyền giá trị 0 hoặc “0” thì các thông tin được truyền trong phần itemInfo, taxBreakdowns, summarizeInfo sẽ được giữ nguyên mà không thực hiện kiểm tra ràng buộc và tính toán lại.
+- Các trường hợp khác thì xử lý theo nguyên tắc hiện tại.
+Lưu ý: Trường hợp truyền giá trị 0 hoặc “0” cho trường validation:
+- Bắt buộc phải truyền giá trị khác null cho trường totalAmountAfterDiscount trong phần summarizeInfo nếu không trong XML hóa đơn sẽ không có thẻ TgTCThue
+- Bắt buộc phải truyền giá trị khác null cho trường itemTotalAmountAfterDiscount trong phần itemInfo nếu không trong XML hóa đơn thông tin hàng hóa tương ứng sẽ không có thẻ TTien 
+Bắt buộc truyền exchangeRate nếu không xml sẽ bị null exchangeRate
+ | qrCode
+ |  
+ | __ | Nếu truyền qrCode thì khi lập hóa đơn thành công sẽ lưu giá trị vào cột QR_CODE trong bảng invoice.
+Thực hiện view hóa đơn, quét QR bằng các phần mềm quét QR  thì sẽ gen đúng chuỗi khai báo giá trị cho qrCode
+ | otherTax
+ | 
+ | __
+ | Nếu truyền otherTax = 1 là truyền thuế suất khác theo TT103/2014 thì
++ Tại bước sinh file xml, lưu thẻ <TSuat> là KHAC đối với % thuế truyền vào khác các giá trị sau: {-2, -1, 0, 5, 8, 10}
+Nếu truyền otherTax khác 1 thì:
++ Tại bước sinh file xml, lưu thẻ <TSuat> là KHAC:AB.CD% đối với % thuế truyền vào khác các giá trị sau: {-2, -1, 0, 5, 8, 10}
+ | sellerInfo
+ | sellerLegalName
+ | x
+ | Gửi name (dbo.company)companyInfoResponse.getName()
+ | Tên (đăng ký kinh doanh trong trường hợp là doanh nghiệp) của người bán
+ | sellerTaxCode
+ | x
+ | Gửi tax_code (dbo.company)companyInfoResponse.getTaxCode()
+ | Mã số thuế người bán được cấp bởi TCT Việt Nam. Mẫu 1: 0312770607
+Mẫu 2: 0312770607-001
+Mã số này được dùng để kiểm tra xem dữ liệu sẽ lấy từ hệ thống SInvoice hay do phần mềm tích hợp truyền sang. Nếu có dữ liệu thì sẽ lấy toàn bộ thông tin người bán từ phần mềm tích hợp. Nếu không có sẽ lấy thông tin được cấu hình trên SInvoice. Mã số này không được dùng để phát hành lên hóa đơn.
+ | sellerAddressLine
+ | x
+ | Gửi address (dbo.company)companyInfoResponse.getAddress() | Địa chỉ của bên bán được thể hiện trên hóa đơn.
+ | sellerPhoneNumber
+ |  
+ | Gửi phone (dbo.company)
+companyInfoResponse.getPhoneNumber() | Số điện thoại người bán
+ | sellerFaxNumber
+ |  
+ | Gửi fax_number (dbo.company)
+companyInfoResponse.getFaxNumber() | Số fax người bán
+ | sellerEmail
+ |  
+ | Gửi email (dbo.company)
+companyInfoResponse.getEmail() | Địa chỉ thư điện tử người bán
+ | sellerBankName
+ |  
+ | Gửi bank_name (dbo.company)
+companyInfoResponse.getBankName() | Tên ngân hàng nơi người bán mở tài khoản giao dịch
+ | sellerBankAccount
+ |  
+ | Gửi bank_account (dbo.company)
+companyInfoResponse.getBankAccount() | Tài khoản ngân hàng của người bán
+ | sellerDistrictName
+ |  
+ |  __
+ | Tên Quận Huyện
+ | sellerCityName
+ |  
+ |  __
+ | Tên Tỉnh/Thành phố
+ | sellerCountryCode
+ |  
+ |  __
+ | Mã quốc gia
+ | sellerWebsite
+ |  
+ |  __
+ | Website của người bán
+ | storeCode
+ |  
+ |  __
+ | Mã cửa hàng
+ | storeName
+ |  
+ |  __
+ | Tên cửa hàng
+ | merchantCode
+ | x
+ | Hiện hệ thống gửi null
+ | Mã danh mục đơn vị chấp nhận thanh toán
+Chỉ cho phép truyền ký tự số
+Lưu ý: các trường này phục vụ cho việc sinh qrcode78, các mẫu khác không bắt buộc
+ | merchantName
+ | x
+ | Hiện hệ thống gửi null
+ | Tên đơn vị chấp nhận thanh toán
+Chỉ cho phép truyền 96 ký tự theo EMV Book
+Lưu ý: các trường này phục vụ cho việc sinh qrcode78, các mẫu khác không bắt buộc
+ | merchantCity
+ | x
+ | Hiện hệ thống gửi null 
+ | Thành phố đơn vị chấp nhận thanh toán
+Chỉ cho phép truyền 96 ký tự theo EMV Book
+Lưu ý: các trường này phục vụ cho việc sinh qrcode78, các mẫu khác không bắt buộc
+ | buyerInfo
+ | buyerName
+ |  
+ | Gửi invoice.getBuyerName() | Tên người mua trong trường hợp là người mua lẻ, cá nhân. Tên người mua hoặc tên đơn vị là bắt buộc khi buyerNotGetInvoice = 0.
+ | buyerCode
+ |  
+ |  invoice.getCustomerCode() | Mã khách hàng, chỉ cho phép các ký tự
+ | buyerLegalName
+ |  
+ | Gửi customer_name (ecommerce.invoice) | Tên đơn vị (đăng ký kinh doanh trong trường hợp là doanh nghiệp) của người mua. Tên người mua hoặc tên đơn vị là bắt buộc khi buyerNotGetInvoice = 0.
+Bắt buộc nếu truyền buyerTaxCode
+ | buyerTaxCode
+ |  
+ | Gửi customer_taxcode (ecommerce.invoice)
+ | Mã số thuế người mua, có thể là mã số thuế Việt Nam hoặc mã số thuế nước ngoài
+Mẫu 1: 0312770607
+Mẫu 2: 0312770607-001
+ | buyerBudgetCode
+ |  
+ |  __
+ | Mã quan hệ ngân sách của tổ chức, đơn vị mua hàng
+ | buyerAddressLine
+ |  
+ |  Gửi customer_address (ecommerce.invoice)
+ | Địa chỉ xuất hóa đơn của người mua
+Bắt buộc khi buyerNotGetInvoice = 0
+ | buyerPhoneNumber
+ |  
+ |  Gửi customer_phone (ecommerce.invoice)
+ | Số điện thoại người mua, số điện thoại sẽ được dùng để gửi tin nhắn trong trường hợp bên bán đăng ký dịch vụ SMS Brandname.
+ | buyerFaxNumber
+ |  
+ | __ | Số fax người mua
+(Hiện tại nếu truyền thì Sinvoice cũng không lấy)
+ | buyerEmail
+ |  
+ | __
+ | Email người mua, sử dụng để gửi hóa đơn cho người mua
+Nếu có nhiều email thì cách nhau bởi dấu chấm phẩy (;). Khi tài khoản email của bên bán được cấu hình trên hệ thống thì hệ thống tự động gửi nếu có email của người mua. Chi tiết cấu hình email xem ở đây: https://sinvoice.viettel.vn/ho-tro/huong-dan-su-dung/5-huong-dan-cau-hinh-doanh-nghiep--cau-hinh-chung
+ | buyerBankName
+ |  
+ | __
+ | Tên trụ sở chính ngân hàng nơi người mua mở tài khoản giao dịch.
+ | buyerBankAccount
+ |  
+ | __
+ | Tài khoản ngân hàng của người mua.
+ | buyerDistrictName
+ |  
+ | __
+ | Tên Quận Huyện
+(Hiện tại nếu truyền thì Sinvoice cũng không lấy)
+ | buyerCityName
+ |  
+ | __
+ | Tên Tỉnh/Thành phố
+(Hiện tại nếu truyền thì Sinvoice cũng không lấy)
+ | buyerCountryCode
+ |  
+ | __
+ | Mã quốc gia người mua
+(Hiện tại nếu truyền thì Sinvoice cũng không lấy)
+ | buyerIdType
+ |  
+ | __ 
+ | Loại giấy tờ của người mua,
+-  1: CCCD
+-  2: Hộ chiếu
+ | buyerIdNo
+ |  
+ | __
+ | Chú ý: Khi buyerIdType có giá trị thì buyerIdNo bắt buộc phải có giá trị.
+Số giấy tờ của người mua, có thể là chứng minh thư/căn cước công dân, giấy phép kinh doanh, hộ chiếu
+ | buyerBirthDay
+ |  
+ | __
+ | Ngày sinh của người mua
+(Hiện tại nếu truyền thì Sinvoice cũng không lấy)
+ | buyerNotGetInvoice
+ |  
+ | __
+ | Người mua không lấy hóa đơn
+0-Người mua có lấy hóa đơn
+1-Người mua không lấy hóa đơn
+Nếu không truyền, mặc định là 0
+ | payments
+ | paymentMethod
+ |  
+ |  __
+ | Hình thức thanh toán. Có thể không cần truyền giá trị, chỉ cần truyền paymentMethodName
+- Gồm các giá trị sau:
+1: khi hình thức thanh toán là TM
+2: khi hình thức thanh toán là CK
+3: khi hình thức thanh toán là TM/CK
+4: khi hình thức thanh toán là DTCN
+5: khi hình thức thanh toán là KHAC
+6: Khi hình thức thanh toán là Tiền mặt
+7: Khi hình thức thanh toán là Chuyển khoản
+8: Khi hình thức thanh toán là Tiền mặt/Chuyển khoản
+- Không truyền dữ liệu thì sẽ được hiểu là 5
+ | paymentMethodName
+ |  x
+ | Gửi payment_method (ecommerce.invoice)
+ | Hình thức thanh toán chi tiết phải mapping theo paymentMethod.
+- Gồm các giá trị sau:
+TM
+CK
+TM/CK
+DTCN
+KHAC
+Tiền mặt
+Chuyển khoản
+Tiền mặt/Chuyển khoản
+- Không truyền dữ liệu thì trả về thông báo lỗi
+- Được nhập free text khi paymentMethod = 5, được hiểu là hình thức thanh toán khác
+ | itemInfo
+ | lineNumber
+ |  
+ | __ 
+ | Thứ tự dòng hóa đơn, bắt đầu từ 1
+Không cần nhập, hệ thống tự động sinh
+ | selection
+ |  
+ | Dựa vào feature (ecommerce.invoice_product)
+ | Đánh dấu loại hàng hóa/dịch vụ
+Đối với Thông tư 32:
+Null hoặc 1- Hàng Hóa (Sinh STT, bắt buộc phải nhập số lượng, đơn giá)
+2: Ghi chú (Không sinh STT và không cộng tiền vào tổng tiền thanh toán)
+3: Chiết khấu (Không sinh STT, không cần nhập số lượng, đơn giá và thêm isIncreaseItem = false để xác định giảm tiền)
+4: Bảng kê (Sinh STT, không cần nhập số lượng, đơn giá, chỉ cần nhập thành tiền)
+5: Phí khác (Không sinh STT, không bắt buộc nhập số lượng, đơn giá)
+Đối với Thông tư 78:
+Null hoặc 1- Hàng Hóa (Sinh STT, bắt buộc phải nhập số lượng, đơn giá)
+2: Ghi chú (Không sinh STT và không cộng tiền vào tổng tiền thanh toán)
+3: Chiết khấu (Không sinh STT, không cần nhập số lượng, đơn giá và thêm isIncreaseItem = false để xác định giảm tiền)
+4: Phí khác (Không sinh STT, không nhập số lượng, đơn giá)
+      5: Khuyến mại (Sinh STT, bắt buộc phải nhập số           lượng, đơn giá)
+6: Hàng hóa đặc trưng, nếu truyền hàng hóa đặc trưng (ND 70) thì các trường thông tin bắt buộc xem danh sách bên dưới
+ | itemType
+ |  
+ | __
+ | Trường hợp nếu truyền selection là 6 thì trường này bắt buộc
+Loại hàng hóa đặc thù
+- Hàng hóa là xe ô tô, xe mô tô
+- Dịch vụ vận chuyển
+- Dịch vụ vận chuyển trên nền tảng số, TMĐT
+ | itemCode
+ |  
+ | Gửi code (ecommerce.invoice_product)
+itemInv.getCode() | Mã hàng hóa, dịch vụ
+ | itemName
+ |  
+ | Gửi name (ecommerce.invoice_product)
+itemInv.getName() | Tên hàng hóa, dịch vụ
+Bắt buộc nhập với tính chất hàng hóa là Hàng hóa, Khuyến mãi và Phí khác
+Đối với hóa đơn điều chỉnh, Hệ thống sẽ dựa vào giá trị của isIncreaseItem xác định điều chỉnh tăng, giảm để tự sinh câu mô tả:
+"Điều chỉnh tăng/giảm tiền hàng, tiền thuế của hàng hóa dịch vụ" + itemName
+-          Đối vói biên lai thì đây là Tên loại phí
+ | unitCode
+ |  
+ | Hệ thống gửi mặc định null
+ | Mã đơn vị tính
+ | unitName
+ |  
+ | Gửi unit (ecommerce.invoice_product)
+itemInv.getUnit() | Tên đơn vị tính hàng hóa, dịch vụ
+ | unitPrice
+ |  
+ | Gửi unit_price (invoice_product)
+itemInv.getUnitPrice() | Đơn giá của hàng hóa
+Bắt buộc nhập với tính chất hàng hóa là Hàng hóa, Khuyến mãi
+Cho phép truyền giá trị âm
+ | quantity
+ |  
+ | Gửi quantity (ecommerce.invoice_product)
+itemInv.getQuantity() | Số lượng của hàng hóa
+Bắt buộc nhập với tính chất hàng hóa là Hàng hóa, Khuyến mãi
+Cho phép truyền giá trị âm
+ | itemTotalAmountWithoutTax
+ | x
+ | Gửi quantity * unit_price (ecommerce.invoice_product)
+itemInv.getAmount() 
+ | Là tổng tiền chưa bao gồm VAT của hàng hóa/dịch vụ. Tổng tiền không có số âm. itemTotalAmountWithoutTax = quantity * unitPrice
+Hệ thống sẽ kiểm tra dữ liệu nhận được vế bên trái với dữ liệu tính toán vế bên phải để kiểm tra tính chính xác của dữ liệu.
+Hóa đơn thường: Là tổng tiền hàng hóa dịch vụ chưa có VAT.
+Hóa đơn điều chỉnh: Là tổng tiền phần điều chỉnh của hàng hóa dịch vụ chưa có VAT
+Lưu ý: Cho phép sai số 5 đơn vị
+ | taxPercentage
+ |  
+ | Gửi vat_rate (ecommerce.invoice_product)
+ | Trong trường hợp thuế tổng/hóa đơn bán hàng (theo chuẩn hóa đơn xác thực là phải có)
+-          Thuế tổng: để theo con số chung
+-          Hóa đơn bán hàng/hóa đơn không thuế: -2
+Thuế suất của hàng hóa, dịch vụ. Thuế suất bao gồm các loại:
+-2: không thuế
+-1: không kê khai tính/nộp thuế (Chỗ này hơi ngược với hóa đơn có mã xác thực của TCT)
+0: 0%
+5: 5%
+8: 8%
+10: 10%
+Nếu truyền loại thuế suất khác thì truyền giá trị % thuế suất.
+VD: Khác 12.34% thì truyền “taxPercentage”: 12.34
+ | taxAmount
+ |  
+ | Gửi vat_amount (ecommerce.invoice_product)
+itemInv.getVatAmount() | Tổng tiền thuế
+Trong trường hợp thuế tổng/hóa đơn bán hàng: (theo chuẩn hóa đơn xác thực là phải có)
+-          Thuế tổng: tổng tiền hàng * thuế chung
+-          Hóa đơn bán hàng/hóa đơn không thuế: 0
+Nếu không truyền, được hiểu là = 0
+ | isIncreaseItem
+ |  
+ | Không còn có hoá đơn điều chỉnh
+ | Hóa đơn bình thường: có giá trị là null.
+Hóa đơn điều chỉnh:
+- false: dòng hàng hóa/dịch vụ bị điều chỉnh giảm
+- true: dòng hàng hóa/dịch vụ bị điều chỉnh tăng
+ | itemNote
+ |  
+ | __
+ | Ghi chú cho từng dòng hàng hóa
+Để đồng bộ nội dung ghi chú của từng dòng hàng hóa đọc tự động trên web và nội dung ghi chú từ API tích hợp khi lập hóa đơn điều chỉnh tiền, người dùng API tích hợp truyền nội dung ghi chú chi tiết cho từng dòng hàng hóa vào trường itemNote trong itemInfo. Hệ thống sẽ tự đọc phần thông tin “của hàng hóa dịch vụ” và ghép với tên hàng hóa dịch vụ
+Ví dụ: Hệ thống tự động sinh ghi chú: Điều chỉnh tăng số lượng, giảm đơn giá của hàng hóa dịch vụ: Máy tính
+ | batchNo
+ |  
+ | __ | Số lô, thường dùng cho các hàng hóa là thuốc, có thể sử dụng để hiển thị thêm thông tin trong trường hợp cần thiết.
+ | expDate
+ |  
+ | __ | Hạn sử dụng của hàng hóa, thường dùng cho các hàng hóa là thuốc, có thể sử dụng để hiển thị thêm thông tin trong trường hợp cần thiết.
+ | discount
+ |  
+ | __
+ | % chiết khấu trên dòng sản phẩm, tính trên đơn giá của sản phẩm. Trong trường hợp không có thì truyền 0
+ | discount2
+ |  
+ | __ | % chiết khấu thứ 2 trên dòng sản phẩm, tính trên đơn giá của sản phẩm. Trong trường hợp không có thì truyền 0.
+ | itemDiscount
+ |  
+ | Gửi discount_amount (ecommerce.invoice_product)
+itemInv.getDiscountAmount() | Giá trị chiết khấu trên dòng sản phẩm, sau khi nhân với số lượng và % chiết khấu
+Hệ thống tự tính, không cần truyền dữ liệu
+ | itemTotalAmountAfterDiscount
+ |  
+ | Gửi total_pre_tax (ecommerce.invoice_product)
+itemInv.getTotalPreTax() | Là tổng tiền sau khi trừ chiết khấu, giảm giá.
+Hệ thống tự tính, không cần truyền dữ liệu
+Lưu ý: Trường hợp truyền giá trị 0 hoặc “0” cho trường validation: bắt buộc phải truyền giá trị khác null
+ | itemTotalAmountWithTax
+ |  
+ | Gửi total_amount (ecommerce.invoice_product)
+itemInv.getTotalAmount() | Là tổng tiền đã bao gồm VAT của hàng hóa/dịch vụ.
+Hệ thống tự tính, không cần truyền dữ liệu
+ | adjustRatio
+ |  
+ | __
+ | Trường giảm giá 20% đối với hàng hóa áp dụng với hóa đơn bán hàng: Trường nhận giá trị “Tỷ lệ % theo doanh thu”.
+Giá trị truyền vào thuộc một trong các giá trị “1, 2, 3, 5”.
+Ví dụ: “adjustRatio”: “1”
+Lưu ý: Giá trị của trường này chỉ có ảnh hưởng đến giá trị hóa đơn khi trường adjustAmount20 trong phần generalInvoiceInfo có giá trị là “0”, các trường hợp truyền giá trị khác cho adjustAmount20 thì hệ thống sẽ bỏ qua. Khi truyền adjustAmount20 = “0” thì phải truyền giá trị adjustRatio hợp lệ cho ít nhất một hàng hóa có tính chất không phải ghi chú.
+ | unitPriceWithTax
+ |  
+ | __ | Đơn giá của hàng hóa bao gồm thuế.
+Được sử dụng trong API lập hóa đơn nháp cho xăng dầu
+ | unitPriceWithTax
+ |  
+ | __
+ | Đơn giá của hàng hóa bao gồm thuế.
+Được sử dụng trong API lập hóa đơn nháp cho xăng dầu
+ | specialInfo
+ |  
+ | __
+ | Nếu truyền itemType thì trường specialInfo
+Tùy theo yêu cầu của Nghị định 70 theo từng hàng hóa đặc thù, name và value ,validate theo yêu cầu từ TCT .
+Danh sách các trường đặc thù được trình bày bên dưới
+ | taxBreakdowns
+ | taxPercentage
+ |  
+ | Gửi vat_rate (ecommerce.invoice)
+itemInv.getTotalAmount() | Mức thuế: khai báo giá trị như sau
+-2: không thuế
+-1: không kê khai tính/nộp thuế
+0: 0%
+5: 5%
+8: 8%
+10: 10%
+Note: Mỗi một giá trị thuế chỉ xuất hiện 1 lần (lưu giá trị tổng hợp các hàng hóa cùng loại thuế đó)
+Bắt buộc nhập với mẫu thuế Tổng
+Trường hợp người dùng không truyền thông tin thì lưu giá trị null vào list_product trong bảng invoice.
+khác
+Lưu ý: trường hợp đối với hóa đơn thuế tổng, hàng hóa có tính chất ghi chú không truyền giá trị vatPercentage thì lưu giá trị thuế suất của hàng hóa là NULL, không lấy theo vatPercentage trong taxBreakDowns như hiện tại.
+Nếu truyền loại thuế suất khác thì truyền giá trị % thuế suất.
+VD: Khác 12.34% thì truyền “taxPercentage”: 12.34
+ | taxableAmount
+ |  
+ | __
+ | Tổng tiền chịu thuế của mức thuế tương ứng, tổng tiền chịu thuế không có số âm. Bằng tổng của itemTotalAmountWithoutTax của tất cả các itemInfo có mức thuế suất giống với mức thuế suất tổng hợp. Trong trường hợp dòng hàng hóa là chiết khấu thì trừ đi.
+Không cần nhập liệu, hệ thống tự tính dựa vào các itemTotalAmountWithoutTax
+ | taxAmount
+ |  
+ | __
+ | Tổng tiền thuế của mức thuế tương ứng, tổng tiền thuế không có số âm. Bằng tổng của taxAmount của tất cả các itemInfo có mức thuế suất giống với mức thuế suất tổng hợp. Trong trường hợp dòng hàng hóa là chiết khấu thì trừ đi.
+Không cần nhập dữ liệu, nếu không truyền dữ liệu, hệ thống sẽ tự tính dựa vào taxPercentag và các itemTotalAmountWithoutTax.
+Nếu nhập dữ liệu cho phép chênh lệch 20,000 so với giá trị hệ thống tự tính
+ | taxableAmountPos
+ |  
+ | __ 
+ | Dùng để biểu thị tổng tiền chịu thuế của mức thuế là âm hay dương.
+- null/true: Tổng tiền đánh thuế dương. Được sử dụng đối với các hàng hóa thông thường.
+- false: Tổng tiền đánh thuế âm, được sử dụng với hóa đơn điều chỉnh giảm hoặc hóa đơn có hàng hóa là chiết khấu mà tổng tiền của hàng hóa và chiết khấu của mức thuế là âm.
+ | taxAmountPos
+ |  
+ | __
+ | Dùng để biểu thị tổng tiền thuế của mức thuế là âm hay dương. Giá trị của taxAmountPos luôn giống với giá trị của taxableAmountPos.
+- null/true: Tổng tiền thuế dương
+- false: Tổng tiền thuế âm
+ | taxExemptionReason
+ |  
+ | __
+ | Lý do miễn giảm thuế
+ | summarizeInfo
+ | sumOfTotalLineAmountWithoutTax
+ | x | Gửi amount (ecommerce.invoice)
+invoice.getAmount() | 
+ | totalAmountWithoutTax
+ |  
+ | Gửi total_pre_tax (ecommerce.invoice)
+invoice.getTotalPreTax() | Tổng tiền hóa đơn chưa bao gồm VAT (đã tính hàng hóa chiết khấu (nếu có)). Tổng tiền hóa đơn không có số âm.
+- Hóa đơn thường: Tổng tiền HHDV trên các dòng HĐ và các khoản tăng/giảm khác trên toàn HĐ.
+- Hóa đơn điều chỉnh: Tổng tiền điều chỉnh của các dòng HĐ và các khoản tăng/giảm khác trên toàn HĐ.
+ | totalTaxAmount
+ |  
+ | Gửi vat_amount (ecommerce.invoice)
+invoice.getVatAmount() | Tổng tiền thuế trên toàn hóa đơn. Tổng tiền thuế không có số âm.
+- Hóa đơn thường: Tổng tiền VAT trên các dòng HĐ và các khoản thuế khác trên toàn HĐ.
+- Hóa đơn điều chỉnh: Tổng tiền VAT điều chỉnh của các dòng HĐ và các khoản tăng/giảm VAT khác trên toàn HĐ.
+ | totalAmountWithTax
+ |  
+ | Gửi amount (ecommerce.invoice)
+invoice.getAmount() | Tổng tiền trên hóa đơn đã bao gồm VAT. Tổng tiền sau thuế không có số âm.
+- Hóa đơn thường: Tổng tiền HHDV trên các dòng HĐ và các khoản tăng/giảm khác trên toàn HĐ đã bao gồm cả VAT.
+- Hóa đơn điều chỉnh: Tổng tiền điều chỉnh của các dòng HĐ và các khoản tăng/giảm khác trên toàn HĐ đã bao gồm cả VAT
+- Đối với biên lại điện tủ phần tiền thì thông tin này là bắt buộc
+ | totalAmountWithTaxFrn
+ |  
+ | __
+ | Tổng tiền ngoại tệ của hóa đơn đã bao gồm VAT. Dùng trong trường hợp hóa đơn không chọn loại tiền là VND
+- Hóa đơn thường: Tổng tiền HHDV trên các dòng HĐ và các khoản tăng/giảm khác trên toàn HĐ đã bao gồm cả VAT.
+- Hóa đơn điều chỉnh: Tổng tiền điều chỉnh của các dòng HĐ và các khoản tăng/giảm khác trên toàn HĐ đã bao gồm cả VAT
+ | totalAmountWithTaxInWords
+ |  
+ | __
+ | Số tiền hóa đơn bao gồm VAT viết bằng chữ. Hệ thống hóa đơn điện tử sẽ tự động sinh lại dữ liệu này để đảm bảo đúng theo dữ liệu hệ thống.
+ | isTotalAmountPos
+ |  
+ | __
+ | Để đánh dấu tổng tiền sau thuế là âm hay dương
+- null/True: Tổng tiền là số dương, sử dụng đối với các hóa đơn thông thường hoặc hóa đơn có chiết khấu nhưng tổng tiền vẫn là dương sau khi trừ chiết khấu.
+- False: Tổng tiền âm, sử dụng đối với hóa đơn điều chỉnh giảm hoặc có chiết khấu mà tiền chiết khấu lớn hơn tiền hàng hóa thông thường.
+ | isTotalTaxAmountPos
+ |  
+ | __
+ | Để đánh dấu tổng tiền thuế là âm hay dương
+- null/true: tổng tiền thuế là dương
+- false: tổng tiền thuế là âm
+ | isTotalAmtWithoutTaxPos
+ |  
+ | __ | Để đánh dấu tổng tiền trước thuế là âm hay dương
+- null/true: tổng tiền trước thuế là dương
+- false: tổng tiền trước thuế là âm
+ | discountAmount
+ |  x
+ | Gửi amount (ecommerce.invoice)
+invoice.getAmount() | Tổng tiền chiết khấu thương mại trên toàn hóa đơn trước khi tính thuế. Chú ý: Khi tính chiết khấu, toàn hóa đơn chỉ sử dụng một mức thuế.
+Lưu ý: Đối với hóa đơn thuế tổng, chiết khấu trước thuế có 2 cách nước thuế có 2 cách nhập liệu
+1.       Nhập tỷ lệ % chiết khấu và tiền chiết khấu trên từng dòng hàng hóa (itemInfo.discount, itemInfo.itemDiscount)
+2.       Nhập thêm 1 hàng hóa dạng chiết khấu (selection = 3)
+Trường hợp nhập theo cả 2 cách thì discountAmount bằng tổng của 2 giá trị
+ | settlementDiscountAmount
+ |  
+ | __
+ | Tổng tiền chiết khấu thanh toán trên toàn hóa đơn sau khi tính thuế. Chú ý: Khi tính chiết khấu, toàn hóa đơn chỉ sử dụng một mức thuế.
+ | isDiscountAmtPos
+ |  
+ | __
+ | Trường nhận biết tổng tiền chiết khấu là số dương hay âm
+- null/true: tổng tiền chiết khấu là dương
+- false: tổng tiền chiết khấu là âm
+ | extraName
+ |  
+ | __
+ | Tên bổ sung
+Có thể truyền nhiều giá trị được phân cách nhau bằng dấu “,”
+Ví dụ: {Phụ phí, Phí thu thêm} 
+ | extraValue
+ |  
+ | __
+ | Giá trị của trường bổ sung
+Có thể truyền nhiều giá trị được phân cách nhau bằng dấu “,”
+Ví dụ: {10000, 100}
+ | totalAmountAfterDiscount
+ |  
+ | __ 
+ | Là tổng tiền hóa đơn sau khi trừ chiết khấu, giảm giá, chưa bao gồm VAT. Tổng tiền hóa đơn không có số âm.
+Lưu ý: Trường hợp truyền giá trị 0 hoặc “0” cho trường validation: bắt buộc phải truyền giá trị khác null
+ | metadata
+ | keyTag
+ |  
+ | __
+ | Tên dữ liệu
+Text:
+Number:
+Date: Duedate
+ | valueType
+ |  
+ | __
+ | Kiểu dữ liệu gồm: text, number, date
+ | dateValue
+ |  
+ | __
+ | Giá trị dữ liệu khi kiểu là date.
+ | stringValue
+ |  
+ | __
+ | Giá trị dữ liệu khi kiểu là text
+ | numberValue
+ |  
+ | __
+ | Giá trị dữ liệu khi kiểu là number
+ | keyLabel
+ |  
+ | __
+ | Nhãn hiển thị của dữ liệu
+ | isRequired
+ |  
+ | __
+ | Giá trị có bắt buộc hay không
+ | isSeller
+ |  
+ | __
+ | Giá trị của người bán hay mua
+False: Người mua
+True: Người bán
+ | invoiceFile
+ | fileContent
+ |  
+ | __
+ | Nội dung file dạng chuỗi base64
+ | fileType
+ |  
+ | __
+ | Loại file
+-          1: bảng kê (Cho phép định dạng xlsx)
+-          2: biên bản thỏa thuận (Cho phép định dạng .doc, .docx, .pdf, .png, .jpg)
+ | fileExtension
+ |  
+ | __
+ | Định dạng file theo từng loại tương ứng fileType
+ | qrcode
+ | totalQrcode
+ |  
+ | __
+ | Tổng số lần được quét QRCODE
+ | remainQrcode
+ |  
+ | __
+ | Số lần quét QRCODE còn lại
+ | startDateQrcode
+ |  
+ | __
+ | Thời gian bắt đầu hiệu lực của QRCODE
+ | endDateQrcode
+ |  
+ | __
+ | Thời gian kết thúc hiệu lực của QRCODE
+### 3.7. Khởi tạo & đẩy hoá đơn (đơn hàng)
+#### 3.7.1. Đặc tả giao diện người dùng
+#### 3.7.2. Đặc tả chức năng 
+ | Mục tiêu:
+ | Chức năng cho phép hệ thống tự động khởi tạo hoá đơn điện tử khi đơn hàng đủ điểu kiện hoặc cho phép người dùng đẩy yêu cầu phát hành hoá đơn
+ | Tác nhân kích hoạt:
+ | * Tự động:
+- Đơn hàng chuyển trạng thái "ACCEPTED" hoặc "DELIVERED" tuỳ theo cấu hình / Ghi nhận thông tin xuất hoá đơn từ khách hàng
+* Thủ công:
+- Người dùng lựa chọn đơn hàng nhấn nút "Đẩy hoá đơn"
+ | Điều kiện tiên quyết:
+ | - Đơn hàng đã tồn tại trên hệ thống
+- Hệ thống đã kết nối thành công với hoá đơn điện tử
+ | Điều kiện sau:
+ | Hệ thống sinh hoá đơn và gửi hoá đơn điện tử thành công
+* Luồng khởi tạo & đẩy hoá đơn tự động (sau khi đồng bộ đơn hàng & theo thời gian cấu hình)
+* Luồng khởi tạo & đẩy hoá đơn thủ công
+Quy tắc nghiệp vụ (Business Rules)
+ | Mã BR
+ | Mô tả
+ | BR 
+ | Quy tắc kiểm tra cấu hình tạo hoá đơn
+Hệ thống kiểm tra cấu hình trạng thái đơn hàng tạo hoá đơn - bill_status (ecommerce.config)
+- DELIVERED 
+- COMPLETED
+Hệ thống kiểm tra cấu hình loại hình phát hành hoá đơn - invoice_method (ecommerce.config)
+- 0 - Tự động
+- 1 - Thủ công
+- 2 - HSM mới tạo lập
+- 3 - Token mới tạo lập
+- 4 - Phát hành tự động theo giờ trong ngày
+Hệ thống kiểm tra cấu hình loại hình hoá đơn - invoice_type (ecommerce.invoice)
+- 0 - Bán hàng → Có thể đẩy hoá đơn thủ công và tự động
+- 1 - GTGT 1 thuế → Có thể đẩy hoá đơn thủ công và tự động
+- 2 - GTGT nhiều thuế → Người dùng bắt buộc sinh đẩy hoá đơn thủ công
+ | BR 
+ | Quy tắc sinh hoá đơn
+Trước khi sinh hoá đơn hệ thống gọi API get_buyer_invoice_info có dữ liệu hay không:
+- Nếu dữ liệu trả về (invoice_detail = null) → Hệ thống lấy dữ liệu sinh hoá đơn của đơn hàng từ bảng ecommerce.bill & ecommerce.bill_product
+- Nếu dữ liệu trả về # null → Hệ thống lấy dữ liệu trả về từ API get_buyer_invoice_info
+ | BR 
+ | Quy tắc đẩy hoá đơn
+* Đối với đẩy hoá đơn thủ công - auto_create_invoice = 0 (config)
+- Các trường hợp đẩy hoá đơn thủ công bao gồm: GTGT nhiều thuế, Cấu hình đẩy hoá đơn thủ công
+- Khi người dùng ấn "Xuất hoá đơn" → Hệ thống hiển thị cửa sổ "Xuất hoá đơn"
+- Cho phép người dùng chỉnh sửa các thông tin bao gồm: Thông tin người mua, Thông tin sản phẩm, Ngày tạo
+* Đối với đẩy hoá đơn tự động - auto_create_invoice = 1 (config) / auto_create_invoice = 2 (config)
+- Trường hợp đẩy hoá đơn tự động: Cấu hình đẩy hoá đơn tự động (GTGT 1 thuế, Hoá đơn bán hàng)
+ | BR 
+ | Quy tắc gửi yêu cầu phát hành hoá đơn sang nhà cung cấp
+* Đối với EI
+- Hệ thống cấu hình loại phát hành hoá đơn HSM - Phát hành tự động - invoice_method = 0 → Gọi API importAndIssueInvoice
+- Hệ thống cấu hình loại phát hành hoá đơn HSM - Phát hành thủ công - invoice_method = 1 → Chưa gọi API, chỉ gọi API khi khách hàng phát hành hoá đơn (importAndIssueInvoice)
+- Hệ thống cấu hình loại phát hành hoá đơn HSM - Hoá đơn mới tạo lập - invoice_method = 2 → Gọi API importInvoice, sau khi khách hàng ấn phát hành hoá đơn gọi API issueInvoice
+- Hệ thống cấu hình loại phát hành hoá đơn Token - Mới tạo lập - invoice_method = 3 → Gọi API importInvoice và không cho phép phát hành hoá đơn
+- Hệ thống cấu hình loại phát hành hoá đơn HSM - Phát hành tự động theo giờ trong ngày - invoice_method = 4 → Gọi API importAndIssueInvoice
+* Đối với Ngô Gia Phát
+- Hệ thống cấu hình loại phát hành hoá đơn HSM - Phát hành tự động - invoice_method = 0 → Gọi API importAndIssueInvoice
+- Hệ thống cấu hình loại phát hành hoá đơn HSM - Phát hành thủ công - invoice_method = 1 → Chưa gọi API, chỉ gọi API khi khách hàng phát hành hoá đơn (importAndIssueInvoice)
+- Hệ thống cấu hình loại phát hành hoá đơn HSM - Hoá đơn mới tạo lập - invoice_method = 2 → Gọi API importInvoice, sau khi khách hàng ấn phát hành hoá đơn gọi API issueInvoice
+- Hệ thống cấu hình loại phát hành hoá đơn Token - Mới tạo lập - invoice_method = 3 → Gọi API importInvoice và không cho phép phát hành hoá đơn
+- Hệ thống cấu hình loại phát hành hoá đơn HSM - Phát hành tự động theo giờ trong ngày - invoice_method = 4 → Gọi API importAndIssueInvoice
+* Đối với Viettel
+- Hệ thống cấu hình loại phát hành hoá đơn HSM - Phát hành tự động - invoice_method = 0 → Gọi API createInvoiceWithCode
+- Hệ thống cấu hình loại phát hành hoá đơn HSM - Phát hành thủ công - invoice_method = 1 → Chưa gọi API, chỉ gọi API khi khách hàng phát hành hoá đơn (createInvoiceWithCode)
+- Hệ thống cấu hình loại phát hành hoá đơn HSM - Hoá đơn mới tạo lập - invoice_method = 2 → Gọi API createOrUpdateInvoiceDraft, sau khi khách hàng ấn phát hành hoá đơn gọi API createInvoiceWithCode
+- Hệ thống cấu hình loại phát hành hoá đơn Token - Mới tạo lập - invoice_method = 3 → Gọi API createOrUpdateInvoiceDraft và không cho phép phát hành hoá đơn
+- Hệ thống cấu hình loại phát hành hoá đơn HSM - Phát hành tự động theo giờ trong ngày - invoice_method = 4 → Gọi API createInvoiceWithCode
+#### 3.7.3. Mô tả CSDL & API
+##### a. Cơ sở dữ liệu
+ |  | Bảng [ecommerce.invoice]
+ | Name
+ | Type
+ | Description
+ | id
+ | INT
+ | id 
+ | com_id
+ | INT
+ | id công ty
+ | bill_id
+ | INT
+ | id đơn hàng hoàn trảLưu id (bill)
+ | order_code
+ | VARCHAR(400)
+ | Mã đơn hoàn trảLưu order_code (bill)
+ | shop_id
+ | VARCHAR(50)
+ | id shop
+ | customer_id | INT | * TH người dùng chỉnh sửa hoá đơn thủ công:
+- Lựa chọn khách hàng từ danh bạ → Lưu dữ liệu theo  customer_id (customer) lựa chọn
+ | customer_name | NVARCHAR(400) | - Không có yêu cầu xuất hoá đơn từ người mua: Lưu name của trường customer (ecommerce.bill)
+- Có yêu cầu xuất hoá đơn từ người mua: Lưu name (invoice_detail) của api get_buyer_invoice_info
+* TH người dùng chỉnh sửa hoá đơn thủ công:
+- Nhập chỉnh sửa thông tin khách hàng → Lưu dữ liệu customer_name theo dữ liệu chỉnh sửa
+- Lựa chọn khách hàng từ danh bạ → Lưu dữ liệu customer_name theo  customer_id → name (customer) lựa chọn
+ | customer_phone | VARCHAR(50) | - Không có yêu cầu xuất hoá đơn từ người mua: Lưu phone của trường customer (ecommerce.bill)
+- Có yêu cầu xuất hoá đơn từ người mua: Lưu phone_number (invoice_detail) của api get_buyer_invoice_info
+* TH người dùng chỉnh sửa hoá đơn thủ công:
+- Lựa chọn khách hàng từ danh bạ → Lưu dữ liệu customer_phone theo  customer_id →  phone_number (customer) lựa chọn
+ | customer_address | NVARCHAR(400) | - Không có yêu cầu xuất hoá đơn từ người mua: Lưu fullAddress của trường customer (ecommerce.bill)
+- Có yêu cầu xuất hoá đơn từ người mua: Lưu address (invoice_detail) của api get_buyer_invoice_info
+* TH người dùng chỉnh sửa hoá đơn thủ công:
+- Nhập chỉnh sửa thông tin khách hàng → Lưu dữ liệu customer_address theo dữ liệu chỉnh sửa
+- Lựa chọn khách hàng từ danh bạ → Lưu dữ liệu theo  customer_id →  address (customer) lựa chọn
+ | customer_taxcode | VARCHAR(14) | - Không có yêu cầu xuất hoá đơn từ người mua: KHÔNG CÓ DỮ LIỆU GỬI NULL
+- Có yêu cầu xuất hoá đơn từ người mua: Lưu tax_id (invoice_detail) của api get_buyer_invoice_info
+* TH người dùng chỉnh sửa hoá đơn thủ công:
+- Nhập chỉnh sửa thông tin khách hàng → Lưu dữ liệu customer_taxcode theo dữ liệu chỉnh sửa
+- Lựa chọn khách hàng từ danh bạ → Lưu dữ liệu theo  customer_id →  tax_code (customer) lựa chọn
+ | buyer | NVARCHAR(400) | 
+ | pattern | VARCHAR(50) | Lưu value của code = 'invoice_pattern' (dbo.config)
+ | no | INT | Số HĐ
+ | arising_date | DATETIME | Ngày tạo HĐ
+ | publish_date
+ | DATETIME
+ | Ngày phát hành HĐ
+ | payment_method
+ | NVARCHAR(50)
+ |  
+ | total_pre_tax
+ | DECIMAL(21,6)
+ | - Nếu chọn là Hóa đơn bán hàng thì hiển thị label là Tổng tiền còn nếu là Hóa đơn GTGT thì hiển thị là Tổng tiền trước thuế
+- Thành tiền trước thuế của các dòng HH, DV - Thành tiền trước thuế của dòng có CK
+ | vat_rate
+ | INT
+ | Thuế suất
+ | vat_amount
+ | DECIMAL(21,6)
+ | -  Chỉ hiển thị nếu chọn là Hóa đơn GTGT
+- Tiền thuế của các dòng HH, DV - Tiền thuế của dòng có CK
+- Nếu với loại hình là HĐ nhiều thuế thì có bao nhiêu dòng có thuế suất thì sẽ có bấy nhiêu dòng Tổng tiền thuế 
+Ví dụ trên HĐ có 3 dòng nhưng có 2 loại thuế 5% và 8% thì có 2 dòng Tổng tiền thuế (5%) và Tổng tiền thuế 8%
+ | total_amount
+ | DECIMAL(21,6)
+ | - Tổng tiền thanh toán = tổng tiền trước thuế + tiền thuế
+- Cho phép chỉnh sửa
+- Lưu vào total_amount bảng invoice
+Nếu totalAmount tính toán lại - totalAmount 
+từ sàn > 0 và = 1đ
+--> vat_amount = totalAmount sàn - total_pre_tax
+--> totalAmount = total_pre_tax + vat_mount
+Check apply_discount = 1 và shipping_fee_type = 1, Nếu totalAmount tính toán lại - totalAmount từ sàn > 1đ hoặc < 0
+ | type
+ | INT
+ |  
+ | status
+ | INT
+ |  
+ | tax_check_status
+ | INT
+ |  
+ | tax_authority_code
+ | VARCHAR(23)
+ |  
+ | tax_error_message
+ | NVARCHAR(255)
+ |  
+ | extra | VARCHAR(100) | 
+ | creator | INT | User tạo bản ghi
+ | updater
+ | INT
+ | User cập nhật bản ghi
+ | fkey
+ | VARCHAR(100)
+ | FE gửi lên fkey là dãy 12 ký tự số và chữ bất kỳ không trùng nhau (chỉ chữ thường)
+ | error_publish | NTEXT | 
+ | currency_unit | VARCHAR(10) | 
+ | amount
+ | DECIMAL(21,6)
+ |  
+ | product_discount_amount
+ | DECIMAL(21,6)
+ |  
+ | create_time
+ | DATETIME
+ | Thời gian tạo
+ | update_time
+ | DATETIME
+ | Thời gian cập nhật
+ |  | Bảng [ecommerce.invoice_product]
+ | Name
+ | Type
+ | Description
+ | id
+ | INT
+ | id 
+ | invoice_ecommerce_id
+ | INT
+ | id công ty
+ | code
+ | INT
+ | id đơn hàng (đơn hoàn)Lưu id (bill)
+ | position
+ | VARCHAR(400)
+ | Số thứ tự hiển thị trong danh sách sản phẩm
+ | feature
+ | VARCHAR(50)
+ | Tính chất sản phẩm
+ | name | INT | Tên sản phẩm- Sản phẩm thông thường là HHDV:Lưu product_name (bill_product)
+- Sản phẩm khác:
+- Nếu chiết khấu trên sàn là 1 dòng hàng hoá, tên mặc định là "Chiết khấu" - discount_type = 1 (ecommerce.config) 
+ | normalized_name | NVARCHAR(400) | Tên chuẩn hoá của sản phẩm
+ | quantity | VARCHAR(50) | Số lượng sản phẩmLưu quantity (bill_product)
+Nếu chiết khấu trên sàn là 1 dòng hàng hoá - discount_type = 1 (ecommerce.config) → quantity = 0
+ | unit | NVARCHAR(400) | Đơn vị tính của sản phẩm
+ | unit_price | VARCHAR(14) | Đơn giá của sản phẩm- unit_price = 0 (config): Đơn giá gốc trên sàn → Lưu trực tiếp unit_price (bill_product)
+- unit_price = 1 (config): Đơn giá gốc trên sàn/(1+thuế suất)
+- TH 1 thuế (invoice_type = 1): Đơn giá = Đơn giá gốc trên sàn/(1+thuế suất) = unit_price/(1+vat_rate/100) (vat_rate ở bảng config)
+- TH nhiều thuế: 
+- Với dòng có tính chất là KM thì unit_price = 0
+ | discount_amount | NVARCHAR(400) | Chiết khấu của sản phẩm
+- discount_type = 0 (config): Chiết khấu theo sản phẩm (chỉ hiển thị trong trường hợp này)
+- apply_discount = 0 (config) → Lấy từ seller_discount
+- apply_discount = 1 (config) → Lấy seller_discount + platform_discount
+- invoice_type = 0 (config): Hoá đơn bán hàng → Lưu giá trị theo apply_discount
+- invoice_type = 1 (config): Hoá đơn GTGT 1 thuế → Lưu giá trị theo apply_discount/(1+vat_rate/100)
+ | total_pre_tax | VARCHAR(50) | Tổng tiền trước thuế của sản phẩm
+- Nếu dòng sản phẩm có tính chất là HH, DV
+- invoice_type = 0 (config): Hoá đơn bán hàng → total_pre_tax = (Số lượng * đơn giá - Chiết khấu sản phẩm)
+- invoice_type = 1 (config): Hoá đơn GTGT 1 thuế → total_pre_tax = Thành tiền sau thuế/(1+vat_rate-100)
+- Nếu dòng sản phẩm có tính chất là KM → total_pre_tax = 0
+ | vat_rate | INT | Thuế suất của sản phẩm
+Chỉ hiển thị nếu invoice_type = 2 (HĐ nhiều thuế)
+Mặc định để trống
+Với loại hình nhiều thuế khi xuất HĐ mà bỏ trống thì sẽ báo lỗi yêu cầu khách hàng bắt buộc nhập
+ | vat_amount | DATETIME | Số tiền sản phẩm chịu thuế
+- Chỉ hiển thị nếu chọn là Hóa đơn GTGT
+- Tiền thuế = Tổng tiền trước thuế x vat_rate
+ | total_amount
+ | DATETIME
+ | Tổng tiền sản phẩm sau thuế
+- Chỉ hiển thị trên FE nếu invoice_type = 2 (HĐ nhiều thuế)
+- Nếu dòng sản phẩm có tính chất là HH, DV thì tính thành tiền sau thuế = số lượng x đơn giá sau thuế (quantity x unit_price ở bảng bill)
+- Với dòng có tính chất là KM thì giá trị = 0
+ | creator | INT
+ | Id người khởi tạo
+ | updater
+ | INT
+ | Id người cập nhật
+ | create_time | DATETIME
+ | Thời gian khởi tạo
+ | update_time | DATETIME
+ | Thời gian cập nhật
+ | amount | DECIMAL(21,6)
+ |  
+##### b. Mô tả API hoá đơn điện tửTích hợp hoá đơn điện tử EasyEnvoice & Tích hợp hoá đơn điện tử Ngô Gia Phát 
+Cấu trúc XML EasyInvoice & Ngô Gia Phát
+ | Thẻ XML
+ | Yêu cầu
+ | Trường dữ liệu trong DB
+ | Ý nghĩa trường
+ | Invoices/Inx/Invoice/Ikey
+ | x
+ | Gửi ikey (ecommerce.invoice)
+ |  
+ | Invoices/Inx/Invoice/CusCode
+ |  
+ | Gửi id của khách lẻ
+ | Mã KH
+ | Invoices/Inx/Invoice/Buyer
+ |  
+ | __
+ | Tên người mua hàng
+ | Invoices/Inx/Invoice/CusName
+ |  
+ | Gửi customer_name (ecommerce.invoice)
+ | Tên khách hàng
+ | Invoices/Inx/Invoice/CusEmails
+ |  
+ | __
+ | Email của khách hàng
+ | Invoices/Inx/Invoice/CusAddress
+ |  
+ | Gửi customer_address (ecommerce.invoice)
+ | Địa chỉ KH
+ | Invoices/Inx/Invoice/CusPhone
+ |  
+ | Gửi customer_phone (ecommerce.invoice)
+ | Số điện thoại KH
+ | Invoices/Inx/Invoice/CusTaxCode
+ |  
+ | Gửi customer_taxcode (ecommerce.invoice)
+ | Mã số thuế của khách hàng
+ | Invoices/Inx/Invoice/PaymentMethod
+ | x
+ | Gửi value của code = 'payment_method' (ecommerce.config)
+ | Hình thức thanh toán
+ | Invoices/Inx/Invoice/ArisingDate
+ |  
+ | Gửi arising_date (ecommerce.invoice)
+ | Ngày phát sinh hóa đơn
+ | Invoices/Inx/Invoice/ExchangeRate
+ |  
+ | __
+ | Tỷ giá chuyển đổi
+ | Invoices/Inx/Invoice/CurrencyUnit
+ |  
+ | Gửi currency_unit (ecommerce.invoice)
+ | Đơn vị tiền tệ
+ | Invoices/Inx/Invoice/Products/Product/No
+ | 
+ | __ | Số thứ tự. Ví dụ
+<No>Số thứ tự</No>
+ | Invoices/Inx/Invoice/Products/Product/Code
+ | 
+ | Gửi code (ecommerce.invoice_product) | Mã code của sản phẩm
+ | Invoices/Inx/Invoice/Products/Product/ProdName
+ | x
+ | Gửi name (ecommerce.invoice_product) | Tên sản phẩm
+ | Invoices/Inx/Invoice/Products/Product/ProdUnit
+ | 
+ | Gửi unit (ecommerce.invoice_product) | Đơn vị tính
+ | Invoices/Inx/Invoice/Products/Product/Feature
+ | x
+ | Gửi feature (ecommerce.invoice_product) | Loại sản phẩm
+ | Invoices/Inx/Invoice/Products/Product/ProdQuantity
+ | 
+ | Gửi quantity (ecommerce.invoice_product) | Số lượng sản phẩm
+ | Invoices/Inx/Invoice/Products/Product/ProdPrice
+ | 
+ | Gửi unit_price (ecommerce.invoice_product) | Đơn giá
+ | Invoices/Inx/Invoice/Products/Product/Discount
+ |  
+ | __ | Tỷ lệ chiết khấu
+ | Invoices/Inx/Invoice/Products/Product/DiscountAmount
+ |  
+ | Gửi discount_amount (ecommerce.invoice_product) | Tổng tiền chiết khấu
+ | Invoices/Inx/Invoice/Products/Product/Total
+ | x
+ | Gửi total_pre_tax (ecommerce.invoice_product) | Tổng tiền trước thuế
+ | Invoices/Inx/Invoice/Products/Product/VATRate
+ |  
+ | Gửi vat_rate (ecommerce.invoice_product) | Thuế suất
+ | Invoices/Inx/Invoice/Products/Product/VATAmount
+ | x
+ | Gửi vat_amount (ecommerce.invoice_product) | Tiền thuế
+ | Invoices/Inx/Invoice/Products/Product/Amount
+ | x
+ | Gửi total_amount (ecommerce.invoice_product) | Tổng tiền sau thuế
+ | Invoices/Inx/Invoice/Products/Product/Extra
+ |  
+ | __ | Thông tin bổ sung. Định dạng json có các thuộc tính theo quy ước riêng nếu phát sinh
+ | Invoices/Inx/Invoice/Total
+ | x
+ | Gửi total_pre_tax (ecommerce.invoice)
+ | Tổng tiền hàng trước thuế 
+ | Invoices/Inx/Invoice/VATRate
+ | x
+ | Gửi vat_rate (ecommerce.invoice)
+ | Thuế suất
+ | Invoices/Inx/Invoice/VATAmount
+ | x
+ | Gửi vat_amount (ecommerce.invoice)
+ | Tiền thuế
+ | Invoices/Inx/Invoice/Amount
+ | x
+ | Gửi total_amount (ecommerce.invoice)
+ | Tổng tiền hàng sau thuế
+ | Invoices/Inx/Invoice/AmountInWords
+ | x
+ |  | Số tiền bằng chữ. Gọi hàm convert từ số ở bill.total_amount ra chữ
+ | Invoices/Inx/Invoice/Extra
+ |  
+ | Gửi extra (ecommerce.invoice)
+ | 
+##### Tích hợp hoá đơn điện tử Viettel
+250
+Cấu trúc dữ liệu mẫu lập hoá đơn Viettel
+{   "generalInvoiceInfo":{ //Thông tin chung của hóa đơn   },   "buyerInfo":{      //thông tin người bán   },   "sellerInfo":{      //thông tin người mua   },   "payments":[           //thông tin thanh toán   ],   "itemInfo":[      //thông tin hàng hóa   ],     "metadata":[ //thông tin trường động   ],   "meterReading":      //thông tin đặc biệt dành cho hóa đơn điện nước   ],   "summarizeInfo":{  //thông tin tổng hợp tiền của hóa đơn   },   "taxBreakdowns":[  //thông tin gom nhóm tiền hóa đơn theo thuế suất   ]}
+ | Dữ liệu đầu vào
+ | Yêu cầu
+ | Trường dữ liệu trong DB
+ | Ý nghĩa trường
+ | generalInvoiceInfo: Chứa thông tin cơ bản của hoá đơn
+ | invoiceType
+ | 
+ | __
+ | Mã loại hóa đơn chỉ nhận các giá trị sau:
+Thông tư 32: 01GTKT, 02GTTT, 07KPTQ, 03XKNB, 04HGDL, 01BLP. Tuân thủ theo quy định ký hiệu loại hóa đơn của Thông tư hướng dẫn thi hành nghị định số 51/2010/NĐ-CP. Chi tiết xem PL1 Thông tư 39/2014/TT-BTC. 
+Thông tư 78: 1, 2, 3, 4, 5, 6. Tuân thủ theo đúng Thông tư 78/2021/TT-BTC
+Lưu ý: tại một thời điểm, doanh nghiệp có thể sử dụng nhiều loại hóa đơn.
+ | templateCode
+ | x 
+ | Gửi value của code = invoice_template (dbo.config) của company_id tương ứng
+ | Ký hiệu mẫu hóa đơn, tuân thủ theo quy định ký hiệu mẫu hóa đơn của Thông tư hướng dẫn thi hành
+Thông tư 32: Nghị định số 51/2010/NĐ-CP
+Ví dụ 01GTKT0/001, trong đó
+01GTKT: ký hiệu loại hóa đơn
+0: số liên, đối với hóa đơn điện tử luôn là 0
+001: số thứ tự tăng dần theo số lượng mẫu DN đăng ký với cơ quan thuế
+Chi tiết xem PL1 Thông tư 39/2014/TT-BTC
+Thông tư 78: Ví dụ: 1/001 trong đó
+1: Ký hiệu loại hóa đơn
+001: Thứ tự tăng dần theo số lượng mẫu DN đăng ký với cơ quan thuế
+Chi tiết tại khoản 1, Điều 3 Thông tư 78/2019/TT-BTC
+Lưu ý: tại một thời điểm, doanh nghiệp có thể có nhiều mẫu hóa đơn.
+ | invoiceSeries
+ | x
+ | Gửi value của code = pattern (ecommerce.invoice) của company_id tương ứng
+ | Là “Ký hiệu hóa đơn” tuân thủ theo quy tắc tạo ký hiệu hóa đơn của Thông tư hướng dẫn thi hành
+Thông tư 32: Nghị định số 51/2010/NĐ-CP.
+Ví dụ AA/20E.
+Chi tiết xem PL1 Thông tư 39/2014/TT-BTC
+Thông tư 78: Ví dụ: K20TYY
+Chi tiết tại khoản 1, Điều 3 Thông tư 78/2019/TT-BTC
+Lưu ý: Tại một thời điểm, doanh nghiệp có thể có nhiều ký hiệu hóa đơn.
+Đối với hóa đơn theo TT78, người dùng không bắt buộc phải truyền đúng hai chữ số trong ký hiệu theo đúng năm phát hành hóa đơn. Trường hợp người dùng truyền sai (năm quá khứ hoặc tương lai), hệ thống vẫn lưu ký hiệu theo năm
+Ví dụ: Người dùng lập hóa đơn với ký hiệu K18TAA, có ngày phát hành trong năm 2023, nếu truyền giá trị K50TAA, hệ thống vẫn sẽ lưu ký hiệu hóa đơn sau khi lập là K23TAA.
+ | invoiceIssuedDate
+ |  
+ | Gửi publish_date (ecommerce.invoice)
+ | Ngày lập hóa đơn, tuân theo nguyên tắc đảm bảo về trình tự thời gian trong 1 ký hiệu hóa đơn của một mẫu hóa đơn với một mã số thuế cụ thể: số hóa đơn sau phải được lập với thời gian lớn hơn hoặc bằng số hóa đơn trước.
+Lưu ý:
+- Thời gian chính xác đến giờ phút giây
+- Trong trường hợp không gửi ngày lập sang, hệ thống tự động lấy theo thời gian hiện tại trên hệ thống với múi giờ GMT+7.
+- Dữ liệu truyền vào là thời gian dạng milliseconds kiểu long trong mục 5.1
+Hệ thống ghi nhận đến chỉ số giây. Có thể tham khảo công thức tính tại: https://currentmillis.com/
+ | DetailedListNo
+ |  
+ | __
+ | Số bảng kê (Số của bảng kê các loại hàng hóa, dịch vụ đã bán kèm theo hóa đơn hoặc hóa đơn chiết khấu thương mại)
+Sin thẻ SBKe
+ | DetailedListDate
+ |  
+ | __
+ | Ngày bảng kê (Ngày của bảng kê các loại hàng hóa, dịch vụ đã bán kèm theo hóa đơn hoặc hóa đơn chiết khấu thương mại) NBKe
+ | currencyCode
+ | x 
+ | Gửi currency_unit (ecommerce.invoice)
+ | Mã tiền tệ dùng cho hóa đơn có chiều dài 3 ký tự theo quy định của ngân hàng nhà nước Việt Nam. Ví dụ: USD, VND, EUR…
+ | adjustmentType
+ |  
+ | Chỉ sử dụng 1 & 3
+ | Trạng thái điều chỉnh hóa đơn:
+1: Hóa đơn gốc (hóa đơn đã phát hành, hóa đơn bị điều chỉnh, hóa đơn bị thay thế)
+3: Hóa đơn thay thế
+5: Hóa đơn điều chỉnh
+7: Hóa đơn xóa bỏ
+Không truyền sẽ mặc định là 1
+ | adjustedNote
+ | 
+ | __
+ | Lý do sai sót
+Cho phép nhập chuỗi ký tự tối đa 255 ký tự.
+Không bắt buộc truyền.
+Đặt trong generalInvoiceInfo
+ | adjustmentInvoiceType
+ |  
+ | __
+ | Loại điều chỉnh đối với hóa đơn điều chỉnh
+1: Hóa đơn điều chỉnh tiền
+2: Hóa đơn điều chỉnh thông tin
+Bắt buộc nhập nếu adjustmentType = 5
+ | originalInvoiceId
+ |  
+ | __
+ | Số hóa đơn của hóa đơn gốc trong trường hợp lập hóa đơn là:
+    Hóa đơn thay thế
+    Hóa đơn điều chỉnh
+Số hóa đơn có dạng AA20E00000001, trong đó
+    AA20E: ký hiệu hóa đơn
+    00000001: số thứ tự tăng dần
+Chi tiết xem PL1 Thông tư 39/2014/TT-BTC
+ | originalInvoiceIssueDate
+ |  
+ | __
+ | Thời gian lập hóa đơn gốc, bắt buộc trong trường hợp lập hóa đơn thay thế và hóa đơn điều chỉnh. Dùng để tìm kiếm hóa đơn gốc của hóa đơn thay thế, điều chỉnh
+ | additionalReferenceDesc
+ | 
+ | __ | Thông tin tham khảo nếu có kèm theo của hóa đơn: văn bản thỏa thuận giữa bên mua và bên bán về việc thay thế, điều chỉnh hóa đơn. Bắt buộc khi lập hóa đơn thay thế, hóa đơn điều chỉnh.
+ | additionalReferenceDate
+ | 
+ | __ | Thời gian phát sinh văn bản thỏa thuận giữa bên mua và bên bán, bắt buộc khi lập hóa đơn thay thế, hóa đơn điều chỉnh.
+- Dữ liệu truyền vào là thời gian dạng milisecond kiểu long trong mục 5.1
+ | paymentStatus
+ | x
+ | * Trường hợp cấu hình xuất hoá đơn với trạng thái đơn hàng "Đã giao"- payment_method = 'Apple Pay', 'Credit / Debit Card', 'MIXEDCARD', 'SPayLater', 'ShopeePay', 'ShopeePay Linked Bank Account', 'Payment waived' → Gửi trạng thái thanh toán "Đã thanh toán"
+- payment_method = 'COD', 'Cash on Delivery' → Gửi trạng thái thanh toán "Chưa thanh toán"
+* Trường hợp cấu hình xuất hoá đơn với trạng thái đơn hàng "Hoàn thành" → Luôn gửi trạng thái thanh toán "Đã thanh toán" | Trạng thái thanh toán của hóa đơn
+True: Đã thanh toán
+False: Chưa thanh toán
+ | cusGetInvoiceRight
+ | 
+ | __ | Cho phép người dùng tra cứu hóa đơn hay không.
+Mặc định true.
+Nếu để giá trị false thì sẽ không view được hóa đơn lên
+ | exchangeRate
+ | 
+ | __ |  Tỷ giá ngoại tệ tại thời điểm lập hóa đơn quy đổi ra VND
+Lưu ý:
+- Phần nguyên được nhập tối đa 11 chữ số, phần thập phân tối đa là 2 chữ số
+- Bắt buộc truyền nếu lập hóa đơn ngoại tệ, nếu không truyền mặc định =1
+Lưu ý: Trường hợp truyền giá trị 0 hoặc “0” cho trường validation thì bắt buộc truyền exchangeRate
+ | transactionUuid
+ | x
+ | Gửi uuid | transactionUuid để kiểm trùng giao dịch lập hóa đơn, được sinh ra từ hệ thống của bên đối tác, là duy nhất với mỗi hóa đơn. Trong trường hợp gửi transactionUuid thì bên hệ thống đối tác sẽ tự quản lý để đảm bảo tính duy nhất của transactionUuid. Với mỗi transactionUuid, khi đã gửi một transactionUuid với một hóa đơn A thì mọi request lập hóa đơn với cùng transactionUuid sẽ trả về hóa đơn A chứ không lập hóa đơn khác.
+Khuyến cáo: sử dụng UUID V4 để tránh bị trùng số.
+Tham khảo: https://en.wikipedia.org/wiki/Universally_unique_identifier
+ | certificateSerial
+ | 
+ | __ | Được sử dụng khi lập hóa đơn sử dụng USB Token.
+Serial Number của chứng thư số của doanh nghiệp, chứng thư số này đã được doanh nghiệp đẩy lên trên hệ thống khi đăng ký sử dụng USB Token.
+Định dạng Hex.
+Ví dụ: 5404FFFEB7033FB316D672201B7BA4FE
+ | originalInvoiceType
+ |  
+ | __ | Loại hóa đơn gốc
+Truyền giá trị số với ý nghĩa như sau
+0- Không phải hóa đơn giấy/hóa đơn không tồn tại trên hệ thống
+1-Hóa đơn TT78
+2-Hóa đơn theo QĐ 1209
+3-Hóa đơn điện tử/giấy TT32
+4-Hóa đơn giấy TT 78
+Không truyền thì mặc định sẽ là 0
+ | originalTemplateCode
+ |  
+ | __ | Bắt buộc truyền nếu originalInvoiceType là 1, 2, 3 hoặc 4
+Ví dụ mẫu TT32: 01GTKT0/001
+Ví dụ mẫu TT78: 1/0224 sẽ truyền là 1
+2/001 sẽ truyền là 2.... tương tự các loại hóa đơn khác ( đối với tt78 sẽ truyền theo invoiceType )
+ | reservationCode
+ | x
+ | Gửi fkey (ecommerce.invoice) | - Mã bí mật đã được cấp cho MST
+- Yêu cầu này thực hiện thêm mới API phát hành hóa đơn có mã bí mật sử dụng chữ ký server
+- Thông tin đầu ra tương tự như API createInvoice/{supplierTaxCode}, trong đó reservationCode trong response chính là reservationCode trong Input.
+- Trong trường hợp hệ thống gặp lỗi/chậm không thế trả kết quả ngay thì trả kết quả sau 10s.
+ | adjustAmount20
+ |  
+ |  | Trường giảm giá 20% đối với hóa đơn bán hàng: Trường nhận giá trị “Tỷ lệ % theo doanh thu”.
+Giá trị truyền vào thuộc một trong các giá trị “0, 1, 2, 3, 5”.
+Ví dụ: “adjustAmount20”: “2”
+Lưu ý: 
+Giá trị “0” đối với trường hợp giảm trên từng hàng hóa.
+Khi truyền giá trị “0” thì phải truyền tham số adjustRatio hợp lệ cho ít nhất một hàng hóa có tính chất khác ghi chú.
+ | invoiceNote
+ | 
+ | __ | Được sử dụng như là 1 dòng ghi chú ở dưới danh sách hàng hóa, khi thay thế điều chỉnh hệ thống sẽ tự sinh ra dòng “ Điều chỉnh / thay thế cho hóa đơn ... ngày .... “ . Khi điều chỉnh trên web sẽ tự sinh còn api thì phải truyền vào
+Lưu ý: Không tự sinh nếu bỏ kiểm tra dữ liệu đầu vào
+ | validation
+ | 
+ | __ | Được sử dụng để điều hướng bỏ qua việc kiểm tra ràng buộc và tính toán lại các trường thông tin tiền của hàng hóa và hóa đơn:
+- Trường hợp truyền giá trị 0 hoặc “0” thì các thông tin được truyền trong phần itemInfo, taxBreakdowns, summarizeInfo sẽ được giữ nguyên mà không thực hiện kiểm tra ràng buộc và tính toán lại.
+- Các trường hợp khác thì xử lý theo nguyên tắc hiện tại.
+Lưu ý: Trường hợp truyền giá trị 0 hoặc “0” cho trường validation:
+- Bắt buộc phải truyền giá trị khác null cho trường totalAmountAfterDiscount trong phần summarizeInfo nếu không trong XML hóa đơn sẽ không có thẻ TgTCThue
+- Bắt buộc phải truyền giá trị khác null cho trường itemTotalAmountAfterDiscount trong phần itemInfo nếu không trong XML hóa đơn thông tin hàng hóa tương ứng sẽ không có thẻ TTien 
+Bắt buộc truyền exchangeRate nếu không xml sẽ bị null exchangeRate
+ | qrCode
+ |  
+ | __ | Nếu truyền qrCode thì khi lập hóa đơn thành công sẽ lưu giá trị vào cột QR_CODE trong bảng invoice.
+Thực hiện view hóa đơn, quét QR bằng các phần mềm quét QR  thì sẽ gen đúng chuỗi khai báo giá trị cho qrCode
+ | otherTax
+ | 
+ | __
+ | Nếu truyền otherTax = 1 là truyền thuế suất khác theo TT103/2014 thì
++ Tại bước sinh file xml, lưu thẻ <TSuat> là KHAC đối với % thuế truyền vào khác các giá trị sau: {-2, -1, 0, 5, 8, 10}
+Nếu truyền otherTax khác 1 thì:
++ Tại bước sinh file xml, lưu thẻ <TSuat> là KHAC:AB.CD% đối với % thuế truyền vào khác các giá trị sau: {-2, -1, 0, 5, 8, 10}
+ | sellerInfo
+ | sellerLegalName
+ | x
+ | Gửi name (dbo.company)companyInfoResponse.getName()
+ | Tên (đăng ký kinh doanh trong trường hợp là doanh nghiệp) của người bán
+ | sellerTaxCode
+ | x
+ | Gửi tax_code (dbo.company)companyInfoResponse.getTaxCode()
+ | Mã số thuế người bán được cấp bởi TCT Việt Nam. Mẫu 1: 0312770607
+Mẫu 2: 0312770607-001
+Mã số này được dùng để kiểm tra xem dữ liệu sẽ lấy từ hệ thống SInvoice hay do phần mềm tích hợp truyền sang. Nếu có dữ liệu thì sẽ lấy toàn bộ thông tin người bán từ phần mềm tích hợp. Nếu không có sẽ lấy thông tin được cấu hình trên SInvoice. Mã số này không được dùng để phát hành lên hóa đơn.
+ | sellerAddressLine
+ | x
+ | Gửi address (dbo.company)companyInfoResponse.getAddress() | Địa chỉ của bên bán được thể hiện trên hóa đơn.
+ | sellerPhoneNumber
+ |  
+ | Gửi phone (dbo.company)
+companyInfoResponse.getPhoneNumber() | Số điện thoại người bán
+ | sellerFaxNumber
+ |  
+ | Gửi fax_number (dbo.company)
+companyInfoResponse.getFaxNumber() | Số fax người bán
+ | sellerEmail
+ |  
+ | Gửi email (dbo.company)
+companyInfoResponse.getEmail() | Địa chỉ thư điện tử người bán
+ | sellerBankName
+ |  
+ | Gửi bank_name (dbo.company)
+companyInfoResponse.getBankName() | Tên ngân hàng nơi người bán mở tài khoản giao dịch
+ | sellerBankAccount
+ |  
+ | Gửi bank_account (dbo.company)
+companyInfoResponse.getBankAccount() | Tài khoản ngân hàng của người bán
+ | sellerDistrictName
+ |  
+ |  __
+ | Tên Quận Huyện
+ | sellerCityName
+ |  
+ |  __
+ | Tên Tỉnh/Thành phố
+ | sellerCountryCode
+ |  
+ |  __
+ | Mã quốc gia
+ | sellerWebsite
+ |  
+ |  __
+ | Website của người bán
+ | storeCode
+ |  
+ |  __
+ | Mã cửa hàng
+ | storeName
+ |  
+ |  __
+ | Tên cửa hàng
+ | merchantCode
+ | x
+ | Hiện hệ thống gửi null
+ | Mã danh mục đơn vị chấp nhận thanh toán
+Chỉ cho phép truyền ký tự số
+Lưu ý: các trường này phục vụ cho việc sinh qrcode78, các mẫu khác không bắt buộc
+ | merchantName
+ | x
+ | Hiện hệ thống gửi null
+ | Tên đơn vị chấp nhận thanh toán
+Chỉ cho phép truyền 96 ký tự theo EMV Book
+Lưu ý: các trường này phục vụ cho việc sinh qrcode78, các mẫu khác không bắt buộc
+ | merchantCity
+ | x
+ | Hiện hệ thống gửi null 
+ | Thành phố đơn vị chấp nhận thanh toán
+Chỉ cho phép truyền 96 ký tự theo EMV Book
+Lưu ý: các trường này phục vụ cho việc sinh qrcode78, các mẫu khác không bắt buộc
+ | buyerInfo
+ | buyerName
+ |  
+ | Gửi invoice.getBuyerName() | Tên người mua trong trường hợp là người mua lẻ, cá nhân. Tên người mua hoặc tên đơn vị là bắt buộc khi buyerNotGetInvoice = 0.
+ | buyerCode
+ |  
+ |  invoice.getCustomerCode() | Mã khách hàng, chỉ cho phép các ký tự
+ | buyerLegalName
+ |  
+ | Gửi customer_name (ecommerce.invoice) | Tên đơn vị (đăng ký kinh doanh trong trường hợp là doanh nghiệp) của người mua. Tên người mua hoặc tên đơn vị là bắt buộc khi buyerNotGetInvoice = 0.
+Bắt buộc nếu truyền buyerTaxCode
+ | buyerTaxCode
+ |  
+ | Gửi customer_taxcode (ecommerce.invoice)
+ | Mã số thuế người mua, có thể là mã số thuế Việt Nam hoặc mã số thuế nước ngoài
+Mẫu 1: 0312770607
+Mẫu 2: 0312770607-001
+ | buyerBudgetCode
+ |  
+ |  __
+ | Mã quan hệ ngân sách của tổ chức, đơn vị mua hàng
+ | buyerAddressLine
+ |  
+ |  Gửi customer_address (ecommerce.invoice)
+ | Địa chỉ xuất hóa đơn của người mua
+Bắt buộc khi buyerNotGetInvoice = 0
+ | buyerPhoneNumber
+ |  
+ |  Gửi customer_phone (ecommerce.invoice)
+ | Số điện thoại người mua, số điện thoại sẽ được dùng để gửi tin nhắn trong trường hợp bên bán đăng ký dịch vụ SMS Brandname.
+ | buyerFaxNumber
+ |  
+ | __ | Số fax người mua
+(Hiện tại nếu truyền thì Sinvoice cũng không lấy)
+ | buyerEmail
+ |  
+ | __
+ | Email người mua, sử dụng để gửi hóa đơn cho người mua
+Nếu có nhiều email thì cách nhau bởi dấu chấm phẩy (;). Khi tài khoản email của bên bán được cấu hình trên hệ thống thì hệ thống tự động gửi nếu có email của người mua. Chi tiết cấu hình email xem ở đây: https://sinvoice.viettel.vn/ho-tro/huong-dan-su-dung/5-huong-dan-cau-hinh-doanh-nghiep--cau-hinh-chung
+ | buyerBankName
+ |  
+ | __
+ | Tên trụ sở chính ngân hàng nơi người mua mở tài khoản giao dịch.
+ | buyerBankAccount
+ |  
+ | __
+ | Tài khoản ngân hàng của người mua.
+ | buyerDistrictName
+ |  
+ | __
+ | Tên Quận Huyện
+(Hiện tại nếu truyền thì Sinvoice cũng không lấy)
+ | buyerCityName
+ |  
+ | __
+ | Tên Tỉnh/Thành phố
+(Hiện tại nếu truyền thì Sinvoice cũng không lấy)
+ | buyerCountryCode
+ |  
+ | __
+ | Mã quốc gia người mua
+(Hiện tại nếu truyền thì Sinvoice cũng không lấy)
+ | buyerIdType
+ |  
+ | __ 
+ | Loại giấy tờ của người mua,
+-  1: CCCD
+-  2: Hộ chiếu
+ | buyerIdNo
+ |  
+ | __
+ | Chú ý: Khi buyerIdType có giá trị thì buyerIdNo bắt buộc phải có giá trị.
+Số giấy tờ của người mua, có thể là chứng minh thư/căn cước công dân, giấy phép kinh doanh, hộ chiếu
+ | buyerBirthDay
+ |  
+ | __
+ | Ngày sinh của người mua
+(Hiện tại nếu truyền thì Sinvoice cũng không lấy)
+ | buyerNotGetInvoice
+ |  
+ | __
+ | Người mua không lấy hóa đơn
+0-Người mua có lấy hóa đơn
+1-Người mua không lấy hóa đơn
+Nếu không truyền, mặc định là 0
+ | payments
+ | paymentMethod
+ |  
+ |  __
+ | Hình thức thanh toán. Có thể không cần truyền giá trị, chỉ cần truyền paymentMethodName
+- Gồm các giá trị sau:
+1: khi hình thức thanh toán là TM
+2: khi hình thức thanh toán là CK
+3: khi hình thức thanh toán là TM/CK
+4: khi hình thức thanh toán là DTCN
+5: khi hình thức thanh toán là KHAC
+6: Khi hình thức thanh toán là Tiền mặt
+7: Khi hình thức thanh toán là Chuyển khoản
+8: Khi hình thức thanh toán là Tiền mặt/Chuyển khoản
+- Không truyền dữ liệu thì sẽ được hiểu là 5
+ | paymentMethodName
+ |  x
+ | Gửi payment_method (ecommerce.invoice)
+ | Hình thức thanh toán chi tiết phải mapping theo paymentMethod.
+- Gồm các giá trị sau:
+TM
+CK
+TM/CK
+DTCN
+KHAC
+Tiền mặt
+Chuyển khoản
+Tiền mặt/Chuyển khoản
+- Không truyền dữ liệu thì trả về thông báo lỗi
+- Được nhập free text khi paymentMethod = 5, được hiểu là hình thức thanh toán khác
+ | itemInfo
+ | lineNumber
+ |  
+ | __ 
+ | Thứ tự dòng hóa đơn, bắt đầu từ 1
+Không cần nhập, hệ thống tự động sinh
+ | selection
+ |  
+ | Dựa vào feature (ecommerce.invoice_product)
+ | Đánh dấu loại hàng hóa/dịch vụ
+Đối với Thông tư 32:
+Null hoặc 1- Hàng Hóa (Sinh STT, bắt buộc phải nhập số lượng, đơn giá)
+2: Ghi chú (Không sinh STT và không cộng tiền vào tổng tiền thanh toán)
+3: Chiết khấu (Không sinh STT, không cần nhập số lượng, đơn giá và thêm isIncreaseItem = false để xác định giảm tiền)
+4: Bảng kê (Sinh STT, không cần nhập số lượng, đơn giá, chỉ cần nhập thành tiền)
+5: Phí khác (Không sinh STT, không bắt buộc nhập số lượng, đơn giá)
+Đối với Thông tư 78:
+Null hoặc 1- Hàng Hóa (Sinh STT, bắt buộc phải nhập số lượng, đơn giá)
+2: Ghi chú (Không sinh STT và không cộng tiền vào tổng tiền thanh toán)
+3: Chiết khấu (Không sinh STT, không cần nhập số lượng, đơn giá và thêm isIncreaseItem = false để xác định giảm tiền)
+4: Phí khác (Không sinh STT, không nhập số lượng, đơn giá)
+      5: Khuyến mại (Sinh STT, bắt buộc phải nhập số           lượng, đơn giá)
+6: Hàng hóa đặc trưng, nếu truyền hàng hóa đặc trưng (ND 70) thì các trường thông tin bắt buộc xem danh sách bên dưới
+ | itemType
+ |  
+ | __
+ | Trường hợp nếu truyền selection là 6 thì trường này bắt buộc
+Loại hàng hóa đặc thù
+- Hàng hóa là xe ô tô, xe mô tô
+- Dịch vụ vận chuyển
+- Dịch vụ vận chuyển trên nền tảng số, TMĐT
+ | itemCode
+ |  
+ | Gửi code (ecommerce.invoice_product)
+itemInv.getCode() | Mã hàng hóa, dịch vụ
+ | itemName
+ |  
+ | Gửi name (ecommerce.invoice_product)
+itemInv.getName() | Tên hàng hóa, dịch vụ
+Bắt buộc nhập với tính chất hàng hóa là Hàng hóa, Khuyến mãi và Phí khác
+Đối với hóa đơn điều chỉnh, Hệ thống sẽ dựa vào giá trị của isIncreaseItem xác định điều chỉnh tăng, giảm để tự sinh câu mô tả:
+"Điều chỉnh tăng/giảm tiền hàng, tiền thuế của hàng hóa dịch vụ" + itemName
+-          Đối vói biên lai thì đây là Tên loại phí
+ | unitCode
+ |  
+ | Hệ thống gửi mặc định null
+ | Mã đơn vị tính
+ | unitName
+ |  
+ | Gửi unit (ecommerce.invoice_product)
+itemInv.getUnit() | Tên đơn vị tính hàng hóa, dịch vụ
+ | unitPrice
+ |  
+ | Gửi unit_price (invoice_product)
+itemInv.getUnitPrice() | Đơn giá của hàng hóa
+Bắt buộc nhập với tính chất hàng hóa là Hàng hóa, Khuyến mãi
+Cho phép truyền giá trị âm
+ | quantity
+ |  
+ | Gửi quantity (ecommerce.invoice_product)
+itemInv.getQuantity() | Số lượng của hàng hóa
+Bắt buộc nhập với tính chất hàng hóa là Hàng hóa, Khuyến mãi
+Cho phép truyền giá trị âm
+ | itemTotalAmountWithoutTax
+ | x
+ | Gửi quantity * unit_price (ecommerce.invoice_product)
+itemInv.getAmount() 
+ | Là tổng tiền chưa bao gồm VAT của hàng hóa/dịch vụ. Tổng tiền không có số âm. itemTotalAmountWithoutTax = quantity * unitPrice
+Hệ thống sẽ kiểm tra dữ liệu nhận được vế bên trái với dữ liệu tính toán vế bên phải để kiểm tra tính chính xác của dữ liệu.
+Hóa đơn thường: Là tổng tiền hàng hóa dịch vụ chưa có VAT.
+Hóa đơn điều chỉnh: Là tổng tiền phần điều chỉnh của hàng hóa dịch vụ chưa có VAT
+Lưu ý: Cho phép sai số 5 đơn vị
+ | taxPercentage
+ |  
+ | Gửi vat_rate (ecommerce.invoice_product)
+ | Trong trường hợp thuế tổng/hóa đơn bán hàng (theo chuẩn hóa đơn xác thực là phải có)
+-          Thuế tổng: để theo con số chung
+-          Hóa đơn bán hàng/hóa đơn không thuế: -2
+Thuế suất của hàng hóa, dịch vụ. Thuế suất bao gồm các loại:
+-2: không thuế
+-1: không kê khai tính/nộp thuế (Chỗ này hơi ngược với hóa đơn có mã xác thực của TCT)
+0: 0%
+5: 5%
+8: 8%
+10: 10%
+Nếu truyền loại thuế suất khác thì truyền giá trị % thuế suất.
+VD: Khác 12.34% thì truyền “taxPercentage”: 12.34
+ | taxAmount
+ |  
+ | Gửi vat_amount (ecommerce.invoice_product)
+itemInv.getVatAmount() | Tổng tiền thuế
+Trong trường hợp thuế tổng/hóa đơn bán hàng: (theo chuẩn hóa đơn xác thực là phải có)
+-          Thuế tổng: tổng tiền hàng * thuế chung
+-          Hóa đơn bán hàng/hóa đơn không thuế: 0
+Nếu không truyền, được hiểu là = 0
+ | isIncreaseItem
+ |  
+ | Không còn có hoá đơn điều chỉnh
+ | Hóa đơn bình thường: có giá trị là null.
+Hóa đơn điều chỉnh:
+- false: dòng hàng hóa/dịch vụ bị điều chỉnh giảm
+- true: dòng hàng hóa/dịch vụ bị điều chỉnh tăng
+ | itemNote
+ |  
+ | __
+ | Ghi chú cho từng dòng hàng hóa
+Để đồng bộ nội dung ghi chú của từng dòng hàng hóa đọc tự động trên web và nội dung ghi chú từ API tích hợp khi lập hóa đơn điều chỉnh tiền, người dùng API tích hợp truyền nội dung ghi chú chi tiết cho từng dòng hàng hóa vào trường itemNote trong itemInfo. Hệ thống sẽ tự đọc phần thông tin “của hàng hóa dịch vụ” và ghép với tên hàng hóa dịch vụ
+Ví dụ: Hệ thống tự động sinh ghi chú: Điều chỉnh tăng số lượng, giảm đơn giá của hàng hóa dịch vụ: Máy tính
+ | batchNo
+ |  
+ | __ | Số lô, thường dùng cho các hàng hóa là thuốc, có thể sử dụng để hiển thị thêm thông tin trong trường hợp cần thiết.
+ | expDate
+ |  
+ | __ | Hạn sử dụng của hàng hóa, thường dùng cho các hàng hóa là thuốc, có thể sử dụng để hiển thị thêm thông tin trong trường hợp cần thiết.
+ | discount
+ |  
+ | __
+ | % chiết khấu trên dòng sản phẩm, tính trên đơn giá của sản phẩm. Trong trường hợp không có thì truyền 0
+ | discount2
+ |  
+ | __ | % chiết khấu thứ 2 trên dòng sản phẩm, tính trên đơn giá của sản phẩm. Trong trường hợp không có thì truyền 0.
+ | itemDiscount
+ |  
+ | Gửi discount_amount (ecommerce.invoice_product)
+itemInv.getDiscountAmount() | Giá trị chiết khấu trên dòng sản phẩm, sau khi nhân với số lượng và % chiết khấu
+Hệ thống tự tính, không cần truyền dữ liệu
+ | itemTotalAmountAfterDiscount
+ |  
+ | Gửi total_pre_tax (ecommerce.invoice_product)
+itemInv.getTotalPreTax() | Là tổng tiền sau khi trừ chiết khấu, giảm giá.
+Hệ thống tự tính, không cần truyền dữ liệu
+Lưu ý: Trường hợp truyền giá trị 0 hoặc “0” cho trường validation: bắt buộc phải truyền giá trị khác null
+ | itemTotalAmountWithTax
+ |  
+ | Gửi total_amount (ecommerce.invoice_product)
+itemInv.getTotalAmount() | Là tổng tiền đã bao gồm VAT của hàng hóa/dịch vụ.
+Hệ thống tự tính, không cần truyền dữ liệu
+ | adjustRatio
+ |  
+ | __
+ | Trường giảm giá 20% đối với hàng hóa áp dụng với hóa đơn bán hàng: Trường nhận giá trị “Tỷ lệ % theo doanh thu”.
+Giá trị truyền vào thuộc một trong các giá trị “1, 2, 3, 5”.
+Ví dụ: “adjustRatio”: “1”
+Lưu ý: Giá trị của trường này chỉ có ảnh hưởng đến giá trị hóa đơn khi trường adjustAmount20 trong phần generalInvoiceInfo có giá trị là “0”, các trường hợp truyền giá trị khác cho adjustAmount20 thì hệ thống sẽ bỏ qua. Khi truyền adjustAmount20 = “0” thì phải truyền giá trị adjustRatio hợp lệ cho ít nhất một hàng hóa có tính chất không phải ghi chú.
+ | unitPriceWithTax
+ |  
+ | __ | Đơn giá của hàng hóa bao gồm thuế.
+Được sử dụng trong API lập hóa đơn nháp cho xăng dầu
+ | unitPriceWithTax
+ |  
+ | __
+ | Đơn giá của hàng hóa bao gồm thuế.
+Được sử dụng trong API lập hóa đơn nháp cho xăng dầu
+ | specialInfo
+ |  
+ | __
+ | Nếu truyền itemType thì trường specialInfo
+Tùy theo yêu cầu của Nghị định 70 theo từng hàng hóa đặc thù, name và value ,validate theo yêu cầu từ TCT .
+Danh sách các trường đặc thù được trình bày bên dưới
+ | taxBreakdowns
+ | taxPercentage
+ |  
+ | Gửi vat_rate (ecommerce.invoice)
+itemInv.getTotalAmount() | Mức thuế: khai báo giá trị như sau
+-2: không thuế
+-1: không kê khai tính/nộp thuế
+0: 0%
+5: 5%
+8: 8%
+10: 10%
+Note: Mỗi một giá trị thuế chỉ xuất hiện 1 lần (lưu giá trị tổng hợp các hàng hóa cùng loại thuế đó)
+Bắt buộc nhập với mẫu thuế Tổng
+Trường hợp người dùng không truyền thông tin thì lưu giá trị null vào list_product trong bảng invoice.
+khác
+Lưu ý: trường hợp đối với hóa đơn thuế tổng, hàng hóa có tính chất ghi chú không truyền giá trị vatPercentage thì lưu giá trị thuế suất của hàng hóa là NULL, không lấy theo vatPercentage trong taxBreakDowns như hiện tại.
+Nếu truyền loại thuế suất khác thì truyền giá trị % thuế suất.
+VD: Khác 12.34% thì truyền “taxPercentage”: 12.34
+ | taxableAmount
+ |  
+ | __
+ | Tổng tiền chịu thuế của mức thuế tương ứng, tổng tiền chịu thuế không có số âm. Bằng tổng của itemTotalAmountWithoutTax của tất cả các itemInfo có mức thuế suất giống với mức thuế suất tổng hợp. Trong trường hợp dòng hàng hóa là chiết khấu thì trừ đi.
+Không cần nhập liệu, hệ thống tự tính dựa vào các itemTotalAmountWithoutTax
+ | taxAmount
+ |  
+ | __
+ | Tổng tiền thuế của mức thuế tương ứng, tổng tiền thuế không có số âm. Bằng tổng của taxAmount của tất cả các itemInfo có mức thuế suất giống với mức thuế suất tổng hợp. Trong trường hợp dòng hàng hóa là chiết khấu thì trừ đi.
+Không cần nhập dữ liệu, nếu không truyền dữ liệu, hệ thống sẽ tự tính dựa vào taxPercentag và các itemTotalAmountWithoutTax.
+Nếu nhập dữ liệu cho phép chênh lệch 20,000 so với giá trị hệ thống tự tính
+ | taxableAmountPos
+ |  
+ | __ 
+ | Dùng để biểu thị tổng tiền chịu thuế của mức thuế là âm hay dương.
+- null/true: Tổng tiền đánh thuế dương. Được sử dụng đối với các hàng hóa thông thường.
+- false: Tổng tiền đánh thuế âm, được sử dụng với hóa đơn điều chỉnh giảm hoặc hóa đơn có hàng hóa là chiết khấu mà tổng tiền của hàng hóa và chiết khấu của mức thuế là âm.
+ | taxAmountPos
+ |  
+ | __
+ | Dùng để biểu thị tổng tiền thuế của mức thuế là âm hay dương. Giá trị của taxAmountPos luôn giống với giá trị của taxableAmountPos.
+- null/true: Tổng tiền thuế dương
+- false: Tổng tiền thuế âm
+ | taxExemptionReason
+ |  
+ | __
+ | Lý do miễn giảm thuế
+ | summarizeInfo
+ | sumOfTotalLineAmountWithoutTax
+ | x | Gửi amount (ecommerce.invoice)
+invoice.getAmount() | 
+ | totalAmountWithoutTax
+ |  
+ | Gửi total_pre_tax (ecommerce.invoice)
+invoice.getTotalPreTax() | Tổng tiền hóa đơn chưa bao gồm VAT (đã tính hàng hóa chiết khấu (nếu có)). Tổng tiền hóa đơn không có số âm.
+- Hóa đơn thường: Tổng tiền HHDV trên các dòng HĐ và các khoản tăng/giảm khác trên toàn HĐ.
+- Hóa đơn điều chỉnh: Tổng tiền điều chỉnh của các dòng HĐ và các khoản tăng/giảm khác trên toàn HĐ.
+ | totalTaxAmount
+ |  
+ | Gửi vat_amount (ecommerce.invoice)
+invoice.getVatAmount() | Tổng tiền thuế trên toàn hóa đơn. Tổng tiền thuế không có số âm.
+- Hóa đơn thường: Tổng tiền VAT trên các dòng HĐ và các khoản thuế khác trên toàn HĐ.
+- Hóa đơn điều chỉnh: Tổng tiền VAT điều chỉnh của các dòng HĐ và các khoản tăng/giảm VAT khác trên toàn HĐ.
+ | totalAmountWithTax
+ |  
+ | Gửi amount (ecommerce.invoice)
+invoice.getAmount() | Tổng tiền trên hóa đơn đã bao gồm VAT. Tổng tiền sau thuế không có số âm.
+- Hóa đơn thường: Tổng tiền HHDV trên các dòng HĐ và các khoản tăng/giảm khác trên toàn HĐ đã bao gồm cả VAT.
+- Hóa đơn điều chỉnh: Tổng tiền điều chỉnh của các dòng HĐ và các khoản tăng/giảm khác trên toàn HĐ đã bao gồm cả VAT
+- Đối với biên lại điện tủ phần tiền thì thông tin này là bắt buộc
+ | totalAmountWithTaxFrn
+ |  
+ | __
+ | Tổng tiền ngoại tệ của hóa đơn đã bao gồm VAT. Dùng trong trường hợp hóa đơn không chọn loại tiền là VND
+- Hóa đơn thường: Tổng tiền HHDV trên các dòng HĐ và các khoản tăng/giảm khác trên toàn HĐ đã bao gồm cả VAT.
+- Hóa đơn điều chỉnh: Tổng tiền điều chỉnh của các dòng HĐ và các khoản tăng/giảm khác trên toàn HĐ đã bao gồm cả VAT
+ | totalAmountWithTaxInWords
+ |  
+ | __
+ | Số tiền hóa đơn bao gồm VAT viết bằng chữ. Hệ thống hóa đơn điện tử sẽ tự động sinh lại dữ liệu này để đảm bảo đúng theo dữ liệu hệ thống.
+ | isTotalAmountPos
+ |  
+ | __
+ | Để đánh dấu tổng tiền sau thuế là âm hay dương
+- null/True: Tổng tiền là số dương, sử dụng đối với các hóa đơn thông thường hoặc hóa đơn có chiết khấu nhưng tổng tiền vẫn là dương sau khi trừ chiết khấu.
+- False: Tổng tiền âm, sử dụng đối với hóa đơn điều chỉnh giảm hoặc có chiết khấu mà tiền chiết khấu lớn hơn tiền hàng hóa thông thường.
+ | isTotalTaxAmountPos
+ |  
+ | __
+ | Để đánh dấu tổng tiền thuế là âm hay dương
+- null/true: tổng tiền thuế là dương
+- false: tổng tiền thuế là âm
+ | isTotalAmtWithoutTaxPos
+ |  
+ | __ | Để đánh dấu tổng tiền trước thuế là âm hay dương
+- null/true: tổng tiền trước thuế là dương
+- false: tổng tiền trước thuế là âm
+ | discountAmount
+ |  x
+ | Gửi amount (ecommerce.invoice)
+invoice.getAmount() | Tổng tiền chiết khấu thương mại trên toàn hóa đơn trước khi tính thuế. Chú ý: Khi tính chiết khấu, toàn hóa đơn chỉ sử dụng một mức thuế.
+Lưu ý: Đối với hóa đơn thuế tổng, chiết khấu trước thuế có 2 cách nước thuế có 2 cách nhập liệu
+1.       Nhập tỷ lệ % chiết khấu và tiền chiết khấu trên từng dòng hàng hóa (itemInfo.discount, itemInfo.itemDiscount)
+2.       Nhập thêm 1 hàng hóa dạng chiết khấu (selection = 3)
+Trường hợp nhập theo cả 2 cách thì discountAmount bằng tổng của 2 giá trị
+ | settlementDiscountAmount
+ |  
+ | __
+ | Tổng tiền chiết khấu thanh toán trên toàn hóa đơn sau khi tính thuế. Chú ý: Khi tính chiết khấu, toàn hóa đơn chỉ sử dụng một mức thuế.
+ | isDiscountAmtPos
+ |  
+ | __
+ | Trường nhận biết tổng tiền chiết khấu là số dương hay âm
+- null/true: tổng tiền chiết khấu là dương
+- false: tổng tiền chiết khấu là âm
+ | extraName
+ |  
+ | __
+ | Tên bổ sung
+Có thể truyền nhiều giá trị được phân cách nhau bằng dấu “,”
+Ví dụ: {Phụ phí, Phí thu thêm} 
+ | extraValue
+ |  
+ | __
+ | Giá trị của trường bổ sung
+Có thể truyền nhiều giá trị được phân cách nhau bằng dấu “,”
+Ví dụ: {10000, 100}
+ | totalAmountAfterDiscount
+ |  
+ | __ 
+ | Là tổng tiền hóa đơn sau khi trừ chiết khấu, giảm giá, chưa bao gồm VAT. Tổng tiền hóa đơn không có số âm.
+Lưu ý: Trường hợp truyền giá trị 0 hoặc “0” cho trường validation: bắt buộc phải truyền giá trị khác null
+ | metadata
+ | keyTag
+ |  
+ | __
+ | Tên dữ liệu
+Text:
+Number:
+Date: Duedate
+ | valueType
+ |  
+ | __
+ | Kiểu dữ liệu gồm: text, number, date
+ | dateValue
+ |  
+ | __
+ | Giá trị dữ liệu khi kiểu là date.
+ | stringValue
+ |  
+ | __
+ | Giá trị dữ liệu khi kiểu là text
+ | numberValue
+ |  
+ | __
+ | Giá trị dữ liệu khi kiểu là number
+ | keyLabel
+ |  
+ | __
+ | Nhãn hiển thị của dữ liệu
+ | isRequired
+ |  
+ | __
+ | Giá trị có bắt buộc hay không
+ | isSeller
+ |  
+ | __
+ | Giá trị của người bán hay mua
+False: Người mua
+True: Người bán
+ | invoiceFile
+ | fileContent
+ |  
+ | __
+ | Nội dung file dạng chuỗi base64
+ | fileType
+ |  
+ | __
+ | Loại file
+-          1: bảng kê (Cho phép định dạng xlsx)
+-          2: biên bản thỏa thuận (Cho phép định dạng .doc, .docx, .pdf, .png, .jpg)
+ | fileExtension
+ |  
+ | __
+ | Định dạng file theo từng loại tương ứng fileType
+ | qrcode
+ | totalQrcode
+ |  
+ | __
+ | Tổng số lần được quét QRCODE
+ | remainQrcode
+ |  
+ | __
+ | Số lần quét QRCODE còn lại
+ | startDateQrcode
+ |  
+ | __
+ | Thời gian bắt đầu hiệu lực của QRCODE
+ | endDateQrcode
+ |  
+ | __
+ | Thời gian kết thúc hiệu lực của QRCODE
+##### b. API v2.order.get_buyer_invoice_info
+### 3.8. Cấu hình hoá đơn
+#### 3.8.1. Đặc tả giao diện người dùng
+#### 3.7.2. Đặc tả chức năng 
+ | Mục tiêu:
+ | Chức năng cho phép người dùng cấu hình việc hiển thị hoặc không hiển thị tên biến thể của sản phẩm trên hóa đơn khi hệ thống thực hiện xuất hóa đơn
+ | Tác nhân kích hoạt:
+ | - Người dùng cấu hình hệ thống.
+- Hệ thống tự động xuất hóa đơn dựa trên cấu hình đã thiết lập.
+ | Điều kiện tiên quyết:
+ |  Hệ thống đã có đơn hàng hợp lệ để xuất hóa đơn.- Sản phẩm trong đơn hàng có thông tin biến thể (ví dụ: màu sắc, kích thước, dung lượng…).
+ | Điều kiện sau:
+ |  Hóa đơn được tạo thành công với nội dung tên hàng hóa đúng theo cấu hình đã thiết lập.- Cấu hình được lưu lại và áp dụng cho các lần xuất hóa đơn tiếp theo cho đến khi có thay đổi.
+Bảng ecommerce.config thêm code = invoice_include_variantvalue = 0 - Tên hàng hoá = sản phẩm + biến thể             1 - Tên hàng hoá = sản phẩmdescription = Hiển thị tên biến thể trên hóa đơn 0 - Không hiển thị tên biến thể, 1 - Hiển thị tên biến thể

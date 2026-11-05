@@ -1,0 +1,1830 @@
+=== Tích hợp Shopee Express | id 50698017 | v222 | sửa 2026-10-28 bởi Vũ Khánh Huyền BA Pos | https://confluence-sds.softdreams.vn:8090/pages/viewpage.action?pageId=50698017
+
+# 
+# 1. NGUỒN GỐC THAY ĐỔI
+EasyPOS hiện đang tích hợp vận chuyển qua Goship — hỗ trợ đa hãng (GHN, GHTK, Viettel Post, J&T, SPX...) qua một API duy nhất. Tuy nhiên, qua phân tích nội bộ, SPX Express có 6 tính năng vượt trội khi tích hợp trực tiếp so với đi qua Goship:
+-  API đăng ký tài khoản trực tiếp — seller đăng ký SPX ngay trong EasyPOS, không cần ra ngoài.
+-  Hỗ trợ bộ ĐVHC mới (2 cấp) lẫn cũ (3 cấp) — Goship chỉ dùng bộ cũ, rủi ro khi VN sáp nhập đơn vị hành chính.
+-  Lựa chọn thời gian lấy hàng (đặt trước) — seller chủ động khung giờ shipper đến.
+-  Sử dụng voucher SPX — seller được hưởng ưu đãi phí ship, Goship không hỗ trợ.
+-  Ticket webhook — cảnh báo realtime khi đơn vận có vấn đề, chi tiết hơn Goship.
+# 2. NỘI DUNG THAY ĐỔI
+## 2.1 Mô tả chung
+Bổ sung kênh vận chuyển "SPX Express (trực tiếp)" trên màn Thiết lập vận chuyển và màn Bán hàng. Seller kết nối tài khoản SPX bằng User ID + Secret Key ngay trong EasyPOS. Khi tạo đơn giao hàng, seller chọn "SPX Express" → EasyPOS gọi trực tiếp SPX API để: kiểm tra phí ship, tạo đơn giao vận, chọn khung giờ lấy hàng, in nhãn vận đơn, theo dõi trạng thái, và nhận webhook cảnh báo. Song song đó, Goship vẫn hoạt động cho các hãng khác.
+Đối tượng: Tất cả người dùng EasyPOS đã đăng ký gói dịch vụ, có tài khoản SPX Express (đăng ký tại spx.vn hoặc qua API trong POS).
+Loại hình: Áp dụng cho tất cả loại hình kinh doanh (trừ xăng dầu và taxi).
+Phạm vi đơn hàng: Đơn ngoài sàn (bán tại quầy POS, bán trên website, bán qua Facebook...). Đơn trên sàn Shopee sử dụng Shopee Logistics API riêng (không dùng SPX API trực tiếp).
+## 2.2 Mô tả thay đổi về luồng nghiệp vụ
+### Luồng hiện tại (As-Is) — chỉ qua Goship:
+- Seller tạo đơn hàng trên POS → chọn vận chuyển → EasyPOS gọi Goship API → Goship chuyển tiếp sang hãng VC (GHN/GHTK/SPX...) → nhận mã vận đơn + label.
+- Seller không kiểm soát thời gian lấy hàng, không dùng được voucher SPX, không tạo hàng loạt đơn.
+- Giao diện: 
+### Luồng mới (To-Be) — thêm SPX trực tiếp:
+- Bước 1: Seller vào Cấu hình → Đối tác vận chuyển → Kết nối SPX Express → nhập User ID + Secret Key (hoặc đăng ký mới qua API).
+- Bước 2: Tại màn Vận chuyển → tạo đơn → chọn kênh vận chuyển: "SPX Express (trực tiếp)" hoặc "Goship (đa hãng)".
+- Bước 3: Nếu chọn SPX → EasyPOS gọi Check Shipping Fee API → hiện phí ship realtime (có áp voucher nếu có).
+- Bước 4: Seller chọn dịch vụ giao (Nhanh/Tiêu chuẩn), chọn khung giờ lấy hàng, xác nhận.
+- Bước 5: EasyPOS gọi Create Order API → nhận tracking_number + mã vận đơn SPX.
+- Bước 6: Seller in nhãn vận đơn → dán lên gói hàng → đợi shipper SPX đến lấy.
+- Bước 7: SPX gửi webhook cập nhật trạng thái (lấy hàng, đang giao, đã giao, thất bại...) → EasyPOS cập nhật realtime.
+- Bước 8: Nếu có vấn đề (giao thất bại, gặp sự cố) → SPX gửi ticket webhook → EasyPOS hiện cảnh báo cho seller. Nếu giao thất bại, đơn chuyển sang "Gặp sự cố" (On Hold), SPX gửi thông báo và EasyPOS hiện cảnh báo trên màn Quản lý vận đơn. Seller chọn Chuyển hoàn (đồng ý hoàn hàng về shop) hoặc Giao lại. SPX tự giao lại tối đa 3 lần, sau 3 lần vẫn không giao được thì hoàn hàng luôn. Một số lý do (vd khách từ chối nhận hàng) SPX hoàn về luôn, không qua bước seller chọn.
+## 2.3 Yêu cầu người dùng
+ | Mã
+ | Nhóm người dùng
+ | Nhu cầu / Bối cảnh
+ | Yêu cầu hệ thống đáp ứng
+ | UR-01
+ | Chủ shop
+ | Muốn dùng SPX giao hàng cho đơn ngoài sàn, hưởng phí rẻ + voucher
+ | Kết nối SPX ngay trong POS, check phí có áp voucher, tạo đơn giao vận
+ | UR-02
+ | Chủ shop
+ | Muốn biết chính xác khi nào shipper đến lấy hàng
+ | Dropdown chọn khung giờ lấy hàng (sáng/chiều/tối) + ngày cụ thể
+ | UR-03
+ | Chủ shop
+ | Cần theo dõi trạng thái giao hàng SPX realtime
+ | Hiển thị tracking trên màn quản lý đơn hàng, cập nhật qua webhook
+ | UR-04
+ | Chủ shop
+ | Cần biết ngay khi đơn giao có vấn đề
+ | Hiện cảnh báo từ ticket webhook SPX: "5 đơn hàng giao không thành công" và cho seller chọn Giao lại / Chuyển hoàn ngay trên POS
+ | UR-05
+ | Chủ shop
+ | Không muốn mất Goship cho các hãng khác
+ | SPX là kênh bổ sung, Goship vẫn hoạt động song song cho GHN/GHTK/VTP
+ | UR-06
+ | Kế toán
+ | Cần đối soát COD từ SPX
+ | Hiển thị số tiền thu hộ, phí vận chuyển, trạng thái chuyển khoản từ SPX
+## 2.5 Mô tả thay đổi về CSDL
+### 2.5.1 Bảng dữ liệu
+Bảng: dbo.bill
+ | Trường
+ | Kiểu dữ liệu
+ | Mô tả ý nghĩa
+ | voucher_code
+ | string
+ | Giảm giá phí vận chuyển của đơn hàng vận chuyển SPX , các đơn hàng không có voucher_code = null
+## 2.6 Danh sách các chức năng
+ | #
+ |  
+ | Actor
+ | Màn hình
+ | Chức năng
+ | Độ ưu tiên
+ | BA
+ | 1
+ | Chủ shop
+ | Cấu hình vận chuyển
+ | Kết nối SPX Express
+ | Nhập User ID + Secret Key → validate → lưu kết nối
+ | Cao
+ | Trang
+ | 2
+ | Chủ shop
+ | Cấu hình vận chuyển
+ | Thiết lập mặc định
+ | Chọn dịch vụ mặc định, người trả phí, địa chỉ lấy hàng
+ | Cao
+ | Huyền
+ | 3
+ | Nhân viên
+ | Màn bán hàng
+ | Kiểm tra phí ship
+ | Chọn SPX → nhập địa chỉ → hiện phí ship realtime (có voucher)
+ | Cao
+ | Huyền
+ | 4
+ | Nhân viên
+ | Màn bán hàng
+ | Tạo đơn giao vận
+ | Chọn dịch vụ + khung giờ lấy hàng → gọi Create Order API → nhận tracking
+ | Cao
+ | Huyền
+ | 5
+ | Nhân viên
+ | Quản lý đơn hàng
+ | In nhãn vận đơn
+ | Tải PDF label → in dán lên gói hàng
+ | Cao
+ | Trang
+ | 6
+ | Chủ shop
+ | Quản lý đơn hàng
+ | Theo dõi vận chuyển
+ | Hiển thị trạng thái realtime từ webhook SPX
+ | Cao
+ | Trang
+ | 7
+ | Chủ shop
+ | Quản lý đơn hàng
+ | Xem chi tiết đơn hàng gồm cả vận đơn
+ | Xem chi tiết đơn hàng
+ | Cao
+ | Huyền
+ | 8
+ | Chủ shop
+ | Quản lý đơn hàng
+ | Hủy vận đơn
+ | Gọi Cancel Order API — chỉ khi chưa lấy hàng
+ | Trung bình
+ | Trang
+ | 9
+ | Kế toán
+ | Báo cáo
+ | Đối soát COD
+ | Hiển thị tiền thu hộ, phí VC, trạng thái chuyển khoản từ SPX
+ | Cao
+ | Trang
+ | 10
+ | Chủ shop
+ | 
+ | Màn mới " Đơn hoàn vận chuyển" trong tab Đơn hàng
+ | Hoàn trả hàng với đơn vị vận chuyển SPX . Xử lý đơn giao không thành công (Giao lại / Chuyển hoàn)
+ | Trung bình
+ | Huyền
+# 3. ĐẶC TẢ CHỨC NĂNG
+## 3.1 Thiết lập vận chuyển
+### 3.1.1 Thông tin chung
+Giao diện "Kết nối tài khoản SPX Express"
+Giao diện "Điều hướng đăng ký SPX"
+### 3.1.2 Đặc tả nghiệp vụ
+ | Thuộc tính
+ | Nội dung
+ | Mục tiêu
+ | Cho phép người dùng cấu hình toàn bộ thiết lập vận chuyển của cửa hàng trong một màn hình: bật/tắt bán hàng với đơn vị vận chuyển (ĐVVC), kết nối/ điều hướng đăng ký tài khoản ĐVVC.
+ | Tác nhân
+ | Người dùng: Quản lý cửa hàng/người dùng có quyền cấu hình vận chuyển.
+Hệ thống POS: Hiển thị màn thiết lập, kiểm tra dữ liệu, gọi ĐVVC để xác thực/ điều hướng đăng ký và lưu cấu hình.
+Hệ thống ĐVVC (SPX): Xác thực cặp User ID/User Secret.
+ | Điều kiện kích hoạt
+ | Người dùng truy cập màn Thiết lập → Thiết lập vận chuyển và thao tác tại các khu vực cấu hình.
+ | Điều kiện tiên quyết
+ | - Người dùng đã đăng nhập hệ thống.
+- Người dùng có quyền truy cập và cập nhật cấu hình vận chuyển.
+ | Điều kiện sau khi thực hiện
+ | Thành công: Cấu hình vận chuyển được lưu (trạng thái bật/tắt, tài khoản ĐVVC đã kết nối, địa chỉ lấy hàng) và áp dụng cho luồng bán hàng. 
+Thất bại: Cấu hình không được lưu; hệ thống hiển thị thông báo lỗi và giữ người dùng tại màn hình hiện tại.
+ | Luồng nghiệp vụ chính
+ | Bước
+ | Tác nhân | Mô tả
+ | 1 | Người dùng
+ | Người dùng truy cập màn Thiết lập vận chuyển.
+ | 2 | Hệ thống POS
+ | Hệ thống hiển thị màn gồm: công tắc Bán hàng với đơn vị vận chuyển, khu vực Đơn vị vận chuyển, Thiết lập địa chỉ và Cấu hình vận chuyển.
+ | 3 | Người dùng
+ | Người dùng bật công tắc Bán hàng với đơn vị vận chuyển.
+ | 4 | Hệ thống POS
+ | Hệ thống hiển thị và cho phép thao tác trên các nhóm cấu hình.
+ | 5 | Người dùng
+ | Tại khu vực Đơn vị vận chuyển, người dùng nhấn Kết nối trên thẻ đơn vị (SPX Express).
+ | 6 | Hệ thống POS
+ | Hệ thống hiển thị hộp thoại Kết nối tài khoản SPX Express gồm User ID và User Secret.
+ | 7 | Người dùng
+ | (TH1 – Đã có tài khoản) Người dùng nhập User ID, User Secret (có thể bấm biểu tượng con mắt để hiển thị), sau đó chuyển tới bước 12.
+ | 8 | Người dùng
+ | (TH2 – Chưa có tài khoản) Người dùng nhấn liên kết Đăng ký SPX Express trên hộp thoại kết nối.
+ | 9 | Hệ thống POS
+ | Hệ thống điều hướng người dùng sang website đăng ký của SPX (mở tab/cửa sổ trình duyệt mới), không xử lý đăng ký tại POS.
+ | 10 | Người dùng
+ | Người dùng tự hoàn tất đăng ký trên website SPX và nhận User ID/User Secret do SPX cấp.
+ | 11 | Hệ thống POS
+ | Người dùng quay lại POS, mở lại hộp thoại Kết nối tài khoản SPX Express, nhập User ID/User Secret vừa được cấp → chuyển tới bước 12.
+ | 12 | Người dùng
+ | Người dùng nhấn Kết nối ngay.
+ | 13 | Hệ thống POS
+ | Hệ thống kiểm tra trường bắt buộc và gửi thông tin tới ĐVVC để xác thực.
+ | 14 | Hệ thống ĐVVC
+ | ĐVVC xác thực cặp User ID/User Secret và trả kết quả.
+ | 15 | Hệ thống POS
+ | Nếu hợp lệ, hệ thống lưu thông tin kết nối, đóng hộp thoại và cập nhật thẻ đơn vị sang Đã kết nối.
+ | 16 | Người dùng
+ | Tại khu vực Thiết lập địa chỉ, người dùng nhấn Thêm địa chỉ, nhập thông tin (tên cửa hàng, địa chỉ, số điện thoại), đánh dấu Mặc định nếu cần và lưu.
+ | 17 | Hệ thống POS
+ | Hệ thống kiểm tra dữ liệu, lưu địa chỉ và cập nhật bảng danh sách địa chỉ lấy hàng.
+ | 18 | Người dùng
+ | Tại khu vực Cấu hình vận chuyển, người dùng chọn Loại tính phí vận chuyển (Không tính toán / Thành một dòng hàng hóa) và nhập Trạng thái đơn hàng để tạo hóa đơn.
+ | 19 | Người dùng
+ | Người dùng nhấn Lưu.
+ | 20 | Hệ thống POS
+ | Hệ thống kiểm tra dữ liệu, lưu toàn bộ cấu hình vận chuyển và hiển thị thông báo cập nhật thành công.
+Ghi chú: Bước 7 (đã có tài khoản) và bước 8–11 (chưa có tài khoản → điều hướng đăng ký trên website SPX) là hai nhánh loại trừ; cả hai đều hội tụ về bước 12 để thực hiện kết nối chung.
+### 3.1.3 Đặc tả luồng xử lý dữ liệu
+#### a. Luồng xử lý dữ liệu D1 - Kết nối tài khoản (Đã có tài khoản)
+ | Bước
+ | Tác nhân | Mô tả
+ | API/DB
+ | 1 | Người dùng
+ | Nhập User ID/User Secret, nhấn Kết nối ngay.
+ | __
+ | 2 | FE
+ | Kiểm tra trường bắt buộc, gửi lên BE của EasyPOS.
+ | __
+ | 3 | BE (EasyPOS)
+ | Sinh timestamp, random-num, check-sign; gọi API xác thực của SPX.
+ | SPX 3.2 Check Account Credentials — POST {{host}}/open/api/v1/account/verify · body { user_id, user_secret }
+ | 4 | Hệ thống ĐVVC (SPX)
+ | Trả kết quả xác thực.
+ | Response data.match_result (true/false), ret_code
+ | 5 | BE (EasyPOS)
+ | Nếu match_result = true: ghi/cập nhật bản ghi kết nối vào delivery_partners (INSERT nếu chưa có, hoặc UPDATE bản ghi hiện hành theo com_id + delivery_partner).
+ | Lưu DB delivery_partners:
+- delivery_partner='SPX_EXPRESS'
+- username=User ID
+- password=User Secret (mã hóa)
+- status='CONNECT'
+- token=NULL
+- expired=NULL
+- creator/create_time (hoặc updater/update_time).
+ | 6 | DB
+ | Cập nhật thành công.
+ | __
+ | 7 | FE
+ | Đóng hộp thoại, cập nhật thẻ đơn vị sang Đã kết nối (hoặc hiển thị lỗi nếu match_result=false).
+ | __
+#### b. Luồng xử lý dữ liệu D2 - Đăng ký tài khoản mới (Chưa có tài khoản)
+ | Bước
+ | Tác nhân | Mô tả
+ | API/DB
+ | 1 | Người dùng
+ | Nhấn Đăng ký SPX Express trên hộp thoại kết nối.
+ | —
+ | 2 | FE
+ | Điều hướng người dùng sang website đăng ký của SPX (mở tab/cửa sổ mới); không gọi API đăng ký, không gửi dữ liệu người dùng từ POS.
+ | Điều hướng tới URL đăng ký SPX (https://spx.vn/vi)
+ | 3 | Người dùng
+ | Tự hoàn tất đăng ký trên website SPX; nhận User ID/User Secret do SPX cấp.
+ | __
+ | 4 | Người dùng
+ | Quay lại POS, nhập User ID/User Secret vào hộp thoại Kết nối → thực hiện tiếp D1.
+ | Tiếp D1 (SPX 3.2 Check Account Credentials)
+#### c. Luồng xử lý dữ liệu D3 - Ngắt kết nối / Lưu cấu hình (địa chỉ, phí)
+ | Bước
+ | Tác nhân | Mô tả
+ | API/DB
+ | 1 | Người dùng
+ | Ngắt kết nối một ĐVVC.
+ | —
+ | 2 | BE (EasyPOS)
+ | Cập nhật bản ghi tương ứng trong delivery_partners.
+ | UPDATE delivery_partners SET status='DISCONNECT', updater, update_time WHERE com_id=? AND delivery_partner=?
+ | 3 | Người dùng
+ | Thêm/sửa/xóa địa chỉ lấy hàng, chọn loại tính phí + phí mặc định, nhấn Lưu.
+ | —
+ | 4 | BE (EasyPOS)
+ | Lưu địa chỉ lấy hàng vào bảng địa chỉ riêng (ngoài phạm vi delivery_partners – cần xác nhận bảng); lưu cấu hình phí vào delivery_partners.delivery_config (JSON) của ĐVVC hoặc bảng cấu hình riêng (cần xác nhận).
+ | delivery_config (JSON) và/hoặc bảng cấu hình/địa chỉ riêng
+ | 5 | FE
+ | Hiển thị thông báo Cập nhật cấu hình thành công.
+ | —
+### 3.1.4 Quy tắc nghiệp vụ
+ | Nhóm | Mã BR
+ | Mô tả
+ | Quyền & Bật / tắt | BR-VC-01
+ | Quy tắc phân quyền:Chỉ người dùng có quyền cấu hình vận chuyển mới được mở và chỉnh sửa màn "Thiết lập vận chuyển"
+ | Quyền & Bật / tắt | BR-VC-02
+ | Quy tắc truy cập chức năng:Công tắc "Bán hàng với ĐVVC" phải BẬT thì các nhóm cấu hình (Đơn vị vận chuyển, Thiết lập địa chỉ, Cấu hình vận chuyển) mới thao tác được; Khi TẮT → khoá/ẩn các nhóm này
+ | Kết nối tài khoản | BR-VC-03
+ | Quy tắc điều kiện kết nối:User ID và User Secret là bắt buộc khi kết nối.Chỉ lưu kết nối khi SPX xác thực thành công; Nếu không thành công → Báo lỗi, không lưu, giữ nguyên hộp thoại.
+ | Kết nối tài khoản | BR-VC-04
+ | Quy tắc lưu trữ kết nối:Ghi kết nối theo khóa (com_id + delivery_partner='SPX_EXPRESS'): chưa có → INSERT, đã có → UPDATE bản ghi hiện hành; đặt status='CONNECT'. Không tạo bản ghi trùng (mỗi com_id chỉ kết nối với 1 tài khoản SPX).
+ | Đăng ký tài khoản | BR-VC-05 | Quy tắc điều hướng đăng ký:Form Đăng ký SPX Express: Số điện thoại bắt buộc, Email tùy chọn; phải đúng định dạng thì mới gọi API đăng ký
+ | Đăng ký tài khoản | BR-VC-06 | Quy tắc hiển thị & thông báo:Đăng ký tài khoản SPX được thực hiện trên website của SPX; POS chỉ điều hướng người dùng sang website, không hiển thị form đăng ký và không gọi API tạo tài khoản.
+ | Ngắt kết nối | BR-VC-07 | Quy tắc ngắt kết nối:Ngắt kết nối chỉ cập nhật status='DISCONNECT' (kèm updater/update_time), không xóa bản ghi; các vận đơn đã tạo trước đó không bị ảnh hưởng.
+## 3.2 Thiết lập mặc định
+### 3.2.1 Thông tin chung
+Giao diện "Thiết lập vận chuyển mặc định"
+Nếu địa chỉ mặc định trùng nhau sẽ lưu thành 2 dòng trong db nhưng phân biệt bằng platform - ĐVVC: Goship và SPX ( bảng transhub.delivery_address ) 
+### 3.2.2 Đặc tả nghiệp vụ — Thiết lập mặc định SPX Express 
+ |  | Thuộc tính | Nội dung
+ | Mục tiêu | Cho phép người dùng cấu hình thông tin mặc định cho tài khoản vận chuyển SPX Express (địa chỉ mặc định) — áp dụng tự động cho các đơn giao vận tạo sau này, không phải chọn lại mỗi lần tạo đơn.
+Hệ thống tự động quy đổi địa chỉ 3 cấp sang địa chỉ hành chính 2 cấp mới tại pop-up “Thêm địa chỉ”. Người dùng chỉ cần thiết lập 01 địa chỉ mặc định dùng chung cho tất cả ĐVVC; khi tích hợp thêm ĐVVC mới, địa chỉ mặc định này vẫn có thể được tái sử dụng, không phụ thuộc vào quy định sử dụng địa chỉ 2 cấp hay 3 cấp của từng ĐVVC.
+ | Tác nhân | Người dùng: Chủ shop/người có quyền cấu hình vận chuyển.Hệ thống POS: Hiển thị hộp thoại cấu hình, kiểm tra dữ liệu, lưu cấu hình.Hệ thống ĐVVC (SPX): Không tham gia trực tiếp bước này — cấu hình mặc định lưu tại EasyPOS, chỉ được gửi kèm khi gọi Create Order API cho từng đơn sau này.
+ | Điều kiện kích hoạt | Người dùng truy cập màn Cấu hình cửa hàng → Thiết lập vận chuyển, nhấn biểu tượng SPX trên thẻ đơn vị vận chuyển đã kết nối → mở hộp thoại "Cài đặt thông tin chung".
+ | Điều kiện tiên quyết | • Người dùng đã đăng nhập hệ thống.• Tài khoản SPX Express đã kết nối thành công (đã có User ID/Secret Key hợp lệ, theo chức năng #1).• Người dùng có quyền cập nhật cấu hình vận chuyển.
+ | Điều kiện sau khi thực hiện | Thành công: Cấu hình vận chuyển được áp dụng tự động khi tạo đơn giao vận SPX từ màn Bán hàng. Luồng như GoshipThất bại: Cấu hình không được lưu; hệ thống hiển thị thông báo lỗi, giữ người dùng tại hộp thoại hiện tại.
+## 3.3 Kiểm tra phí vận chuyển SPX
+### 3.3.1 Thông tin chung
+Khi seller chọn SPX làm kênh vận chuyển cho đơn hàng, hệ thống gọi SPX Check Shipping Fee API để hiển thị phí ship realtime. Phí tính dựa trên: địa chỉ gửi, địa chỉ nhận, trọng lượng, kích thước, dịch vụ (Nhanh/Tiêu chuẩn), và voucher (nếu có). Seller thấy phí trước khi xác nhận → quyết định có gửi SPX hay đổi sang hãng khác.
+Giao diện vận chuyển theo địa chỉ cũ - 3 cấp                     . Sau khi điền đầy đủ thông tin ở tab Chi tiết đơn hàng sẽ hiển thị lựa chọn ĐVVC SPX Express ở tab ĐVVC để chọn                                                                                                                     
+                             Sau khi chọn SPX, hiển thị thêm section điền thông tin vận chuyển bổ sung.  Giao diện khi có mã giảm giá
+### 3.3.2 API: SPX Check Shipping Fee
+Request params:
+ | Trường
+ | Kiểu
+ | Bắt buộc
+ | Mô tả ý nghĩa
+ | user_id
+ | integer
+ | Y
+ | ID người dùng. Khởi tạo qua Create Account API or cung cấp bởi sàn.
+ | user_secret
+ | string
+ | Y
+ | Khởi tạo qua Create Account API or cung cấp bởi sàn
+ | sender_info.address
+ | string
+ | True
+ | Địa chỉ gửi hàng — lấy từ  address trong transhub.delivery_address với address_type = 1, customer_id = null
+ | sender_info.state
+ | string
+ | True
+ | Tỉnh/TP người gửi - lấy từ province_name trong transhub.delivery_address với address_type = 1, customer_id = null
+ | sender_info.city
+ | string
+ | True*
+ | Phường người gửi (nếu _address_version=2) hoặc Quận/Huyện (_address_version=0) lấy từ district_name trong transhub.delivery_address với address_type = 1, customer_id = null
+ | sender_info.district
+ | string
+ | True*
+ | Phường/Xã (nếu version=0). Bỏ trống khi _address_version=2. lấy từ ward_name trong transhub.delivery_address với address_type = 1, customer_id = null
+ | sender_info.sender_address_version
+ | int
+ | False
+ | 0 = ĐVHC cũ (3 cấp, mặc định), 2 = ĐVHC mới (2 cấp)
+ | sender_longitude
+ | string(16)
+ | N
+ | Kinh độ, tối đa 16 ký tự ( có thể lưu vào 1 cột mới longtitude trong delivery_address - đối tác SPX đã gửi file excel)
+ | sender_latitude
+ | string(16)
+ | N
+ | Vĩ độ, tối đa 16 ký tự ( có thể lưu vào 1 cột mới latitude trong delivery_address - đối tác SPX đã gửi file excel)
+ | sender_detail_address
+ | string(256)
+ | N
+ | Địa chỉ chi tiết của người gửi
+ | deliver_info.address
+ | string
+ | True
+ | Địa chỉ nhận — lấy từ address trong transhub.delivery_address với address_type = 0
+ | deliver_info.state
+ | string
+ | True
+ | Tỉnh/TP người nhận lấy từ province_name trong transhub.delivery_address với address_type = 0
+ | deliver_info.city
+ | string
+ | True*
+ | Phường người nhận (nếu _address_version=2) hoặc Quận/Huyện (_address_version=0) lấy từ district_name trong transhub.delivery_address với address_type = 0
+ | deliver_info.district
+ | string
+ | True*
+ | Lấy từ ward_name trong transhub.delivery_address với address_type = 0
+ | deliver_info.deliver_address_version
+ | int
+ | False
+ | 0 = địa chỉ theo cấu trúc cũ ( 3 cấp), 2 = địa chỉ theo cấu trúc mới (2 cấp )
+ | weight
+ | float
+ | True
+ | Trọng lượng (gram). Lấy từ tổng trọng lượng sản phẩm trong đơn × 1000
+ | length / width / height
+ | int
+ | False
+ | Kích thước gói (cm). Tính phí theo thể tích nếu lớn hơn trọng lượng thực
+ | service_type
+ | string
+ | True
+ | =1: STANDARD / =2: Instant
+ | fulfillment_info.cod_collection
+ | integer
+ | False
+ | Dùng COD hay không: 0 = không, 1 = có. 
+ | fulfillment_info.cod_amount
+ | number
+ | False (True khi cod_collection=1)
+ | Số tiền thu hộ = tổng đơn. (đã thanh toán → cod_collection=0, không truyền cod_amount)
+ | fulfillment_info.high_value_processing_collection
+ | integer
+ | True 
+ | = 1 nếu là shop VN. Phí xử lý hàng giá trị cao khi express_insured_value ≥ 3.000.000; kéo theo parcel_info.express_insured_value bắt buộc = giá trị hàng hóa
+ | fulfillment_info.collect_type
+ | integer
+ | N
+ | 1 = pickup (shipper đến lấy), 2 = drop-off (gửi bưu cục) → cấu hình SPX mặc định / seller chọn khi tạo đơn
+ | fulfillment_info.voucher_code
+ | string
+ | N
+ | Mã voucher giảm phí ship. Chỉ lấy từ response của API 1.10 List Voucher — không cho nhập tay tự do
+ | fulfillment_info.allow_partial_delivery
+ | integer
+ | N (chỉ VN hỗ trợ)
+ | Cho phép giao từng phần đơn: 0 = không (mặc định), 1 = có
+ | voucher_code
+ | string
+ | False
+ | Mã voucher SPX (nếu seller có)
+ | parcel_info
+ | object
+ | True
+ | Khối thông tin kiện hàng (chứa parcel_weight bắt buộc)
+ | parcel_info.parcel_weight
+ | number
+ | True
+ | Cân nặng kiện hàng, đơn vị kg; giới hạn VN: 0 < w ≤ 17 kg (TH ≤ 20). Lấy từ cột mới thêm weight trong bảng dbo.product
+ | parcel_info.parcel_length
+ | number
+ | False
+ | Chiều dài kiện (cm)
+ | parcel_info.parcel_width
+ | number
+ | False
+ | Chiều rộng kiện (cm)
+ | parcel_info.parcel_height
+ | number
+ | False
+ | Chiều cao kiện (cm)
+ | parcel_info.parcel_item_name
+ | string
+ | False
+ | Tên hàng trong kiện, tối đa 256 ký tự — lấy tên SP (hoặc ghép tên các SP trong đơn)
+ | parcel_info.parcel_item_quantity
+ | integer
+ | False
+ | Tổng số lượng sản phẩm trong đơn
+ | parcel_info.express_insured_value
+ | number
+ | False (True khi high_value_processing_collection = 1)
+ | Giá trị bảo hiểm kiện hàng; VN luôn truyền high_value = 1 → trường này bắt buộc = tổng giá trị hàng trong đơn
+ | vas_info
+ | object
+ | False
+ | Khối dịch vụ giá trị gia tăng
+ | vas_info.vas_types
+ | array of string
+ | False
+ | Mã dịch vụ GTGT; "1" = thu phí vận chuyển khi người mua từ chối nhận hàng
+ | vas_info.collect_fee_amount
+ | number
+ | False
+ | Số phí ship thu hộ từ người nhận để hoàn về tài khoản; SPX không cam kết thu đủ 100% — tùy thỏa thuận người gửi/người nhận
+ | return_info
+ | object
+ | False
+ | Địa chỉ hoàn hàng khi giao thất bại/hoàn; không truyền → mặc định hoàn về địa chỉ người gửi (sender_info)
+ | return_info.return_state
+ | string
+ | False
+ | Tỉnh/TP hoàn hàng, tối đa 64 ký tự (vd "TP. Hồ Chí Minh")
+ | return_info.return_city
+ | string
+ | False
+ | Quận/Huyện hoàn (nếu là _address _version = 0) hoặc Phường (_address _version= 2), tối đa 64
+ | return_info.return_district
+ | string
+ | False (VN: bắt buộc khi dùng return_info)
+ | Phường/Xã hoàn hàng
+ | return_info.return_post_code
+ | string
+ | False (VN: không bắt buộc)
+ | Mã bưu chính điểm hoàn, tối đa 32 ký tự
+ | return_info.return_longitude
+ | string
+ | False
+ | Kinh độ điểm hoàn, tối đa 16 ký tự
+ | return_info.return_latitude
+ | string
+ | False
+ | Vĩ độ điểm hoàn, tối đa 16 ký tự
+ | return_info.return_name
+ | string
+ | False
+ | Tên người nhận hàng hoàn, tối đa 64 ký tự
+ | return_info.return_phone
+ | string
+ | False
+ | SĐT nhận hàng hoàn; VN: 8 hoặc 10 số nếu bắt đầu 1800/1900; 10–11 số nếu bắt đầu 0; 11–12 số nếu kèm mã nước (84)
+ | return_info.return_detail_address
+ | string
+ | False
+ | Địa chỉ chi tiết điểm hoàn, tối đa 256 ký tự
+ | return_info.return_address_version
+ | integer
+ | False
+ | 0 = 3 cấp Tỉnh/Huyện/Xã (state/city/district); 2 = 2 cấp Tỉnh/Xã (state/city) 
+Response fields:
+ | Trường
+ | Kiểu
+ | Mô tả ý nghĩa
+ | data.orders
+ | list
+ | Danh sách kết quả theo từng order — đối chiếu request qua order_id (= bill.order_code)
+ | data.orders[].order_id
+ | string
+ | ID liên kết order — dùng map kết quả về đúng đơn POS
+ | data.orders[].estimated_shipping_fee
+ | number
+ | Phí ship ước tính cuối cùng — số hiển thị cho seller là phí phải trả
+ | data.orders[].basic_shipping_fee
+ | number
+ | Phí ship cơ bản (chưa voucher, chưa phí phụ) — hiển thị dòng "Phí ship: Xđ"
+ | data.orders[].cod_service_fee
+ | number
+ | Phí dịch vụ COD — cộng vào tổng khi cod_collection = 1
+ | data.orders[].high_value_processing_fee
+ | number
+ | Phí xử lý hàng giá trị cao — VN luôn có (vì bắt buộc high_value_processing_collection = 1)
+ | data.orders[].vat_fee
+ | number
+ | Phí VAT
+ | data.orders[].estimated_distance
+ | number
+ | Khoảng cách giao ước tính 
+ | data.orders[].voucher_shipping_fee
+ | number
+ | Phí ship sau khi áp voucher — dùng tính số giảm: basic_shipping_fee − voucher_shipping_fee để hiện "Voucher SPX −Yđ"
+ | data.orders[].collect_fee_service_fee
+ | number
+ | Phí dịch vụ thu hộ khi người mua từ chối nhận — chỉ có khi vas_types = ["1"]
+ | data.orders[].partial_delivery_service_fee
+ | number
+ | Phí giao từng phần — chỉ có khi allow_partial_delivery = 1
+ | data.orders[].edt_max
+ | integer
+ | Max thời gian giao dự kiến — hiển thị "Dự kiến edt_min–edt_max ngày"
+ | data.orders[].edt_min
+ | integer
+ | Min thời gian giao dự kiến
+### 3.3.3 Quy tắc nghiệp vụ
+ | Mã BR
+ | Mô tả
+ | BR-FEE-001
+ | Gọi Check Fee mỗi khi seller chọn SPX hoặc thay đổi địa chỉ nhận / trọng lượng / dịch vụ. Không cache phí (phí thay đổi theo thời gian thực)
+ | BR-FEE-002
+ | Hiển thị cả phí trước và sau voucher: "Phí ship: 25.000đ → 20.000đ (Voucher SPX -5.000đ)"
+ | BR-FEE-003
+ | Nếu API lỗi hoặc timeout → hiện "Không kiểm tra được phí ship — thử lại sau" + nút retry. Không cho tạo đơn khi chưa có phí
+ | BR-FEE-004
+ | address_version: EasyPOS hiện dùng ĐVHC 3 cấp → truyền sender_address_version = 0 và deliver_address_version = 0. Khi chuyển sang ĐVHC mới → đổi thành 2
+## 3.4 Tạo đơn giao vận SPX
+### 3.4.1 Thông tin chung
+Chức năng chính: gọi SPX Create Order API để tạo vận đơn. Hỗ trợ cả tạo đơn lẻ (1 đơn) và tạo hàng loạt (batch tối đa 100 đơn). Seller có thể in nhãn vận đơn ngay. Có 2 API Create Order. Giao diện giống 3.3 Kiểm tra phí Ship
+Sau khi tạo vận đơn thành công sẽ có toast messeage xanh như hệ thống hiện tại tại màn bán hàng. Tại màn hình Quản lý vận đơn với đơn mới tạo hiển thị trên cùng danh sách - trạng thái "Chờ lấy hàng". 
+ | 1001
+ | Pending Pickup
+ | Chờ lấy hàng
+ |  | Tiêu chí | Create Order (v1) | Create Order V2
+ | Endpoint | /open/api/v1/order/batch_create_order | /open/api/v2/order/batch_create_order
+ | Kiểu xử lý | Đồng bộ (synchronous) — gọi xong nhận ngay mã vận đơn thật | Bất đồng bộ (asynchronous) — gọi xong chỉ nhận 1 mã batch, chưa có tracking number ngay
+ | Bước tiếp theo | Không cần — dùng ngay tracking_number trả về | Phải gọi thêm 1 API khác (mục 1.7 Get Order Create Result v2) truyền batch_no vào để lấy kết quả
+Luồng nghiệp vụ chính: Tạo đơn giao vận SPX Express tại màn Bán hàng EasyPOS
+ |  | Bước
+ | Tác nhân
+ | Mô tả
+ | 1
+ | Người bán hàng
+ | chọn sản phẩm, tạo đơn bán trên màn Bán hàng.
+ | 2
+ | Hệ thống POS
+ | Tạo đơn bán: lưu sản phẩm, giá, khách hàng, tổng tiền, trạng thái đơn.
+ | 3
+ | Người bán hàng
+ | Bấm nút Vận chuyển, chọn đơn vị vận chuyển SPX Express (trực tiếp) trong danh sách (Shopee Xpress, Viettel Post, GHN, Ninja Van).
+ | 4
+ | Hệ thống POS
+ | Lưu thông tin vận chuyển: ghi nhận đơn vị vận chuyển SPX vừa chọn.
+ | 5
+ | Người bán hàng
+ | Điền thông tin giao hàng: họ tên, SĐT, Tỉnh/TP, Quận/Huyện, Phường/Xã, địa chỉ người nhận; nhập trọng lượng, kích thước đơn hàng; bật/tắt Thu tiền hộ (COD).
+ | 6
+ | Hệ thống POS ↔ SPX
+ | Tính phí vận chuyển: gọi SPX Check Shipping Fee API để tính phí realtime dựa trên thông tin đơn hàng.
+ | 7
+ | Hệ thống POS
+ | Hiển thị kết quả phí ship (phí gốc, phí sau khi áp voucher SPX) và thời gian dự kiến giao hàng (1–2 ngày) cho người dùng.
+ | 8
+ | Người bán hàng
+ | Chọn dịch vụ vận chuyển (Tiêu chuẩn), khung giờ lấy hàng, và cách trả phí vận chuyển (người gửi trả phí / người nhận trả phí).
+ | 9
+ | Người bán hàng
+ | Bấm "Thanh toán" để xác nhận tạo vận đơn.
+ | 10
+ | Hệ thống POS ↔ SPX
+ | Tạo vận đơn SPX: gọi SPX Create Order API, gửi thông tin đơn hàng lên hệ thống SPX.
+ | 11
+ | Hệ thống SPX
+ | Trả về mã vận đơn (VD: SPX-123456), mã vận đơn SPX (SPXVN...) và tracking link.
+ | 12
+ | Hệ thống POS
+ | Sinh & lưu nhãn vận đơn: tạo file PDF nhãn vận đơn, lưu và sẵn sàng để in.
+ | 13
+ | Hệ thống POS
+ | Hiển thị xác nhận cho người dùng: vận đơn đã được tạo thành công kèm mã vận đơn, mã tracking.
+ | 14
+ | Hệ thống SPX
+ | Gửi Webhook SPX cập nhật trạng thái đơn hàng theo thời gian thực (đã lấy hàng, đang giao, giao thành công/thất bại...) về EasyPOS.
+ | 15
+ | Hệ thống POS
+ | Cập nhật trạng thái: nhận webhook từ SPX, cập nhật trạng thái đơn hàng, hiển thị timeline trạng thái.
+### 3.4.2 API: SPX Create Order 
+Request params (trường chính):
+ |  | Trường | Kiểu dữ liệu | Bắt buộc | Mô tả ý nghĩa
+ | user_secret | string | True | Secret Key — sinh qua API 3.1 Create Account hoặc do sàn cấp. Lấy từ shipping_provider_account.secret_key
+ | orders | list | True | Danh sách đơn cần tạo
+ | orders[].order_id | string | False | Mã đơn hệ thống khách hàng, tối đa 32 ký tự — lấy từ bảng dbo.bill cột order 
+ | orders[].base_info.service_type | integer | True | Loại dịch vụ: 1 = Standard, 2 = Instant
+ | sender_info | object |  | Thông tin người gửi — lấy từ address trong transhub.delivery_address với address_type = 1, customer_id = null
+ | sender_info.sender_state | string | True | Giống sender_info.state
+ | sender_info.sender_city | string | True | Giống sender_info.city
+ | sender_info.sender_district | string | True (VN, ID) | Giống sender_info.district
+ | sender_info.sender_post_code | string | False (VN) | Mã bưu chính 
+ | sender_info.sender_longitude | string | False | Kinh độ, tối đa 16 ký tự
+ | sender_info.sender_latitude | string | False | Vĩ độ, tối đa 16 ký tự
+ | sender_info.sender_name | string | True | Tên người gửi, tối đa 64
+ | sender_info.sender_phone | string | True | SĐT — VN: 8-10 số nếu đầu 1800/1900; 10-11 số nếu đầu 0; 11-12 số nếu kèm mã quốc gia (84)
+ | sender_info.sender_detail_address | string | True | Địa chỉ chi tiết, tối đa 256 ký tự
+ | sender_info.sender_address_version | integer | False | 0 = 3 cấp (Tỉnh/Huyện/Xã), 2 = 2 cấp (Tỉnh/Xã)
+ | fulfillment_info | object |  | 
+ | fulfillment_info.payment_role | integer | True | 1 = người gửi trả, 2 = người nhận trả. 
+ | fulfillment_info.cod_collection | integer | True | 0 = không COD, 1 = có COD (nếu là service_type = Instant thì không hỗ trợ COD)
+ | fulfillment_info.cod_amount | float (TH) / integer (VN) | False (bắt buộc khi cod_collection=1) | Số tiền thu hộ. Giới hạn VN ≤ 20.000.000 VNĐ, 2 chữ số thập phân
+ | fulfillment_info.high_value_processing_collection | integer | True | 0 = Không, 1 = Có (kèm phí dịch vụ). VN bắt buộc = 1 khi express_insured_value ≥ 3.000.000
+ | fulfillment_info.collect_type | integer | True | 1 = Pickup (shipper đến lấy), 2 = Drop-off (gửi bưu cục)
+ | fulfillment_info.pickup_time | integer (timestamp) | False | Bắt buộc chỉ khi collect_type = pickup. Nên gọi lại API "1.1 Get available pick up time" ngay trước khi tạo đơn để tránh lỗi "quá giờ chốt lấy hàng"
+ | fulfillment_info.pickup_time_range_id | integer | False | Lấy từ API 1.1, bắt buộc khi collect_type = pickup
+ | fulfillment_info.pickup_time_range | string | False | Khung giờ lấy hàng dạng chuỗi, lấy từ API 1.1
+ | fulfillment_info.allow_mutual_check | integer | False | Cho kiểm tra hàng 2 bên — chỉ VN hỗ trợ. truyền 0 nếu không hỗ trợ/ có =1, dịch vụ Instant không hỗ trợ
+ | fulfillment_info.allow_try_on | integer | False | Cho thử đồ — chỉ VN hỗ trợ. 0/1
+ | fulfillment_info.voucher_code | string | False | Mã voucher SPX — chỉ lấy từ response API 1.10 List Voucher
+ | fulfillment_info.allow_partial_delivery | integer | False | Cho giao từng phần — chỉ VN hỗ trợ. 0/1
+ | deliver_info | object |  | Lấy từ thông tin đơn hàng POS (địa chỉ khách nhận)
+ | deliver_info.deliver_state | string | True (bắt buộc khi service_type=1) | Tỉnh/TP người nhận
+ | deliver_info.deliver_city | string | True (khi service_type=1) | Quận/Huyện hoặc City tương tự sender_city
+ | deliver_info.deliver_district | string | True (VN, ID) | Phường/Xã
+ | deliver_info.deliver_post_code | string | False (VN) | Mã bưu chính
+ | deliver_info.deliver_longitude | string | False | Kinh độ ( có thể lưu vào 1 cột mới longtitude trong delivery_address - đối tác SPX đã gửi file excel)
+ | deliver_info.deliver_latitude | string | False | Vĩ độ ( có thể lưu vào 1 cột mới latitude trong delivery_address - đối tác SPX đã gửi file excel)
+ | deliver_info.deliver_name | string | True | Tên người nhận
+ | deliver_info.deliver_phone | string | True | SĐT người nhận — cùng quy tắc định dạng như sender_phone
+ | deliver_info.deliver_detail_address | string | True | Địa chỉ chi tiết người nhận, tối đa 256
+ | deliver_info.deliver_instruction | string | False | Ghi chú giao hàng, tối đa 256
+ | deliver_info.deliver_address_version | integer | False | 0 = 3 cấp, 2 = 2 cấp
+ | parcel_info | object |  | Thông tin kiện hàng
+ | parcel_info.parcel_weight | number | True | Đơn vị KG. VN ≤ 17kg 
+ | parcel_info.parcel_length | number | False | Đơn vị cm. VN ≤60cm. Tổng (Dài+Rộng+Cao) ≤ 180cm
+ | parcel_info.parcel_width | number | False | Đơn vị cm. VN ≤60cm. Tổng (Dài+Rộng+Cao) ≤ 180cm
+ | parcel_info.parcel_height | number | False | Đơn vị cm. VN ≤60cm. Tổng (Dài+Rộng+Cao) ≤ 180cm
+ | parcel_info.parcel_item_name | string | True | Tên hàng trong kiện, tối đa 256 — lấy tên SP hoặc ghép tên các SP trong đơn
+ | parcel_info.parcel_item_quantity | integer | False | Số lượng mặt hàng trong kiện
+ | parcel_info.express_insured_value | float (TH) / integer (VN) | False | Giá trị bảo hiểm kiện hàng — VN bắt buộc = tổng giá trị hàng hóa khi high_value_processing_collection = 1
+ | parcel_info.item_list | list | False | Danh sách chi tiết từng mặt hàng trong kiện
+ | parcel_info.item_list[].item_id | integer | False | Nếu đã có item_id (từ lần tạo trước) thì truyền vào, không thì SPX tự sinh
+ | parcel_info.item_list[].item_name | string | True | Tên mặt hàng — lấy tên SP POS
+ | parcel_info.item_list[].item_weight | string | True | Trọng lượng, đơn vị GRAM — lấy từ cột weight bảng dbo.product 
+ | parcel_info.item_list[].item_price | string | True | Giá mặt hàng
+ | parcel_info.item_list[].item_picture | string | False | Ảnh mặt hàng
+ | parcel_info.item_list[].item_quantity | integer | True | Số lượng mặt hàng
+ | vas_info | object | False | Dịch vụ giá trị gia tăng
+ | vas_info.vas_types | array of string | False | "1" = thu phí ship khi khách từ chối nhận (nếu là service_type = Instant - không hỗ trợ)
+ | vas_info.collect_fee_amount | number | False | Số tiền ship thu hộ trả về tài khoản — SPX không cam kết thu đủ 100%
+ | return_info | object | False | Địa chỉ hoàn hàng khi giao thất bại. Không truyền → mặc định hoàn về sender_info
+ | return_info.return_state đến return_address_version | string/integer | False | Cấu trúc giống hệt sender_info (state/city/district/post_code/longitude/latitude/name/phone/detail_address/address_version)
+Response fields:
+ | Trường
+ | Kiểu
+ | Mô tả ý nghĩa
+ | tracking_number
+ | string
+ | Mã vận đơn SPX — lưu vào shipping_order.tracking_number, hiển thị cho seller
+ | spx_order_id
+ | string
+ | ID đơn trên hệ thống SPX — lưu vào shipping_order.spx_order_id
+ | label_url
+ | string
+ | URL file PDF nhãn vận đơn — seller bấm "In nhãn" → mở URL → in
+ | estimated_delivery_date
+ | string
+ | Ngày giao dự kiến
+ | status
+ | string
+ | Trạng thái ban đầu: CREATED
+Các bước xử lý (đơn lẻ):
+ | Bước
+ | Hành động
+ | Phản hồi hệ thống
+ | 1
+ | Seller chọn đơn hàng → bấm "Tạo vận đơn SPX"
+ | Đọc thông tin đơn: sản phẩm, SL, giá, địa chỉ nhận, SĐT khách, ghi chú. 
+ | 2
+ | Seller chọn dịch vụ (Nhanh/Tiêu chuẩn) + khung giờ lấy hàng
+ | Hiện dropdown dịch vụ (mặc định theo cấu hình). Hiện date + time picker cho khung giờ lấy hàng. Hiện phí ship (đã check ở bước trước)
+ | 3
+ | Seller bấm "Xác nhận"
+ | Gọi SPX Create Order API với toàn bộ params. Ký request bằng Secret Key
+ | 4
+ | (Hệ thống) Nhận response
+ | Thành công: lưu tracking_number, spx_order_id, label_url, status=CREATED vào shipping_order. Cập nhật trạng thái đơn POS = "Đang giao". Hiện "Tạo vận đơn thành công" + nút "In nhãn"
+ | 5
+ | Seller bấm "In nhãn"
+ | Mở label_url (PDF) trong tab mới → seller in ra dán lên gói hàng
+Note: Nếu chọn dịch vụ Hoả tốc → ẩn /disable checkbox Gửi tại bưu cục.Đơn hàng Hỏa tốc bắt buộc phải có shipper đến lấy hàng trực tiếp tại địa chỉ của Người bán
+## 3.6 In vận đơn (PDF)
+### 3.6.1 Thông tin chung
+Giao diện "In vận đơn"
+### 3.6.2 Đặc tả nghiệp vụ
+ | Thuộc tính
+ | Nội dung
+ | Mục tiêu
+ | Cho phép người dùng in (và in lại) nhãn vận đơn (AWB) dạng PDF của đơn đã tạo với đơn vị vận chuyển (ĐVVC) ngay tại POS, để dán lên kiện hàng.
+ | Tác nhân
+ | Người dùng: Nhân viên bán hàng/thu ngân.
+Hệ thống POS: Gọi API lấy nhãn của ĐVVC, tải & lưu file PDF, đẩy ra máy in.
+Hệ thống ĐVVC (SPX): Sinh nhãn và trả về awb_link.
+ | Điều kiện kích hoạt
+ | Người dùng nhấn In vận đơn tại một trong các điểm sau:
+(1) modal Chi tiết hóa đơn hiển thị sau khi thanh toán thành công;
+(2) màn Danh sách vận chuyển (in vận đơn).
+(3) màn Chi tiết vận đơn.
+ | Điều kiện tiên quyết
+ | - Cửa hàng đã kết nối tài khoản ĐVVC (delivery_partners.status = 'CONNECT').
+- Đơn có chọn vận chuyển qua ĐVVC.
+- Đơn đã tạo vận đơn thành công và có tracking_no
+- Đơn chưa bị hủy.
+ | Điều kiện sau khi thực hiện
+ | Thành công: Nhãn PDF được in ra máy in tem; bản PDF được lưu tại EasyPOS để in lại.
+Thất bại: Không in được; hệ thống hiển thị thông báo lỗi và giữ nguyên trạng thái đơn.
+ | Luồng nghiệp vụ chính
+ | Bước
+ | Tác nhân
+ | Mô tả
+ | 1
+ | Người dùng
+ | Người dùng nhấn In vận đơn.
+ | 2
+ | Hệ thống POS
+ | Hệ thống kiểm tra điều kiện: đơn đã có tracking_no và chưa bị hủy.
+ | 3
+ | Hệ thống POS
+ | Hệ thống thực hiện gọi phía đối tác thông qua API 1.5 Get AWB
+ | 4
+ | ĐVVC
+ | Gửi dữ liệu awb_link cho đối tác
+ | 5
+ | Hệ thống POS
+ | Hệ thống điều hướng người dùng qua link của đvvc.
+ | 6
+ | Người dùng
+ | Người dùng in nhãn và dán lên kiện hàng.
+Ghi chú: 1.5 Get AWB nhận tracking_no_list (tối đa 100 mã) nên có thể in một hoặc nhiều đơn trong một lần.
+Khi truy cập đến link pdf để thực hiện in mọi thao tác cấu hình khổ in và máy in dựa vào trình duyệt hiện tại.
+## 3.7 Theo dõi vận chuyển
+### 3.7.1 Thông tin chung
+Theo dõi vận chuyển của đơn hàng được theo dõi tại màn “Chi tiết vận đơn”. Tại màn hình “Chi tiết vận đơn” sẽ bao gồm 2 phần dữ liệu hiển thị: Sử dụng giao diện của 3.8 Xem chi tiết vận đơn, 3.7 và 3.8 là 1 tính năng
+- Thông tin vận đơn
+- Lịch sử giao hàng
+ | Thuộc tính
+ | Nội dung
+ | Mục tiêu
+ | Cho phép người dùng xem thông tin vận đơn và lịch sử giao hàng (trạng thái) của một đơn vận chuyển với đơn vị vận chuyển (ĐVVC – SPX).
+ | Tác nhân
+ | Người dùng: Mở modal, xem 2 tab.
+Hệ thống POS: Gọi API lấy chi tiết/phí; nhận webhook cập nhật lịch sử; hiển thị.
+Hệ thống ĐVVC (SPX): Trả chi tiết đơn/phí (API) và đẩy trạng thái (webhook).
+ | Điều kiện kích hoạt
+ | Người dùng mở Chi tiết vận đơn từ màn Quản lý vận đơn
+ | Điều kiện tiên quyết
+ | ·         Đơn đã tạo vận đơn thành công (có tracking_no).
+·         Đã kết nối ĐVVC.
+·         Với tab Lịch sử: đã đăng ký Webhook URL với SPX.
+ | Điều kiện sau khi thực hiện
+ | Người dùng xem được thông tin vận đơn (người gửi/nhận, kiện hàng, chi phí, thanh toán) và lịch sử trạng thái.
+Bảng ánh xạ trạng thái đơn (status_code)
+ | status_code
+ | Trạng thái (SPX)
+ | Hiển thị 
+ | Nhóm
+ | 1001
+ | Pending Pickup
+ | Chờ lấy hàng
+ | Giao đi
+ | 2001
+ | In Transit
+ | Đang vận chuyển
+ | Giao đi
+ | 2006
+ | Delivering
+ | Đang giao
+ | Giao đi
+ | 3001
+ | On Hold
+ | Tạm giữ
+ | Giao đi
+ | 4001
+ | Delivered
+ | Đã giao
+ | Giao đi
+ | 5001
+ | Pickup Failed
+ | Lấy hàng thất bại
+ | Ngoại lệ
+ | 5002
+ | Damaged
+ | Hư hỏng
+ | Ngoại lệ
+ | 5003
+ | Lost
+ | Thất lạc
+ | Ngoại lệ
+ | 6001
+ | Returning
+ | Đang hoàn
+ | Hoàn trả
+ | 6002
+ | Return Failed
+ | Hoàn thất bại
+ | Hoàn trả
+ | 6003
+ | Returned
+ | Đã hoàn
+ | Hoàn trả
+ | 7001
+ | Cancelled
+ | Đã hủy
+ | Hủy
+### 3.7.2 Phần 1 – Luồng Thông tin vận đơn
+#### a. Đặc tả nghiệp vụ
+ | Bước
+ | Tác nhân
+ | Mô tả
+ | 1
+ | Người dùng
+ | Mở modal Chi tiết vận đơn, tab Thông tin.
+ | 2
+ | Hệ thống POS
+ | Gọi API lấy thông tin vận đơn theo tracking_no/bill_id.
+ | 3
+ | Hệ thống POS
+ | Hiển thị: ĐVVC, Dịch vụ, Trạng thái, Ngày tạo; Người gửi/Người nhận; Chi phí vận chuyển (tổng phí, người trả cước); Thông tin kiện hàng (số lượng, cân nặng, kích thước); Thanh toán (Tiền COD, Thu của khách, Trả shop).
+Nếu đơn có phát sinh hoàn: hiển thị thêm mã đơn hoàn (reverse_tracking_no), trạng thái hoàn và phí hoàn.
+ | 4
+ | Người dùng
+ | Có thể nhấn Xem đơn hàng (mở đơn bán hàng gốc) hoặc Theo dõi vận đơn (chuyển tab Lịch sử/tra cứu).
+#### b. Ánh xạ dữ liệu SPX cung cấp tới màn hình “Thông tin vận đơn”
+ | Thông tin hiển thị
+ | Nguồn dữ liệu
+ | Ghi chú
+ | Thông tin chung
+ | Mã vận đơn
+ | tracking_no
+ | 1.3 API Track Order
+ | Đơn vị vận chuyển
+ | EasyPOS (delivery_partner)
+ | Với SPX là hằng "SPX Express"
+ | Dịch vụ
+(Tiêu chuẩn / Nhanh)
+ | base_info.service_type
+ | 1.3 API Track Order
+service_type = 1 – Standard service (Tiêu chuẩn)
+ | Trạng thái
+ | status / status_code
+ | API Track Order(hoặc lấy từ delivery_history mới nhất)Mô tả trạng thái tại bảng ánh xạ trạng thái
+ | Ngày tạo
+ | EasyPOS (thời điểm tạo đơn)
+ | 
+ | Ngày giao dự kiến
+ | edd_info.edd_min/edd_max
+ | 1.3 API Track Order
+ | Mã đơn hoàn
+ | 1.3 order_type, reverse_tracking_no
+ | Bổ sung — hiển thị khi có hoàn
+ | Link tra cứu vận đơn
+ | tracking_link
+ | 
+ | Hình thức thấy hàng
+ | 1.3 fulfillment_info.collect_type, pickup_time, pickup_time_range_id
+ | Collect_type = 1 à Đơn vị vận chuyển đến lấy hàng
+Collect_type = 2 à Người bán mang hàng đến điểm gửi
+ | Tuỳ chọn
+ | 1.3 allow_mutual_check, allow_try_on, allow_partial_delivery
+ | Đồng kiểm
+Thử hàng
+Giao một phần
+ | Người gửi & Người nhận
+ | Người gửi (tên/SĐT/địa chỉ)
+ | sender_info.*
+-          sender_name
+-          sender_phone
+-          sender_detail_address
+ | 1.3 API Track Order
+ | Người nhận (tên/SĐT/địa chỉ)
+ | deliver_info.*
+-          deliver_name
+-          deliver_phone
+-          deliver_detail_address
+-          deliver_instruction
+ | 1.3 API Track Order
+ | Chi phí vận chuyển
+ | Tổng phí
+ | 2.2 Get Order Fee fee_info.actual_shipping_fee
+ | 2.2 API Get Order Fee
+ | Phí cơ bản
+ | 2.2 fee_info.basic_shipping_fee
+ | Nếu có thông tin sẽ hiển thị các phí trong chi tiết
+ | Phí dịch vụ COD
+ | 2.2 fee_info.cod_service_fee
+ | Phí xử lý giá trị cao
+ | 2.2 fee_info.high_value_processing_fee
+ | Phí/giảm giá voucher
+ | 2.2 fee_info.voucher_shipping_fee
+ | Phí đồng kiểm
+ | 2.2 fee_info.mutual_check_service_fee
+ | Phí thử hàng
+ | 2.2 fee_info.try_on_service_fee
+ | Phí giao một phần
+ | 2.2 fee_info.partial_delivery_serivce_fee
+ | Phí dịch vụ thu hộ
+ | 2.2 fee_info.collect_fee_service_fee
+ | Phí hoàn (nếu có)
+ | 2.2 fee_info.return_shipping_fee
+ | 
+ | Người trả cước (Shop/Khách)
+ | 1.3 fulfillment_info.payment_role
+ | 1 = người gửi (shop) trả, 2 = người nhận (khách) trả
+ | Thông tin kiện hàng
+ | Kiện hàng – Số lượng
+ | 1.3 parcel_info / EasyPOS
+ | ✔
+ | Kiện hàng – Cân nặng
+ | 1.3 parcel_info.parcel_weight; thực tế 2.2 parcel_info.actual_weight
+ | Lấy 1.3 API Track Order hoặc 2.2 API Get Order Fee
+ | Kiện hàng – Kích thước (D×R×C)
+ | 1.3 parcel_info.parcel_length/width/height; thực tế từ 2.2
+ | 
+ | Thanh toán
+ | Thanh toán – Tiền COD
+ | 1.3 fulfillment_info.cod_amount (hoặc 2.2 parcel_info.cod_amount)
+ | 
+ | Thanh toán – Thu của khách
+ | EasyPOS tính (COD + phí nếu khách trả cước)
+ | 
+ | Thanh toán – Trả shop
+ | EasyPOS tính (COD − phí/khoản giữ, theo cấu hình)
+ | 
+###  3.7.3 Phần 2 – Lịch sử giao hàng
+#### a. Đặc tả nghiệp vụ
+ | Bước
+ | Tác nhân
+ | Mô tả
+ | 1
+ | Người dùng
+ | Mở tab Lịch sử giao hàng.
+ | 2
+ | Hệ thống POS
+ | Hiển thị dòng thời gian trạng thái của đơn (mốc thời gian, trạng thái, mô tả), sắp mới nhất trước — gồm cả các mốc chiều hoàn (6001→6003) nếu có.
+ | 3
+ | Hệ thống POS
+ | Dữ liệu lịch sử được cập nhật realtime nhờ webhook 4.1 (và 4.4 cho đơn hoàn) ghi vào delivery_history (chạy nền).
+#### b. Đặc tả luồng xử lý dữ liệu
+ | Bước
+ | Tác nhân
+ | Mô tả
+ | API/DB
+ | Nhận Tracking webhook và ghi delivery_history
+ | 1
+ | Hệ thống ĐVVC (SPX)
+ | Gửi webhook khi trạng thái đơn giao đi thay đổi.
+ | SPX 4.1 Tracking Webhook (POST)
+ | 2
+ | BE (EasyPOS)
+ | Trả HTTP 200 ngay (≤ 3 giây), đẩy payload vào hàng đợi xử lý.
+ | —
+ | 3
+ | BE (EasyPOS)
+ | Verify check-sign; chống trùng theo id, chống lùi theo timestamp.
+ | Idempotency store
+ | 4
+ | BE (EasyPOS)
+ | Map status_code → status; INSERT một bản ghi vào delivery_history (theo ánh xạ trên).
+ | ·         com_id: Id cửa hàng của đơn (tra theo bill_id).
+·         bill_id: Id đơn bán hàng — map từ order_id của webhook về đơn trong EasyPOS.
+·         bill_delivery_id: tracking_no (đơn giao đi) hoặc reverse_tracking_no (đơn hoàn).
+·         delivery_partner: SPX_EXPRESS.
+·         request_info: NULL (webhook là chiều nhận; request_info chỉ dùng cho chiều gọi đi như tạo đơn/tra cứu).
+·         response_info: Toàn bộ payload webhook (JSON) — gồm id, status_code, latest_shipping_fee, latest_chargeable_weight, cod_amount, driver_phone_number, proof_of_delivery_list, edd_min/edd_max, actual_return_shipping_fee… Lưu nguyên để audit và chống trùng theo id.
+·         status: map từ status_code ở bảng ánh xạ trạng thái đơn phía trên
+·         creator / updater / create_time / update_time
+·         status_date: timestamp của webhook — thời điểm trạng thái xảy ra (dùng sắp xếp lấy trạng thái mới nhất).
+ | Nhận Reverse webhook và ghi delivery_history
+ | 5
+ | SPX
+ | Đơn gốc chuyển 6001 Đang hoàn.
+ | 4.1 status_code=6001 → INSERT delivery_history (bill_delivery_id = tracking_no gốc, status="Đang hoàn")
+ | 6
+ | SPX
+ | Đơn hoàn được tạo.
+ | 4.4 Reverse Order Create Feedback · forward_tracking_no, reverse_tracking_no, reverse_tracking_link
+ | 7
+ | BE
+ | Verify; tra bill_id theo forward_tracking_no; liên kết đơn hoàn với đơn gốc; đánh dấu bản ghi là chiều hoàn; lưu forward_tracking_no (trong response_info hoặc cột riêng — xem mục g).
+ | Tìm bill_id theo bill_delivery_id=forward_tracking_no; INSERT delivery_history (bill_delivery_id=reverse_tracking_no)
+ | 8
+ | SPX
+ | Hành trình đơn hoàn.
+ | 4.1 cho reverse_tracking_no → INSERT delivery_history (cùng bill_id)
+ | Hiển thị lịch sử
+ | 9
+ | BE → FE
+ | Yêu cầu lịch sử theo bill_id.
+ | __
+ | 10
+ | BE (EasyPOS)
+ | Đọc delivery_history theo bill_id, sắp status_date giảm dần → dòng thời gian.
+ | SELECT ... WHERE bill_id=? ORDER BY status_date DESC (index (bill_id, status_date desc))
+ | 11
+ | BE (đối soát)
+ | Nếu nghi thiếu (webhook mất) hoặc người dùng Làm mới → gọi tra cứu bù, ghi bổ sung. (check khi hiển thị chi tiết)
+ | SPX 1.3 Track Order → routes[] → ghi delivery_history
+ | 12
+ | FE
+ | Hiển thị dòng thời gian trạng thái.
+ | __
+### 3.7.4 Các trường hợp tại Tracking Webhook
+#### a. Trạng thái và dữ liệu tương ứng SPX
+Cùng một webhook 4.1 mang nhiều status_code khác nhau. Mỗi trường hợp có dữ liệu đi kèm và cách xử lý riêng; tất cả đều ghi một bản ghi delivery_history theo bảng ánh xạ trạng thái
+ |  | TH
+ | status_code
+ | Trạng thái
+ | Dữ liệu đi kèm đáng chú ý
+ | Xử lý / Hiển thị
+ |  
+ | TH1
+ | 1001
+ | Chờ lấy hàng
+ | Không có latest_shipping_fee
+ | Ghi lịch sử; hiển thị "Chờ lấy hàng"
+ | 
+ | TH2
+ | 2001
+ | Đang vận chuyển
+ | latest_shipping_fee, latest_chargeable_weight
+ | Ghi lịch sử; cập nhật phí/khối lượng
+ | 
+ | TH3
+ | 2006
+ | Đang giao
+ | driver_phone_number (VN)
+ | Ghi lịch sử; hiển thị SĐT tài xế
+ | 
+ | TH4
+ | 3001
+ | Tạm giữ
+ | message (lý do)
+ | Ghi lịch sử; cảnh báo On Hold (MSG-TD-02) → Hiển thị banner "N đơn hàng giao không thành công. Xem danh sách" ở màn Quản lý vận đơn
+ | 
+ | TH5
+ | 4001
+ | Đã giao
+ | proof_of_delivery_list (EPOD), latest_shipping_fee
+ | Ghi lịch sử; lưu EPOD; chốt phí
+ | 
+ | TH6
+ | 5001
+ | Lấy hàng thất bại
+ | message
+ | Ghi lịch sử; cảnh báo (MSG-TD-03)
+ | 
+ | TH7
+ | 5002
+ | Hư hỏng
+ |  | Ghi lịch sử; cảnh báo
+ | 
+ | TH8
+ | 5003
+ | Thất lạc
+ |  | Ghi lịch sử; cảnh báo
+ | 
+ | TH9
+ | 6001
+ | Đang hoàn
+ |  | Ghi lịch sử; đánh dấu đơn đang hoàn; chờ 4.4 lấy reverse_tracking_no
+ | 
+ | TH10
+ | 6002
+ | Hoàn thất bại
+ |  | Ghi lịch sử; cảnh báo (MSG-TD-05)
+ | 
+ | TH11
+ | 6003
+ | Đã hoàn
+ | actual_return_shipping_fee (chỉ có ở đây)
+ | Ghi lịch sử; lưu phí hoàn; chốt phí hoàn
+ | 
+ | TH12
+ | 7001
+ | Đã hủy
+ | Không có latest_shipping_fee
+ | Ghi lịch sử; hiển thị "Đã hủy"
+ | 
+#### b. Bảng trạng thái hiển thị 
+Lưu ý: Trạng thái quy chuẩn sẽ chỉ hiển thị tại trạng thái tổng của mỗi vận đơn
+ | #
+ | Unified (EasyPOS)
+ | Nhóm
+ | SPX status_code
+ | Goship code
+ | C01
+ | Chờ lấy hàng
+ | Giao đi
+ | 1001 Pending Pickup
+ | 901 Awaiting pickup · 902 In pickup
+ | C02
+ | Đang vận chuyển
+ | Giao đi
+ | 2001 In Transit
+ | 903 Picked up · 918 In warehouse · 919 In transit to hub
+ | C03
+ | Đang giao
+ | Giao đi
+ | 2006 Delivering
+ | 904 In delivery
+ | C04
+ | Giao thành công
+ | Kết thúc
+ | 4001 Delivered
+ | 905 Delivered
+ | C05
+ | Giao thất bại / gặp sự cố
+ | Ngoại lệ
+ | 3001 On Hold (gặp sự cố/tạm giữ)
+ | 906 Delivery failed
+ | C06
+ | Đang hoàn / Chuyển hoàn
+ | Hoàn trả
+ | 6001 Returning
+ | 907 Return in transit
+ | C07
+ | Đã hoàn
+ | Hoàn trả
+ | 6003 Returned
+ | 908 Returned
+ | C08
+ | Thất lạc / hư hỏng
+ | Ngoại lệ
+ | 5003 Lost · 5002 Damaged
+ | 917 Lost goods
+ | C09
+ | Đã hủy
+ | Hủy
+ | 7001 Cancelled
+ | 914 Cancelled
+ | C10
+ | Lỗi đơn
+ | Ngoại lệ
+ | ret_code lỗi khi tạo đơn
+ | 1000 Order error
+ | C11 | Hoàn thất bại | Ngoại lệ | 6002 Return Failed  | —
+Lưu ý: Các trạng thái không quy đổi vẫn sẽ hiển thị tại tiến trình Lịch sử giao hàng và không hiển thị tại trạng thái quy đổi của vận đơn
+Chỉ 3001 có Pre-RTS mới có nút Giao lại / Chuyển hoàn.
+### 3.7.5 Đề xuất thay đổi cấu trúc dữ liệu (CSDL)
+Với bộ trạng thái được quy đổi, đề xuất lưu thêm 1 trường dữ liệu lưu trạng thái quy đổi & 1 trường dữ liệu lưu mã trạng thái trả về của GoShip hoặc SPX thuần:
+Trạng thái quy chuẩn (status)
+Trạng thái thuần của hãng (raw_status_code, raw_status_name)
+### 3.8 Xem chi tiết vận đơn
+### 3.8.1 Thông tin chung
+Hiển thị toàn bộ thông tin chi tiết của một đơn hàng đã tạo vận đơn SPX Express — bao gồm: timeline trạng thái vận đơn (Tạo vận đơn → Lấy hàng → Đang giao → Đã giao), thông tin vận chuyển SPX (chi nhánh, mã vận đơn, dịch vụ, phí, khung giờ lấy hàng), danh sách sản phẩm, thông tin khách hàng, nguồn đơn, và lịch sử đơn hàng.
+Truy cập: Từ màn Danh sách đơn hàng → Module "Vận chuyển" → tab "SPX Express" → chọn 1 đơn hàng → hiện lên pop-up Chi tiết đơn hàng (gồm 3 tab: Thông tin / Lịch sử giao hàng).
+Ấn vào dòng đơn hàng bất kỳ ngoại trừ ở cột Mã đơn hàng sẽ hiện lên pop-up Chi tiết vận đơn như dưới     
+Từ màn Danh sách đơn hàng >> Module "Vận chuyển" chọn 1 đơn hàng -> hiện lên pop-up Chi tiết đơn hàng ( tại tab số 3 - Lịch sử giao hàng bên dưới). bỏ button "Xem đơn hàng" và "huỷ vận đơn " trong pop-up
+### 3.8.2 Đặc tả nghiệp vụ
+ |  | Thuộc tính | Nội dung
+ | Mục tiêu | Hiển thị đầy đủ thông tin chi tiết đơn hàng đã gắn vận đơn SPX — seller xem được trạng thái vận chuyển, thông tin vận đơn, danh sách sản phẩm, thông tin khách hàng và lịch sử đơn trong cùng 1 pop-up mà không cần rời màn quản lý.
+ | Tác nhân | Người dùng: Mở pop-up chi tiết đơn hàng để xem thông tin. Hệ thống POS: Đọc dữ liệu đơn hàng từ DB nội bộ + gọi API SPX để lấy trạng thái mới nhất, hiển thị lên UI.
+ | Điều kiện kích hoạt | Người dùng tại màn Quản lý vận đơn → tab SPX Express → nhấn vào 1 dòng vận đơn trong danh sách.
+ | Điều kiện tiên quyết | • Đơn hàng đã tạo vận đơn SPX thành công (có tracking_number trong shipping_order). • Người dùng có quyền xem đơn hàng.
+ | Điều kiện sau khi thực hiện | Pop-up Chi tiết đơn hàng hiển thị đầy đủ thông tin vận đơn, trạng thái realtime, danh sách sản phẩm và lịch sử.
+##### Luồng nghiệp vụ chính:
+ |  | Bước | Tác nhân | Mô tả
+ | 1 | Người dùng | Tại màn Quản lý vận đơn → tab SPX Express, nhấn vào 1 dòng đơn hàng trong danh sách.
+ | 2 | Hệ thống POS | Mở pop-up Chi tiết đơn hàng với 3 tab: Thông tin (active mặc định) / Lịch sử thanh toán / Lịch sử giao hàng.
+ | 3 | Hệ thống POS | Tab Thông tin — Hiển thị 5 section: (1) Timeline trạng thái vận đơn (progress bar 4 mốc), (2) Thông tin vận chuyển SPX (chi nhánh, mã vận đơn, dịch vụ, phí, khung giờ lấy hàng + nút Hủy vận đơn / In nhãn vận đơn), (3) Danh sách sản phẩm (bảng STT/Tên/Thuộc tính/SKU/SL/Đơn giá/Thành tiền/Chiết khấu), (4) Thông tin khách hàng + nguồn đơn (panel bên phải), (5) Lịch sử đơn hàng (timeline sự kiện).
+ | 4 | Hệ thống POS | Đọc dữ liệu từ 3 nguồn: (a) DB nội bộ: shipping_order (tracking_number, dịch vụ, phí, khung giờ), bill + bill_product (sản phẩm, giá), customer (khách hàng); (b) API SPX 1.3 Track Order: trạng thái mới nhất + lịch sử; (c) delivery_history: timeline sự kiện từ webhook.
+ | 5 | Người dùng | Xem thông tin chi tiết. Có thể: nhấn "In nhãn vận đơn" (gọi API 1.5 Get AWB), nhấn "Hủy vận đơn" (gọi API 1.4 Cancel Order — chỉ khi chưa lấy hàng), nhấn "Sao chép" mã đơn/tracking, chuyển tab Lịch sử thanh toán / Lịch sử giao hàng.
+## 3.8.3 API: SPX Track order và API: Get Order Fee ( gọi song song để hiển thị cả phần Chi phí vận chuyển)
+### Request Body
+ |  | Parameter | Type | Bắt buộc | Mô tả
+ | user_id | integer | Y | ID định danh user duy nhất — sinh qua API Create Account hoặc do open platform cấp
+ | user_secret | string | Y | Secret tương ứng với user_id — sinh qua API Create Account hoặc do open platform cấp
+ | tracking_no_list | list | N | Danh sách mã vận đơn (string) lấy từ API 1.2 Create Order. Nếu đã gửi batch_no thì param này không bắt buộc
+ | order_id_list | list | N | Danh sách order id (string). Nếu đã gửi batch_no thì param này không bắt buộc
+ | batch_no | integer | N | Số batch của các đơn hàng, lấy từ API 1.6 Create Order V2
+## dữ liệu trả về với giao diện hiển thị : 
+### 1. Header modal
+ |  | Component UI | Field response | Ghi chú
+ | Mã đơn "260818N2WXNCCX" | data.orders[].order_id | Mã đơn hàng
+ | Badge trạng thái ("Đang giao") | data.orders[].status | Text trạng thái hiển thị trực tiếp (cần mapping sang tiếng Việt)
+### 2. Card "Vận chuyển SPX Express"
+ |  | Component UI | Field response | Ghi chú
+ | Vận chuyển: SPX SPXVN047512345678 | data.orders[].tracking_no | Mã vận đơn hiển thị kèm badge "SPX"
+ | Icon dropdown cạnh mã vận đơn | tracking_link | Có thể dùng làm link "Xem tracking" khi click, , ấn vào sẽ link sang web SPX Express 
+ | Dịch vụ: Tiêu chuẩn | base_info.service_type | 1 = standard service → map sang text "Tiêu chuẩn"
+ | Khung giờ lấy hàng: 19/08/2026 • 14:00-16:00 | fulfillment_info.pickup_time, fulfillment_info.pickup_time_range_id | pickup_time là timestamp lấy hàng dự kiến; pickup_time_range_id là số thứ tự khung giờ, cần bảng mapping riêng sang khung giờ hiển thị trong API Get Pickup Timeslot
+ | Nút "In nhãn vận đơn" | — | gọi riêng API 1.5 Get AWB khi bấm
+### 3. Card "Khách hàng" + "Địa chỉ giao hàng"
+ |  | Component UI | Field response | Ghi chú
+ | Nguyễn Văn A | deliver_info.deliver_name | 
+ | SĐT (098*******7) | deliver_info.deliver_phone | 
+ | Địa chỉ giao hàng | deliver_info.deliver_state, deliver_city, deliver_district, deliver_detail_address | Ghép 4 trường này thành 1 dòng địa chỉ hiển thị; có thể dùng để verify địa chỉ đã gửi cho SPX có khớp trường address trong delivery_address 
+ | Ghi chú giao hàng (nếu seller có ghi) | deliver_info.deliver_instruction | 
+### 4. Card "Sản phẩm (2)"
+ |  | Component UI | Field response | Ghi chú
+ | Tên sản phẩm | parcel_info.item_list[].item_name (hoặc DB nội bộ bill_product.name) | Response có item_list[].item_name, ưu tiên lấy từ bill_product vì cần đủ Thuộc tính (size/màu) — các trường này SPX không trả về
+ | Số lượng | item_list[].item_quantity hoặc parcel_item_quantity | 
+ | Đơn giá  | item_list[].item_price | Response có item_price nhưng đây là giá SPX ghi nhận lúc tạo đơn, không phải giá bán thực tế của EasyPOS — ưu tiên lấy từ product - out_price
+ | Tổng tiền thu | cod_amount ( trong response của Track Order hoặc Get Order fee đều có) | 
+ | Mã đơn hàng | order_id  | cho phép sao chép khi ấn vào biểu tượng sao chép
+### 6. Card "Thông tin kiện hàng"
+ |  | Component UI | Field response | Ghi chú
+ | Cân nặng: 50 g  | parcel_info.parcel_weight
+ | trọng lượng
+ | Kích thước (D×R×C): 1×1×1 cm  | ← ghép từ 3 trường:- parcel_info.parcel_length (D - dài)
+- parcel_info.parcel_width (R - rộng)
+- parcel_info.parcel_height (C - cao)
+ | Kích thước kiện hàng
+### 5. Card "Chi phí vận chuyển"
+response của 2.2 Get Order Fee :https://spx.vn/en/integration/en/api/9e45e4df83904ea48e965492bb8d2e4d
+ |  | Component UI | Field response | Ghi chú
+ | Tổng phí (15.700đ) | fee_info.actual_shipping_fee | Tổng phí vận chuyển thực tế (đã gồm phụ phí, đã trừ voucher)
+ | Đã áp dụng mã SPX5K (-5.000đ) | fee_info.voucher_shipping_fee | API chỉ trả số tiền giảm; mã voucher "SPX5K" không có trong response này, phải lấy từ fulfillment_info.voucher_code bên API 1.3 Track Order
+ | 1. Phí vận chuyển (14.000đ) | fee_info.basic_shipping_fee | Phí ship cơ bản
+ | 2. dịch vụ | Không có field tổng hợp riêng | Có thể là tổng hợp nhiều field phụ phí dịch vụ: high_value_processing_fee, mutual_check_service_fee, try_on_service_fee, partial_delivery_serivce_fee, collect_fee_service_fee (không gồm COD )
+ | 3. Phí COD (0đ) | fee_info.cod_service_fee | Phí dịch vụ thu hộ COD
+ | 5. Phí chuyển hoàn (0đ) | fee_info.return_shipping_fee | Phí ship khi đơn bị hoàn
+ | 8. Phí bảo hiểm (0đ) | fee_info.high_value_processing_fee | Phí xử lý hàng giá trị cao (đóng vai trò phí bảo hiểm); giá trị khai báo bảo hiểm nằm ở parcel_info.express_insured_value (không phải phí)
+ | 9. Giảm giá | fee_info.voucher_shipping_fee | Trùng nguồn dữ liệu với dòng "Đã áp dụng mã..." phía trên 
+ | Người trả cước: Khách hàng | fee_info.payment_role | 1 = sender pay (Người gửi/Khách hàng trả), 2 = receiver pay
+### 7. Tab "Lịch sử đơn hàng"
+ |  | Component UI | Field response | Ghi chú
+ | "20/08/2026 09:20 — SPX: Đang giao đến khách hàng" | routes[].message + routes[].timestamp | Mỗi dòng lịch sử = 1 phần tử trong mảng routes[], format lại thành "SPX: [message]"
+ | "19/08/2026 14:05 — SPX: Đơn vận đã được lấy hàng" | routes[].message + routes[].timestamp | Tương tự
+## 3.9 Huỷ vận đơn
+### 3.9.1 Thông tin chung
+Giao diện "Huỷ đơn SPX"
+### 3.9.2 Đặc tả nghiệp vụ
+ | Thuộc tính
+ | Nội dung
+ | Mục tiêu
+ | Cho phép người dùng huỷ đơn hàng. Nếu đơn hàng có vận đơn SPX và đơn chưa đi (chưa lấy hàng/chưa vào mạng lưới) thì huỷ đồng thời đơn hàng và vận đơn; nếu đơn đã đi thì không cho phép huỷ đơn hàng & vận đơn.
+ | Tác nhân
+ | Người dùng: Nhân viên bán hàng/thu ngân.
+Hệ thống POS (EasyPOS): Kiểm tra đơn đã đi chưa, gọi API huỷ vận đơn của ĐVVC, cập nhật trạng thái đơn hàng & vận đơn.
+Hệ thống ĐVVC (SPX): Thực hiện huỷ vận đơn và trả kết quả.
+ | Điều kiện kích hoạt
+ | Người dùng nhấn Huỷ đơn hàng.
+ | Điều kiện tiên quyết
+ | - Cửa hàng đã kết nối tài khoản ĐVVC (delivery_partners.status = 'CONNECT').
+- Đơn đã có vận đơn SPX (tracking_no).
+- Vận đơn đang ở trạng thái cho phép huỷ (chưa lấy hàng).
+ | Điều kiện sau khi thực hiện
+ | Thành công (đơn chưa đi): Đơn hàng chuyển "Đã huỷ" và vận đơn chuyển "Đã huỷ"; tracking_no không còn hiệu lực; bản PDF nhãn đã lưu bị vô hiệu; ghi delivery_history.
+Không cho huỷ (đơn đã đi) / Thất bại: Giữ nguyên trạng thái đơn hàng & vận đơn; hiển thị thông báo lý do.
+ | Luồng nghiệp vụ chính
+ | Bước
+ | Tác nhân
+ | Mô tả
+ | 1
+ | Người dùng
+ | Mở đơn hàng và nhấn Huỷ đơn hàng (điểm bắt đầu là huỷ đơn hàng, không phải huỷ vận đơn).
+ | 2
+ | Hệ thống POS
+ | Xác định đơn hàng có kèm vận đơn SPX hay không, và kiểm tra đơn đã đi chưa (đã lấy hàng/vào mạng lưới hay chưa).
+ | 3
+ | Hệ thống POS
+ | Nếu đơn ĐÃ ĐI (đã lấy hàng/đang vận chuyển trở đi) → không cho huỷ; hiển thị thông báo không thể huỷ đơn hàng & vận đơn. Kết thúc.
+ | 4
+ | Hệ thống POS
+ | Nếu đơn CHƯA ĐI (đang chờ lấy hàng) → hiển thị hộp xác nhận huỷ (cảnh báo không thể hoàn tác).
+ | 5
+ | Người dùng
+ | Xác nhận huỷ.
+ | 6
+ | Hệ thống POS
+ | Nếu đơn có vận đơn SPX → gửi yêu cầu huỷ vận đơn tới ĐVVC (Cancel Order). (Đơn không có vận đơn SPX → bỏ qua bước gọi ĐVVC.)
+ | 7
+ | Hệ thống ĐVVC
+ | Thực hiện huỷ vận đơn và trả kết quả (thành công / từ chối kèm lý do).
+ | 8
+ | Hệ thống POS
+ | Nếu thành công → huỷ đồng thời đơn hàng & vận đơn: cập nhật đơn hàng sang "Đã huỷ", vận đơn sang "Đã huỷ", vô hiệu tracking_no, xoá cache PDF nhãn, ghi delivery_history.
+ | 9
+ | Hệ thống POS
+ | Thông báo huỷ đơn hàng & vận đơn thành công; ẩn/khoá các thao tác không còn hợp lệ (In vận đơn,…).
+Ghi chú: C02 là trạng thái vận đơn “Đã đi” từ trạng thái đó đã không thể huỷ
+### 3.9.3 Đặc tả luồng xử lý dữ liệu
+ | Bước
+ | Tác nhân
+ | Mô tả
+ | API/DB
+ | 1
+ | Người dùng
+ | Nhấn Huỷ vận đơn và xác nhận.
+ | —
+ | 2
+ | FE
+ | Gửi yêu cầu huỷ đơn hàng (bill_id) lên BE.
+ | —
+ | 3
+ | BE (EasyPOS)
+ | Xác định đơn có vận đơn SPX; kiểm tra đơn đã đi chưa theo trạng thái vận đơn mới nhất: chưa đi = 1001 Chờ lấy hàng; đã đi = từ 2001 trở đi.
+ | Kiểm tra theo status đã lưu tại bản ghi mới nhất tại delivery_history (Chờ lấy hàng - 1001)
+ | 4
+ | BE (EasyPOS)
+ | Nếu đã đi → trả về không cho huỷ đơn hàng & vận đơn; dừng.
+ | —
+ | 5
+ | BE (EasyPOS)
+ | Nếu chưa đi và đơn có vận đơn SPX → lấy user_id/user_secret từ delivery_partners, sinh check-sign, gọi API huỷ vận đơn.
+ | SPX 1.4 Cancel Order — POST {{host}}/…/order/cancel · body { user_id, user_secret, tracking_no }
+ | 6
+ | Hệ thống ĐVVC (SPX)
+ | Trả kết quả huỷ: thành công hoặc từ chối kèm mã lỗi/lý do.
+ | Response { ret_code, message, data }
+ | 7
+ | BE (EasyPOS)
+ | Nếu thành công → huỷ đơn hàng (cập nhật trạng thái đơn hàng = Đã huỷ) và vận đơn (Đã huỷ, tracking_no vô hiệu); ghi delivery_history; xoá cache PDF nhãn theo tracking_no.
+ | UPDATE trạng thái đơn hàng + đơn vận · INSERT delivery_history (status = Đã huỷ, status_date, bill_delivery_id = tracking_no)
+ | 8
+ | BE (EasyPOS)
+ | Nếu từ chối (SPX trả lỗi vì đơn vừa đổi trạng thái/đã đi) → không huỷ đơn hàng, giữ nguyên trạng thái và trả lý do cho FE.
+ | Hiển thị lỗi trả ra từ SPX 1.4 Cancel Order
+ | 9
+ | FE
+ | Hiển thị kết quả; In vận đơn và các thao tác không còn hợp lệ với đơn đã huỷ.
+ | —
+Ghi chú: Với đơn hàng không có vận đơn SPX, bước 5–6 được bỏ qua — huỷ đơn hàng theo luồng huỷ đơn thông thường của EasyPOS.
+### 3.9.4 Quy tắc nghiệp vụ
+ | Nhóm
+ | Mã BR
+ | Mô tả
+ | Nguồn huỷ
+ | BR-VC-01
+ | Quy tắc điểm bắt đầu: Việc huỷ bắt nguồn từ Huỷ đơn hàng; huỷ vận đơn là hệ quả kèm theo, không có thao tác "huỷ vận đơn" độc lập.
+ | Điều kiện huỷ
+ | BR-VC-02
+ | Quy tắc kiểm tra đã đi: Chỉ được huỷ khi đơn chưa đi (chưa lấy hàng — SPX 1001). Khi đơn đã đi (đã lấy hàng/đang vận chuyển trở đi) → không cho huỷ cả đơn hàng và vận đơn.
+ | Tính đồng thời
+ | BR-VC-03
+ | Quy tắc huỷ đồng thời: Khi huỷ thành công, đơn hàng và vận đơn cùng chuyển "Đã huỷ"; nếu ĐVVC từ chối huỷ vận đơn thì không huỷ đơn hàng (giữ nhất quán, không để đơn hàng huỷ mà vận đơn vẫn sống).
+ | Hậu huỷ
+ | BR-VC-04
+ | Quy tắc sau huỷ: Huỷ là bất khả nghịch; tracking_no không còn hiệu lực, xoá cache PDF nhãn và khoá In vận đơn; muốn giao lại phải tạo đơn/vận đơn mới.
+### Luồng huỷ đơn với đơn hàng kết nối phát hành hoá đơn
+ | Trường hợp
+ | Xử lý tại POS
+ | Xử lý hóa đơn
+ | Đơn hàng đã phát hành hóa đơn hợp lệ
+ | Hủy đơn hàng
+ | Sinh hóa đơn điều chỉnh giảm
+ | Đơn hàng có kết nối hóa đơn nhưng chưa phát hành
+ | Hủy đơn hàng
+ | Xóa hóa đơn
+ | Đơn hàng đã tạo hóa đơn nháp
+ | Người dùng hủy đơn hàng
+ | Xóa hóa đơn nháp tại POS và EI
+ | Tài khoản kết nối phát hành hóa đơn qua Viettel / Ngô Gia Phát
+ | Người dùng hủy đơn hàng
+ | Người dùng liên hệ thủ công với đơn vị phát hành để yêu cầu xóa hóa đơn
+## 3.10 Đối soát ĐVVC (SPX)
+### 3.10.1 Thông tin chung
+Giao diện gồm: màn "Danh sách phiếu đối soát" và hộp thoại "Tạo phiếu đối soát" (2 bước: Chọn vận đơn → Nhập số liệu đối tác).
+Giao diện "Danh sách phiếu đối soát"
+Giao diện "Tạo phiếu đối soát"
+Giao diện "Xem chi tiết đối soát"
+### 3.10.2 Đặc tả nghiệp vụ
+ | Thuộc tính
+ | Nội dung
+ | Mục tiêu
+ | Đối chiếu COD và phí vận chuyển giữa EasyPOS và ĐVVC theo từng phiếu; cho phép nhập/chỉnh sửa số liệu đối tác để tính chênh lệch và xác định trạng thái Khớp/Lệch, phục vụ quyết toán và khiếu nại.
+ | Tác nhân
+ | Người dùng: Kế toán/Chủ shop.
+Hệ thống POS (EasyPOS): Lấy danh sách vận đơn chưa đối soát, tính đối soát hệ thống, lưu số liệu đối tác, tính chênh lệch, quản lý trạng thái phiếu.
+Hệ thống ĐVVC (SPX): Nguồn số liệu đối chiếu (bảng kê COD/phí từ đối tác — nhập tay).
+ | Điều kiện kích hoạt
+ | Người dùng truy cập màn Danh sách phiếu đối soát và nhấn Tạo phiếu đối soát; hoặc mở/xem/sửa/xóa một phiếu đã có.
+ | Điều kiện tiên quyết
+ | - Cửa hàng đã kết nối tài khoản ĐVVC (delivery_partners.status = 'CONNECT').
+- Có vận đơn của ĐVVC ở trạng thái đã giao thành công (hoặc đã hoàn) và chưa nằm trong phiếu đối soát nào đang hiệu lực.
+- Đã có phí/COD hệ thống được chốt trên vận đơn 
+ | Điều kiện sau khi thực hiện
+ | Thành công: Phiếu đối soát được tạo/cập nhật; mỗi vận đơn được ghi số liệu hệ thống (snapshot) + số liệu đối tác + chênh lệch; các vận đơn trong phiếu được đánh dấu đã đưa vào đối soát (không chọn lại được ở phiếu khác).
+Thất bại: Không lưu phiếu; hiển thị thông báo lỗi; các vận đơn giữ nguyên trạng thái chưa đối soát.
+ | Luồng nghiệp vụ chính
+ | Bước
+ | Tác nhân
+ | Mô tả
+ | 1
+ | Người dùng
+ | Tại màn Danh sách phiếu đối soát , người dùng lọc theo khoảng ngày / tìm theo mã phiếu để xem các phiếu hiện có (kèm số liệu Đối soát hệ thống, Đối soát ĐVVC, Chênh lệch, Trạng thái).
+ | 2
+ | Người dùng
+ | Người dùng nhấn Tạo phiếu đối soát.
+ | 3
+ | Hệ thống POS
+ | Mở hộp thoại Tạo phiếu đối soát – Bước 1: Chọn vận đơn. Hệ thống chỉ hiển thị vận đơn của ĐVVC đã chọn và chưa được đối soát (mặc định lọc theo ĐVVC + khoảng ngày tạo).
+ | 4
+ | Người dùng
+ | Người dùng lọc theo ĐVVC , khoảng ngày tạo , tìm theo mã vận đơn/mã đơn hàng ; tick chọn các vận đơn cần đối soát (hỗ trợ Chọn toàn bộ vận đơn phù hợp / Bỏ chọn tất cả , hiển thị "Đã chọn X/Y vận đơn")
+ | 5
+ | Người dùng
+ | Người dùng nhấn Tiếp tục.
+ | 6
+ | Hệ thống POS
+ | Chuyển Bước 2: Nhập số liệu đối tác. Hệ thống tạo sẵn Mã phiếu , điền ĐVVC , và bảng vận đơn kèm COD hệ thống , Phí hệ thống (chỉ đọc – snapshot); cột COD đối tác , Phí đối tác để trống/mặc định bằng số hệ thống cho người dùng chỉnh.
+ | 7
+ | Người dùng
+ | Người dùng nhập/chỉnh sửa COD đối tác và Phí đối tác cho từng vận đơn; nhập Ghi chú phiếu (không bắt buộc); có thể xóa dòng vận đơn khỏi phiếu.
+ | 8
+ | Hệ thống POS
+ | Hệ thống tính realtime cột Chênh lệch từng dòng và Tổng đối soát hệ thống / Tổng đối soát đối tác / Tổng chênh lệch ở chân bảng
+ | 9
+ | Người dùng
+ | Người dùng nhấn Tạo phiếu (hoặc Quay lại để chỉnh danh sách vận đơn).
+ | 10
+ | Hệ thống POS
+ | Hệ thống kiểm tra dữ liệu, lưu phiếu + chi tiết , chốt chênh lệch , đánh dấu vận đơn đã đối soát, hiển thị thông báo tạo phiếu thành công và quay về danh sách.
+Luồng phụ – Xem/Tải/Xóa: tại cột Thao tác trên danh sách: Xem (mở chi tiết phiếu), Tải (xuất file phiếu đối soát), Xóa.
+File mẫu đối soát cho SPX Express: 250 
+### 3.10.3 Đặc tả luồng xử lý dữ liệu
+ | Bước
+ | Tác nhân
+ | Mô tả
+ | API/DB
+ | 1
+ | Người dùng
+ | Mở màn danh sách; lọc theo ngày/mã phiếu.
+ | —
+ | 2
+ | FE
+ | Gọi API lấy danh sách phiếu đối soát theo com_id + bộ lọc.
+ | SELECT reconciliation (phân trang)
+ | 3
+ | Người dùng | Nhấn Tạo phiếu đối soát → chọn ĐVVC + khoảng ngày. | 
+ | 4
+ | BE (EasyPOS) | Trả về danh sách vận đơn chưa đối soát của ĐVVC (đã giao thành công/đã hoàn, chưa được đánh dấu đã đối soát theo cơ chế sẵn có của hệ thống), kèm COD/phí hệ thống đã chốt. | SELECT shipping_order WHERE provider, status IN (DELIVERED, RETURNED), lọc theo cờ đánh dấu đã đối soát hiện có
+ | 5
+ | Người dùng | Tick chọn vận đơn, nhấn Tiếp tục. | —
+ | 6
+ | BE (EasyPOS) | Sinh mã phiếu (VD DS + ngày + số thứ tự), snapshot COD/phí hệ thống của các vận đơn đã chọn để hiển thị Bước 2. | Tạm giữ ở phiên tạo phiếu (chưa ghi DB)
+ | 7
+ | Người dùng | Nhập COD đối tác , Phí đối tác , ghi chú; xóa dòng nếu cần. | —
+ | 8
+ | FE | Tính chênh lệch từng dòng và tổng theo quy tắc 3.9.4 (hiển thị Khớp/Lệch). | Tính phía FE, chốt lại ở BE khi lưu
+ | 9
+ | Người dùng | Nhấn Tạo phiếu. | —
+ | 10
+ | BE (easyPOS( | Trong một transaction: ghi header phiếu + tổng số liệu; ghi chi tiết từng vận đơn (system snapshot + partner + chênh lệch + match_status); đánh dấu vận đơn đã đối soát bằng cơ chế sẵn có. | INSERT reconciliation, INSERT reconciliation_detail (batch); cập nhật cờ đánh dấu đã đối soát trên vận đơn
+- Từ vựng
+- Hán tự
+- Dịch
+Đang tìm kiếm ...
+ Tiếng Anh 
+Cài đặt
+- Tra cứu
+- Dịch
+- Cài đặt
+Đang tìm kiếm ...
+### 3.10.4 Cấu trúc dữ liệu (CSDL)
+ | Bảng [reconciliation]
+ | STT
+ | Trường
+ | Kiểu dữ liệu
+ | Mô tả - GoShip
+ | Mô tả - SPX
+ | 1 | id | INT (PK, identity) | Khóa chính. | Khóa chính.
+ | 2 | com_id | INT | ID cửa hàng/chi nhánh. | ID cửa hàng/chi nhánh.
+ | 3 | code | VARCHAR(30) | Mã phiếu đối soát (). Unique theo com_id. | Mã phiếu đối soát (). Unique theo com_id.
+ | 4 | provider | VARCHAR(50) | ĐVVC: GOSHIP  | ĐVVC: SPX /
+ | 5 | partner_session_code | VARCHAR(50) | Mã phiên bên ĐVVC (VD invoice id của Goship). | Không có phiên từ SPX → mã kỳ tự gom của EasyPOS (VD SPX-yyyymmdd-nn), hoặc NULL. (cần chốt)
+ | 6 | reconciliation_date | DATE | Ngày đối soát | Ngày đối soát.
+ | 7 | transfer_time | DATETIME | Thời điểm ĐVVC chuyển tiền | __
+ | 8 | waybill_count | INT | Số vận đơn trong phiếu | Số vận đơn trong phiếu
+ | 9 | total_cod | DECIMAL(21,6) | Tổng tiền COD thu hộ (total_cod). | Σ COD đơn trong phiếu lựa chọn
+ | 10 | total_fee | DECIMAL(21,6) | Tổng phí vận chuyển (total_fee). | Σ phí thực tế (2.2 Get Order Fee) trong kỳ.
+ | 11 | total_amount | DECIMAL(21,6) | Trả shop (dự tính) = total_cod − total_fee. | Trả shop (dự tính) = total_cod − total_fee.
+ | 12 | recovery_amount | DECIMAL(21,6) | Truy thu — ghi nợ vào ví trả trước (recovery_amount). | 0 (SPX không có truy thu).
+ | 13 | wallet_debt | DECIMAL(21,6) | Nợ ví trả trước — cấn trừ nợ ví phiếu trước (wallet_debt). | 0 (SPX không có ví).
+ | 14 | real_amount | DECIMAL(21,6) | Thực trả shop — số ĐVVC thực chuyển (real_amount). | = total_amount (không có ví → thực trả = COD − phí).
+ | 15 | system_settel_amount | DECIMAL(21,6) | Đối soát hệ thống = Σ net_system các dòng (bỏ dòng thiếu dữ liệu). | Σ net_system các dòng 
+ | 16 | partner_settle_amount | DECIMAL(21,6) | Đối soát ĐVVC = real_amount. | = real_amount (= total_amount).
+ | 17 | difference_amount | DECIMAL(21,6) | Chênh lệch = partner_settle_amount − system_settle_amount. | partner_settle_amount − system_settle_amount.
+ | 18 | note | NVARCHAR(500) | Ghi chú phiếu | Ghi chú.
+ | 19 | creator | INT | Người dùng tạo phiếu | Người dùng tạo phiếu
+ | 20 | create_time | DATETIME | Thời điểm tạo phiếu | Thời điểm tạo phiếu
+ | 21 | updater | INT | Người dùng cập nhật phiếu | Người dùng cập nhật phiếu
+ | 22 | update_time | DATETIME | Thời điểm cập nhật phiếu | Thời điểm cập nhật phiếu
+ | Bảng [reconciliation_detail]
+ | STT
+ | Trường
+ | Kiểu dữ liệu
+ | Mô tả - GoShip
+ | Mô tả - SPX
+ | 1 | id | INT (PK, identity) | Khóa chính. | 
+ | 2 | com_id | INT | ID cửa hàng/chi nhánh. | ID cửa hàng/chi nhánh.
+ | 3 | reconciliation_id | INT (FK) | FK tới reconciliation. | FK tới reconciliation.
+ | 4 | bill_delivery_id | VARCHAR(50) | Mã vận đơn của SPX | tracking_no SPX (hoặc reverse_tracking_no với đơn hoàn).
+ | 5 | bill_id | VARCHAR(20) | FK bill tương ứng của vận đơn | FK bill tương ứng của vận đơn
+ | 6 | receiver_name | NVARCHAR(150) | Tên người nhận (snapshot hiển thị) | Tên người nhận (snapshot).
+ | 7 | receiver_phone | VARCHAR(20) | SĐT người nhận (snapshot hiển thị) | SĐT người nhận (snapshot).
+ | 8 | fee_payer | VARCHAR(20) | SHOP / CUSTOMER (cấu hình đơn EasyPOS). | SHOP / CUSTOMER (cấu hình đơn EasyPOS).
+ | 9 | system_cod | DECIMAL(21,6) | COD hệ thống (snapshot, chỉ đọc). | COD kỳ vọng theo đơn EasyPOS. NULL nếu thiếu.
+ | 10 | system_fee | DECIMAL(21,6) | Phí hệ thống (snapshot, chỉ đọc). | Phí hệ thống (snapshot, chỉ đọc).
+ | 11 | partner_code | DECIMAL(21,6) | COD trả về từ invoice shipments. | COD SPX đã chuyển (từ sao kê/nguồn tiền SPX). (cần nguồn)
+ | 12 | partner_fee | DECIMAL(21,6) | Phí thực tế từ invoice shipments. | Phí thực tế actual_shipping_fee (2.2 Get Order Fee); đơn hoàn dùng actual_return_shipping_fee.
+ | 13 | net_system
+ | DECIMAL(21,6) NULL
+ | Thực nhận dự kiến (theo fee_payer). NULL nếu thiếu.
+ | Thực nhận dự kiến (theo fee_payer). NULL nếu thiếu.
+ | 14 | net_partner
+ | DECIMAL(21,6)
+ | Thực nhận thực tế (theo fee_payer).
+ | Thực nhận thực tế (theo fee_payer).
+ | 15 | difference | DECIMAL(21,6) | Chênh lệch dòng (cột "Chênh lệch") = (partner_cod − partner_fee) − (system_cod − system_fee). | Chênh lệch dòng (cột "Chênh lệch") = (partner_cod − partner_fee) − (system_cod − system_fee).
+ | 16 | match_status | INT | 0 - MATCHED 
+1- MISMATCHED
+ | 
+ | 17 | note | NVARCHAR(500) | Ghi chú dòng (nếu có) | 
+ | 18 | creator | INT | Người dùng tạo phiếu | 
+ | 19 | create_time | DATETIME | Thời điểm tạo phiếu | 
+ | 20 | updater | INT | Người dùng cập nhật phiếu | 
+ | 21 | update_time | DATETIME | Thời điểm cập nhật phiếu | 
+## 3.11 Đối soát ĐVVC (GoShip)
+### 3.11.1 Thông tin chung
+Giao diện gồm: màn "Danh sách phiếu đối soát" và hộp thoại "Tạo phiếu đối soát" (2 bước: Chọn phiếu đối soát → Xem preview & Tạo phiếu).
+Giao diện "Danh sách phiếu đối soát"
+Giao diện "Lựa chọn các phiếu đối soát từ GoShip"
+Giao diện "Xác nhận dữ liệu"
+### 3.11.2 Đặc tả nghiệp vụ
+ | Thuộc tính
+ | Nội dung
+ | Mục tiêu
+ | Cho phép người dùng tạo bản ghi đối soát Goship: chọn các phiên đối soát Goship đã tính sẵn, xác nhận số liệu, tính chênh lệch giữa số hệ thống (EasyPOS) và số ĐVVC (Goship) rồi lưu; hỗ trợ xem chi tiết từng bản ghi.
+ | Tác nhân
+ | Người dùng: Kế toán/quản lý. Hệ thống POS (EasyPOS): Gọi Goship API, đối chiếu dữ liệu hệ thống, tính thực nhận/chênh lệch, lưu bản ghi. ĐVVC (Goship): Cấp danh sách phiên + chi tiết vận đơn (đã tính sẵn tiền quyết toán).
+ | Điều kiện kích hoạt
+ | Người dùng nhấn Tạo phiếu đối soát và chọn ĐVVC = GoShip Express.
+ | Điều kiện tiên quyết
+ | Cửa hàng đã kết nối Goship; có phiên đối soát Goship trong khoảng thời gian chọn.
+ | Điều kiện sau khi thực hiện
+ | Thành công: Mỗi phiên đã chọn được lưu thành một bản ghi đối soát (kèm dòng vận đơn) và hiển thị tại danh sách. Huỷ/Thất bại: Không lưu.
+ | API liên quan
+ | Goship GET /api/v2/invoices/search?from&to (danh sách phiên); GET /api/v2/invoices/{code}/shipments (vận đơn trong phiên).
+ | Luồng nghiệp vụ chính
+ | Bước
+ | Tác nhân
+ | Mô tả
+ | 1
+ | Người dùng
+ | Nhấn Tạo phiếu đối soát → mở wizard Bước 1 – Chọn phiên đối soát.
+ | 2
+ | Người dùng
+ | Chọn ĐVVC = GoShip Express + khoảng ngày tạo (có thể tìm theo mã VĐ/đơn hàng).
+ | 3
+ | Hệ thống POS
+ | Gọi Goship lấy danh sách phiên đã tính sẵn; hiển thị: Mã phiên, Ngày chuyển tiền, Số VĐ, Tổng COD, Tổng phí, Thực trả shop.
+ | 4
+ | Người dùng
+ | Tick chọn một/nhiều phiên; thanh dưới hiển thị "Đã chọn n phiên · Tổng Thực trả ĐVVC". Nhấn Tiếp tục.
+ | 5
+ | Hệ thống POS
+ | Với mỗi phiên: lấy chi tiết vận đơn, đối chiếu dữ liệu hệ thống, tính thực nhận & chênh lệch từng đơn + tổng phiên; đánh dấu đơn thiếu dữ liệu kỳ vọng.
+ | 6
+ | Người dùng
+ | Bước 2 – Xác nhận số liệu: kiểm tra thẻ quyết toán 6 dòng của từng phiên (Tổng COD · Truy thu · Tổng phí · Nợ ví · Trả shop dự tính · Thực trả shop) và tình trạng đơn (khớp/lệch/thiếu dữ liệu). Có thể Quay lại chỉnh chọn. Nhấn Tạo phiếu.
+ | 7
+ | Hệ thống POS
+ | Lưu DB: mỗi phiên đã chọn → một bản ghi reconciliation + các dòng reconciliation_detail. Đóng wizard, hiển thị tại Danh sách phiếu đối soát.
+ | 8
+ | Người dùng
+ | Thao tác Xem chi tiết (đọc từ DB) / Tải / Xoá.
+Ghi chú: mỗi bản ghi đối soát = một phiên Goship, không có lớp "phiếu" bọc nhiều phiên; chọn N phiên → lưu N bản ghi.
+3.10.3 Cách tính "Thực nhận" (trọng tâm)
+-  Định nghĩa dữ liệu đầu vào của một dòng vận đơn
+ |  | Ký hiệu
+ | Nguồn
+ | Ý nghĩa
+ | system_cod
+ | EasyPOS (kỳ vọng)
+ | COD mong muốn theo đơn hàng.
+ | system_fee
+ | EasyPOS (kỳ vọng)
+ | Phí dự kiến theo bảng cước.
+ | partner_cod
+ | Goship (thực tế)
+ | COD trả về (Goship thu được).
+ | partner_fee
+ | Goship (thực tế)
+ | Phí thực tế Goship áp.
+ | fee_payer
+ | EasyPOS (cấu hình đơn)
+ | Người trả phí: SHOP hoặc CUSTOMER (Khách).
+-  Công thức "Thực nhận" từng vận đơn
+ |  |  | Shop trả (SHOP)
+ | Khách trả (CUSTOMER)
+ | Thực nhận dự kiến net_system
+ | system_cod − system_fee
+ | system_cod
+ | Thực nhận thực tế net_partner
+ | partner_cod − partner_fee
+ | partner_cod − (partner_fee − system_fee)
+ | Chênh lệch dòng difference
+ | net_partner − net_system
+ | net_partner − net_system
+ | Kết quả match_status
+ | 0 Khớp nếu difference = 0, ngược lại 1 Lệch
+ | như trên
+Diễn giải:
+- Shop trả: shop chịu toàn bộ phí → thực nhận = COD − phí.
+- Khách trả: khách đã trả phần phí dự kiến, shop chỉ chịu phần phí VƯỢT báo giá (partner_fee − system_fee) → thực nhận = COD − phần vượt. Nếu Goship thu đúng báo giá thì phần vượt = 0 và thực nhận = COD.
+- Rút gọn (dùng để kiểm tra nhanh, đúng cho cả 2 loại): difference = Lệch COD − Lệch phí, với Lệch COD = system_cod − partner_cod, Lệch phí = system_fee − partner_fee.
+- Thiếu dữ liệu: nếu system_cod hoặc system_fee trống → net_system = NULL, difference = NULL, match_status = 2 (Thiếu dữ liệu); không tính vào Khớp/Lệch.
+## 3.12 Hoàn trả hàng
+### 3.12.1. Phạm vi xử lý đơn hoàn vận chuyển
+- Xử lý các đơn hoàn hàng của Shopee Express với trạng thái: 6001 - Đang hoàn, 6002 - Hoàn thất bại, 6003 - Đã hoàn
+Các trường hợp không xử lý (Ngoài phạm vi): Khách đã nhận hàng thành công rồi mới yêu cầu trả sau: Trường hợp người mua đã nhận hàng, mang về sử dụng hoặc thử nghiệm, sau đó mới chủ động thao tác trên ứng dụng Shopee để yêu cầu shipper quay lại lấy hàng hoàn.
+User flow: 
+- NV vào màn "Đơn hoàn vận chuyển" → danh sách tab "Cần xử lý", sắp xếp mới nhất → cũ nhất.
+- (Tùy chọn) Lọc theo ngày/từ khóa/tab; bấm dòng/icon mắt → xem popup Chi tiết → Đóng → về danh sách.
+- Khi đơn ở trạng thái "Đã nhận hàng", rẽ theo đơn có/không liên kết hoá đơn điện tử:
+Luồng A — Đơn đã liên kết hoá đơn điện tử
+4a. Hoá đơn chưa hợp lệ/chưa phát hành (BR-07) → chỉ hiện icon cảnh báo, chưa xác nhận được, nút đổi khi hóa đơn hợp lệ (quay lại bước 3).5a. Hoá đơn hợp lệ → nút "Xác nhận hàng hoàn" hiện → bấm → mở modal, kiểm tra SP (giữ nguyên hoặc giảm "SL nhập kho" nếu lỗi/hỏng/thiếu).6a. Bấm "Xác nhận" → hệ thống: tạo đơn Trả hàng mới, đơn gốc → "Bị trả hàng", cộng tồn + phiếu nhập kho + sinh hoá đơn điều chỉnh, chuyển tab "Đã xử lý".
+Luồng B — Đơn chưa liên kết hoá đơn điện tử
+4b. Nút "Xác nhận hàng hoàn" hiện ngay (không có bước chờ hoá đơn) → mở modal, kiểm tra SP tương tự luồng A.5b. Bấm "Xác nhận" → hệ thống: tạo đơn Trả hàng mới, đơn gốc → "Bị trả hàng", cộng tồn + phiếu nhập kho, không sinh hoá đơn điều chỉnh, chuyển tab "Đã xử lý".
+### 3.12.2. UC-01 — Xem danh sách & chi tiết đơn hoàn vận chuyển
+#### a. Màn chính chức năng — Mô tả UI
+Lưu ý: 2 button "Chuyển hoàn/ Giao lại" chỉ hiển thị khi đơn hàng ở trạng thái Giao thất bại, thuộc banner "N đơn hàng giao không thành công. Xem danh sách" để người dùng quyết định Giao lại hay Chuyển hoàn về. 
+Đơn nếu không được giao thành công ( 1 lần ) > chuyển về luồng Pre RTS (72h) > người dùng có 72h để kích hoạt giao lại/chuyển hòa >> sau thời gian này nếu không có động thái gì thì SPX auto chuyển sang đơn  hàng hoàn
+- ① Banner đầu màn Quản lý vận đơn: "{n} đơn hàng giao không thành công." Ẩn khi n = 0. + link "Xem danh sách" →
+- ② Danh sách đã lọc theo trạng thái "Gặp sự cố", bộ lọc tự chọn sẵn. 
+Màn hình "Đơn hoàn vận chuyển": Danh sách hiển thị từ mới nhất đến cũ nhất
+ |  | STT | Thành phần | Tên trường | Loại control | Giá trị mặc định | Bắt buộc | Mô tả
+ | 1 | Tiêu đề trang | Tên chức năng | Text tĩnh  | "Đơn hoàn vận chuyển" | Có | Tiêu đề 
+ | 3 | Tabs trạng thái | "Cần xử lý" / "Đã xử lý" (kèm badge số lượng) | Tab + badge số lượng | "Cần xử lý" | Có |  
+ | 4 | Bộ lọc | Khoảng ngày | Date range input | 7 ngày gần nhất | Không | Lọc theo ngày phát sinh đơn hoàn trên POS 
+ | 5  | Bộ lọc | Ô tìm kiếm  | Text input | Rỗng | Không | Tìm theo mã đơn hàng (POS) hoặc mã vận đơn — khớp với mã vận đơn do SPX trả về.
+ | 6  | Bộ lọc | Nút "Tìm kiếm" | Button | — | Không | tÌm kiếm theo bộ lọc
+ | 7 | Bảng danh sách | Cột "Đơn hàng gốc" | Text (mã + dòng phụ ngày)  | — | Có | Mã đơn hàng ban đầu tại POS
+ | 8 | Bảng danh sách | Cột "Mã vận đơn gốc" | Text  | — | Có  | = forward_tracking_no — Reverse Order Create Feedback API 4.4 / Track Order API 1.3. 
+ | 9  | Bảng danh sách | Cột "Vận đơn hoàn" | Text  | "—" nếu chưa có | Có | = reverse_tracking_no — API 4.4, hoặc Track Order 1.3 khi order_type=2 (Đơn hoàn) 
+ | 10 | Bảng danh sách | Cột "Khách hàng" | Text (tên + SĐT) | — | Có | Lấy từ đơn hàng gốc 
+ | 11 | Bảng danh sách | Cột "Đơn vị vận chuyển" | Chip logo + text | "SPX" | Có | "SPX" (đi trực tiếp) hoặc "Goship → SPX" (qua trung gian Goship, vận chuyển SPX) 
+ | 12 | Bảng danh sách | Cột "Hình thức hoàn" | Badge | — | Có | Đổi tên từ "Hoàn trả", thu hẹp còn đúng 2 giá trị: "Hoàn một phần"/"Hoàn toàn bộ". Dựa trên allow_partial_delivery (fulfillment_info) + so sánh item_list (BR-02) để xác định hiển thị badge "Hoàn toàn bộ" hay "Hoàn một phần"
+ | 13 | Bảng danh sách | Cột "Trạng thái đơn hàng"  | Badge | — | Có | nay lấy trực tiếp status_code SPX (Track Order 1.3/Webhook 4.1): 
+- "Đang hoàn" (6001) - tương ứng với badge "Đang hoàn", 
+- "Hoàn thất bại" (6002), tương ứng với badge "Hoàn thất bại"
+- "Đã nhận hàng" (6003) - tương ứng với badge : "Đã hoàn"
+ | 14 | Bảng danh sách | Cột "Giá trị đơn hoàn" | Số tiền | — | Có | = Σ(SL × đơn giá) theo item_list đơn hoàn
+ | 15 | Bảng danh sách | Cột "Thao tác" (cố định bên phải) | Button/Icon button | — | Có | Sticky, luôn hiện khi cuộn ngang. Nút "Xác nhận hàng hoàn" chỉ hiện khi Trạng thái đơn hàng = "Đã nhận hàng" và đơn chưa ở tab "Đã xử lý"; còn lại chỉ icon "Xem chi tiết" → mở popup "Chi tiết vận đơn hoàn".
+ |   | icon cảnh báo tam giác đỏ |   | icon |   | Không | Với đơn đã liên kết hoá đơn điện tử nhưng hoá đơn chưa hợp lệ/chưa phát hành/ đang kiểm tra: đơn vẫn xuất hiện trong danh sách nhưng không hiện button "Xác nhận nhận hàng" cho đến khi hoá đơn hợp lệ (BR-09), hiển thị 1 icon đỏ cảnh báo và hoover vào sẽ hiện tooltip lưu ý 
+ | 16  | Footer | Tổng số đơn | Text | — | Có | Đếm số dòng theo bộ lọc hiện tại.
+ | 17  | Footer | Phân trang  | Pagination | Trang 1 | Có | Điều hướng trang danh sách.
+Popup "Chi tiết vận đơn hoàn" Chỉ mô tả các điểm khác với pop-up Chi tiết vận đơn của UC 3.8 Xem chi tiết vận đơn
+Designer Sửa "Đã quyết toán " thành "Đã thanh toán" và bỏ "Phí bảo hiểm" và Phí COD ở section Chi phí vận chuyển
+ |  | STT | Thành phần | Tên trường | Loại control | Giá trị mặc định | Bắt buộc | Mô tả
+ | 1 | Header popup | Tiêu đề | Text tĩnh + mã vận đơn | "Chi tiết vận đơn hoàn — {mã}" | Có | = reverse_tracking_no (API 4.4 / Track Order 1.3), ghép sau nhãn cố định.
+ | 2 | Header popup | Badge trạng thái | Badge | — | Có | status_code (Track Order 1.3 / Tracking Webhook 4.1) — 6001/6002/6003 (BR-03), cùng trạng thái với cột Trạng thái đơn hàng màn danh sách đơn hoàn vận chuyển
+ | 3 | Header popup | Nút "In vận đơn" | Button | — | Không | Ấn vào sẽ theo luồng: UC 6: In nhãn vận đơn
+ | 5 | Card "Vận chuyển Shopee Express" | Vận đơn gốc | Mono text + link + copy | — | Có | = forward_tracking_no. Bấm mã → link thẳng tới spx.vn/track đã tra cứu đơn hàng sẵn theo vận đơn đó / icon copy → copy mã 
+ | 6 | Card "Vận chuyển Shopee Express" | Vận đơn hoàn | Mono text + link + copy | — | Có | = reverse_tracking_no (API 4.4) tương tự, ấn mã → link thẳng tới spx.vn/track đã tra cứu đơn hàng sẵn theo vận đơn đó
+ | 7 | Card "Vận chuyển Shopee Express" | Trạng thái | Badge | — | Có | = status_code (Track Order 1.3 / Webhook 4.1). Trạng thái đơn hàng 
+ | 8 | Card "Vận chuyển Shopee Express" | Phí hoàn | Số tiền | — | Có | = fee_info.return_shipping_fee (Get Order Fee API 2.2). 
+ | 9 | Card "Người gửi & người nhận" | Người gửi (khách hàng) | Text (tên/SĐT/địa chỉ) | — | Có | deliver_info và sender_info (Track Order API) — người gửi ở vận đơn hoàn = khách hàng.
+người nhận = người gửi ban đầu ( của đơn giao đi, đơn gốc)
+ | 10 | Card "Chi phí vận chuyển" | Tổng phí | Text (tổng, đậm) | — | Có | Tính tông các phí của fee_info.
+ | 11 | Card "Chi phí vận chuyển" | Bảng 5 dòng phí (Phí vận chuyển/Phí dịch vụ/Phí chuyển hoàn/Giảm giá) | Table | 0đ | Có | Map fee_info: base_shipping_fee→Phí vận chuyển, service_fee→Phí dịch vụ, return_shipping_fee→Phí chuyển hoàn, voucher_shipping_fee→Giảm giá. 
+ | 12 | Card "Chi phí vận chuyển" | Đã thanh toán | Badge | — | Có | = fee_info.payment_status.
+ | 13 | Footer | Nút "Đóng" | Button secondary | — | Không | Quay lại màn Danh sách.
+ | 14 | Footer | Nút "Xác nhận hàng hoàn" | Button primary | — | Có | Chỉ hiện khi Trạng thái đơn hàng = "Đã nhận hàng" (đồng bộ quy tắc với màn Danh sách) — mở modal "Xác nhận nhận hàng".
+#### b. Luồng xử lý
+ |  | Hạng mục | Mô tả
+ | Mục đích UC | Cho phép nhân viên xem toàn bộ đơn hoàn vận chuyển đang chờ xử lý hoặc đã xử lý, và xem chi tiết từng vận đơn hoàn (sản phẩm, phí, kiện hàng, ghi chú) để chuẩn bị nhận hàng thực tế tại quầy.
+ | Điều kiện kích hoạt | Nhân viên có quyền truy cập màn "Đơn hoàn vận chuyển"; đơn vị vận chuyển đã báo về ít nhất 1 đơn hoàn thuộc phạm vi xử lý của FR này (xem mục Phạm vi xử lý).
+Main flow — luồng chính:
+ |  |  | Actor | 
+## Hành động
+ | 1 | Nhân viên/Hệ thống | Hiển thị banner "{n} đơn hàng giao không thành công." kèm link "Xem danh sách" tại màn Quản lý vận đơn.  
+ | 2 | Nhân viên | Bấm "Xem danh sách".
+ | 3 | Hệ thống | Lọc danh sách vận đơn theo trạng thái "Gặp sự cố", tự chọn sẵn bộ lọc trạng thái (BR-18).
+ | 4 | Nhân viên | Bấm một dòng đơn.
+ | 5 | Hệ thống | Mở popup "Chi tiết vận đơn", hiển thị lý do giao không thành công, hạn phản hồi, nút "Giao lại" và "Chuyển hoàn" (BR-16). Nếu seller chọn "Giao lại" thì không phát sinh đơn hoàn. Sau 3 lần giao lại không được, hoặc với lý do "khách từ chối nhận hàng" SPX hoàn về luôn, đơn tự chuyển Đang hoàn và vào luồng như bước 1.
+ | 6 | Nhân viên | Bấm "Chuyển hoàn" → hộp xác nhận → bấm "Xác nhận".
+ | 7 | Hệ thống | Hiển thị danh sách đơn hoàn vận chuyển, tab "Tất cả" đang được chọn
+ | 8 | Nhân viên | Chọn xem chi tiết 1 đơn hoàn trong danh sách
+ | 9 | Hệ thống | Mở popup "Chi tiết vận đơn hoàn", hiển thị đầy đủ thông tin sản phẩm hoàn, chi phí vận chuyển, thông tin kiện hàng và ghi chú của vận đơn
+ | 10 | Nhân viên | Đóng popup
+ | 11 | Hệ thống | Đóng popup, quay lại màn danh sách
+Alternative Flow — luồng rẽ nhánh:
+ |  | Bước | Actor | Hành động
+ | 3a | Nhân viên | Chọn tab khác ("Cần xử lý"/"Chờ nhận hàng"/"Đã xử lý") để lọc nhanh theo nhu cầu xử lý (BR-15)
+ | 3a | Hệ thống | Lọc lại danh sách theo tab đã chọn
+ | 3b | Nhân viên | Nhập từ khoá tìm kiếm hoặc chọn lại khoảng ngày để tìm đơn hoàn cụ thể
+ | 3b | Hệ thống | Lọc lại danh sách theo điều kiện tìm kiếm
+ | 4a | Nhân viên | Bấm "Nhận hàng" ngay tại dòng danh sách hoặc trong popup chi tiết (không cần đóng popup trước)
+ | 4a | Hệ thống | Chuyển sang bước "Xác nhận nhận hàng" (UC-02)
+Exception Flow — luồng lỗi:
+ |  | Bước | Actor | Hành động
+ | 1a | Hệ thống | Với đơn đã liên kết hoá đơn điện tử nhưng hoá đơn chưa hợp lệ/chưa phát hành/ đang kiểm tra: đơn vẫn xuất hiện trong danh sách nhưng không hiện button "Xác nhận nhận hàng" cho đến khi hoá đơn hợp lệ (BR-09), hiển thị 1 icon đỏ cảnh báo và hoover vào sẽ hiện tooltip lưu ý
+#### c. Quy tắc nghiệp vụ (UC-01)
+ |  | BR-ID | Quy tắc nghiệp vụ
+ | BR-00 | FR này chỉ xử lý đơn hoàn phát sinh từ (1) giao thất bại hoặc (2) đồng kiểm-trả hàng ngay lúc nhận; KHÔNG xử lý đơn hoàn do người mua yêu cầu qua app Shopee sau khi đã nhận hàng thành công (xem mục Phạm vi xử lý).
+ | BR-01 | "Hoàn trả" (SPX khai báo qua vận đơn) và "Nhận hàng" (NV xác nhận thực tế tại quầy) là 2 trục dữ liệu ĐỘC LẬP — không suy ra trạng thái này từ trạng thái kia.
+ | BR-02 | Phân biệt hoàn 1 phần / hoàn toàn bộ dựa trên allow_partial_delivery (fulfillment_info đơn giao đi): = 0/không set → luôn hoàn toàn bộ — tương ứng case "giao thất bại", không cần so sánh item_list; = 1 → so sánh item_list đơn hoàn với đơn giao đi — tương ứng case "đồng kiểm lúc nhận": giống nhau (cùng SP, cùng SL) → hoàn toàn bộ; khác nhau (ít SP/SL hơn) → hoàn một phần.
+ | BR-03 | Mapping status_code → cột "Hoàn trả": 6001 (Returning) → "Đang hoàn"; 6002 (Return Failed) → "Hoàn thất bại" (thuộc nhóm "Cần xử lý"); 6003 (Returned) → "Đã hoàn".
+ | BR-04 | actual_return_shipping_fee (webhook 4.1) chỉ có giá trị khi status_code=6003 — đây là điều kiện DUY NHẤT để đánh dấu "Đã thanh toán" ở card Chi phí vận chuyển.
+ | BR-05 | Cột "Đơn vị vận chuyển" hiển thị "Goship → SPX" khi đơn được tích hợp qua Goship (trung gian dùng mạng lưới SPX để giao) — phục vụ đối soát công nợ riêng với Goship, tách khỏi đối soát trực tiếp với SPX; định dạng vận đơn/webhook vẫn theo chuẩn SPX như thường (SPXVNxxxx).
+ | BR-13 | Bảng "Sản phẩm (n)" chỉ liệt kê SP SPX THỰC khai hoàn (item_list đơn hoàn) — không hiển thị SP đã bán nhưng SPX không khai hoàn.
+ | BR-14 | "Ghi chú" ở popup Chi tiết vận đơn hoàn là dữ liệu READ-ONLY do đơn vị vận chuyển/hệ thống trả về — NV không được nhập/sửa trực tiếp trên POS.
+ | BR-15 | Tiêu chí lọc tab: "Cần xử lý" = đơn có sự cố hoàn (badge "Hoàn thất bại"/status_code=6002); "Chờ nhận hàng" = đơn đã tự tạo (act='nhan') và Nhận hàng="Chưa nhận hàng"; "Đã xử lý" = Nhận hàng="Đã nhận hàng".
+### 3.12.3. UC-02 — Xác nhận nhận hàng
+#### a. Màn chính chức năng — Mô tả UI
+Modal "Xác nhận nhận hàng"
+ |  | STT | Thành phần | Tên trường | Loại control | Giá trị mặc định | Bắt buộc | Mô tả
+ | 1 | Alert banner | Nội dung cảnh báo | Alert info | — | — | 2 biến thể theo case đơn (đã liên kết & HĐ hợp lệ / chưa liên kết hoá đơn) — nhắc quy tắc trừ tồn theo đúng "SL nhập kho", và hướng dẫn xử lý khi có SP lỗi/hỏng.
+ | 2 | Key-value | Kho nhận hàng trả lại | Text | "Cửa hàng chính" | — | Kho hạch toán nhập lại hàng hoàn.
+ | 3 | Bảng sản phẩm | Tên sản phẩm | Text | — | — | Danh sách sản phẩm hoàn của đơn.
+ | 4 | Bảng sản phẩm | SL nhận | Số (chỉ xem) | — | — | Số lượng khai báo hoàn của sản phẩm đó.
+ | 5 | Bảng sản phẩm | SL nhập kho | Number input | = SL nhận | Có | NV nhập đúng số lượng thực tế đủ điều kiện nhập kho; giá trị giới hạn trong khoảng [0, SL nhận] (không nhập cao hơn SL nhận). Giảm giá trị này sẽ tự phát sinh phần chênh lệch xuống khối "Hàng lỗi/hỏng" bên dưới.
+ | 6 | Khối "Hàng lỗi/hỏng" | Tiêu đề khối | Text (màu đỏ) | Ẩn | — | Chỉ hiện khi có ít nhất 1 sản phẩm có SL nhập kho < SL nhận.
+ | 7 | Bảng hàng lỗi | Tên sản phẩm | Text | — | — | = tên sản phẩm có phát sinh chênh lệch số lượng.
+ | 8 | Bảng hàng lỗi | SL lỗi | Số (chỉ xem) | — | — | = SL nhận − SL nhập kho của dòng đó.
+ |  | Cột lý do | Điền lý do | Text box |  |  | NV nhập lý do không nhập kho cho từng sản phẩm
+ | 9 | Button | "Huỷ" | Button secondary | — | Không | Đóng modal, không thay đổi dữ liệu.
+ | 10 | Button | "Xác nhận" | Button primary | — | Có | Nếu đủ → cộng tồn theo SL nhập kho, sinh phiếu nxk tương ứng, hoá đơn điều chỉnh (nếu đủ điều kiện), chuyển đơn sang tab"Đã xử lý".
+#### b. Luồng xử lý
+ |  | Hạng mục | Mô tả
+ | Mục đích UC | Ghi nhận việc nhân viên đã thực tế nhận lại hàng hoàn tại quầy, từ đó cộng lại tồn kho, sinh phiếu nhập/xuất kho, và điều chỉnh hoá đơn tương ứng (nếu đủ điều kiện) — chỉ thực hiện sau khi xác nhận, không xử lý trước khi hàng thực tế về tới quầy (BR-06).
+ | Điều kiện kích hoạt | Đơn hoàn đang ở trạng thái "Chưa nhận hàng" và đã được hệ thống tự tạo sẵn; nhân viên bấm "Nhận hàng" ở màn danh sách hoặc popup chi tiết (UC-01).
+Main flow — luồng chính:
+ |  | Bước | Actor | Hành động
+ | 1 | Nhân viên | Bấm "Nhận hàng" từ màn danh sách hoặc popup chi tiết vận đơn hoàn
+ | 2 | Hệ thống | Mở modal "Xác nhận nhận hàng", hiển thị danh sách sản phẩm hoàn (mặc định chọn "Nhập kho" cho toàn bộ)
+ | 3 | Nhân viên | Kiểm tra thực tế tình trạng từng sản phẩm nhận về
+ | 4 | Nhân viên | Bấm "Xác nhận"
+ | 5 | Hệ thống | Cộng lại tồn kho tương ứng cho các sản phẩm còn chọn "Nhập kho", sinh phiếu nhập/xuất kho tương ứng
+ | 6 | Hệ thống | Điều chỉnh hoá đơn theo quy tắc có/không liên kết hoá đơn hợp lệ (BR-08, BR-10)
+ | 7 | Hệ thống | Cập nhật trạng thái đơn thành "Đã nhận hàng", chuyển đơn sang tab "Đã xử lý"
+ | 8 | Hệ thống | Hiển thị thông báo xác nhận hoàn tất
+Alternative Flow — luồng rẽ nhánh:
+ |  | Bước | Actor | Hành động
+ | 3a | Nhân viên | Bỏ chọn "Nhập kho" ở sản phẩm bị lỗi/hỏng/thiếu khi nhận
+ | 3a | Hệ thống | Chỉ cộng lại tồn kho và tính vào điều chỉnh hoá đơn cho sản phẩm còn chọn "Nhập kho" (BR-07)
+ | 6a | Hệ thống | Với đơn chưa liên kết hoá đơn điện tử: chỉ cộng tồn + sinh phiếu nhập/xuất kho, không sinh hoá đơn điều chỉnh ; đơn gốc chuyển "Huỷ" (BR-10, BR-12) và không tạo đơn hàng mới gắn trạng thái Trả hàng
+Exception Flow — luồng lỗi:
+ |  | Bước | Actor | Hành động
+ | 1a | Hệ thống | Với đơn đã liên kết hoá đơn điện tử nhưng hoá đơn chưa hợp lệ/chưa phát hành: không tạo đơn trả hàng, không có "Nhận hàng" để thao tác — chặn hoàn toàn cho tới khi hoá đơn hợp lệ, khi đó tự xử lý lại theo luồng thông thường (BR-09)
+#### c. Quy tắc nghiệp vụ (UC-02)
+ |  | BR-ID | Quy tắc nghiệp vụ
+ | BR-06 | Ctồn kho, sinh phiếu nhập/xuất kho, và (nếu đủ điều kiện) hoá đơn điều chỉnh và tạo đơn mới trạng thái trả hàng gồm các sản phẩm bị trả CHỈ thực hiện SAU KHI NV xác nhận nhận hàng thực tế — KHÔNG thực hiện tại thời điểm hệ thống ghi nhận đơn hoàn hàng và bất kỳ trạng thái nào của đơn hoàn từ webhook/API SPX.
+ | BR-07 | Trong modal Xác nhận nhận hàng, chỉ SP còn tick "Nhập kho" mới được tồn + tạo đơn hàng mới (POS- trạng thái "Trả hàng") + sinh hoá đơn điều chỉnh + sinh phiếu nxk  tương ứng; SP bị bỏ tick không cộng lại tồn và v vào hoá đơn điều chỉnh. HĐ điều chỉnh sẽ tham chiếu theo đơn hàng mới tạo mang trạng thái Trả hàng (BR - 08)
+ | BR-08 | Button: "Xác nhận hàng hoàn" hiển thị chỉ khi người dùng đã liên kết EasyInvoice + HĐ hợp lệ hoặc chưa liên kết EasyInvoice: hệ thống tự tạo sẵn đơn hàng mới với trạng thái " trả hàng" gồm các sản phẩm bị trả lại, dựa trên webhook/API SPX; khi NV xác nhận nhận hàng → sinh hoá đơn điều chỉnh (chỉ khi đã liên kết EI và phát hành hoá đơn hợp lệ) + phiếu nhập/xuất kho.
+ | BR-09 | Không hiển thị button "Xác nhận hàng hoàn" khi Người dùng đã liên kết EasyInvoice nhưng HĐ Không hợp lệ/chưa phát hành/ Đang kiểm tra: CHẶN không cho trả hàng cũng không tạo đơn trả hàng, đơn vẫn xuất hiện ở màn "Đơn hoàn vận chuyển" cho tới khi HĐ hợp lệ
+ | BR-11 | Đơn trả hàng do hệ thống tự tạo mới được gắn với vận đơn hoàn — gắn với đơn GỐC (đơn gốc chuyển "Bị trả hàng")
+ | BR-12 | Nếu người dùng (chưa liên kết EasyInvoice), vẫn hiện đơn gốc tại màn "Đơn hoàn vận chuyển" và đơn gốc chuyển trạng thái "Bị trả hàng", hệ thống POS tạo đơn mới gắn trạng thái "trả hàng" gồm các sản phẩm bị trả về theo SPX khai báo (kể cả hoàn toàn bộ hay hoàn một phần) 
+ | BR-13 | Khi SPX hoàn hàng , POS nhập lại tất cả sản phẩm bị hoàn sau đó sinh phiếu xuất tương ứng các sản phẩm bỏ tick chọn nhập kho để phục vụ khâu tra soát sau này
+ | BR-14 | Khi SPX hoàn hàng, POS luôn nhập kho toàn bộ sản phẩm theo đúng cột "SL nhận" SPX khai. Sản phẩm bị NV đánh dấu lỗi/hỏng/thiếu (giảm ở "SL nhập kho") thì sinh thêm 1 phiếu xuất kho riêng cho phần chênh lệch, để lưu vết phục vụ tra soát với SPX sau này — thay vì bỏ qua không ghi nhận. Tồn kho/hoá đơn điều chỉnh cuối cùng vẫn chỉ tính theo đúng "SL nhập kho" như trước.
+### Edge case
+ |  | Edge case | Cách xử lý (BR đề xuất)
+ | Webhook báo trùng (duplicate) cùng 1 vận đơn | Trước khi tạo đơn Trả hàng (lúc NV bấm Xác nhận), kiểm tra đã có đơn Trả hàng nào gắn đúng mã vận đơn hoàn này chưa — nếu có, không tạo thêm, chỉ cập nhật lại số liệu hiển thị; không sinh thêm 1 lần tồn kho/hoá đơn nữa.
+ | Combo/SP khuyến mãi — giá trị hoàn tính theo giá gốc hay đã chiết khấu | SP KM là sản phẩm 0d chỉ nhập kho, vẫn hiển thị đơn giá = 0 trên HĐ điều chỉnh. Với combo, phân bổ theo đúng tỷ lệ đã phân bổ lúc bán, không tính giá bán lẻ riêng từng SP, lay gia gốc combo trên HĐ điều chỉnh
+ | SP trong đơn hoàn ngung kinh doanh trước khi NV xác nhận | "ngừng kinh doanh" không ảnh hưởng.
+ | Case chưa liên kết hóa đơn điện tử được liên kết sau, trước khi xác nhận nhận hàng — có tự chuyển sang case đã liên ket HD DT không | Nhập kho bình thường nhưng không sinh hoá đơn điều chỉnh
+Nếu sau này thuế thay đổi theo dự thảo mới thì cho phép sinh HĐ điều chỉnh mà không cần HĐ gốc
+ | Đơn ở "Chờ nhận hàng" kéo dài, SPX cập nhật lại phí/SP | (FE) mỗi lần mở popup Chi tiết/modal Xác nhận, hệ thống gọi lại Get Order Fee + Track Order realtime lấy số liệu mới nhất trước khi cho xác nhận, không cache. Nếu SPX cập nhật ngay lúc modal đang mở, giữ nguyên bản đã load — NV cần đóng/mở lại để lấy bản mới 
+### 3.12.4 API liên quan tới hoàn trả hàng:
+1.3 Track Order (batch_search_order)
+tra cứu trạng thái đơn, bao gồm đơn hoàn. Các trường liên quan:
+- order_type: phân biệt đơn gốc (1 = forward) và đơn hoàn (2 = reverse)
+- reverse_tracking_no: nếu đơn gốc có đơn hoàn, trả về mã vận đơn hoàn
+- routes[]: lịch sử trạng thái, bao gồm các trạng thái hoàn (6001, 6002, 6003)
+- item_list: khi order_type = 2 (đơn hoàn), đây là danh sách sản phẩm hoàn
+- 1.12 Confirm Order: seller phản hồi đơn On Hold, giá trị "đồng ý hoàn hàng" (đơn sang 6001)/ giá trị "yêu cầu giao lại".
+- 4.5 Ticket Webhook: SPX gửi 4.5 Ticket Webhook về shop với escalation_er = 1
+2.2 Get Order Fee (batch_get_asf)
+- fee_info.return_shipping_fee: phí ship hoàn hàng
+Webhook liên quan:
+4.1 Tracking Web Hook
+nhận thông báo tự động khi trạng thái đơn thay đổi. Các trường liên quan hoàn trả:
+- status / status_code: trạng thái hiện tại (bao gồm 6001, 6002, 6003)
+- actual_return_shipping_fee: phí ship hoàn, chỉ trả giá trị khi ở trạng thái "Đã hoàn hàng" (6003)
+- cod_amount: nếu đơn COD, dùng để đối chiếu khi hoàn
+4.4 Reverse Order Create Feedback
+nhận thông báo khi SPX tạo đơn hoàn thành công. Trả về:
+- forward_tracking_no: mã vận đơn gốc (để ánh xạ về đơn hàng trên EasyPOS)
+- reverse_tracking_no: mã vận đơn hoàn mới được tạo
+- reverse_tracking_link: link tra cứu đơn hoàn
+Phân biệt hoàn 1 phần và hoàn toàn bộ: 
+-  | fulfillment_info.allow_mutual_check | Cho đồng kiểm — chỉ VN hỗ trợ. truyền 0 nếu không hỗ trợ/ có =1, dịch vụ Instant (Dịch vụ Hoả tốc của SPX ) không hỗ trợ
+- và khi khi tạo đơn hàng vận chuyển, người bán chọn "Cho kiểm tra hàng "
+item_list (trong đơn hoàn, order_type=2):
+- Danh sách sản phẩm thực tế hoàn về
+logic xác định hoàn 1 phần hay toàn bộ:
+ |  | allow_partial_delivery | Kết luận | Cần so sánh item_list?
+ | 0  | Hoàn toàn bộ  | Không, vì người mua chỉ co thể nhận toàn bộ hoặc từ chối nhận cả đơn hàng
+ | 1 | Có thể hoàn một phần — cần so sánh item_list đơn hoàn vs item_list đơn giao hàng để xác định sản phẩm hoàn về  | Có, người nhận được phép lấy hàng 1 phần và trả các món còn lại trong đơn; nếu là "Thu hộ" thì người nhận có thể chỉ trả tiền món hàng họ lấy, item_list của sản phẩm trong đơn giao, có trường đơn giá (item_price), bên SPX dựa vào đơn giá của từng món đó để thu tiền COD khi giao hàng 1 phần và hoàn 1 phần. 
+Trạng thái (status code) liên quan:
+- 6001 = Đang hoàn về (áp dụng chung cho cả hoàn toàn bộ và hoàn một phần, chưa xác định nguyên nhân/số lượng cụ thể).
+- 6002 = Hoàn thất bại do lỗi phía ĐVVC — xử lý ngoài hệ thống.
+- 6003 = SPX xác nhận đã vận chuyển hàng hoàn về tới nơi — chưa phải trạng thái "đã nhận hàng", chỉ là điều kiện để nhân viên tiến hành bước pop-up xác nhận nhận hàng tiếp theo.
+ |  | Status code | Tên trạng thái | Mô tả | Nằm ở đâu
+ | 6001 | Đang hoàn hàng (Returning) | Bưu kiện được trả lại cho người gửi do không thể giao hàng thành công | Tracking Webhook (4.1), Track Order (1.3) trong routes[] và status
+ | 6002 | Hoàn hàng thất bại (Return Failed) | Giao dịch trả hàng không thành công | Tracking Webhook (4.1), Track Order (1.3)
+ | 6003 | Đã hoàn hàng (Returned) | Bưu kiện đã được trả lại cho người gửi | Tracking Webhook (4.1), Track Order (1.3). 

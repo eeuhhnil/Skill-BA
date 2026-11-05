@@ -1,0 +1,725 @@
+=== Tích hợp Viettel Post | id 60558739 | v2 | sửa 2026-10-23 bởi Vũ Khánh Huyền BA Pos | https://confluence-sds.softdreams.vn:8090/pages/viewpage.action?pageId=60558739
+
+# Lịch sử cập nhật
+ | Ngày
+ | Người thực hiện
+ | Mô tả
+ | 19/05/2025
+ | Hanhttt
+ | 1. Cơ sở dữ liệu thêm config shipping_config lưu dữ liệu config vận chuyển
+2. Cài đặt cấu hình thêm tab Cấu hình vận chuyển
+Mục đích
+- Khi cửa hàng hoặc shop online có đơn hàng, nhân viên có thể đẩy đơn cho đơn vị giao hàng trực tiếp trên phần mềm mà không cần đăng nhập vào các app của nhà vận chuyển. Đồng thời theo dõi trạng thái vận chuyển: đang giao – giao thành công – giao thất bại… để kịp thời xử lý.
+- Phần mềm quản lý bán hàng tích hợp với nhiều đơn vị vận chuyển chuyên nghiệp giúp anh chị chủ cửa hàng, doanh nghiệp theo dõi đơn hàng mọi lúc mọi nơi, tiết kiệm thời gian quản lý, đối chiếu ship COD chính xác
+Yêu cầu người dùng
+ | Tác nhân
+ | Yêu cầu người dùng
+ | Yêu cầu phần mềm
+ | Quản lý
+ | Kết nối tài khoản giao hàng
+ | Bổ sung màn kết nối đơn vị giao hàng
+ | Nhân viên bán hàng
+ | Tạo đơn hàng giao vận chuyển
+ | Thêm chức năng cho phép tạo đơn hàng với các đơn vị vận chuyển
+Thêm giao diện bán hàng mới
+ | Nhân viên bán hàng
+ | Tự động tính chi phí vận chuyển
+ | Tự động tính toán chi phí vận chuyển với các đơn vị vận chuyển đã kết nối
+ |  | In vận đơn
+ | 
+ | Quản lý
+ | Theo dõi trạng thái vận chuyển của các đơn hàng
+ | 
+Cơ sở dữ liệu
+- Bảng config thêm các  giá trị
+- shipping_integration:  Có sử dụng tích hợp đơn vị vận chuyển hay không. Radio button Không (false), Có (true)
+Mặc định là Không
+- shipping_info: Thông tin vận chuyển của cửa hàng
+Dạng json lưu list địa chỉ, thông tin liên lạc
+{
+   “sender_name”
+   “phone_number”: “Số điện thoại”,
+   “email”: “email cửa hàng”,
+   “ adress”: “Địa chỉ”,
+  “ province”: “Tỉnh”
+   “district”: “Quận huyện”
+   “ward”: “Xã, phường”
+}
+- shipping_config: dạng json lưu dữ liệu cấu hình vận chuyển
+  {
+   “shipping_fee_type”: “”,
+   “bill_status”: “”
+  }
+ | Tên
+ | Ý nghĩa
+ | shipping_fee_type
+ | Loại tính phí vận chuyển
+0: Không tính toán
+1: Thành một dòng hàng hóa
+Mặc định là 0
+ | bill_status
+ | Trạng thái đơn hàng để tạo hóa đơn
+COMPLETED: Khi hoàn thành đơn hàng
+DELIVERED: Khi giao hàng thành công
+Mặc định là COMPLETED
+- Thêm bảng delivery_partners lưu thông tin kết nối với đơn vị vận chuyển
+ | Tên
+ | DataType
+ | Ý nghĩa
+ | id
+ | INT
+ | id
+ | com_id
+ | INT
+ | id công ty
+ | delivery_partner
+ | VARCHAR(250)
+ | Tên đơn vị vận chuyển
+VIETTELPOST
+ | type_connect
+ | VARCHAR(50)
+ | Loại kết nối
+EMAILPHONE
+ | user_name
+ | VARCHAR(250)
+ | Tên đăng nhập tài khoản vận chuyển
+ | password
+ | VARCHAR(250)
+ | Mật khẩu đăng nhập
+ | token
+ | VARCHAR(250)
+ | Token đơn vị vận chuyển
+ | status
+ | VARCHAR(50)
+ | Trạng thái kết nối tài khoản
+CONNECT
+DISCONNECT
+ | partner_code
+ | VARCHAR(50)
+ | Mã đối tác viettelPost trả về 
+Lấy dữ liệu partner của thẻ data
+ | expired
+ | DATETIME
+ | Thời hạn kết nối
+Lấy dữ liệu expired thẻ data và convert từ epoch sang datetime
+ | creator
+ | INT
+ | id user tạo
+ | updater
+ | INT
+ | id user cập nhật
+ | create_time
+ | DATETIME
+ | Thời gian tạo
+ | update_time
+ | DATETIME
+ | Thời gian cập nhật
+Thêm bảng locations  lưu thông tin đơn vị hành chính 
+ | Tên
+ | DataType
+ | Ý nghĩa
+ | id
+ | INT
+ | id bảng khóa chính
+ | name
+ | NVARCHAR
+ | Tên đơn vị hành chính
+ | type
+ | VARCHAR
+ | Loại đơn vị hành chính
+PROVINCE: Tỉnh
+DISTRICT: Quận/Huyện
+WARD: Xã/phường
+ | parent_id
+ | INT
+ | id của đơn vị cha
+ | viettelpost_id
+ | INT
+ | id của ViettelPost
+ | normalized_name
+ | VARCHAR
+ | Tên chuẩn hóa của đơn vị hành chính
+ | creator
+ | INT
+ | id user tạo
+ | updater
+ | INT
+ | id user cập nhật
+ | create_time
+ | DATETIME
+ | Thời gian tạo
+ | update_time
+ | DATETIME
+ | Thời gian cập nhật
+Bảng bill thêm cột size_weight lưu thông tin khối lượng, kích thước của đơn hàng 
+ | Tên
+ | DataType
+ | Ý nghĩa
+ | shipping_infor
+ | NVARCHAR
+ | Thông tin vận chuyển
+Lưu json
+{
+    “weight”: Cân nặng đơn hàng,
+    “width”: Chiều rộng đơn hàng,
+    “height”: Chiều cao đơn hàng,
+    “length”: Chiều dài đơn hàng
+}
+ |  |  | 
+ |  |  | 
+Thêm bảng delivery_history lưu thông tin lịch sử giao hàng của đơn hàng
+ | Tên
+ | DataType
+ | Ý nghĩa
+ | id
+ | INT
+ | id
+ | com_id
+ | INT
+ | id công ty
+ | bill_id
+ | INT
+ | id đơn hàng ở bảng bill
+ | bill_delivery_id
+ | VARCHAR
+ | Mã đơn hàng đơn vị vận chuyển trả về
+ | delivery_partner
+ | VARCHAR
+ | Đơn vị vận chuyển
+ | request_info 
+ | NVARCHAR
+ | Thông tin đơn hàng gửi lên
+ | response_info
+ | NVARCHAR
+ | Thông tin đơn vị vận chuyển trả về
+ | status
+ | VARCHAR
+ | Trạng thái vận chuyển
+ | creator
+ | INT
+ | id user tạo
+ | updater
+ | INT
+ | id user cập nhật
+ | create_time
+ | DATETIME
+ | Thời gian tạo
+ | update_time
+ | DATETIME
+ | Thời gian cập nhật
+Phân tích nghiệp vụ
+# I: VIETTEL POST
+LUỒNG SƠ BỘ
+Người dùng đăng nhập hệ thống
+ → Liên kết đơn vị vận chuyển/Nhập thông tin cửa hàng
+ → Tạo đơn: Nhập địa chỉ người mua
+ → Hệ thống tự động tính tiền vận chuyển/Lựa chọn 
+ → Tạo đơn vận chuyển đến đơn vị vận chuyển
+ → In vận đơn nếu có
+ → Kiểm tra trạng thái giao đơn
+## 1.1. Cập nhật Danh sách đơn vị hành chính
+### 1.1.1. Tỉnh thành
+- Call API:
+url:  https://partner.viettelpost.vn/v2/categories/listProvinceById
+param: provinceById = -1 (lấy tất cả các tỉnh thành)
+response:
+ {
+    "status": 200,
+    "error": false,
+    "message": "OK",
+    "data": [
+        {
+            "PROVINCE_ID": id tỉnh,
+            "PROVINCE_CODE": "Mã Tỉnh",
+            "PROVINCE_NAME": "Tên tỉnh"
+        }
+  ]
+ }
+- Insert dữ liệu tỉnh thành từ data trả về vào bảng locations 
+ | Tên
+ | Nội dung
+ | id
+ | id tự tăng
+ | name
+ | Lưu dữ liệu PROVINCE_NAME
+ | type
+ | PROVINCE
+ | parent_id
+ | null
+ | viettelpost_id
+ | Lưu dữ liệu PROVINCE_ID
+ | normalized_name
+ | Tên chuẩn hóa cột name
+### 1.1.2. Quận huyện
+- Call API:
+url:  https://partner.viettelpost.vn/v2/categories/listDistrict
+param: provinceId = -1 (lấy tất cả các quận huyện)
+response:
+{
+    "status": 200,
+    "error": false,
+    "message": "OK",
+    "data": [
+        {
+            "DISTRICT_ID": id quận huyện,
+            "DISTRICT_VALUE": "6430",
+            "DISTRICT_NAME": "HUYỆN TUY ĐỨC",
+            "PROVINCE_ID": 9
+        }
+  ]
+}
+- Insert dữ liệu quận huyện từ data trả về vào bảng locations 
+ | Tên
+ | Nội dung
+ | id
+ | id tự tăng
+ | name
+ | Lưu dữ liệu DISTRICT_NAME
+ | type
+ | DISTRICT
+ | parent_id
+ | Lưu id của bản ghi có giá trị cột viettelpost_id =  PROVINCE_ID
+ | viettelpost_id
+ | Lưu dữ liệu DISTRICT_ID
+ | normalized_name
+ | Tên chuẩn hóa cột name
+### 1.1.3. Xã Phường
+- Call API:
+url:   https://partner.viettelpost.vn/v2/categories/listWards
+param: districtId = -1 (lấy tất cả các xã phường)
+response: 
+{
+    "status": 200,
+    "error": false,
+    "message": "OK",
+    "data": [
+        {
+            "WARDS_ID": id xã phường,
+            "WARDS_NAME": "tên xã phường",
+            "DISTRICT_ID": id quận huyện cha
+        }
+  ]
+}
+- Insert dữ liệu xã phường từ data trả về vào bảng locations 
+ | Tên
+ | Nội dung
+ | id
+ | id tự tăng
+ | name
+ | Lưu dữ liệu WARDS_NAME
+ | type
+ | WARD
+ | parent_id
+ | Lưu id của bản ghi có giá trị cột viettelpost_id =  DISTRICT_ID
+ | viettelpost_id
+ | Lưu dữ liệu WARDS_ID
+ | normalized_name
+ | Tên chuẩn hóa cột name
+## 1.2. Kết nối tài khoản đơn vị vận chuyển
+- Tại Cài đặt Cấu hình cửa hàng thêm Thiết lập vận chuyển
+- Trong Thiết lập vận chuyển  có 3 tab Thông tin cửa hàng và Đơn vị vận chuyển swich button 
+- Màn Thông lấy hàng:  Tên người gửi, sđt, email, địa chỉ 
+- Lưu dữ liệu vào config shipping_info bảng config
+{
+   “sender_name”
+   “phone_number”: “Số điện thoại”,
+   “email”: “email cửa hàng”,
+   “ adress”: “Địa chỉ”,
+   “ province”: “Tỉnh”,
+   “district”: “Quận huyện”,
+   “ward”: “Xã, phường”,
+    “isDefaut”: true
+}
+ | STT
+ | Tên trường 
+ | Mô tả
+ |  | Tên người gửi
+ | Tên người gửi:
+Mặc định lấy tên cửa hàng và cho phép chỉnh sửa lại
+Lưu dữ liệu vào thẻ sender_name cột store_info 
+Bắt buộc nhập
+ |  | Số điện thoại
+ | Số điện thoại liên lạc
+Bắt buộc nhập
+Nếu cửa hàng có số điện thoại từ trước thì tự động fill vào, cho phép sửa lại
+Lưu dữ liệu vào thẻ phone_number cột store_info 
+ |  | Email
+ | Email 
+Không bắt buộc nhập
+Check valid định dạng email
+Lưu dữ liệu vào thẻ email cột store_info 
+ |  | Địa chỉ
+ | Địa chỉ cửa hàng để đơn vị vận chuyển đến lấy hàng hoặc địa chỉ người giao trong đơn hàng
+Không bắt buộc
+Lưu dữ liệu vào thẻ address cột store_info 
+ |  | Tỉnh
+ | Tỉnh của cửa hàng 
+Bắt buộc chọn
+Lấy list danh sách các tỉnh cột name ở bảng locations với type = PROVINCE
+Lưu dữ liệu vào thẻ province cột store_info 
+ |  | Quận/huyện
+ | Quận/huyện của cửa hàng 
+Bắt buộc chọn
+Lấy list danh sách các Quận/huyện cột name ở bảng locations với type = DISTRICT và có parent_id = id của tỉnh đã chọn trước đó
+Lưu dữ liệu vào thẻ district cột store_info 
+ |  | Xã/phường
+ | Xã/phường của cửa hàng 
+Bắt buộc chọn
+Lấy list danh sách các Quận/huyện cột name ở bảng locations với type = WARD và có parent_id = id của quận/huyện đã chọn trước đó
+Lưu dữ liệu vào thẻ ward cột store_info 
+- Đơn vị vận chuyển: Hiển thị Danh sách các đơn vị vận chuyển Pos đã tích hợp
+- Chọn Kết nối tại đơn vị vận chuyển ViettelPost → Chuyển sang màn kết nối với ViettelPost
+- Màn Kết nối bao gồm các trường:
+- Combobox chọn kết nối qua Số điện thoại hoặc email
+- Tên đăng nhập: Nhập tự do
+- Mật khẩu: Nhập tự do
+- Button Kết nối
+- Khi ấn Kết nối thì call API login của Viettel Post
+- Nếu kết nối bằng số điện thoại 
+→ Call API url :  https://partner.viettelpost.vn/v2/user/ownerconnect
+{
+  "USERNAME":"số điện thoại",
+  "PASSWORD":"Mật khẩu"
+}
+Nếu kết nối bằng số email 
+→ Call API url: https://partner.viettelpost.vn/v2/user/Login
+{
+  "USERNAME":"Email",
+  "PASSWORD":"Mật khẩu"
+}
+- response
+{
+    "status": 200,
+    "error": false,
+    "message": "OK",
+    "data": {
+        "userId":,
+        "token": "",
+        "partner":,
+        "phone": "",
+        "postcode":,
+        "expired":,
+        "encrypted":,
+        "source": 5,
+        "infoUpdated": 
+    }
+}
+- Nếu status = 200 → Thông báo kết nối thành công → lưu dữ liệu vào bảng delivery_partners, chuyển button Kết nối thành Trạng thái Đã kết nối và thêm button ngắt kết nối
+ | Tên
+ | Nội dung
+ | id
+ | id tự động tăng
+ | com_id
+ | id công ty
+ | delivery_partner
+ | VIETTELPOST
+ | type_connect
+ | Loại kết nối đã chọn
+EMAILPHONE
+ | user_name
+ | Tên đăng nhập tài khoản vận chuyển
+ | password
+ | Mật khẩu đăng nhập
+ | token
+ | Token đơn vị vận chuyển
+Lấy dữ liệu token của thẻ data
+ | partner_code
+ | Mã đối tác viettelPost trả về 
+Lấy dữ liệu partner của thẻ data
+ | status
+ | Trạng thái kết nối tài khoản
+CONNECT
+ | expired
+ | Thời hạn kết nối
+Lấy dữ liệu expired thẻ data và convert từ epoch sang datetime
+- Ấn Ngắt kết nối → Yêu cầu xác nhận “Bạn có muốn ngắt kết nối với đơn vị vận chuyển ViettelPost”
+- Xác nhận → chuyển trạng thái kết nối về  ở bảng delivery_partners
+- Nếu status = 204 → Thông báo Sai thông tin tài khoản hoặc mật khẩu
+- Nếu status = 205 → Lỗi hệ thống Viettel Post → Thông báo : “Hệ thống Viettel Post đang bảo trì, vui lòng thử lại sau!”
+- Hệ thống check nếu hết hạn kết nối expired < = thời gian hiện tại → Tự động call API kết nối lại cho cửa hàng
+- Cấu hình vận chuyển
+## 1.3. Tạo đơn vận chuyển (Màn bán hàng)
+### 1.3.1. Giao diện màn bán hàng vận chuyển
+- Màn bán hàng →  check config shipping_integration = true
+→ Thêm check box giao hàng, khi tích chọn thì chuyển sang giao diện bán hàng
+- Các trường dữ liệu yêu cầu
+ | Tên
+ | Mô tả
+ | Khách hàng thanh toán
+ | Số tiền mà khách đã thanh toán
+ | Tiền thu hộ
+ | Switch bật tắt để lựa chọn có thu tiền hộ không
+ | Khách hàng
+ | Chọn từ list khách hàng của cửa hàng. Hiển thị tên đơn vị và tên người mua cách nhau bằng dấu “-” cho phép sửa lại tên
+ | Số điện thoại
+ | Tự fill số điện thoại nếu có và cho phép sửa lại
+ | Địa chỉ
+ | Nhập tự do
+ | Tỉnh/thành phố
+ | Lấy list danh sách tỉnh thành ở bảng locations
+type = PROVINCE
+ | Quận huyện
+ | Lấy list danh sách quận huyện ở bảng locations
+type = DISTRICT
+ | Xã/phường
+ | Lấy list danh sách xã phường ở bảng locations
+type = WARD
+ | Khối lượng kích thước
+ | Chỉ cho nhập số nguyên, không cho nhập số lẻ
+Bắt buộc nhập khối lượng đơn hàng
+Không bắt buộc nhập kích thước đơn hàng
+ | Danh sách đơn vị vận chuyển 
+ | Lấy list danh sách đơn vị Pos đã tích hợp 
++ Các đơn vị vận chuyển đã tích hợp thì tự động call API tính phí và hiển thị phí vận chuyển bên cạnh
++ Các đơn vị vận chuyển chưa tích hợp thì hiển thị button kết nối
+Ấn kết nối thì chuyển sang màn kết nối của đơn vị vận chuyển tương ứng
+ | Người nhận trả phíNgười gửi trả phí
+ | Dạng radio button cho chọn 1 trong 2
+ | Người gửi trả phí
+ | + Nếu chọn Người gửi trả phí bên trên thì tính bằng số tiền vận chuyển
++ Nếu chọn Người nhận trả phí thì tính = 0
+ | Tổng thu người nhận
+ | + Nếu chọn Người nhận trả phí Bằng tổng tiền thu hộ cộng tiền vận chuyển 
++ Nếu chọn người nhận trả phí 
+### 1.3.2. Tính chi phí vận chuyển
+- Call API: POST_ https://partner.viettelpost.vn/v2/order/getPrice
+- Truyền token Header: lấy dữ liệu cột token bảng delivery_partners
+- Body
+ | PRODUCT_WEIGHT
+ | NUMBER
+ | Cân nặng đơn hàng
+Bắt buộc gửi
+ | PRODUCT_PRICE
+ | NUMBER
+ | Giá đơn hàng
+Không bắt buộc gửi
+ | ORDER_SERVICE_ADD
+ | VARCHAR2(250)
+ | Additional Services (contract), additional services are separated by \u201C,\u201D
+ | ORDER_SERVICE
+ | VARCHAR2(250)
+ | Loại dịch vụ vận chuyển
+ | SENDER_PROVINCE
+ | NUMBER
+ | Id tỉnh người gửi
+Id tỉnh cửa hàng của ViettelPost
+ | SENDER_DISTRICT
+ | NUMBER
+ | Id huyện người gửi
+Id huyện cửa hàng theo ViettelPost
+ | RECEIVER_PROVINCE
+ | NUMBER
+ | Id tỉnh người nhận
+Id tỉnh người nhận theo ViettelPost
+ | RECEIVER_DISTRICT
+ | NUMBER
+ | Id huyện người nhận
+Id huyện người nhận theo ViettelPost
+ | PRODUCT_TYPE
+ | VARCHAR2(250)
+ | Product type:
++ TH: Thư/ Envelope;
++ HH: Hàng hóa/ Goods;
+Mặc định là HH
+ | NATIONAL_TYPE
+ | NUMBER
+ | =1 : Trong nước/ inland
+=0 : Quốc tế/ international
+Gửi mặc định = 1
+ | PRODUCT_WIDTH
+ | NUMBER
+ | Chiều rộng đơn hàng đã nhập
+Không bắt buộc
+ | PRODUCT_HEIGHT
+ | NUMBER
+ | Chiều cao đơn hàng đã nhập
+Không bắt buộc
+ | PRODUCT_LENGTH
+ | NUMBER
+ | Chiều dài đơn hàng đã nhập
+Không bắt buộc
+### 1.3.3. Tạo đơn hàng vận chuyển
+- Tạo đơn hàng lưu đơn/thông báo → Xử lý luồng như cũ và lưu thêm các thông tin khác của đơn hàng
+Lưu ý: Không call API tạo đơn vận chuyển khi lưu đơn
+- Tạo đơn hàng hoàn thành: → Call thêm API tạo đơn vận chuyển
+- Call API :POST  https://partner.viettelpost.vn/v2/order/createOrder
+- Truyền token Header: lấy dữ liệu cột token bảng delivery_partners 
+- Body
+ | Field
+ | Type
+ | Description
+ | ORDER_NUMBER
+ | VARCHAR2(250)
+ | Mã đơn hàng
+Lấy dữ liệu bill_id của đơn hàng
+ | DELIVERY_DATE
+ | VARCHAR2(250)
+ | Ngày tạo đơn, định dạng dd/MM/yyyy H:m:s
+Lấy thời gian hiện tại khi tạo đơn
+ | SENDER_FULLNAME
+ | VARCHAR2(250)
+ | Tên cửa hàng 
+Lấy dữ liệu sender_name cột store_info bảng company
+ | SENDER_ADDRESS
+ | VARCHAR2(250)
+ | Địa chỉ cửa hàng 
+Lấy dữ liệu adress cột store_info bảng company
+ | SENDER_PHONE
+ | VARCHAR2(250)
+ | Số điện thoại cửa hàng
+Lấy dữ liệu phone_number cột store_info bảng company
+ | SENDER_EMAIL
+ | VARCHAR2(250)
+ | email cửa hàng
+Lấy dữ liệu email cột store_info bảng company
+ | SENDER_WARD
+ | NUMBER
+ | Xã cửa hàng gửi id xã
+Lấy dữ liệu ward cột store_info bảng company
+Bắt buộc với Giao hàng nhanh
+ | SENDER_DISTRICT
+ | NUMBER
+ | Huyện của cửa hàng, gửi id huyện
+Lấy dữ liệu district cột store_info bảng company
+Bắt buộc với Giao hàng nhanh
+ | SENDER_PROVINCE
+ | NUMBER
+ | Tỉnh của cửa hàng gửi id tỉnh
+Lấy dữ liệu province cột store_info bảng company
+Bắt buộc với Giao hàng nhanh
+ | RECEIVER_FULLNAME
+ | VARCHAR2(250)
+ | Tên người nhận: Tên khách hàng đã chọn
+ | RECEIVER_ADDRESS
+ | VARCHAR2(250)
+ | Địa chỉ người nhận đã nhập
+ | RECEIVER_PHONE
+ | VARCHAR2(250)
+ | Số điện thoại khách hàng đã chọn
+ | RECEIVER_EMAIL
+ | VARCHAR2(250)
+ | Email của khách hàng nếu có
+ | RECEIVER_WARD
+ | NUMBER
+ | Xã khách hàng đã chọn, gửi id
+ | RECEIVER_DISTRICT
+ | NUMBER
+ | Huyện  khách hàng đã chọn, gửi id
+ | RECEIVER_PROVINCE
+ | NUMBER
+ | Tỉnh khách hàng đã chọn, gửi id
+ | PRODUCT_QUANTITY
+ | NUMBER
+ | Số lượng sản phẩm của đơn hàng
+Bằng tổng số lượng của các sản phẩm
+ | PRODUCT_PRICE
+ | NUMBER
+ | Giá đơn hàng
+Bằng tổng tiền cuối cùng của đơn hàng
+ | PRODUCT_WEIGHT
+ | NUMBER
+ | Cân nặng đơn hàng
+Gửi khối lượng đơn hàng đã nhập
+ | PRODUCT_LENGTH
+ | NUMBER
+ | Chiều dài sản phẩm
+Gửi chiều dài đã nhập
+ | PRODUCT_WIDTH
+ | NUMBER
+ | Chiều rộng sản phẩm
+Gửi chiều rộng đã nhập
+ | PRODUCT_HEIGHT
+ | NUMBER
+ | Chiều cao sản phẩm
+Gửi chiều cao đã nhập
+ | PRODUCT_TYPE
+ | VARCHAR2(250)
+ | Loại sản phẩm
++ TH: Thư
++ HH: Hàng hóa
+Mặc định là HH hàng hóa
+ | ORDER_PAYMENT
+ | NUMBER
+ | Yêu cầu thanh toán
+1: Không thu tiền
+2: Thu tiền vận chuyển và tiền hàng
+3: Thu tiền hàng
+4: Thu tiền vận chuyển
+ | ORDER_SERVICE
+ | VARCHAR2(250)
+ | Loại dịch vụ vận chuyển
+ | ORDER_SERVICE_ADD
+ | VARCHAR2(250)
+ | Order service add
+ | ORDER_VOUCHER
+ | VARCHAR2(250)
+ | Mã giảm giá
+ | ORDER_NOTE
+ | VARCHAR2(250)
+ | Ghi chú vận chuyển 
+ | MONEY_COLLECTION
+ | NUMBER
+ | Tiền thu hộ (Số tiền khách hàng muốn thu hộ) Không bao gồm tiền ship
+ | MONEY_FEEVAS
+ | NUMBER
+ | Phí bổ sung
+ | MONEY_FEEINSURANCE
+ | NUMBER
+ | Phí bảo hiểm (= 1% giá trị)
+ | MONEY_FEE
+ | NUMBER
+ | Phụ phí
+ | MONEY_FEEOTHER
+ | NUMBER
+ | Phí khác (nếu có)
+ | MONEY_TOTALVAT
+ | NUMBER
+ | Tiền thuế
+ | MONEY_TOTAL
+ | NUMBER
+ | Tổng tiền đơn hàng
+ | LIST_ITEM
+ | JSON ARRAY
+ | List sản phẩm thuộc đơn hàng, Mỗi sản phẩm sẽ gửi 1 list sau
++ PRODUCT_NAME: Tên sản phẩm (bắt buộc)
++ PRODUCT_PRICE: Giá bán của sản phẩm (Bắt buộc)
++ PRODUCT_WEIGHT: Product weight (không bắt buộc)
++ PRODUCT_QUANTITY: Số lượng sản phẩm
+- FE check nếu cấu hình tính phí vận chuyện thành 1 dòng hàng hóa → Khi tạo đơn có vận chuyển thì tự động thêm 1 dòng hàng hóa khi tạo đơn với
+- Tên sản phẩm: Phí vận chuyển
+- Mã sản phẩm: SPPVC
+- Tổng tiền bằng tổng phí vận chuyển
+- Số lượng = 0
+- Các trường khác không gửi lên
+- BE khi FE gửi tạo đơn với đơn vị vận chuyển thì check cấu hình tạo hóa đơn 
+- Nếu tạo hóa đơn ngay khi hoàn thành đơn hàng thì giữ luồng hiện tại tạo hóa đơn theo luồng bất đồng bộ
+- Nếu tạo hóa đơn sau khi đơn hàng được giao thì sửa lại luồng hoàn thành đơn hàng – chỉ 
+- Lưu thêm thông tin liên quan đến vận chuyển đơn hàng vào bill
+- Lưu lịch sử vận chuyển đơn hàng vào bảng delivery_history 
+ | Cột
+ | Nội dung
+ | id
+ | id
+ | com_id
+ | id công ty
+ | bill_id
+ | id đơn hàng ở bảng bill
+ | bill_delivery_id
+ | Mã đơn hàng đơn vị vận chuyển trả về
+ Với ViettelPost: ORDER_NUMBER trong thẻ data
+ | delivery_partner
+ | VIETTELPOST
+ | request_info 
+ | Thông tin đơn hàng gửi lên
+ | response_info
+ | Thông tin đơn vị vận chuyển trả về
+ | status
+ | Trạng thái đơn hàng
+ | creator
+ | id user tạo
+ | updater
+ | id user cập nhật
+ | create_time
+ | Thời gian tạo
+ | update_time
+ | Thời gian cập nhật

@@ -1,0 +1,13 @@
+=== [Mobile] Hoàn huỷ đơn hàng GHTK, VNPost, J&T Express, Viettel Post, Ahamove | id 60563109 | v2 | sửa 2026-10-29 bởi Vũ Khánh Huyền BA Pos | https://confluence-sds.softdreams.vn:8090/pages/viewpage.action?pageId=60563109
+
+### 1.5 So sánh nhanh 5 đơn vị vận chuyển
+ |  | Nội dung | GHTK | VNPost | J&T Express | Viettel Post | Ahamove
+ | Cho hủy khi | Chưa tiếp nhận / Đã tiếp nhận / Đang lấy hàng | Đã tạo, Chuyển tin cho Bưu tá, Đang xử lý, Đang lấy hàng, Lấy hàng không thành công, Lấy hàng thất bại | Chưa lấy hàng | Chưa có trên trang web — [ASSUMPTION] chưa lấy hàng (Q-01) | Đang tìm tài xế / đã có tài xế, chưa lấy hàng
+ | Lý do hủy | Không hỏi | Không hỏi | Bắt buộc nhập | Chưa rõ (Q-01) | Không hỏi (gửi lý do cố định)
+ | Kết quả hủy | Có ngay | Có ngay hoặc chờ VNPost duyệt | Có ngay | Chưa rõ (Q-01) | Có ngay
+ | Giao thất bại cần người gửi xác nhận? | Có (chỉ đạo người dùng; cơ chế chưa rõ — Q-05) | Có | Có | Có — chỉ đơn có dịch vụ Lưu kho | Không — tài xế tự trả hàng
+ | Thời hạn xác nhận | Chưa rõ (Q-05) | Chưa rõ (Q-07) | 24 giờ, quá hạn tự chuyển hoàn | Không có — chờ tới khi người dùng xác nhận | —
+ | Mã vận đơn hoàn | Dùng mã gốc | Dùng mã gốc | Dùng mã gốc | Dùng mã gốc | Dùng mã gốc
+ | Hoàn một phần | Không | Có (mã 20) | Không (ngoài phạm vi) | Không | Không
+ | Cho xác nhận hàng hoàn khi | Đã trả hàng | Hoàn thành công / Đã trả hàng 1 phần | Đã ký nhận hoàn trả | Thành công, chuyển hoàn lại cho người gửi | Hàng đã về tới điểm gửi
+ | Muốn giao lại sau khi đã hoàn | Tạo vận đơn mới | Tạo vận đơn mới | Tạo vận đơn mới | Tạo vận đơn mới | Tạo vận đơn mới (BR-ahamove-018)
