@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wireframe — Tích hợp Ahamove</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --blue-900: #00314F; --blue-800: #004671; --blue-700: #005C96; --blue-600: #0068AA;
+      --blue-500: #0074BD; --blue-400: #3392CB; --blue-300: #66ADD9; --blue-200: #B0D4EB;
+      --blue-100: #E6F1F8; --blue-50: #F0F7FB;
+      --orange-700: #A15926; --orange-500: #E37E36; --orange-50: #FCF2EB;
+      --ink: #151B33; --text-secondary: #455064; --text-tertiary: #545454; --text-placeholder: #B0B0B0;
+      --surface: #FFFFFF; --surface-page: #F4F6F8; --surface-subtle: #F7F7F7;
+      --border: #E6E6E6; --border-strong: #DEE0E2;
+      --success-700: #1E7D45; --success-500: #2BA45C; --success-50: #E0FFEB;
+      --warning-700: #B7791F; --warning-500: #F0A92A; --warning-50: #FFFAE7;
+      --error-700: #BE211C; --error-500: #EB5146; --error-50: #FEF3F2;
+      --radius-xs: 4px; --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-full: 999px;
+      --shadow-sm: 0 1px 2px rgba(16,24,40,.08);
+      --shadow-md: 0 4px 12px rgba(16,24,40,.15);
+      --shadow-lg: 0 12px 32px rgba(16,24,40,.16);
+      --font-sans: 'Noto Sans', sans-serif;
+      --font-display: 'Be Vietnam Pro', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 32px 24px 120px;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--surface-page);
+      line-height: 1.5;
+    }
+
+    .doc-title { font: 600 24px/1.3 var(--font-display); margin: 0 0 4px; }
+    .doc-sub { color: var(--text-secondary); font-size: 13px; margin: 0 0 28px; max-width: 900px; }
+
+    .legend {
+      display: flex; gap: 20px; flex-wrap: wrap;
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 10px 16px; margin-bottom: 36px; font-size: 12px; background: var(--surface);
+      color: var(--text-secondary);
+    }
+    .legend b { color: var(--ink); }
+
+    section.lane { margin-bottom: 56px; }
+    .lane-title {
+      font: 600 16px/1.4 var(--font-display); margin: 0 0 4px; color: var(--ink);
+      border-bottom: 2px solid var(--blue-500); padding-bottom: 8px; display: inline-block;
+    }
+    .lane-desc { font-size: 12.5px; color: var(--text-secondary); margin: 6px 0 20px; max-width: 760px; }
+    .lane-diff {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--orange-50); color: var(--orange-700);
+      border-radius: var(--radius-full); padding: 3px 12px; font-size: 11.5px; font-weight: 600;
+      margin-left: 10px; vertical-align: middle;
+    }
+
+    .row { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+    .col { display: flex; flex-direction: column; align-items: center; }
+
+    .arrow-down { font-size: 20px; color: var(--blue-400); line-height: 1; margin: 4px auto; text-align: center; }
+
+    /* ---- screen frame ---- */
+    .frame {
+      width: 380px; background: var(--surface); border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg); border: 1px solid var(--border); overflow: hidden;
+    }
+    .frame.wide { width: 480px; }
+    .frame-bar {
+      height: 44px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
+      font: 600 13px/1 var(--font-sans); color: var(--ink);
+    }
+    .frame-bar .x { color: var(--text-placeholder); cursor: default; }
+    .frame-body { padding: 18px; }
+    .frame-caption { text-align: center; font-size: 11.5px; color: var(--text-secondary); margin-top: 8px; max-width: 480px; }
+
+    .field-label { font: 500 12.5px/1.4 var(--font-sans); color: var(--text-secondary); margin: 12px 0 5px; }
+    .field-label:first-child { margin-top: 0; }
+    .field {
+      border: 1.5px solid var(--border-strong); border-radius: var(--radius-md);
+      height: 38px; display: flex; align-items: center; padding: 0 12px;
+      font-size: 13px; color: var(--ink); background: var(--surface);
+    }
+    .field.placeholder { color: var(--text-placeholder); }
+    .field.code { letter-spacing: 6px; font-weight: 700; justify-content: center; color: var(--ink); }
+    .field.disabled { background: var(--surface-subtle); border-style: dashed; color: var(--text-placeholder); }
+
+    .hint { font-size: 11px; color: var(--text-secondary); margin-top: 6px; line-height: 1.5; }
+    .hint.warn { color: var(--orange-700); }
+
+    .radio-row { display: flex; gap: 20px; margin: 4px 0 2px; font-size: 13px; flex-wrap: wrap; }
+    .radio-row label { display: flex; align-items: center; gap: 7px; cursor: default; }
+    .radio-dot { width: 16px; height: 16px; border: 1.5px solid var(--border-strong); border-radius: 50%; display: inline-block; position: relative; }
+    .radio-dot.checked { border-color: var(--blue-500); }
+    .radio-dot.checked::after { content: ''; position: absolute; inset: 3px; background: var(--blue-500); border-radius: 50%; }
+
+    .btn {
+      border-radius: var(--radius-md); text-align: center; font: 600 13px/1 var(--font-sans);
+      padding: 11px; margin-top: 14px; cursor: default; border: none;
+    }
+    .btn.primary { background: var(--blue-500); color: #fff; }
+    .btn.secondary { background: var(--surface); color: var(--blue-500); border: 1.2px solid var(--blue-500); }
+    .btn.ghost { background: transparent; color: var(--blue-500); font-weight: 500; }
+    .btn.tertiary { background: var(--blue-100); color: var(--blue-700); }
+    .btn-row { display: flex; gap: 10px; }
+    .btn-row .btn { flex: 1; }
+
+    .note {
+      font-size: 11.5px; color: var(--text-secondary); border-left: 3px solid var(--blue-300);
+      padding: 7px 10px; margin-top: 10px; background: var(--blue-50); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+    .note.oq { border-left-color: var(--orange-500); background: var(--orange-50); color: var(--orange-700); }
+
+    .error-box {
+      border: 1px solid var(--error-100, #FED9D5); background: var(--error-50);
+      color: var(--error-700); padding: 9px 11px; font-size: 12px; border-radius: var(--radius-md); margin-top: 10px;
+    }
+
+    .success-icon, .error-icon {
+      width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 10px;
+    }
+    .success-icon { background: var(--success-50); color: var(--success-500); }
+    .error-icon { background: var(--error-50); color: var(--error-500); }
+    .result-title { text-align: center; font: 600 15px/1.4 var(--font-display); margin-bottom: 4px; }
+    .result-sub { text-align: center; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+
+    .card-list { display: flex; flex-direction: column; gap: 10px; }
+    .partner-card {
+      border: 1.5px solid var(--border); border-radius: var(--radius-lg); padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 13px; background: var(--surface);
+    }
+    .partner-card.dashed { border-style: dashed; border-color: var(--blue-300); background: var(--blue-50); }
+    .partner-name { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .partner-logo {
+      width: 32px; height: 32px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 11px; font-weight: 700; flex-shrink: 0;
+    }
+    .tag-pill {
+      border-radius: var(--radius-full); font-size: 11px; font-weight: 600; padding: 3px 10px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .tag-pill.on { background: var(--success-50); color: var(--success-700); }
+    .tag-pill.off { background: var(--surface-subtle); color: var(--text-secondary); }
+
+    .divider { border-top: 1px dashed var(--border-strong); margin: 14px 0; }
+
+    .fee-box {
+      border: 1.5px solid var(--border); border-radius: var(--radius-md); padding: 11px 14px;
+      display: flex; justify-content: space-between; align-items: center; margin-top: 12px; background: var(--surface-subtle);
+    }
+    .fee-amount { font: 700 16px/1 var(--font-display); color: var(--blue-700); }
+
+    table.fee-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 6px 0 4px; }
+    table.fee-table th, table.fee-table td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+    table.fee-table th { color: var(--text-secondary); font-weight: 600; font-size: 11.5px; }
+    table.fee-table tr.selected td { background: var(--blue-50); font-weight: 600; }
+    table.fee-table tr.selected td:first-child { border-left: 3px solid var(--blue-500); padding-left: 10px; }
+
+    table.detail-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.detail-table td { padding: 7px 4px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    table.detail-table td:first-child { color: var(--text-secondary); width: 42%; }
+    table.detail-table td:last-child { color: var(--ink); font-weight: 500; }
+
+    .badge {
+      border-radius: var(--radius-full); padding: 2px 10px; font-size: 11px; font-weight: 600; display: inline-block;
+    }
+    .badge.go { background: var(--blue-100); color: var(--blue-700); }
+    .badge.done { background: var(--success-50); color: var(--success-700); }
+    .badge.exc { background: var(--error-50); color: var(--error-700); }
+
+    .tab-bar { display: flex; border-bottom: 1.5px solid var(--border); margin: -18px -18px 16px; padding: 0 18px; }
+    .tab { padding: 12px 4px; margin-right: 24px; font: 600 13px/1 var(--font-sans); color: var(--text-secondary); border-bottom: 2px solid transparent; cursor: default; }
+    .tab.active { color: var(--blue-600); border-bottom-color: var(--blue-500); }
+
+    .timeline { display: flex; flex-direction: column; gap: 14px; margin-top: 4px; }
+    .tl-item { display: flex; gap: 10px; align-items: flex-start; }
+    .tl-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+    .tl-dot.filled { background: var(--blue-500); }
+    .tl-dot.empty { border: 1.5px solid var(--border-strong); background: var(--surface); }
+    .tl-text { font-size: 12.5px; }
+    .tl-time { font-size: 11px; color: var(--text-secondary); }
+
+    i[data-lucide] { width: 18px; height: 18px; stroke-width: 1.8; vertical-align: middle; }
+
+    /* ---- toast (kết quả sau POST — KHÔNG phải popup) ---- */
+    .toast-demo { display: flex; justify-content: center; }
+    .toast {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--ink); color: #fff; border-radius: var(--radius-md);
+      padding: 12px 18px; font-size: 13px; box-shadow: var(--shadow-lg);
+    }
+    .toast.success { background: #1F2A1F; }
+    .toast.success i { color: var(--success-500); }
+    .toast.error { background: #2A1F1F; }
+    .toast.error i { color: var(--error-500); }
+    .toast-caption { text-align: center; font-size: 11.5px; color: var(--text-secondary); margin-top: 8px; max-width: 420px; }
+  </style>
+</head>
+
+<body>
+
+  <h1 class="doc-title">Wireframe — Tích hợp Ahamove</h1>
+  <p class="doc-sub">feature: ahamove · nguồn: <code>docs/ahamove/flow-mau/flow.md</code> (Ahamove API Reference v3.0.0,
+    fetch 2026-10-23, đã xác nhận bổ sung với Ahamove ngày 23/10) · ✅ Không còn Open Question nào chặn tiến độ — mọi
+    chỗ đã được Ahamove trả lời hoặc EasyPOS tự chốt quyết định v1, xem chi tiết tại flow.md Mục 3.</p>
+
+  <div class="legend">
+    <div><span class="lane-diff" style="margin:0;">Khác GHN</span> đánh dấu chỗ Ahamove khác biệt rõ với GHN</div>
+    <div>[...] = nội dung/số liệu mẫu, chưa final</div>
+  </div>
+
+  <!-- ===================== LUỒNG 1 — FR-01 ===================== -->
+  <section class="lane">
+    <p class="lane-title">Luồng 1 / FR-01 — Kết nối tài khoản Ahamove</p>
+    <span class="lane-diff">Khác GHN: không OTP + mã shop, mà là cha/con qua SMS</span>
+    <p class="lane-desc">Chủ shop liên kết số điện thoại Ahamove đã có sẵn làm "tài khoản con" của tài khoản cha
+      EasyPOS, xác thực bằng mã kích hoạt gửi qua SMS (<code>POST /v3/accounts/childs</code> →
+      <code>POST /v3/accounts/childs/&lt;child_id&gt;/activate</code>).</p>
+
+    <div class="row" style="justify-content:center;">
+
+      <!-- Frame 1: thẻ đơn vị vận chuyển -->
+      <div class="col">
+        <div class="frame">
+          <div class="frame-bar">Cấu hình vận chuyển <i data-lucide="more-horizontal"></i></div>
+          <div class="frame-body">
+            <div class="card-list">
+              <div class="partner-card">
+                <div class="partner-name"><span class="partner-logo" style="background:#F97316;">GS</span> Goship (đa hãng)</div>
+                <span class="tag-pill on"><i data-lucide="check-circle-2" style="width:13px;height:13px;"></i> Đã kết nối</span>
+              </div>
+              <div class="partner-card">
+                <div class="partner-name"><span class="partner-logo" style="background:#EE4D2D;">SPX</span> SPX Express</div>
+                <span class="tag-pill on"><i data-lucide="check-circle-2" style="width:13px;height:13px;"></i> Đã kết nối</span>
+              </div>
+              <div class="partner-card">
+                <div class="partner-name"><span class="partner-logo" style="background:#FF6600;">GHN</span> Giao Hàng Nhanh</div>
+                <span class="tag-pill on"><i data-lucide="check-circle-2" style="width:13px;height:13px;"></i> Đã kết nối</span>
+              </div>
+              <div class="partner-card dashed">
+                <div class="partner-name"><span class="partner-logo" style="background:#00B14F;">AH</span> Ahamove</div>
+                <span class="btn primary" style="margin:0; padding:7px 16px;">Kết nối</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="frame-caption">Màn Cấu hình vận chuyển — thẻ Ahamove chưa kết nối.</div>
+      </div>
+
+      <div class="col" style="justify-content:center; height:380px;"><div class="arrow-down">→</div></div>
+
+      <!-- Frame 2: nhập SĐT -->
+      <div class="col">
+        <div class="frame">
+          <div class="frame-bar">Kết nối tài khoản Ahamove <span class="x">✕</span></div>
+          <div class="frame-body">
+            <div class="field-label">Số điện thoại chủ shop</div>
+            <div class="field placeholder">Nhập số điện thoại</div>
+            <div class="note">Số điện thoại phải là tài khoản Ahamove đã có sẵn. Không có mục nhập "mã shop" — Ahamove
+              định danh bằng số điện thoại. Chỉ hỗ trợ shop đã có sẵn tài khoản — không có nhánh tạo mới/đăng ký.</div>
+            <div class="btn-row">
+              <div class="btn secondary">Hủy</div>
+              <div class="btn primary">Gửi mã xác thực</div>
+            </div>
+          </div>
+        </div>
+        <div class="frame-caption">Bước 1 — nhập số điện thoại, bấm "Gửi mã xác thực" → gọi <code>POST
+          /v3/accounts/childs</code></div>
+      </div>
+
+      <div class="col" style="justify-content:center; height:380px;">
+        <div class="arrow-down">→</div>
+        <div class="hint" style="width:100px; text-align:center;">Ahamove gửi SMS mã kích hoạt</div>
+      </div>
+
+      <!-- Frame 3: nhập mã kích hoạt -->
+      <div class="col">
+        <div class="frame">
+          <div class="frame-bar">Kết nối tài khoản Ahamove <span class="x">✕</span></div>
+          <div class="frame-body">
+            <div class="field-label">Mã xác thực (đã gửi tới 09xx***789)</div>
+            <div class="field code placeholder">— — — — — —</div>
+            <div class="hint">Hết hạn sau 09:48 &nbsp;·&nbsp; <span style="color:var(--blue-500); font-weight:600;">Gửi lại mã</span></div>
+            <div class="note">Đã xác nhận với Ahamove: mã kích hoạt hiệu lực <b>10 phút</b>, <b>không giới hạn</b> số
+              lần gửi lại.</div>
+            <div class="btn-row">
+              <div class="btn secondary">Hủy</div>
+              <div class="btn primary">Kết nối</div>
+            </div>
+          </div>
+        </div>
+        <div class="frame-caption">Bước 2 — nhập mã kích hoạt → gọi <code>POST
+          /v3/accounts/childs/&lt;child_id&gt;/activate</code></div>
+      </div>
+    </div>
+
+    <div class="row" style="justify-content:center; margin-top:28px; align-items:flex-start;">
+      <div class="col">
+        <div class="toast-demo">
+          <div class="toast success"><i data-lucide="check-circle-2"></i> Kết nối Ahamove thành công!</div>
+        </div>
+        <div class="toast-caption"><b>Thành công = toast</b>, không phải popup riêng — modal "Kết nối tài khoản
+          Ahamove" tự đóng ngay, toast nổi lên vài giây rồi tự biến mất, thẻ Ahamove ở màn Cấu hình vận chuyển chuyển
+          sang "Đã kết nối" ngay phía sau.</div>
+      </div>
+      <div class="col">
+        <div class="frame">
+          <div class="frame-bar">Kết nối tài khoản Ahamove <span class="x">✕</span></div>
+          <div class="frame-body">
+            <div class="field-label">Mã xác thực (đã gửi tới 09xx***789)</div>
+            <div class="field" style="border-color:var(--error-500);">1 2 3 4 5 6</div>
+            <div class="hint" style="color:var(--error-700);">Mã xác thực không đúng hoặc đã hết hạn. Vui lòng kiểm
+              tra lại hoặc gửi lại mã mới.</div>
+            <div class="btn-row">
+              <div class="btn secondary">Hủy</div>
+              <div class="btn primary">Kết nối</div>
+            </div>
+          </div>
+        </div>
+        <div class="frame-caption">Lỗi = hiện ngay tại trường trong CÙNG modal đang mở (giữ nguyên dữ liệu đã nhập),
+          không mở thêm popup lỗi riêng — map đúng mã lỗi Ahamove, xem flow.md FR-01.</div>
+      </div>
+    </div>
+
+    <div class="row" style="justify-content:center; margin-top:28px; align-items:flex-start;">
+      <div class="col">
+        <div class="frame">
+          <div class="frame-bar">Cấu hình vận chuyển <i data-lucide="more-horizontal"></i></div>
+          <div class="frame-body">
+            <div class="partner-card">
+              <div class="partner-name"><span class="partner-logo" style="background:#00B14F;">AH</span> Ahamove</div>
+              <span class="tag-pill on"><i data-lucide="check-circle-2" style="width:13px;height:13px;"></i> Đã kết nối</span>
+            </div>
+            <div class="btn secondary" style="margin-top:10px;">Ngắt kết nối</div>
+          </div>
+        </div>
+        <div class="frame-caption">Thẻ Ahamove khi đã kết nối — nút "Ngắt kết nối" <b>luôn bấm được</b>, không
+          ẩn/khóa/tooltip trước. Bấm xong mới kiểm tra điều kiện.</div>
+      </div>
+      <div class="col">
+        <div class="frame">
+          <div class="frame-bar">Ngắt kết nối Ahamove <span class="x">✕</span></div>
+          <div class="frame-body">
+            <div class="error-icon"><i data-lucide="alert-triangle" style="width:22px;height:22px;"></i></div>
+            <div class="result-title">Còn đơn đang giao bằng Ahamove</div>
+            <div class="result-sub">Vui lòng xử lý xong rồi mới ngắt kết nối.</div>
+            <div class="btn primary">Đóng</div>
+          </div>
+        </div>
+        <div class="frame-caption"><b>Popup báo lỗi</b> (không phải popup xác nhận) — hiện ngay khi bấm "Ngắt kết nối"
+          nếu còn đơn ở nhóm "Giao đi". EasyPOS tự kiểm tra bằng dữ liệu đơn hàng nội bộ, <b>không gọi Ahamove</b>.</div>
+      </div>
+      <div class="col">
+        <div class="frame">
+          <div class="frame-bar">Ngắt kết nối Ahamove <span class="x">✕</span></div>
+          <div class="frame-body">
+            <div class="hint">Shop sẽ không dùng được Ahamove cho tới khi kết nối lại (cần mã kích hoạt mới).</div>
+            <div class="error-box">Không thể ngắt kết nối: tài khoản còn đơn hàng đang thực hiện hoặc còn công nợ
+              chưa thanh toán với Ahamove. Vui lòng kiểm tra lại.</div>
+            <div class="btn-row">
+              <div class="btn secondary">Hủy</div>
+              <div class="btn primary">Xác nhận ngắt kết nối</div>
+            </div>
+          </div>
+        </div>
+        <div class="frame-caption"><b>Popup xác nhận</b> — mở khi không còn đơn đang giao. Lỗi <code>402
+          NOT_ALLOWED</code> (còn đơn đang thực hiện HOẶC còn công nợ, Ahamove dùng chung 1 mã) hiện <b>ngay trong
+          popup này</b>, không toast, không đóng popup, giữ nguyên kết nối.</div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center; margin-top:16px;">
+      <div class="col" style="max-width:640px;">
+        <div class="note oq">Vừa còn đơn vừa còn nợ → <b>không báo gộp được trong 1 lần bấm</b>. Lần 1 chỉ thấy lỗi
+          "Còn đơn đang giao" (popup ở giữa, chưa gọi Ahamove nên chưa biết có nợ hay không). Xử lý xong đơn, bấm lại
+          lần 2 mới qua được bước đó, gọi API thật và gặp tiếp lỗi <code>402</code> do còn nợ (popup bên phải) —
+          không phải thiếu sót, là hệ quả tất yếu của việc tách 2 bước kiểm tra.</div>
+      </div>
+    </div>
+
+    <div class="row" style="justify-content:center; margin-top:28px;">
+      <div class="col">
+        <div class="toast-demo">
+          <div class="toast success"><i data-lucide="check-circle-2"></i> Đã ngắt kết nối Ahamove.</div>
+        </div>
+        <div class="toast-caption">Ahamove trả <code>200 OK</code> → đóng popup xác nhận, hiện toast này, xóa dữ liệu
+          kết nối, thẻ về "Chưa kết nối". Kết nối lại sau đó luôn cần mã kích hoạt mới — không có cách tái dùng mã cũ
+          (BR-ahamove-001).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LUỒNG 2 — FR-02 ===================== -->
+  <section class="lane">
+    <p class="lane-title">Luồng 2 / FR-02 — Tạo đơn vận chuyển Ahamove (tab "ĐVVC")</p>
+    <span class="lane-diff">Khác GHN: "Loại xe/dịch vụ" tự điền sẵn (gộp cả mức cồng kềnh); không có "Hình thức kiểm
+      hàng" / "Phương thức gửi hàng" / "Ghi chú cho tài xế"</span>
+    <p class="lane-desc">Tại màn Bán hàng, tab "ĐVVC" hiện có (Goship/SPX/GHN) — bổ sung Ahamove vào so sánh phí
+      (<code>POST /v3/orders/estimates</code>), chọn Ahamove hiện khối field riêng. Đã đối chiếu Figma (node
+      11030:110344) — field "Loại xe / dịch vụ" tự điền sẵn (không cho chọn tay), không có field "Ghi chú cho tài
+      xế", không có lựa chọn "bộ"/"bay" (Ahamove chỉ giao đường bộ).</p>
+
+    <div class="row" style="justify-content:center; align-items:flex-start;">
+      <div class="col">
+        <div class="frame wide">
+          <div class="frame-bar">Tạo đơn — tab "ĐVVC" <i data-lucide="more-horizontal"></i></div>
+          <div class="frame-body">
+            <div class="field-label">So sánh phí vận chuyển (thao tác hiện có, giữ nguyên)</div>
+            <table class="fee-table">
+              <tr><th>Đơn vị</th><th>Phí dự kiến</th><th>Trạng thái</th></tr>
+              <tr><td>Goship</td><td>[XX.XXXđ]</td><td>Khả dụng</td></tr>
+              <tr><td>SPX Express</td><td>[XX.XXXđ]</td><td>Khả dụng</td></tr>
+              <tr><td>GHN</td><td>[XX.XXXđ]</td><td>Khả dụng</td></tr>
+              <tr class="selected"><td><b>Ahamove</b></td><td><b>[XX.XXXđ]</b></td><td>Khả dụng</td></tr>
+            </table>
+            <div class="note">Gọi <code>POST /v3/orders/estimates</code> khi tab mở; không phục vụ địa chỉ/lỗi dịch vụ
+              → "Không khả dụng" kèm lý do, không dùng phí cũ.</div>
+
+            <div class="divider"></div>
+
+            <div class="field-label">Đã chọn Ahamove — hiện field riêng</div>
+
+            <div class="field-label" style="display:flex; align-items:center; gap:8px; color:var(--blue-700);">
+              <i data-lucide="truck" style="width:14px;height:14px; color:var(--blue-500);"></i>
+              <span>Loại xe / dịch vụ * <span class="lane-diff" style="margin-left:6px; padding:2px 8px;">Ahamove-only</span></span>
+            </div>
+            <div class="field disabled">Xe máy - Mức 1 (40kg)</div>
+            <div class="hint">Ahamove tự chọn</div>
+            <div class="note"><b>Đã khớp Figma</b> (node 11030:110344) — đây là <b>1 field duy nhất</b>, gộp chung loại
+              xe và mức cồng kềnh vào 1 giá trị hiển thị, không phải 2 field tách rời. Tự tính theo cân nặng/kích thước
+              đã khai ở trên: ≤80kg &amp; ≤90×70×90cm → xe máy + mức cồng kềnh tương ứng (BR-ahamove-005); vượt mức đó
+              → nhóm xe tải, không hiện phần mức cồng kềnh (BR-ahamove-006). Không khai đúng mức vẫn tạo đơn được,
+              nhưng <b>tài xế có quyền từ chối nhận đơn</b> nếu hàng thực tế cồng kềnh hơn hiển thị — rủi ro vận hành,
+              không phải lỗi hệ thống.</div>
+
+            <div class="radio-row">
+              <label><span class="radio-dot checked"></span> Thu hộ (COD)</label>
+              <label><span class="radio-dot"></span> Không COD</label>
+            </div>
+            <div class="field placeholder">Số tiền thu hộ (tối đa 10.000.000đ)</div>
+            <div class="note oq">Figma đang ghi placeholder "tối đa 50.000.000đ" (copy nhầm từ màn GHN) — số đúng của
+              Ahamove là <b>10.000.000đ</b> (đã xác nhận trực tiếp), cần báo design sửa lại placeholder.</div>
+
+            <div class="radio-row" style="margin-top:10px;">
+              <label><span class="radio-dot checked"></span> Mua bảo hiểm hàng hóa</label>
+              <label><span class="radio-dot"></span> Không mua</label>
+            </div>
+            <div class="field placeholder">Giá trị khai báo (dùng khi không có COD)</div>
+
+            <div class="field-label">Người trả cước</div>
+            <div class="radio-row">
+              <label><span class="radio-dot checked"></span> Shop trả</label>
+              <label><span class="radio-dot"></span> Khách trả</label>
+            </div>
+            <div class="hint">"Khách trả" chỉ áp dụng đơn 1 điểm giao (<code>CASH_BY_RECIPIENT</code>). Quyết định v1:
+              không hỗ trợ <code>BALANCE</code> (trừ tài khoản Ahamove), chỉ 2 lựa chọn trên.</div>
+
+            <div class="field-label" style="display:flex; align-items:center; gap:8px;">
+              <i data-lucide="x-circle" style="width:14px;height:14px; color:var(--text-placeholder);"></i>
+              <span>Không có "Hình thức kiểm hàng" — Ahamove không hỗ trợ khái niệm này</span>
+            </div>
+            <div class="field-label" style="display:flex; align-items:center; gap:8px;">
+              <i data-lucide="x-circle" style="width:14px;height:14px; color:var(--text-placeholder);"></i>
+              <span>Không có "Phương thức gửi hàng / bưu cục" — Ahamove luôn lấy hàng tận nơi</span>
+            </div>
+
+            <div class="field-label" style="display:flex; align-items:center; gap:8px;">
+              <i data-lucide="x-circle" style="width:14px;height:14px; color:var(--text-placeholder);"></i>
+              <span>Quyết định v1: không đưa "Dịch vụ cộng thêm" (TIP, FRAGILE, HELPER, D2D...) vào form — Ahamove có
+                nhưng GHN không có khái niệm tương đương; giữ v1 đơn giản.</span>
+            </div>
+            <div class="field-label" style="display:flex; align-items:center; gap:8px;">
+              <i data-lucide="x-circle" style="width:14px;height:14px; color:var(--text-placeholder);"></i>
+              <span><b>Không có "Ghi chú cho tài xế"</b> — đã đối chiếu Figma, màn thật không có field này (dù API
+                Ahamove hỗ trợ <code>remarks</code>), bỏ khỏi form.</span>
+            </div>
+
+            <div class="field-label">Mã giảm giá (nếu có)</div>
+            <div class="field placeholder">Nhập mã giảm giá</div>
+
+            <div class="note">Thay đổi COD/bảo hiểm → gọi lại <code>POST /v3/orders/estimates</code>, cập nhật phí.
+              Lỗi/không khả dụng → khóa thao tác tiếp tục.</div>
+
+            <div class="fee-box"><span>Phí Ahamove dự kiến</span><span class="fee-amount">[XX.XXXđ]</span></div>
+            <div class="btn primary">Tạo đơn Ahamove</div>
+          </div>
+        </div>
+        <div class="frame-caption">Màn "Chi tiết đơn hàng" + tab "ĐVVC" giữ nguyên; field Ahamove chỉ hiện khi chọn
+          Ahamove — gọi <code>POST /v3/orders</code> cùng lúc hoàn tất thanh toán.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LUỒNG 3 — FR-03 ===================== -->
+  <section class="lane">
+    <p class="lane-title">Luồng 3 / FR-03 — Kết quả tạo đơn &amp; theo dõi hành trình</p>
+    <span class="lane-diff">Khác GHN: không có "In vận đơn" (Ahamove không có API in nhãn)</span>
+    <p class="lane-desc">Sau khi <code>POST /v3/orders</code> thành công là toast, KHÔNG phải popup kết quả. Nút "Xem
+      hành trình" (<code>GET /v3/orders/&lt;order_id&gt;/shared-link</code>) không nằm trong toast đó — nó xuất hiện
+      sau, ở đúng 3 điểm vào riêng giống GHN "In vận đơn" (icon Quản lý vận đơn / footer popup Chi tiết vận đơn /
+      footer popup Chi tiết hóa đơn).</p>
+
+    <div class="row" style="justify-content:center; align-items:flex-start;">
+      <div class="col">
+        <div class="toast-demo">
+          <div class="toast success"><i data-lucide="check-circle-2"></i> Tạo đơn Ahamove thành công. Mã đơn: AH-X7K2M9.</div>
+        </div>
+        <div class="toast-caption">Toast nổi lên sau khi thanh toán xong, màn Bán hàng đóng đơn và quay lại danh sách
+          như bình thường — đơn chuyển trạng thái "Chờ lấy hàng". Không có popup "kết quả" chặn màn hình.</div>
+      </div>
+      <div class="col">
+        <div class="frame">
+          <div class="frame-bar">Chi tiết hóa đơn #0458 <span class="x">✕</span></div>
+          <div class="frame-body" style="padding-top:12px;">
+            <div class="hint" style="margin:0 0 10px;">(nội dung hóa đơn — không vẽ lại ở đây)</div>
+            <div class="divider" style="margin:0 0 12px;"></div>
+            <div class="btn-row">
+              <div class="btn secondary">Đóng</div>
+              <div class="btn primary"><i data-lucide="map-pin" style="width:15px;height:15px;"></i>&nbsp; Xem hành
+                trình</div>
+            </div>
+          </div>
+        </div>
+        <div class="frame-caption">1 trong 3 điểm vào của "Xem hành trình" — footer popup Chi tiết hóa đơn, chỉ hiện
+          khi chính lần thanh toán đó vừa tạo đơn Ahamove thành công. Mở <code>shared_link</code> ở tab mới, KHÔNG tạo
+          file in. Hiệu lực <b>3 tháng</b> kể từ ngày tạo đơn (đã xác nhận với Ahamove), không phụ thuộc đơn đã
+          giao/đã hủy hay chưa.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LUỒNG 4 — FR-04 ===================== -->
+  <section class="lane">
+    <p class="lane-title">Luồng 4 / FR-04 — Xem chi tiết vận đơn Ahamove</p>
+    <p class="lane-desc">Popup 2 tab, mở từ đơn bán hàng hoặc danh sách đơn. Gọi lại <code>GET
+      /v3/orders/&lt;order_id&gt;</code> khi mở popup để làm mới dữ liệu.</p>
+
+    <div class="row" style="justify-content:center; align-items:flex-start;">
+      <div class="col">
+        <div class="frame wide">
+          <div class="frame-bar">Đơn #1024 — Chi tiết vận chuyển Ahamove <span class="x">✕</span></div>
+          <div class="frame-body">
+            <div class="tab-bar">
+              <div class="tab active">Thông tin vận đơn</div>
+              <div class="tab">Lịch sử giao hàng</div>
+            </div>
+            <div class="field-label">Thông tin chung</div>
+            <table class="detail-table">
+              <tr><td>Mã đơn</td><td>order_id (_id)</td></tr>
+              <tr><td>Đơn vị vận chuyển</td><td>Ahamove (cố định)</td></tr>
+              <tr><td>Dịch vụ</td><td>service_id (vd SGN-BIKE)</td></tr>
+              <tr><td>Trạng thái</td><td><span class="badge go">Đang giao</span> status/sub_status</td></tr>
+              <tr><td>Ngày tạo</td><td>order_time</td></tr>
+            </table>
+            <div class="field-label">Người gửi &amp; người nhận</div>
+            <table class="detail-table">
+              <tr><td>Người gửi</td><td>path[0].name / mobile / address</td></tr>
+              <tr><td>Người nhận</td><td>path[1].name / mobile / address</td></tr>
+            </table>
+            <div class="field-label">Chi phí</div>
+            <table class="detail-table">
+              <tr><td>Tổng phí</td><td>total_fee / total_price</td></tr>
+              <tr><td>Phí quãng đường</td><td>distance_fee</td></tr>
+              <tr><td>Phí dịch vụ cộng thêm</td><td>request_fee</td></tr>
+              <tr><td>Người trả cước</td><td>payment_method</td></tr>
+              <tr><td>COD</td><td>path[1].cod</td></tr>
+            </table>
+            <div class="note">Trạng thái thu COD thực tế (đã thu/đã chuyển khoản) — Ahamove không có field tương
+              đương <code>is_cod_collected</code>/<code>is_cod_transferred</code> của GHN. Quyết định v1: không hiển
+              thị tự động ở đây, việc đối chiếu COD thực hiện thủ công ở màn Đối soát COD (FR-07, xem Luồng đối soát).</div>
+          </div>
+        </div>
+        <div class="frame-caption" style="text-align:center;">Tab 1 — Thông tin vận đơn</div>
+      </div>
+
+      <div class="col">
+        <div class="frame wide">
+          <div class="frame-bar">Đơn #1024 — Chi tiết vận chuyển Ahamove <span class="x">✕</span></div>
+          <div class="frame-body">
+            <div class="tab-bar">
+              <div class="tab">Thông tin vận đơn</div>
+              <div class="tab active">Lịch sử giao hàng</div>
+            </div>
+            <div class="timeline">
+              <div class="tl-item"><span class="tl-dot filled"></span>
+                <div class="tl-text">Chờ lấy hàng (ASSIGNING) <div class="tl-time">10:02 23/10</div></div></div>
+              <div class="tl-item"><span class="tl-dot filled"></span>
+                <div class="tl-text">Tài xế đã nhận đơn (ACCEPTED) <div class="tl-time">10:05 23/10</div></div></div>
+              <div class="tl-item"><span class="tl-dot filled"></span>
+                <div class="tl-text">Đang giao (IN_PROCESS) <div class="tl-time">10:20 23/10</div></div></div>
+              <div class="tl-item"><span class="tl-dot empty"></span>
+                <div class="tl-text" style="color:var(--text-secondary);">Giao thành công (COMPLETED) — …</div></div>
+            </div>
+            <div class="note">Mỗi dòng = 1 lần webhook Ahamove báo <code>status</code>/<code>sub_status</code> thay
+              đổi. Đã xác nhận với Ahamove: callback lỗi được <b>gửi lại tối đa 5 lần, mỗi lần cách nhau 20 phút</b>.</div>
+          </div>
+        </div>
+        <div class="frame-caption" style="text-align:center;">Tab 2 — Lịch sử giao hàng</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LUỒNG 5 — FR-05 ===================== -->
+  <section class="lane">
+    <p class="lane-title">Luồng 5 / FR-05 — Hủy đơn hàng có vận đơn Ahamove</p>
+    <span class="lane-diff">Khác GHN: không cho hủy khi đã IN_PROCESS (đã lấy hàng); KHÔNG có ô nhập lý do hủy</span>
+    <p class="lane-desc">Chỉ hiện "Hủy" khi trạng thái ∈ {IDLE, ASSIGNING, ACCEPTED, CONFIRMING, PAYING}. <b>Đã xác
+      nhận lại với Ahamove:</b> <code>comment</code> gửi cho API Hủy đơn <b>không phải free text</b> — phải lấy từ
+      danh sách lý do đã chuẩn hóa của Ahamove (chưa public). Quyết định v1 (giống GHN dùng cố định
+      <code>GHN-CANCEL-OTHER</code>): <b>bỏ hẳn ô nhập lý do khỏi UI</b>, gửi cố định 1 giá trị mặc định cho mọi lần
+      hủy — khác thiết kế nháp trước đây (từng vẽ nhầm có ô nhập lý do bắt buộc).</p>
+
+    <div class="row" style="justify-content:center; align-items:flex-start;">
+      <div class="col">
+        <div class="frame wide">
+          <div class="frame-bar">Quản lý đơn hàng <i data-lucide="more-horizontal"></i></div>
+          <div class="frame-body">
+            <table class="fee-table">
+              <tr><th>Mã đơn</th><th>Trạng thái Ahamove</th><th>Nhóm</th><th></th></tr>
+              <tr><td>#1024</td><td><span class="badge go">ASSIGNING</span></td><td>Giao đi</td>
+                <td style="color:var(--blue-500); font-size:11.5px; font-weight:600;">Hủy</td></tr>
+              <tr><td>#1025</td><td><span class="badge go">ACCEPTED</span></td><td>Giao đi</td>
+                <td style="color:var(--blue-500); font-size:11.5px; font-weight:600;">Hủy</td></tr>
+              <tr><td>#1026</td><td><span class="badge go">IN_PROCESS</span></td><td>Giao đi</td>
+                <td style="color:var(--text-placeholder); font-size:11.5px;">—</td></tr>
+              <tr><td>#1027</td><td><span class="badge done">COMPLETED</span></td><td>Kết thúc</td>
+                <td style="color:var(--text-placeholder); font-size:11.5px;">—</td></tr>
+            </table>
+            <div class="hint">Mọi trạng thái cho hủy đều dùng chung đúng 1 popup xác nhận, không phân biệt trạng thái
+              cụ thể. Đã <code>IN_PROCESS</code> (tài xế đã lấy hàng) → ẩn thao tác Hủy, khác GHN vẫn còn cho hủy ở
+              "Đang lấy hàng".</div>
+            <div class="note">Chưa rõ ý nghĩa thật của <code>CONFIRMING</code>/<code>PAYING</code> (không có trong
+              tài liệu "Dòng trạng thái đơn hàng", chỉ xuất hiện ở tài liệu Hủy đơn) — xử lý an toàn: vẫn cho Hủy đúng
+              theo tài liệu, hiển thị nguyên văn status thay vì tự xếp nhóm, không chặn tiến độ.</div>
+          </div>
+        </div>
+        <div class="frame-caption">Màn Quản lý đơn hàng — cột thao tác "Hủy".</div>
+      </div>
+
+      <div class="col" style="justify-content:center; height:260px;"><div class="arrow-down">→</div></div>
+
+      <div class="col">
+        <div class="frame">
+          <div class="frame-bar">Hủy đơn hàng #1024 <span class="x">✕</span></div>
+          <div class="frame-body">
+            <div class="hint" style="margin-bottom:8px;">Vận đơn Ahamove của đơn hàng này sẽ bị hủy. Bạn có chắc chắn
+              muốn hủy đơn hàng #1024?</div>
+            <div class="note oq"><b>Không có ô nhập lý do hủy.</b> EasyPOS tự gửi 1 giá trị <code>comment</code>
+              chuẩn hóa cố định cho mọi lần hủy (giá trị cụ thể đang chờ Ahamove cung cấp danh sách — xem Open
+              Questions), không hỏi nhân viên bán hàng.</div>
+            <div class="btn-row">
+              <div class="btn secondary">Đóng</div>
+              <div class="btn primary" style="opacity:.55;">Xác nhận hủy</div>
+            </div>
+          </div>
+        </div>
+        <div class="frame-caption">Bấm "Xác nhận hủy" → <b>khóa nút ngay lập tức</b> (chống bấm đúp,
+          BR-ahamove-016), chỉ mở lại khi có phản hồi từ Ahamove → gọi <code>DELETE /v3/orders/&lt;order_id&gt;</code>
+          kèm <code>comment</code> cố định.</div>
+      </div>
+    </div>
+
+    <div class="row" style="justify-content:center; margin-top:28px; align-items:flex-start;">
+      <div class="col">
+        <div class="toast-demo">
+          <div class="toast success"><i data-lucide="check-circle-2"></i> Hủy đơn hàng thành công.</div>
+        </div>
+        <div class="toast-caption">Ahamove trả <code>200 OK</code> → toast này, đóng popup, cả đơn hàng và vận đơn
+          chuyển "Đã hủy"; mã đơn (<code>order_id</code>) vẫn giữ để tra cứu sau. Nút "Xem hành trình" (FR-03) tự ẩn
+          vì đơn rời nhóm "Giao đi".</div>
+      </div>
+      <div class="col">
+        <div class="error-box" style="max-width:300px;">Huỷ đơn hàng thất bại.</div>
+        <div class="toast-caption">Mọi lỗi (<code>406 INVALID_ORDER_STATUS</code>, <code>401 NOT_AUTHORIZED</code>,
+          <code>404 ORDER_NOT_FOUND</code>, timeout...) dùng chung đúng 1 thông báo này (giống pattern GHN), hiện ngay
+          trong popup đang mở, mở lại nút "Xác nhận hủy" để thử lại.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LUỒNG 6 — FR-06 ===================== -->
+  <section class="lane">
+    <p class="lane-title">Luồng 6 / FR-06 — Giao thất bại và hoàn hàng</p>
+    <span class="lane-diff">Khác GHN: không có vận đơn hoàn riêng — cùng 1 đơn gốc, chỉ đổi sub_status; status tổng
+      vẫn COMPLETED xuyên suốt</span>
+    <p class="lane-desc">Ahamove không có API/luồng "hoàn trả" riêng, không có nút "Yêu cầu hoàn" chủ động như GHN —
+      tài xế tự quay về, EasyPOS chỉ nhận <code>sub_status</code> qua webhook. Tái dùng khung màn "Đơn hoàn vận
+      chuyển" và logic kho/hóa đơn của SPX mục 3.12.</p>
+
+    <div class="row" style="justify-content:center; align-items:flex-start;">
+      <div class="col">
+        <div class="frame">
+          <div class="frame-bar">Quản lý vận đơn <i data-lucide="more-horizontal"></i></div>
+          <div class="frame-body">
+            <div class="error-box" style="display:flex; align-items:center; gap:8px; margin-top:0;">
+              <i data-lucide="alert-triangle" style="width:16px;height:16px;"></i>
+              <span>2 đơn hàng giao không thành công</span>
+            </div>
+            <div class="hint">Banner hiện khi có đơn <code>path[1].status = FAILED</code> — lý do thô lấy từ
+              <code>fail_comment</code> (Ahamove không có bảng mã lý do chuẩn hóa như <code>GHN-DFC*</code>).</div>
+          </div>
+        </div>
+        <div class="frame-caption">Banner cảnh báo tại Quản lý vận đơn.</div>
+      </div>
+
+      <div class="col" style="justify-content:center; height:200px;"><div class="arrow-down">→</div></div>
+
+      <div class="col">
+        <div class="frame wide">
+          <div class="frame-bar">Đơn hoàn vận chuyển <i data-lucide="more-horizontal"></i></div>
+          <div class="frame-body">
+            <table class="fee-table">
+              <tr><th>Mã đơn</th><th>Trạng thái hoàn</th><th></th></tr>
+              <tr><td>#1026</td><td><span class="badge exc">Đang hoàn (IN_RETURN)</span></td>
+                <td style="color:var(--text-placeholder); font-size:11.5px;">—</td></tr>
+              <tr><td>#1029</td><td><span class="badge done">Đã hoàn (RETURNED)</span></td>
+                <td style="color:var(--blue-500); font-size:11.5px; font-weight:600;">Xác nhận hàng hoàn</td></tr>
+            </table>
+            <div class="note">Nút "Xác nhận hàng hoàn" chỉ hiện khi <code>sub_status = RETURNED</code>, hồ sơ
+              <b>chưa được xác nhận trước đó</b> và hóa đơn hợp lệ (BR-ahamove-017). Webhook <code>RETURNED</code>
+              gửi lặp (Ahamove retry) sau khi đã "Đã xử lý" → bỏ qua, không tạo trùng đơn Trả hàng/chứng từ
+              kho/hóa đơn.</div>
+          </div>
+        </div>
+        <div class="frame-caption">Bấm "Xác nhận hàng hoàn" → chạy luồng kiểm hàng, nhập kho, hóa đơn điều chỉnh
+          <b>giữ nguyên như SPX mục 3.12</b> — không vẽ lại ở đây.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LUỒNG 7 — FR-07 ===================== -->
+  <section class="lane">
+    <p class="lane-title">Luồng 7 / FR-07 — Đối soát COD</p>
+    <span class="lane-diff">Khác GHN/VNPost: KHÔNG tự tính Khớp/Lệch — Ahamove thiếu field is_cod_collected/transferred</span>
+    <p class="lane-desc">Tái dùng khung Danh sách phiếu đối soát + modal 2 bước dùng chung SPX/GHN — nhưng kết quả
+      mỗi dòng <b>cố định "Cần đối chiếu thủ công"</b> thay vì tự động "Khớp"/"Lệch", vì đã rà 4 lần (từ khóa + dump
+      JSON mẫu) xác nhận Ahamove không có field trạng thái thu/chuyển COD tương đương GHN/VNPost.</p>
+
+    <div class="row" style="justify-content:center; align-items:flex-start;">
+      <div class="col">
+        <div class="frame wide">
+          <div class="frame-bar">Danh sách phiếu đối soát — Ahamove <i data-lucide="more-horizontal"></i></div>
+          <div class="frame-body">
+            <table class="fee-table">
+              <tr><th>Mã đơn</th><th>COD HT</th><th>Kết quả</th></tr>
+              <tr><td>#1024</td><td>[XXX.XXXđ]</td>
+                <td><span class="tag-pill off" style="color:var(--orange-700); background:var(--orange-50);">Cần đối
+                  chiếu thủ công</span></td></tr>
+              <tr><td>#1031</td><td>[XXX.XXXđ]</td>
+                <td><span class="tag-pill off" style="color:var(--orange-700); background:var(--orange-50);">Cần đối
+                  chiếu thủ công</span></td></tr>
+            </table>
+            <div class="note oq">Khác GHN/VNPost (tự tính "Khớp"/"Lệch" nhờ field <code>is_cod_transferred</code>/
+              <code>paymentStatus</code>), Ahamove v1 chỉ hiển thị dữ liệu để nhân viên <b>tự đối chiếu thủ công</b>
+              với sao kê/thông báo thực tế từ Ahamove — xem Open Questions (FR-07, ưu tiên cao) để xin bổ sung field.</div>
+          </div>
+        </div>
+        <div class="frame-caption">Chỉ liệt kê đơn <code>status=COMPLETED</code> <b>và</b> <code>sub_status</code>
+          KHÔNG thuộc {IN_RETURN, RETURNED} (loại đơn hoàn hàng — xử lý ở FR-06) và COD &gt; 0.</div>
+      </div>
+
+      <div class="col" style="justify-content:center; height:260px;"><div class="arrow-down">→</div></div>
+
+      <div class="col">
+        <div class="frame">
+          <div class="frame-bar">Chi tiết đối soát #1024 <span class="x">✕</span></div>
+          <div class="frame-body">
+            <div class="field-label">Dữ liệu đầu (lúc tạo đơn)</div>
+            <table class="detail-table">
+              <tr><td>COD HT</td><td>path[1].cod</td></tr>
+              <tr><td>Người trả phí</td><td>payment_method</td></tr>
+              <tr><td>Phí HT</td><td>total_fee / total_price</td></tr>
+            </table>
+            <div class="field-label">Dữ liệu cuối (hiện tại)</div>
+            <table class="detail-table">
+              <tr><td>COD/phí hiện tại</td><td>GET /v3/orders/&lt;order_id&gt;</td></tr>
+            </table>
+            <div class="btn-row">
+              <div class="btn secondary">Đóng</div>
+              <div class="btn primary">Đánh dấu đã đối soát</div>
+            </div>
+          </div>
+        </div>
+        <div class="frame-caption">Nhân viên tự xác nhận khớp hay không dựa trên sao kê thực tế rồi mới bấm "Đánh
+          dấu đã đối soát" — hệ thống không tự kiểm tra đúng/sai.</div>
+      </div>
+    </div>
+  </section>
+
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>
