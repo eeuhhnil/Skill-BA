@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Wireframe (trắng đen) — Tích hợp GHN</title>
+  <style>
+    :root {
+      --ink: #111;
+      --line: #111;
+      --line-soft: #777;
+      --fill-1: #fff;
+      --fill-2: #eee;
+      --fill-3: #ddd;
+      --fill-dash: #f7f7f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 40px 24px 120px;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: #fafafa;
+      line-height: 1.4;
+    }
+
+    h1 {
+      font-size: 20px;
+      margin: 0 0 4px;
+    }
+
+    .sub {
+      color: var(--line-soft);
+      font-size: 13px;
+      margin: 0 0 32px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      border: 1px solid var(--line);
+      padding: 10px 16px;
+      margin-bottom: 40px;
+      font-size: 12px;
+      background: #fff;
+    }
+
+    .legend span.sample {
+      display: inline-block;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .box-sample {
+      width: 16px;
+      height: 12px;
+      border: 1.5px solid var(--line);
+      display: inline-block;
+    }
+
+    .dash-sample {
+      width: 16px;
+      height: 12px;
+      border: 1.5px dashed var(--line-soft);
+      display: inline-block;
+    }
+
+    .arrow-sample {
+      display: inline-block;
+      width: 16px;
+      text-align: center;
+    }
+
+    section.lane {
+      margin-bottom: 64px;
+    }
+
+    .lane-title {
+      font-size: 15px;
+      font-weight: bold;
+      margin: 0 0 4px;
+      border-bottom: 2px solid var(--line);
+      padding-bottom: 6px;
+    }
+
+    .lane-desc {
+      font-size: 12px;
+      color: var(--line-soft);
+      margin: 0 0 20px;
+    }
+
+    .flow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .arrow-down {
+      font-size: 20px;
+      color: var(--line);
+      line-height: 1;
+      margin: 2px 0;
+    }
+
+    .arrow-label {
+      font-size: 11px;
+      color: var(--line-soft);
+      text-align: center;
+      margin: -2px 0 2px;
+    }
+
+    .branch-row {
+      display: flex;
+      gap: 40px;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      position: relative;
+      margin: 4px 0;
+    }
+
+    .branch-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 0 0 auto;
+    }
+
+    .branch-tag {
+      font-size: 11px;
+      font-weight: bold;
+      border: 1px solid var(--line);
+      padding: 2px 10px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+
+    /* --- screen frame --- */
+    .frame {
+      width: 380px;
+      border: 2px solid var(--line);
+      background: #fff;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .frame.wide {
+      width: 460px;
+    }
+
+    .frame-bar {
+      height: 28px;
+      border-bottom: 1.5px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: bold;
+      background: var(--fill-2);
+    }
+
+    .frame-bar .dots {
+      letter-spacing: 2px;
+      color: var(--line-soft);
+      font-weight: normal;
+    }
+
+    .frame-body {
+      padding: 14px;
+    }
+
+    .frame-caption {
+      text-align: center;
+      font-size: 11px;
+      color: var(--line-soft);
+      margin-top: 6px;
+      max-width: 380px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      margin: 10px 0 3px;
+      color: #333;
+    }
+
+    .field {
+      border: 1.5px solid var(--line);
+      height: 30px;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      font-size: 12px;
+      color: var(--line-soft);
+      background: #fff;
+    }
+
+    .field.otp {
+      letter-spacing: 6px;
+      font-weight: bold;
+      color: var(--ink);
+      justify-content: center;
+    }
+
+    .field.disabled {
+      background: var(--fill-dash);
+      border-style: dashed;
+      color: #999;
+    }
+
+    .timer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--line-soft);
+      margin-top: 4px;
+    }
+
+    .radio-row {
+      display: flex;
+      gap: 16px;
+      margin: 8px 0 2px;
+      font-size: 12px;
+    }
+
+    .radio-row label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .radio-dot {
+      width: 12px;
+      height: 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .radio-dot.checked {
+      background: var(--ink);
+    }
+
+    .btn {
+      border: 1.5px solid var(--line);
+      border-radius: 3px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 8px;
+      margin-top: 12px;
+      background: #fff;
+    }
+
+    .btn.primary {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .btn.ghost {
+      border-style: dashed;
+      color: var(--line-soft);
+      font-weight: normal;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-row .btn {
+      flex: 1;
+    }
+
+    .note {
+      font-size: 10.5px;
+      color: #555;
+      border-left: 3px solid var(--line-soft);
+      padding: 4px 8px;
+      margin-top: 10px;
+      background: var(--fill-dash);
+    }
+
+    .error-box {
+      border: 1.5px dashed var(--line);
+      background: var(--fill-dash);
+      padding: 8px 10px;
+      font-size: 11.5px;
+      margin-top: 10px;
+    }
+
+    .error-box.critical {
+      border-style: solid;
+    }
+
+    .success-icon,
+    .error-icon {
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--line);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin: 0 auto 8px;
+    }
+
+    .result-title {
+      text-align: center;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .result-sub {
+      text-align: center;
+      font-size: 11px;
+      color: var(--line-soft);
+      margin-bottom: 10px;
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .partner-card {
+      border: 1.5px solid var(--line);
+      border-radius: 3px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .partner-card.selected {
+      background: var(--fill-2);
+      border-width: 2px;
+    }
+
+    .tag-pill {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 10px;
+      padding: 1px 8px;
+    }
+
+    .tag-pill.on {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .divider {
+      border-top: 1px dashed var(--line-soft);
+      margin: 12px 0;
+    }
+
+    .fee-box {
+      border: 1.5px solid var(--line);
+      padding: 8px 10px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .fee-amount {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .status-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .status-table th,
+    .status-table td {
+      border: 1px solid var(--line-soft);
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .status-table th {
+      background: var(--fill-2);
+    }
+
+    .badge {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1px 8px;
+      font-size: 10px;
+      display: inline-block;
+    }
+
+    .badge.outline-strong {
+      border-width: 2px;
+      font-weight: bold;
+    }
+
+    .skeleton-line {
+      height: 9px;
+      background: var(--fill-3);
+      border-radius: 2px;
+      margin: 6px 0;
+    }
+
+    .skeleton-line.short {
+      width: 60%;
+    }
+
+    .tab-bar {
+      display: flex;
+      border-bottom: 1.5px solid var(--line);
+      margin: -14px -14px 14px;
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 9px 0;
+      color: var(--line-soft);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1.5px;
+    }
+
+    .tab.active {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Wireframe (trắng đen) — Tích hợp GHN</h1>
+  <p class="sub">feature: ghn-express · idea: tich-hop-day-du &nbsp;|&nbsp; Chỉ thể hiện luồng &amp; bố cục, chưa chốt
+    màu sắc / wording chính thức (xem brainstorm để biết các OQ liên quan).</p>
+
+  <div class="legend">
+    <div><span class="sample box-sample"></span> Màn hình / modal</div>
+    <div><span class="sample dash-sample"></span> Vùng placeholder / tùy chọn chưa chốt</div>
+    <div><span class="arrow-sample">↓</span> Bước tiếp theo (cùng 1 nhánh)</div>
+    <div>[...] = nội dung/wording mẫu, chưa final</div>
+  </div>
+
+  <!-- ===================== LUỒNG 1 ===================== -->
+  <section class="lane">
+    <p class="lane-title">Luồng 1 / FR-01 — Kết nối tài khoản GHN qua OTP</p>
+    <p class="lane-desc">Mở thẻ GHN, nhập số điện thoại, lấy OTP, chọn loại shop và xác nhận kết nối.</p>
+
+    <div class="flow">
+
+      <!-- Frame 1: thẻ đơn vị vận chuyển trước khi kết nối -->
+      <div class="frame">
+        <div class="frame-bar">Cấu hình vận chuyển <span class="dots">⋯</span></div>
+        <div class="frame-body">
+          <div class="card-list">
+            <div class="partner-card"><span>Goship (đa hãng)</span><span class="tag-pill on">Đã kết nối</span></div>
+            <div class="partner-card"><span>SPX Express</span><span class="tag-pill on">Đã kết nối</span></div>
+            <div class="partner-card" style="border-style:dashed;">
+              <span>GHN</span>
+              <span class="btn" style="margin:0; padding:3px 10px;">Kết nối</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="frame-caption">Màn danh sách đơn vị vận chuyển — bấm "Kết nối" ở thẻ GHN</div>
+
+      <div class="arrow-down">↓</div>
+
+      <!-- Frame 2: modal nhập SĐT -->
+      <div class="frame">
+        <div class="frame-bar">Kết nối tài khoản GHN <span class="dots">✕</span></div>
+        <div class="frame-body">
+          <div class="field-label">Số điện thoại chủ shop</div>
+          <div class="field">[nhập số điện thoại]</div>
+          <div class="note">SĐT phải trùng với tài khoản GHN đã đăng ký (nếu là tài khoản mới, vẫn dùng số này để tạo
+            shop).</div>
+          <div class="btn primary">Lấy OTP</div>
+        </div>
+      </div>
+      <div class="frame-caption">Bước 1 — nhập số điện thoại, hệ thống gọi API "Lấy OTP"</div>
+
+      <div class="arrow-down">↓</div>
+      <div class="arrow-label">GHN gửi SMS OTP về số vừa nhập</div>
+
+      <!-- Frame 3: chọn shop, nhập OTP -->
+      <div class="frame">
+        <div class="frame-bar">Kết nối tài khoản GHN <span class="dots">✕</span></div>
+        <div class="frame-body">
+          <div class="field-label">Shop đã có tài khoản GHN chưa?</div>
+          <div class="radio-row">
+            <label><span class="radio-dot"></span> Chưa có</label>
+            <label><span class="radio-dot checked"></span> Đã có — thêm tôi vào shop</label>
+          </div>
+
+          <div class="field-label">Mã shop GHN (shop_id) — chỉ hiện khi chọn “Đã có”</div>
+          <div class="field">[nhập shop_id]</div>
+
+          <div class="field-label">Mã OTP (đã gửi tới 09xx•••789)</div>
+          <div class="field otp">• • • • • •</div>
+          <div class="timer">Hết hạn sau 09:48 &nbsp;·&nbsp; <u>Gửi lại OTP</u></div>
+
+          <div class="btn primary">Xác nhận</div>
+        </div>
+      </div>
+      <div class="frame-caption">Bước 2 — chọn loại shop, nhập OTP; shop_id chỉ bắt buộc ở nhánh “Đã có”</div>
+
+      <div class="arrow-down">↓</div>
+
+      <!-- branch result -->
+      <div class="branch-row">
+        <div class="branch-col">
+          <div class="branch-tag">KẾT QUẢ — THÀNH CÔNG</div>
+          <div class="frame">
+            <div class="frame-bar">Kết nối tài khoản GHN <span class="dots">✕</span></div>
+            <div class="frame-body">
+              <div class="success-icon">✓</div>
+              <div class="result-title">[Kết nối GHN thành công]</div>
+              <div class="result-sub">Thẻ đơn vị vận chuyển chuyển sang "Đã kết nối"</div>
+              <div class="btn">Đóng</div>
+            </div>
+          </div>
+        </div>
+        <div class="branch-col">
+          <div class="branch-tag">KẾT QUẢ — LỖI</div>
+          <div class="frame">
+            <div class="frame-bar">Kết nối tài khoản GHN <span class="dots">✕</span></div>
+            <div class="frame-body">
+              <div class="error-icon">!</div>
+              <div class="result-title">[Không xác nhận được kết nối]</div>
+              <div class="error-box critical">OTP sai/hết hạn · SĐT không thuộc shop_id · tài khoản đã là nhân viên ·
+                GHN từ chối thao tác</div>
+              <div class="btn-row">
+                <div class="btn ghost">Sửa SĐT</div>
+                <div class="btn primary">Lấy OTP lại</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== LUỒNG 2 ===================== -->
+  <section class="lane">
+    <p class="lane-title">Luồng 2 / FR-02 — Thiết lập mặc định GHN</p>
+    <p class="lane-desc">Sau khi kết nối, chọn địa chỉ lấy hàng, dịch vụ và người trả phí mặc định rồi lưu.</p>
+
+    <div class="flow">
+      <div class="frame wide">
+        <div class="frame-bar">Thiết lập vận chuyển — Thiết lập mặc định <span class="dots">⋯</span></div>
+        <div class="frame-body">
+          <div class="field-label">Đơn vị vận chuyển (không đổi — chỉ thêm khối GHN)</div>
+          <div class="card-list" style="margin-bottom:10px;">
+            <div class="partner-card"><span>Goship (đa hãng)</span><span class="tag-pill on">Đã kết nối</span></div>
+            <div class="partner-card"><span>SPX Express</span><span class="tag-pill on">Đã kết nối</span></div>
+            <div class="partner-card selected"><span><b>GHN</b> — mới thêm</span><span class="tag-pill on">Đã kết
+                nối</span></div>
+          </div>
+
+          <div class="field-label">Địa chỉ lấy hàng mặc định</div>
+          <div class="field">[Chọn địa chỉ đã lưu ▾] &nbsp; <span style="text-decoration:underline; font-size:11px;">+
+              Thêm địa chỉ</span></div>
+
+          <div class="field-label">Dịch vụ mặc định</div>
+          <div class="field">[Chọn dịch vụ GHN ▾]</div>
+
+          <div class="field-label">Người trả phí mặc định</div>
+          <div class="radio-row">
+            <label><span class="radio-dot checked"></span> Shop trả</label>
+            <label><span class="radio-dot"></span> Khách trả</label>
+          </div>
+
+          <div class="btn primary">Lưu</div>
+        </div>
+      </div>
+      <div class="frame-caption">Thiết lập địa chỉ lấy hàng, dịch vụ và người trả phí mặc định; áp dụng cho đơn GHN mới.
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LUỒNG 3 ===================== -->
+  <section class="lane">
+    <p class="lane-title">Luồng 3 / FR-03 — Tạo đơn giao vận GHN</p>
+    <p class="lane-desc">Từ đơn bán hàng, nhập thông tin giao nhận, so sánh phí ĐVVC, chọn GHN và tạo vận đơn.</p>
+
+    <div class="flow">
+
+      <!-- Frame: nhập địa chỉ + kiện hàng (CHƯA chọn ĐVVC) -->
+      <div class="frame wide">
+        <div class="frame-bar">Tạo đơn — tab "Chi tiết đơn hàng" <span class="dots">⋯</span></div>
+        <div class="frame-body">
+          <div class="field-label">Địa chỉ người nhận</div>
+          <div class="field">[Tên · SĐT · Địa chỉ · Tỉnh/TP · Phường-Xã]</div>
+
+          <div class="field-label">Thông tin kiện hàng</div>
+          <div class="field">[Cân nặng · Kích thước]</div>
+
+          <div class="btn ghost">Tiếp tục → tab "ĐVVC"</div>
+        </div>
+      </div>
+      <div class="frame-caption">Bước 1 — điền địa chỉ và thông tin kiện hàng trước khi chọn đơn vị vận chuyển
+      </div>
+
+      <div class="arrow-down">↓</div>
+
+      <!-- Frame: Kiểm tra phí vận chuyển — màn có sẵn, bổ sung GHN -->
+      <div class="frame wide">
+        <div class="frame-bar">Tạo đơn — tab "ĐVVC" / Kiểm tra phí vận chuyển <span class="dots">⋯</span></div>
+        <div class="frame-body">
+          <div class="field-label">So sánh phí vận chuyển (thao tác hiện có, giữ nguyên)</div>
+          <table class="status-table">
+            <tr><th>Đơn vị vận chuyển</th><th>Phí dự kiến</th><th>Trạng thái</th></tr>
+            <tr><td>Goship</td><td>[XX.XXXđ]</td><td>Khả dụng</td></tr>
+            <tr><td>SPX Express</td><td>[XX.XXXđ]</td><td>Khả dụng</td></tr>
+            <tr><td><b>GHN</b></td><td><b>[XX.XXXđ]</b></td><td>Khả dụng</td></tr>
+          </table>
+          <div class="note">Khi tab “ĐVVC” mở, EasyPOS gọi API GHN “Tính phí vận chuyển” để lấy giá hiển thị. Nếu GHN không phục vụ địa chỉ hoặc tính phí lỗi, dòng GHN hiện “Không khả dụng”/lý do; không dùng phí cũ.</div>
+
+          <div class="field-label">Chọn GHN — hiển thị field riêng theo pattern ĐVVC hiện có</div>
+
+          <div class="radio-row">
+            <label><span class="radio-dot checked"></span> Thu hộ (COD)</label>
+            <label><span class="radio-dot"></span> Không COD</label>
+          </div>
+          <div class="field">[Số tiền thu hộ — tối đa 50.000.000đ]</div>
+          <div class="error-box">Bật COD nhưng số tiền trống / vượt giới hạn → báo lỗi, không tính phí/tạo đơn.</div>
+
+          <div class="radio-row" style="margin-top:8px;">
+            <label><span class="radio-dot checked"></span> Mua bảo hiểm hàng hóa</label>
+            <label><span class="radio-dot"></span> Không mua</label>
+          </div>
+          <div class="field">[Giá trị khai báo — tối đa 5.000.000đ]</div>
+
+          <div class="field-label">Hình thức kiểm hàng</div>
+          <div class="radio-row">
+            <label><span class="radio-dot checked"></span> Không cho xem hàng</label>
+            <label><span class="radio-dot"></span> Cho xem, không thử</label>
+            <label><span class="radio-dot"></span> Cho xem và thử</label>
+          </div>
+
+          <div class="field-label">Phương thức gửi hàng</div>
+          <div class="radio-row">
+            <label><span class="radio-dot checked"></span> GHN đến lấy tại shop</label>
+            <label><span class="radio-dot"></span> Gửi tại bưu cục GHN</label>
+          </div>
+          <div class="field disabled">[Chọn bưu cục GHN — chỉ hiện khi chọn "Gửi tại bưu cục"]</div>
+
+          <div class="field-label">Mã giảm giá GHN (nếu có)</div>
+          <div class="field">[nhập mã coupon]</div>
+
+          <div class="field-label">Ghi chú cho tài xế (tùy chọn)</div>
+          <div class="field">[nhập ghi chú]</div>
+
+          <div class="note">Gói dịch vụ do hệ thống tự xác định theo cân nặng: dưới 20kg / từ 20kg trở lên; không chọn tốc độ “Nhanh/Tiêu chuẩn”.</div>
+
+          <div class="note">Mỗi lần thay đổi COD hoặc bật/tắt/thay đổi giá trị bảo hiểm → gọi lại API “Tính phí vận chuyển” GHN và cập nhật phí. Nếu request lỗi/địa chỉ không phục vụ → báo tại khối phí, giữ thông tin đã nhập và khóa bước tiếp tục đến khi có phí hợp lệ.</div>
+          <div class="fee-box"><span>Phí GHN dự kiến</span><span class="fee-amount">[XX.XXXđ]</span></div>
+          <div class="btn primary">Tiếp tục với GHN</div>
+        </div>
+      </div>
+      <div class="frame-caption">Màn “Chi tiết đơn hàng” và tab “ĐVVC” giữ nguyên; bổ sung GHN vào so sánh phí và chỉ hiện field GHN khi chọn GHN.</div>
+
+      <div class="arrow-down">↓</div>
+
+      <!-- Frame: xác nhận tạo vận đơn -->
+      <div class="frame">
+        <div class="frame-bar">Xác nhận tạo vận đơn <span class="dots">✕</span></div>
+        <div class="frame-body">
+          <div class="note">Tóm tắt: GHN · Dịch vụ theo cân nặng · COD [XX.XXXđ] · Phí dự kiến [XX.XXXđ]</div>
+          <div class="btn primary">Tạo vận đơn</div>
+        </div>
+      </div>
+      <div class="frame-caption">Bước 3 — xác nhận thông tin; hệ thống gọi API "Tạo đơn"</div>
+
+      <div class="arrow-down">↓</div>
+
+      <!-- branch result -->
+      <div class="branch-row">
+        <div class="branch-col">
+          <div class="branch-tag">KẾT QUẢ — THÀNH CÔNG</div>
+          <div class="frame">
+            <div class="frame-bar">Tạo vận đơn <span class="dots">✕</span></div>
+            <div class="frame-body">
+              <div class="success-icon">✓</div>
+              <div class="result-title">[Tạo vận đơn thành công]</div>
+              <div class="result-sub">Mã vận đơn: <b>[GHN-XXXXXXXX]</b> · Phí cuối: [XX.XXXđ]</div>
+              <div class="btn-row">
+                <div class="btn ghost">Đóng</div>
+                <div class="btn primary">In nhãn</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="branch-col">
+          <div class="branch-tag">KẾT QUẢ — LỖI</div>
+          <div class="frame">
+            <div class="frame-bar">Tạo vận đơn <span class="dots">✕</span></div>
+            <div class="frame-body">
+              <div class="error-icon">!</div>
+              <div class="result-title">[Không tạo được vận đơn]</div>
+              <div class="error-box">Báo lỗi ngay tại field liên quan (vd địa chỉ không hỗ trợ, thiếu cân nặng...), giữ
+                nguyên dữ liệu đã nhập.</div>
+              <div class="btn primary">Sửa lại thông tin</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== LUỒNG 4 ===================== -->
+  <section class="lane">
+    <p class="lane-title">Luồng 4 / FR-04 — In vận đơn GHN</p>
+    <p class="lane-desc">Nối tiếp sau khi tạo vận đơn thành công.</p>
+
+    <div class="branch-row" style="align-items:stretch;">
+      <div class="branch-col">
+        <div class="branch-tag">IN NHÃN VẬN ĐƠN</div>
+        <div class="frame">
+          <div class="frame-bar">Xem trước nhãn vận đơn <span class="dots">✕</span></div>
+          <div class="frame-body">
+            <div style="border:1.5px solid var(--line); padding:10px; font-size:11px;">
+              <div
+                style="text-align:center; font-weight:bold; border-bottom:1px dashed var(--line-soft); padding-bottom:6px; margin-bottom:6px;">
+                GHN EXPRESS</div>
+              <div class="skeleton-line short"></div>
+              <div class="skeleton-line"></div>
+              <div style="text-align:center; margin:10px 0; letter-spacing:3px;">▌▌▍▌▌▌▍▌ ▌▍▌▌</div>
+              <div style="text-align:center; font-size:10px;">[GHN-XXXXXXXX]</div>
+              <div class="divider"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line short"></div>
+            </div>
+            <div class="btn-row">
+              <div class="btn ghost">Tải PDF</div>
+              <div class="btn primary">In</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===================== LUỒNG 5 ===================== -->
+  <section class="lane">
+    <p class="lane-title">Luồng 5 / FR-05 — Xem chi tiết vận đơn GHN</p>
+    <p class="lane-desc">Mở từ đơn bán hàng hoặc danh sách đơn; gồm tab Thông tin vận đơn và Lịch sử giao hàng.</p>
+
+    <div class="branch-row" style="align-items:flex-start; margin-top:24px;">
+      <div class="branch-col">
+        <div class="branch-tag">TAB 1 — THÔNG TIN</div>
+        <div class="frame wide">
+          <div class="frame-bar">Đơn #1024 — Chi tiết vận chuyển GHN <span class="dots">✕</span></div>
+          <div class="frame-body">
+            <div class="tab-bar">
+              <div class="tab active">Thông tin</div>
+              <div class="tab">Lịch sử giao hàng</div>
+            </div>
+            <div class="field-label">Thông tin chung</div>
+            <table class="status-table">
+              <tr>
+                <td>Mã vận đơn</td>
+                <td style="color:var(--line-soft);">order_code</td>
+              </tr>
+              <tr>
+                <td>Đơn vị vận chuyển</td>
+                <td style="color:var(--line-soft);">GHN (cố định)</td>
+              </tr>
+              <tr>
+                <td>Trạng thái</td>
+                <td style="color:var(--line-soft);">status (bảng trạng thái GHN — Mục 6.3 brainstorm)</td>
+              </tr>
+              <tr>
+                <td>Ngày tạo</td>
+                <td style="color:var(--line-soft);">EasyPOS ghi nhận lúc tạo đơn</td>
+              </tr>
+              <tr>
+                <td>Ngày giao dự kiến</td>
+                <td style="color:var(--line-soft);">expected_delivery_time</td>
+              </tr>
+              <tr>
+                <td>Mã đơn nội bộ (đối chiếu)</td>
+                <td style="color:var(--line-soft);">client_order_code</td>
+              </tr>
+              <tr>
+                <td>Hình thức kiểm hàng</td>
+                <td style="color:var(--line-soft);">required_note</td>
+              </tr>
+              <tr>
+                <td>Phương thức gửi hàng</td>
+                <td style="color:var(--line-soft);">pick_station_id (0 = GHN lấy tại shop)</td>
+              </tr>
+            </table>
+
+            <div class="field-label">Người gửi &amp; người nhận</div>
+            <table class="status-table">
+              <tr>
+                <td>Người gửi (tên/SĐT/địa chỉ)</td>
+                <td style="color:var(--line-soft);">from_name / from_phone / from_address</td>
+              </tr>
+              <tr>
+                <td>Người nhận (tên/SĐT/địa chỉ)</td>
+                <td style="color:var(--line-soft);">to_name / to_phone / to_address</td>
+              </tr>
+            </table>
+
+            <div class="field-label">Chi phí vận chuyển (nguồn: API tính phí GHN)</div>
+            <table class="status-table">
+              <tr>
+                <td>Tổng phí</td>
+                <td style="color:var(--line-soft);">total</td>
+              </tr>
+              <tr>
+                <td>Phí dịch vụ chính</td>
+                <td style="color:var(--line-soft);">service_fee</td>
+              </tr>
+              <tr>
+                <td>Phí bảo hiểm</td>
+                <td style="color:var(--line-soft);">insurance_fee</td>
+              </tr>
+              <tr>
+                <td>Phí thu hộ (COD)</td>
+                <td style="color:var(--line-soft);">cod_fee</td>
+              </tr>
+              <tr>
+                <td>Phí tại bưu cục (nếu gửi tại bưu cục)</td>
+                <td style="color:var(--line-soft);">pick_station_fee</td>
+              </tr>
+              <tr>
+                <td>Phụ phí vùng xa (lấy/giao)</td>
+                <td style="color:var(--line-soft);">pick_remote_areas_fee / deliver_remote_areas_fee</td>
+              </tr>
+              <tr>
+                <td>Giảm giá voucher</td>
+                <td style="color:var(--line-soft);">coupon_value</td>
+              </tr>
+              <tr>
+                <td>Phí hoàn (nếu có)</td>
+                <td style="color:var(--line-soft);">return / r2s_fee</td>
+              </tr>
+              <tr>
+                <td>Người trả cước</td>
+                <td style="color:var(--line-soft);">payment_type_id (Shop/Người nhận)</td>
+              </tr>
+            </table>
+
+            <div class="field-label">Kiện hàng</div>
+            <table class="status-table">
+              <tr>
+                <td>Cân nặng</td>
+                <td style="color:var(--line-soft);">weight</td>
+              </tr>
+              <tr>
+                <td>Kích thước (D×R×C)</td>
+                <td style="color:var(--line-soft);">length / width / height</td>
+              </tr>
+              <tr>
+                <td>Mô tả hàng hóa</td>
+                <td style="color:var(--line-soft);">content</td>
+              </tr>
+              <tr>
+                <td>Giá trị đơn hàng</td>
+                <td style="color:var(--line-soft);">order_value (khác insurance_value)</td>
+              </tr>
+            </table>
+
+            <div class="field-label">Thanh toán</div>
+            <table class="status-table">
+              <tr>
+                <td>Tiền COD</td>
+                <td style="color:var(--line-soft);">cod_amount</td>
+              </tr>
+              <tr>
+                <td>Tiền thu khi giao thất bại</td>
+                <td style="color:var(--line-soft);">cod_failed_amount</td>
+              </tr>
+            </table>
+
+            <div class="field-label">Hoàn hàng</div>
+            <table class="status-table">
+              <tr>
+                <td>Địa chỉ trả hàng khi hoàn</td>
+                <td style="color:var(--line-soft);">return_name / return_phone / return_address (mặc định = người
+                  gửi/kho mặc định — OQ-16)</td>
+              </tr>
+            </table>
+
+            <div class="note" style="border-left-color:var(--line);">⚠ Chưa tìm thấy/xác nhận API "Chi tiết đơn hàng"
+              (order detail) riêng của GHN trong tài liệu public — bảng trên tổng hợp từ API Tạo đơn (order/create) +
+              API Tính phí (order/calculate-fee) + bảng Trạng thái (master-data/order-status), đều đã xác nhận nguồn.
+              "Link tra cứu vận đơn" kiểu SPX (tracking_link) — GHN có hỗ trợ hay không, chưa xác nhận được (OQ-14).
+            </div>
+          </div>
+        </div>
+        <div class="frame-caption">Field nào không thấy nguồn xác nhận (vd link tra cứu riêng, mã đơn hoàn dạng mã vận
+          đơn thứ 2) thì KHÔNG đưa vào — khác với field tương ứng bên SPX</div>
+      </div>
+
+      <div class="branch-col">
+        <div class="branch-tag">TAB 2 — LỊCH SỬ GIAO HÀNG</div>
+        <div class="frame wide">
+          <div class="frame-bar">Đơn #1024 — Chi tiết vận chuyển GHN <span class="dots">✕</span></div>
+          <div class="frame-body">
+            <div class="tab-bar">
+              <div class="tab">Thông tin</div>
+              <div class="tab active">Lịch sử giao hàng</div>
+            </div>
+            <div class="field-label">Lịch sử trạng thái (timeline)</div>
+            <div style="font-size:11px;">
+              <div>● Chờ lấy hàng (ready_to_pick) — <span style="color:var(--line-soft);">10:02 06/10</span></div>
+              <div>● Đã lấy hàng (picked) — <span style="color:var(--line-soft);">14:30 06/10</span></div>
+              <div>● Đang vận chuyển (transporting) — <span style="color:var(--line-soft);">15:10 06/10</span></div>
+              <div style="color:var(--line-soft);">○ Đang giao hàng (delivering) — …</div>
+              <div style="color:var(--line-soft);">○ Đã giao (delivered) — …</div>
+            </div>
+            <div class="note" style="margin-top:10px;">Mỗi dòng = 1 status_code nhận qua webhook GHN, hiển thị "Trạng
+              thái" theo đúng bảng ánh xạ ở Mục 6.3 brainstorm (không phải tên tiếng Anh thô). Timeline dựng từ chuỗi
+              webhook đã nhận, không phải field tĩnh lấy 1 lần — nếu đơn rơi vào nhóm Ngoại lệ/Hoàn trả thì dòng tương
+              ứng hiện nổi bật (viền đậm) như cột trạng thái ở màn danh sách.</div>
+          </div>
+        </div>
+        <div class="frame-caption">Tab 2 chỉ hiện lịch sử — không lặp lại field ở Tab 1</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LUỒNG 6 ===================== -->
+  <section class="lane">
+    <p class="lane-title">Luồng 6 / FR-06 — Theo dõi ngoại lệ và hủy đơn</p>
+    <p class="lane-desc">Callback GHN cập nhật trạng thái; chỉ gửi yêu cầu hủy khi trạng thái còn cho phép.</p>
+
+    <div class="frame wide" style="margin:0 auto;">
+      <div class="frame-bar">Quản lý đơn hàng — cột "Vận chuyển" <span class="dots">⋯</span></div>
+      <div class="frame-body">
+        <table class="status-table">
+          <tr>
+            <th>Mã đơn</th>
+            <th>Mã vận đơn GHN</th>
+            <th>status_code</th>
+            <th>Trạng thái hiển thị</th>
+            <th>Nhóm</th>
+            <th></th>
+          </tr>
+          <tr>
+            <td>#1024</td>
+            <td>GHN-A1B2C3</td>
+            <td style="color:var(--line-soft);">ready_to_pick</td>
+            <td><span class="badge">Chờ lấy hàng</span></td>
+            <td>Giao đi</td>
+            <td><span style="font-size:10px; text-decoration:underline;">Hủy</span></td>
+          </tr>
+          <tr>
+            <td>#1025</td>
+            <td>GHN-D4E5F6</td>
+            <td style="color:var(--line-soft);">delivering</td>
+            <td><span class="badge">Đang giao hàng</span></td>
+            <td>Giao đi</td>
+            <td style="color:#bbb; font-size:10px;">—</td>
+          </tr>
+          <tr>
+            <td>#1026</td>
+            <td>GHN-G7H8I9</td>
+            <td style="color:var(--line-soft);">delivery_fail</td>
+            <td><span class="badge outline-strong">Giao thất bại ⚠</span></td>
+            <td>Ngoại lệ</td>
+            <td style="color:#bbb; font-size:10px;">—</td>
+          </tr>
+          <tr>
+            <td>#1027</td>
+            <td>GHN-J1K2L3</td>
+            <td style="color:var(--line-soft);">delivered</td>
+            <td><span class="badge">Đã giao</span></td>
+            <td>Giao đi</td>
+            <td style="color:#bbb; font-size:10px;">—</td>
+          </tr>
+          <tr>
+            <td>#1031</td>
+            <td>GHN-M4N5O6</td>
+            <td style="color:var(--line-soft);">returning</td>
+            <td><span class="badge">Đang hoàn về người gửi</span></td>
+            <td>Hoàn trả</td>
+            <td style="color:#bbb; font-size:10px;">—</td>
+          </tr>
+          <tr>
+            <td>#1033</td>
+            <td>GHN-P7Q8R9</td>
+            <td style="color:var(--line-soft);">cancel</td>
+            <td><span class="badge">Đã hủy</span></td>
+            <td>Hủy</td>
+            <td style="color:#bbb; font-size:10px;">—</td>
+          </tr>
+        </table>
+        <div class="note" style="margin-top:12px;">Action “Hủy” chỉ hiện khi GHN cho phép. Xác nhận trước khi gửi
+          yêu cầu; chỉ chuyển sang “Đã hủy” khi GHN xác nhận. Trạng thái ngoại lệ hiển thị lý do GHN gửi nếu có.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LUỒNG 7a ===================== -->
+  <section class="lane">
+    <p class="lane-title">Luồng 7 / FR-07a — Danh sách đơn hoàn vận chuyển</p>
+    <p class="lane-desc">Khi GHN báo trạng thái hoàn, hồ sơ xuất hiện trong danh sách; xem chi tiết, lọc hoặc tìm đơn.</p>
+
+    <div class="frame wide" style="margin:0 auto;">
+      <div class="frame-bar">Đơn hàng — tab "Đơn hoàn vận chuyển" <span class="dots">⋯</span></div>
+      <div class="frame-body">
+        <div class="tab-bar">
+          <div class="tab active">Cần xử lý <span class="badge">12</span></div>
+          <div class="tab">Đã xử lý <span class="badge">4</span></div>
+        </div>
+        <div class="field-label">Khoảng ngày · 7 ngày gần nhất</div>
+        <div class="field">[Từ ngày] — [Đến ngày] &nbsp;&nbsp; Tìm mã đơn / mã vận đơn [________] [Tìm kiếm]</div>
+        <div style="height:10px;"></div>
+        <table class="status-table">
+          <tr>
+            <th>Đơn gốc</th>
+            <th>Mã vận đơn GHN</th>
+            <th>Hình thức hoàn</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+          </tr>
+          <tr>
+            <td>#1026</td>
+            <td>GHN-G7H8I9</td>
+            <td>Hoàn toàn bộ</td>
+            <td><span class="badge">Đang hoàn</span></td>
+            <td><span style="font-size:10px; text-decoration:underline;">Xem chi tiết</span></td>
+          </tr>
+          <tr>
+            <td>#1031</td>
+            <td>GHN-M4N5O6</td>
+            <td>Hoàn một phần</td>
+            <td><span class="badge outline-strong">Đã hoàn</span></td>
+            <td><span style="font-size:10px; text-decoration:underline;">Xác nhận hàng hoàn</span></td>
+          </tr>
+        </table>
+        <div class="note" style="margin-top:10px;">Tự động có hồ sơ đơn hoàn khi GHN báo trạng thái hoàn. Nút xác nhận
+          chỉ hiện khi hàng đã về, hồ sơ chưa xử lý và điều kiện hóa đơn cho phép. Hóa đơn chưa hợp lệ: hiện cảnh báo,
+          chặn xác nhận.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LUỒNG 7b — XÁC NHẬN NHẬN HÀNG HOÀN ===================== -->
+  <section class="lane">
+    <p class="lane-title">Luồng 7 / FR-07b — Xác nhận nhận hàng hoàn</p>
+    <p class="lane-desc">Kiểm tra hàng hoàn thực tế rồi xác nhận số lượng nhập kho; chỉ xác nhận sau khi hàng đã về.</p>
+
+    <div class="branch-row" style="align-items:flex-start;">
+      <div class="branch-col">
+        <div class="branch-tag">MODAL — KIỂM NHẬN HÀNG THỰC TẾ</div>
+        <div class="frame wide">
+          <div class="frame-bar">Xác nhận nhận hàng hoàn · Đơn #1031 <span class="dots">✕</span></div>
+          <div class="frame-body">
+            <div class="note">Kho nhận hàng: Cửa hàng chính. Hóa đơn: Hợp lệ.</div>
+            <div class="field-label">Sản phẩm trong đơn hoàn</div>
+            <table class="status-table">
+              <tr>
+                <th>Sản phẩm</th>
+                <th>SL nhận</th>
+                <th>SL nhập kho</th>
+              </tr>
+              <tr>
+                <td>Áo sơ mi</td>
+                <td>2</td>
+                <td>
+                  <div class="field">2</div>
+                </td>
+              </tr>
+              <tr>
+                <td>Quần</td>
+                <td>1</td>
+                <td>
+                  <div class="field">0</div>
+                </td>
+              </tr>
+            </table>
+            <div class="error-box">Hàng lỗi/hỏng/thiếu · Quần · SL lỗi: 1</div>
+            <div class="field-label">Lý do không nhập kho</div>
+            <div class="field">[Nhập lý do cho sản phẩm chênh lệch]</div>
+            <div class="btn-row">
+              <div class="btn ghost">Hủy</div>
+              <div class="btn primary">Xác nhận</div>
+            </div>
+            <div class="note">SL nhập kho giới hạn [0, SL nhận]. Tồn cuối và hóa đơn điều chỉnh tính theo SL nhập kho;
+              phần lệch được ghi phiếu xuất riêng để tra soát.</div>
+          </div>
+        </div>
+      </div>
+      <div class="branch-col">
+        <div class="branch-tag">NHÁNH A — ĐÃ LIÊN KẾT HÓA ĐƠN</div>
+        <div class="frame">
+          <div class="frame-bar">Kết quả xác nhận · Luồng A <span class="dots">✕</span></div>
+          <div class="frame-body">
+            <div class="result-title">Hóa đơn hợp lệ</div>
+            <div class="note">Xác nhận → cộng tồn theo SL nhập kho, tạo phiếu nhập kho và hóa đơn điều chỉnh; đơn gốc
+              “Bị trả hàng”; hồ sơ sang “Đã xử lý”.</div>
+            <div class="error-box critical">Hóa đơn chưa phát hành / đang kiểm tra → không mở modal; giữ hồ sơ “Cần xử
+              lý”, hiển thị cảnh báo.</div>
+          </div>
+        </div>
+        <div style="height:16px;"></div>
+        <div class="branch-tag">NHÁNH B — CHƯA LIÊN KẾT HÓA ĐƠN</div>
+        <div class="frame">
+          <div class="frame-bar">Kết quả xác nhận · Luồng B <span class="dots">✕</span></div>
+          <div class="frame-body">
+            <div class="result-title">Không tạo hóa đơn điều chỉnh</div>
+            <div class="note">Xác nhận → tạo đơn Trả hàng, cập nhật đơn gốc “Bị trả hàng”, cộng tồn và tạo phiếu nhập
+              kho; hồ sơ sang “Đã xử lý”.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note" style="max-width:920px; margin:16px auto 0;">Lỗi khi tạo phiếu kho → giữ “Cần xử lý”, không báo
+      hoàn tất. Nếu phiếu kho đã thành công nhưng hóa đơn điều chỉnh lỗi → giữ “Chờ xử lý hóa đơn”; thử lại hóa đơn,
+      không tạo lại phiếu kho.</div>
+  </section>
+
+  <!-- ===================== LUỒNG 8 ===================== -->
+  <section class="lane">
+    <p class="lane-title">Luồng 8 / FR-08 — Đối soát COD</p>
+    <p class="lane-desc">Mở Báo cáo / Đối soát vận chuyển, lọc GHN, so sánh COD/phí và cập nhật kết quả đối soát.</p>
+
+    <div class="frame wide" style="margin:0 auto;">
+      <div class="frame-bar">Báo cáo — Đối soát vận chuyển <span class="dots">⋯</span></div>
+      <div class="frame-body">
+        <div class="radio-row" style="margin-bottom:10px;">
+          <label><span class="radio-dot"></span> Tất cả</label>
+          <label><span class="radio-dot"></span> SPX</label>
+          <label><span class="radio-dot checked"></span> GHN</label>
+        </div>
+        <table class="status-table">
+          <tr>
+            <th>Mã đơn</th>
+            <th>Mã vận đơn</th>
+            <th>Tiền thu hộ (COD)</th>
+            <th>Phí vận chuyển</th>
+            <th>Trạng thái chuyển khoản</th>
+          </tr>
+          <tr>
+            <td>#1024</td>
+            <td>GHN-A1B2C3</td>
+            <td>[XX.XXXđ]</td>
+            <td>[X.XXXđ]</td>
+            <td><span class="badge">Chưa chuyển</span></td>
+          </tr>
+          <tr>
+            <td>#1027</td>
+            <td>GHN-J1K2L3</td>
+            <td>[XX.XXXđ]</td>
+            <td>[X.XXXđ]</td>
+            <td><span class="badge outline-strong">Đã chuyển khoản</span></td>
+          </tr>
+        </table>
+        <div class="note" style="margin-top:10px;">Khớp số liệu → xác nhận đối soát. Lệch/thiếu → giữ trạng thái chờ xử
+          lý; chưa có xác nhận chuyển tiền thì không đánh dấu đã thanh toán.</div>
+      </div>
+    </div>
+  </section>
+
+</body>
+
+</html>
