@@ -27,7 +27,7 @@ Nếu script báo lỗi "CONFLUENCE_PAT chưa được set" → hướng dẫn u
 ## Processing steps
 
 1. Nhận URL từ user.
-2. Chạy: `powershell -File .claude/skills/confluence-fetch/scripts/fetch.ps1 -Url "<url>"`.
+2. Chạy: `powershell -File .claude/skills/confluence-fetch/scripts/fetch.ps1 -Url "<url>"` (Windows), hoặc `.claude/skills/confluence-fetch/scripts/fetch.sh "<url>"` (macOS/Linux — token lấy từ `CONFLUENCE_PAT` trong `~/.zshrc`).
 3. Script trả JSON `{id, title, space, version, file}` — `file` là đường dẫn `.html` (Confluence storage format) đã lưu tại `%TEMP%\claude-confluence\`.
 4. Read file đó bằng tool `Read`, convert nội dung HTML sang markdown/tóm tắt theo đúng yêu cầu cụ thể của user (liệt kê luồng, tóm tắt, trích đoạn...).
 5. Nếu URL chỉ là space root và space không có homepage → báo user gửi link tới trang cụ thể.
