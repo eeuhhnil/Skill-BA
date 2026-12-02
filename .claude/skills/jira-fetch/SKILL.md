@@ -32,11 +32,60 @@ Nếu script báo lỗi "JIRA_PAT chưa được set" → hướng dẫn user t�
 4. Read file đó bằng tool `Read`, trích summary/description/status/comments theo đúng yêu cầu cụ thể của user (làm rõ yêu cầu, tóm tắt, liệt kê AC...).
 5. Nếu ticket dùng cho elicitation/làm rõ yêu cầu mơ hồ → có thể chain sang skill `ba-elicit-requirements`.
 
+## Tạo ticket Jira mới (cho PO)
+
+Dùng `scripts/create-issue.ps1 -BodyFile "<path-file-json-tam>"` để POST tạo issue mới (`/rest/api/2/issue`), dùng chung `JIRA_PAT`.
+
+**⚠️ Luôn xác nhận đúng project trước khi tạo — đây là lỗi đã xảy ra thật (tạo nhầm project khiến đồng nghiệp không tìm thấy ticket để assign):**
+
+| Project key | Là gì |
+|---|---|
+| `EPB` | **EasyPos-BE** — web/backend chính, hầu hết nghiệp vụ POS/BA (bán hàng, kho, hóa đơn, tích hợp...) nằm ở đây |
+| `EPM` | **EasyPOS-Mobile** — ứng dụng mobile riêng, KHÁC với EPB, không phải project mặc định |
+
+Nếu không chắc ticket thuộc project nào, **hỏi lại user** — không tự đoán/mặc định EPM hay EPB.
+
+**3 quy tắc bắt buộc khi tạo ticket:**
+- **Label luôn luôn là `flow-feature`** (field `labels`) — **KHÔNG BAO GIỜ tự bịa/tạo label mới** (vd theo tên module/tính năng riêng như "luong-in-ket-noi-may-in"), kể cả khi ticket thuộc 1 epic lớn nhiều task con. Áp dụng cho **mọi task con** trong cùng epic — không để lệch label giữa epic và task con, cũng không để mỗi task con 1 label khác nhau.
+- **Luôn luôn gán Sprint** (field `customfield_10005`, nhận sprint id dạng số) — không tạo ticket để trống sprint. Lấy đúng sprint đang active tại thời điểm tạo bằng `GET /rest/agile/1.0/board/436/sprint?state=active,future` (board 436 = board BA) rồi chọn sprint phù hợp (vd "Tháng 11 _ BA") — không hardcode id cũ vì mỗi tháng có sprint mới. Nếu không rõ nên gán sprint nào, hỏi lại user.
+- **Task to (nhiều hạng mục con, ảnh hưởng nhiều module, hoặc tích hợp bên thứ 3...) thì tạo `issuetype: "Epic"`, không tạo "Task".** Epic bắt buộc thêm field `customfield_10003` ("Epic Name" — tên ngắn gọn của epic, khác với `summary`).
+
+Quy trình:
+1. Soạn body JSON tối thiểu (ví dụ Task thường):
+   ```json
+   {
+     "fields": {
+       "project": { "key": "EPB" },
+       "summary": "...",
+       "issuetype": { "name": "Task" },
+       "description": "...",
+       "customfield_10005": 863
+     }
+   }
+   ```
+   Ví dụ Epic (task to, vd tích hợp bên thứ 3):
+   ```json
+   {
+     "fields": {
+       "project": { "key": "EPB" },
+       "summary": "...",
+       "issuetype": { "name": "Epic" },
+       "description": "...",
+       "customfield_10003": "Tên ngắn gọn epic",
+       "customfield_10005": 863
+     }
+   }
+   ```
+2. **In nội dung ra cho user xem trước** (đặc biệt là `project.key`, `issuetype`, `customfield_10005` sprint nào, và `summary`) — không tự động tạo khi chưa xác nhận.
+3. Lưu JSON ra file tạm, chạy `create-issue.ps1 -BodyFile "<path>"`.
+4. Script trả về `{id, key, self}` của issue mới — báo lại cho user kèm link `https://jira-sds.softdreams.vn:8080/browse/<key>`.
+
 ## Bảo mật
 
 - Token CHỈ tồn tại trong biến môi trường Windows (User scope), không bao giờ ghi vào file trong repo hay bất kỳ file nào khác trên đĩa.
 - KHÔNG in token ra chat/log dưới bất kỳ hình thức nào.
 - Output của script chỉ chứa nội dung ticket (không chứa token).
+- Tạo ticket là hành động ghi lên hệ thống chung, đồng nghiệp nhìn thấy ngay — luôn xác nhận project + nội dung với user trước khi gọi `create-issue.ps1`.
 
 ## References
 

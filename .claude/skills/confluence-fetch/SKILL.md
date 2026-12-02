@@ -1,7 +1,7 @@
 ---
 name: confluence-fetch
-description: Fetch noi dung trang Confluence noi bo (confluence-sds.softdreams.vn) khi user gui link. Dung Personal Access Token da luu san trong bien moi truong may, KHONG hoi lai xac thuc moi lan.
-allowed-tools: Bash, PowerShell, Read
+description: Fetch (va, khi duoc yeu cau ro rang, sua/ghi) noi dung trang Confluence noi bo (confluence-sds.softdreams.vn) khi user gui link. Dung Personal Access Token da luu san trong bien moi truong may, KHONG hoi lai xac thuc moi lan.
+allowed-tools: Bash, PowerShell, Read, Write
 user-invocable: true
 argument-hint: "<confluence-url>"
 ---
@@ -32,11 +32,26 @@ Nếu script báo lỗi "CONFLUENCE_PAT chưa được set" → hướng dẫn u
 4. Read file đó bằng tool `Read`, convert nội dung HTML sang markdown/tóm tắt theo đúng yêu cầu cụ thể của user (liệt kê luồng, tóm tắt, trích đoạn...).
 5. Nếu URL chỉ là space root và space không có homepage → báo user gửi link tới trang cụ thể.
 
+## Sửa/ghi trang Confluence (chỉ khi user yêu cầu rõ ràng)
+
+Mặc định vẫn chỉ đọc — **không tự ý sửa trang chỉ vì đang review/phát hiện lỗi**. Chỉ ghi khi user nói rõ kiểu "sửa đi", "update giúp", "ghi vào Confluence"...
+
+Quy trình:
+1. Fetch trang hiện tại bằng `fetch.ps1` (đã có ở Processing steps) để lấy `file` (.html storage format) và biết `version` hiện tại.
+2. Soạn bản sửa: đọc file `.html` đó, chỉnh đúng phần cần sửa, giữ nguyên các phần khác (storage format — các thẻ `<ac:...>`, `<ri:...>` giữ nguyên, không tự ý đổi cấu trúc ngoài phạm vi được yêu cầu).
+3. **Cho user xem diff/nội dung sẽ ghi trước khi ghi thật** — không tự động ghi khi chưa xác nhận (trang Confluence là tài liệu chung, đồng nghiệp đọc/sửa chung).
+4. Lưu bản đã sửa ra file tạm, chạy:
+   `powershell -ExecutionPolicy Bypass -File .claude/skills/confluence-fetch/scripts/update-page.ps1 -Url "<url>" -BodyFile "<path-file-tam>"`
+   Script tự lấy `version` mới nhất tại thời điểm chạy và tăng lên 1 — không cần tự tính version.
+5. Script trả về `{id, title, version, url}` — báo lại cho user kèm version mới để họ tự mở kiểm tra.
+6. Nếu script báo lỗi version conflict (ai đó vừa sửa trang) → fetch lại bản mới nhất, áp lại thay đổi trên bản mới đó, không ghi đè mù.
+
 ## Bảo mật
 
 - Token CHỈ tồn tại trong biến môi trường Windows (User scope), không bao giờ ghi vào file trong repo hay bất kỳ file nào khác trên đĩa.
 - KHÔNG in token ra chat/log dưới bất kỳ hình thức nào.
 - Output của script chỉ chứa nội dung trang (không chứa token).
+- Ghi trang là hành động ghi lên hệ thống chung, đồng nghiệp thấy ngay — luôn xác nhận nội dung với user trước khi gọi `update-page.ps1`.
 
 ## References
 

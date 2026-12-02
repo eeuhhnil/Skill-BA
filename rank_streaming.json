@@ -1,0 +1,38 @@
+[
+ {
+  "id": "50706999",
+  "title": "Tài liệu đề xuất refactor luồng validate sản phẩm",
+  "path": "EasyPos > Tài liệu code cho dev (EasyPos)",
+  "keywords": [
+   "streaming",
+   "stream"
+  ]
+ },
+ {
+  "id": "60567937",
+  "title": "Báo cáo tuần 09/11 - 14/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11",
+  "keywords": [
+   "streaming",
+   "stream"
+  ]
+ },
+ {
+  "id": "60567620",
+  "title": "Phân tích kỹ thuật luồng xử lý excel domain sản phẩm",
+  "path": "EasyPos > Tài liệu code cho dev (EasyPos)",
+  "keywords": [
+   "streaming",
+   "stream"
+  ]
+ },
+ {
+  "id": "50698097",
+  "title": "Tài liệu mô tả nghiệp vụ phần Chuyển tiếp lỗi từ Toast message sang Chatbot xử lý",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Chatbot: Tài liệu tích hợp chung các bên",
+  "keywords": [
+   "streaming",
+   "stream"
+  ]
+ }
+]

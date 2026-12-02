@@ -1,0 +1,227 @@
+<title>Mock — Phân loại &amp; hiển thị thông báo (Lỗi/Cảnh báo/Thông báo)</title>
+<style>
+  /* Minh hoạ cho EXPERIENCE.md §Component Patterns + DESIGN.md.
+     Tái dùng nguyên token/component EasyPOS: Confirm dialog, Toast, Input (state Error).
+     Nền (top bar/rail/page header/table) chỉ là bối cảnh demo, đơn giản hoá icon rail. */
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=Noto+Sans:wght@400;500;600;700&display=swap');
+
+  :root{
+    --blue-700:#005C96; --blue-600:#0068AA; --blue-500:#0074BD; --blue-400:#3392CB;
+    --blue-200:#B0D4EB; --blue-150:#DCEBF6; --blue-100:#E6F1F8; --blue-50:#F0F7FB;
+    --ink:#151B33; --gray-300:#5E5B88; --gray-200:#918EAD; --gray-100:#B5B3C8; --gray-50:#E7E7ED;
+    --success-700:#1E7D45; --success-500:#2BA45C; --success-50:#E0FFEB;
+    --warning-700:#B7791F; --warning-500:#F0A92A; --warning-50:#FFFAE7;
+    --error-700:#BE211C; --error-500:#EB5146; --error-50:#FEF3F2;
+    --text-primary:var(--ink); --text-secondary:#455064; --text-tertiary:#545454; --text-placeholder:#B0B0B0;
+    --surface-default:#fff; --surface-page:#F4F6F8; --surface-subtle:#F7F7F7;
+    --border-default:#E6E6E6; --border-faint:#EEEEEE;
+    --r-sm:6px; --r-md:8px; --r-lg:12px; --r-xl:16px; --r-full:999px;
+    --sh-md:0 4px 12px rgba(16,24,40,.15); --sh-lg:0 12px 32px rgba(16,24,40,.16);
+    color-scheme: light;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:#DADFE6; color:var(--text-primary); font-family:'Noto Sans',system-ui,sans-serif;}
+  h1,h2,.disp{font-family:'Be Vietnam Pro',system-ui,sans-serif;}
+
+  /* ---------- Thanh chọn trạng thái (ngoài sản phẩm, công cụ review) ---------- */
+  .review-bar{position:sticky; top:0; z-index:100; background:var(--ink); color:#fff; padding:10px 20px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+  .review-bar .label{font:600 13px/1.3 'Noto Sans'; color:var(--gray-100); white-space:nowrap;}
+  .review-bar .tabs{display:flex; gap:6px; flex-wrap:wrap;}
+  .review-bar button{appearance:none; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#fff; font:600 12.5px/1.2 'Noto Sans'; padding:7px 12px; border-radius:var(--r-sm); cursor:pointer;}
+  .review-bar button:hover{background:rgba(255,255,255,.14);}
+  .review-bar button.active{background:var(--blue-500); border-color:var(--blue-500);}
+
+  .stage{padding:28px 24px 60px; display:flex; justify-content:center;}
+  .frame{width:1440px; max-width:100%; min-height:860px; background:var(--surface-page); border-radius:var(--r-lg); overflow:hidden; box-shadow:var(--sh-lg); position:relative;}
+
+  /* ---------- Khung nền: topbar + rail + page header + table ---------- */
+  .topbar{height:70px; background:var(--blue-500); display:flex; align-items:center; padding:0 20px; gap:16px;}
+  .brand{display:flex; align-items:center; gap:8px; color:#fff; font:800 20px 'Be Vietnam Pro';}
+  .brand .mark{width:28px; height:28px; border-radius:8px; background:rgba(255,255,255,.22);}
+  .search{margin-left:24px; width:320px; height:40px; background:#fff; border-radius:var(--r-md); display:flex; align-items:center; gap:8px; padding:0 12px; color:var(--text-secondary); font:400 14px 'Noto Sans';}
+  .layout{display:flex;}
+  .rail{width:72px; background:#fff; border-right:1px solid var(--border-default); padding:16px 0; display:flex; flex-direction:column; gap:10px; align-items:center;}
+  .rail .item{width:48px; height:48px; border-radius:var(--r-md); display:flex; align-items:center; justify-content:center; color:var(--gray-200);}
+  .rail .item.active{background:var(--blue-100); color:var(--blue-500);}
+  .main{flex:1; padding:24px 32px;}
+  .pagehead{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
+  .pagehead h1{font:600 24px/36px 'Be Vietnam Pro'; margin:0;}
+  .btn{appearance:none; border:none; cursor:pointer; border-radius:var(--r-md); font:700 14px/20px 'Noto Sans'; display:inline-flex; align-items:center; gap:8px; padding:6px 16px; height:40px;}
+  .btn-primary{background:var(--blue-500); color:#fff;}
+  .card{background:#fff; border-radius:var(--r-xl); overflow:hidden;}
+  .thead,.trow{display:grid; grid-template-columns:40px 2fr 1fr 1fr 1fr 96px; align-items:center; padding:0 20px; height:56px; border-bottom:1px solid var(--border-faint);}
+  .thead{height:48px; background:var(--surface-subtle); color:var(--text-secondary); font:500 13px 'Noto Sans';}
+  .trow .thumb{width:40px; height:40px; border-radius:var(--r-md); background:var(--surface-subtle);}
+  .trow{color:var(--text-primary); font:400 14px 'Noto Sans';}
+  .num{text-align:right; font:700 14px 'Noto Sans';}
+
+  /* ---------- Confirm dialog (Popup Lỗi / Cảnh báo) ---------- */
+  .scrim{position:absolute; inset:0; background:rgba(10,18,35,.45); display:none; align-items:center; justify-content:center; z-index:10;}
+  .scrim.show{display:flex;}
+  .confirm{width:480px; background:#fff; border-radius:var(--r-xl); box-shadow:var(--sh-lg); padding:24px;}
+  .confirm .micon{width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-bottom:16px;}
+  .confirm .micon svg{width:24px; height:24px;}
+  .tone-error .micon{background:var(--error-50);} .tone-error .micon svg{color:var(--error-500);}
+  .tone-warning .micon{background:var(--warning-50);} .tone-warning .micon svg{color:var(--warning-500);}
+  .confirm h2{font:700 22px/32px 'Be Vietnam Pro'; margin:0 0 8px;}
+  .confirm p{font:400 14px/20px 'Noto Sans'; color:var(--text-secondary); margin:0 0 20px;}
+  .confirm .footer{display:flex; justify-content:flex-end; gap:12px;}
+  .confirm .footer.full{display:block;}
+  .bsec{background:#fff; color:var(--blue-500); border:1.2px solid var(--blue-500);}
+  .bprim-blue{background:var(--blue-500); color:#fff;}
+  .bprim-ai{background:var(--blue-500); color:#fff;}
+  .bfull{width:100%; height:56px; font:700 16px 'Noto Sans'; justify-content:center;}
+
+  /* ---------- Toast (Thông báo) ---------- */
+  .toast-wrap{position:absolute; left:0; right:0; bottom:32px; display:none; justify-content:center; z-index:10;}
+  .toast-wrap.show{display:flex;}
+  .toast{background:var(--success-500); color:#fff; border-radius:var(--r-md); box-shadow:var(--sh-lg); padding:12px 24px; display:flex; align-items:center; gap:12px; font:600 16px 'Noto Sans';}
+  .toast svg{width:24px; height:24px;}
+
+  /* ---------- Cảnh báo inline (ví dụ trong 1 form) ---------- */
+  .inline-demo{display:none; position:absolute; top:150px; left:50%; transform:translateX(-50%); width:420px; background:#fff; border-radius:var(--r-xl); box-shadow:var(--sh-lg); padding:20px; z-index:10;}
+  .inline-demo.show{display:block;}
+  .inline-demo .ttl{font:600 16px 'Noto Sans'; margin-bottom:16px;}
+  .inline-demo label{display:block; font:500 14px 'Noto Sans'; color:var(--text-secondary); margin-bottom:8px;}
+  .inline-demo .inp{height:40px; border-radius:var(--r-sm); border:1px solid var(--error-500); display:flex; align-items:center; justify-content:space-between; padding:0 12px; font:400 14px 'Noto Sans';}
+  .inline-demo .inp svg{width:18px; height:18px; color:var(--error-500);}
+  .inline-demo .errline{display:flex; align-items:center; gap:6px; margin-top:4px; color:var(--error-700); font:400 12px/18px 'Noto Sans';}
+  .inline-demo .errline svg{width:14px; height:14px;}
+
+  .capt{position:absolute; left:32px; top:150px; z-index:11; display:none;}
+  .capt.show{display:block;}
+</style>
+
+<div class="review-bar">
+  <span class="label">Trạng thái:</span>
+  <div class="tabs">
+    <button class="active" data-t="loi">Lỗi</button>
+    <button data-t="cb-bichan">Cảnh báo — Bị chặn nghiệp vụ</button>
+    <button data-t="cb-hanhdong">Cảnh báo — Cần hành động</button>
+    <button data-t="cb-khac">Cảnh báo — Nhóm khác</button>
+    <button data-t="cb-inline">Cảnh báo — Nhập liệu (inline)</button>
+    <button data-t="tb">Thông báo (Toast)</button>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="frame">
+    <div class="topbar">
+      <div class="brand"><div class="mark"></div>EasyPOS</div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        Tìm kiếm...
+      </div>
+    </div>
+    <div class="layout">
+      <div class="rail">
+        <div class="item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+        <div class="item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></div>
+        <div class="item active"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div>
+        <div class="item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg></div>
+        <div class="item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18"/></svg></div>
+        <div class="item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+      </div>
+      <div class="main">
+        <div class="pagehead">
+          <h1>Sản phẩm</h1>
+          <button class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            Thêm sản phẩm
+          </button>
+        </div>
+        <div class="card">
+          <div class="thead"><div></div><div>Tên sản phẩm</div><div>Tồn kho</div><div>Giá bán</div><div>Trạng thái</div><div></div></div>
+          <div class="trow"><div class="thumb"></div><div>Áo thun nam cổ tròn</div><div>120</div><div class="num">189.000đ</div><div>Đang bán</div><div></div></div>
+          <div class="trow"><div class="thumb"></div><div>Khăn quàng cổ nữ</div><div>36</div><div class="num">99.000đ</div><div>Đang bán</div><div></div></div>
+          <div class="trow"><div class="thumb"></div><div>Mũ lưỡi trai unisex</div><div>8</div><div class="num">79.000đ</div><div>Sắp hết</div><div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popup Lỗi -->
+    <div class="scrim" id="s-loi">
+      <div class="confirm tone-error">
+        <div class="micon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></div>
+        <h2>Không thể đồng bộ đơn hàng</h2>
+        <p>Có lỗi hệ thống khi kết nối với Shopee. Vui lòng thử lại sau hoặc hỏi AI để biết thêm chi tiết.</p>
+        <div class="footer">
+          <button class="btn bsec">Đóng</button>
+          <button class="btn bprim-ai"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>Hỏi AI</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cảnh báo — Bị chặn nghiệp vụ -->
+    <div class="scrim" id="s-cb-bichan">
+      <div class="confirm tone-warning">
+        <div class="micon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div>
+        <h2>Không thể xoá sản phẩm này</h2>
+        <p>Sản phẩm đã phát sinh chứng từ nhập/xuất kho nên không thể xoá. Bạn có thể ẩn sản phẩm thay vì xoá.</p>
+        <div class="footer">
+          <button class="btn bsec">Đóng</button>
+          <button class="btn bprim-ai"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>Hỏi AI</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cảnh báo — Cần hành động -->
+    <div class="scrim" id="s-cb-hanhdong">
+      <div class="confirm tone-warning">
+        <div class="micon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div>
+        <h2>Liên kết với Lazada đã hết hạn</h2>
+        <p>Vui lòng liên kết lại để tiếp tục đồng bộ đơn hàng và sản phẩm với Lazada.</p>
+        <div class="footer">
+          <button class="btn bsec">Để sau</button>
+          <button class="btn bprim-blue">Liên kết lại<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cảnh báo — Nhóm khác -->
+    <div class="scrim" id="s-cb-khac">
+      <div class="confirm tone-warning">
+        <div class="micon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div>
+        <h2>Đã lưu sản phẩm</h2>
+        <p>Sản phẩm đã lưu thành công, nhưng chưa được đồng bộ lên sàn TMĐT do thiếu ảnh đại diện.</p>
+        <div class="footer full">
+          <button class="btn bprim-blue bfull">Đã hiểu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Thông báo -->
+    <div class="toast-wrap" id="s-tb">
+      <div class="toast">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.8 10A10 10 0 1 1 17 3.34"/><path d="m9 11 3 3L22 4"/></svg>
+        Đang đồng bộ sản phẩm, vui lòng thử lại sau nếu chưa thấy cập nhật
+      </div>
+    </div>
+
+    <!-- Cảnh báo inline -->
+    <div class="capt" id="c-cb-inline"><span style="background:#fff;padding:4px 10px;border-radius:6px;font:600 12px 'Noto Sans';color:var(--text-secondary);box-shadow:var(--sh-md)">Ví dụ: ô nhập trong phiếu xuất kho</span></div>
+    <div class="inline-demo" id="s-cb-inline">
+      <div class="ttl">Phiếu xuất kho — Áo thun nam cổ tròn</div>
+      <label>Số lượng xuất *</label>
+      <div class="inp">150<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></div>
+      <div class="errline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>Số lượng vượt quá tồn kho khả dụng (120)</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var tabs = {loi:'s-loi', 'cb-bichan':'s-cb-bichan', 'cb-hanhdong':'s-cb-hanhdong', 'cb-khac':'s-cb-khac', 'cb-inline':'s-cb-inline', tb:'s-tb'};
+  var captions = {'cb-inline':'c-cb-inline'};
+  document.querySelectorAll('.review-bar button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.review-bar button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      Object.values(tabs).forEach(function(id){ document.getElementById(id).classList.remove('show'); });
+      Object.values(captions).forEach(function(id){ document.getElementById(id).classList.remove('show'); });
+      var key = btn.getAttribute('data-t');
+      document.getElementById(tabs[key]).classList.add('show');
+      if (captions[key]) document.getElementById(captions[key]).classList.add('show');
+    });
+  });
+  document.getElementById('s-loi').classList.add('show');
+</script>

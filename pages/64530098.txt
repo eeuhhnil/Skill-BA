@@ -1,0 +1,175 @@
+=== Tool In ver 3 | id 64530098 | v2 | sửa 2026-11-25 bởi Bùi Thu Hồng PM Pos | https://confluence-sds.softdreams.vn:8090/pages/viewpage.action?pageId=64530098
+Nguồn : https://docs.google.com/document/d/15CYfY7Mokg_H_UTpVb3DXxSx0Nj3F_wJd68NLSXrQAw/edit?tab=t.0
+Tài liệu nghiệp vụ Tool in - ver 3
+*A – Tạo mới, M – Sửa đổi, D – Xóa bỏ
+ | Ngày
+thay đổi
+ | Vị trí
+thay đổi
+ | A*
+M, D
+ | Người chỉnh sửa
+ | Đầu mối
+ | Mô tả thay đổi
+ | Ghi chú
+ | 25/03/2026
+ |  | A 
+ | TrangNHK
+ |  | Khởi tạo tài liệu
+ | 
+ |  |  |  |  |  |  | 
+ |  |  |  |  |  |  | 
+# 1. Ý NGHĨA
+Trong quá trình vận hành thực tế tại nhà hàng, quán ăn, việc in ấn các loại chứng từ (hóa đơn thanh toán, phiếu tạm tính, phiếu chế biến, tem nhãn...) yêu cầu tính chính xác, nhanh chóng và tùy biến linh hoạt để phù hợp với từng luồng thao tác. Hiện tại, việc in ấn đôi khi còn tốn thao tác (thu ngân luôn phải trải qua màn hình xem trước hóa đơn mới có thể in) hoặc chưa hỗ trợ thiết lập riêng biệt cho các tính năng in ấn đa dạng trên phần mềm quản lý bán hàng (POS). Do đó, phiên bản nâng cấp Tool in - ver 3 được phát triển nhằm giải quyết các vấn đề trên, cụ thể mang lại lợi ích:
+- Tối ưu tốc độ giao dịch: Cung cấp tuỳ chọn bỏ qua bước xem trước hóa đơn (preview) khi thanh toán, giúp thu ngân thực hiện lệnh in trực tiếp, thao tác nhanh và mượt mà hơn.
+- Mở rộng năng lực của ứng dụng in ấn (EasyPosConnect): Cho phép người dùng tùy ý thiết lập và định tuyến việc in ấn (chọn máy in, mẫu in) cho hàng loạt nghiệp vụ phát sinh khác như Tạm tính, QR thanh toán, Tem nhãn...
+- Quản trị hệ thống thiết bị tập trung: Đảm bảo hệ thống in được thiết lập chặt chẽ, hoạt động ổn định và hạn chế thao tác nhầm lẫn máy in hay sai mẫu chứng từ.
+# 2. NỘI DUNG 
+## 2.1 Mô tả chung về yêu cầu 
+Nghiệp vụ Tool in Ver 3 được xây dựng tập trung vào 2 nhóm yêu cầu cải tiến chính đối với hệ thống in ấn qua POS:
+-  Cấu hình bỏ qua xem trước hoá đơn (Preview before payment)
+- Cho phép người dùng cấu hình tùy chọn "Có" hoặc "Không" cho việc hiển thị giao diện xem trước hóa đơn khi thực hiện thanh toán.
+- Lưu trữ thông số này để tự động thiết lập cho các lần thanh toán tiếp theo, tự động in ngay mà không cần xác nhận nếu chọn "Không xem trước", rút ngắn thời gian chờ của khách hàng.
+-  Mở rộng cấu hình chức năng in qua Tool in (EasyPosConnect)
+- Mở rộng giao diện thiết lập máy in bằng cách cho phép người dùng khai báo thêm các nhãn chức năng để gửi lệnh in qua Tool in (ví dụ: Tạm tính, Thanh toán, QR thanh toán, Tem nhãn...).
+- Ràng buộc chặt chẽ quá trình thiết lập cấu hình: hệ thống xác thực không được để trùng tên chức năng bảo đảm tính duy nhất, bắt buộc phải khai báo đủ một cặp "Mẫu in" và "Máy in" nếu không sẽ chặn và hiển thị thông báo lỗi.
+## 2.2 Yêu cầu người dùng
+ |  | Yêu cầu người dùng
+ | Yêu cầu phần mềm
+ | 1
+ | Thực hiện in hoá đơn khi thanh toán mà không cần xem trước hoá đơn
+ | Thêm mới cấu hình xem trước hoá đơn
+ | 2
+ | Thực hiện in các chức năng khác trong POS trực tiếp qua tool in
+ | Thêm mới chức năng cấu hình in ấn qua tool in (thanh toán, tạm tính, QR thanh toán, tem nhãn, v.v)
+# 3. CHI TIẾT CHỨC NĂNG 
+## 3.1. Cấu hình xem trước hoá đơn & cấu hình số lượng in
+### 3.1.1. Đặc tả giao diện
+* Giao diện Cấu hình cửa hàng (bán hàng)
+* Giao diện Nhập số lượng in
+### 3.1.2. Đặc tả chức năng
+ | Mục tiêu:
+ | Cho phép người dùng cấu hình xem trước hoá đơn khi thanh toán
+ | Tác nhân kích hoạt:
+ | Người dùng lựa chọn cấu hình xem trước hoá đơn khi thanh toán và ấn “Cập nhật”
+ | Điều kiện tiên quyết:
+ | Người dùng đăng nhập thành công
+ | Điều kiện sau:
+ | Hệ thống hiển thị thông báo cập nhật thành công
+Quy tắc nghiệp vụ (Business Rules)
+ | Mã BR
+ | Mô tả
+ | BR 
+ | Quy tắc lưu trữ cấu hình xem hoá đơn
+Hệ thống tạo mới value trong bảng [config]:
+- code = preview_before_payment
+- value = 0 - Không xem trước hoá đơn ; 1 - Có xem trước hoá đơn
+- description = Cấu hình xem trước hoá đơn khi thanh toán + mô tả của dữ liệu
+Hệ thống cho phép lựa chọn cấu hình xem trước hoá đơn:
+- “Không” - Lưu trữ dữ liệu với value = 0 vào bảng [config]
+- “Có” - Lưu trữ dữ liệu với value = 1 vào bảng [config]
+ | BR 
+ | Quy tắc áp dụng xem trước hoá đơn
+Hệ thống kiểm tra điều kiện cấu hình xem hoá đơn khi:
+- Ấn “Lưu đơn” 
+- Ấn “Thanh toán”
+ | BR 
+ | Quy tắc lưu trữ cấu hình nhập số lượng in
+Hệ thống tạo mới value trong bảng [config]:
+- code = print_copies_mode
+- value = 0 - Nhập số lượng khi in ; 1 - In mặc định (số lượng bản in là 1)
+- description = Cấu hình số lượng bản in + mô tả của dữ liệu
+Hệ thống cho phép lựa chọn cấu số lượng bản in:
+- “Nhập số lượng khi in” - Lưu trữ dữ liệu với value = 0 vào bảng [config]
+- “In mặc định” - Lưu trữ dữ liệu với value = 1 vào bảng [config]
+## 3.2. Cấu hình tool in
+### 3.2.1. Mô tả CSDL
+ | Bảng [print_setting]
+ | Hiện trạng
+ | Thay đổi
+ | Chi tiết lưu trữ
+ | print_setting
+[
+  "id",
+  "com_id",
+  "user_id",
+  "print_name",
+  "ip_address",
+  "type",
+  "page_size",
+  "processing_area_id",
+  "type_template",
+  "print_template_id",
+  "position",
+  "normalized_name",
+  "creator",
+  "updater",
+  "create_time",
+  "update_time"
+]
+ | print_setting
+[
+  "id",
+  "com_id",
+  "user_id",
+  "print_name",
+  "ip_address",
+  "type",
+  "page_size",
+  "processing_area_id",
+  "type_template",
+  "print_template_id",
+  "position",
+  "normalized_name",
+  "creator",
+  "updater",
+  "create_time",
+  "update_time",
+  "print_count",
+  "",
+  "",
+]
+ | print_count: lưu trữ số lượng bản ghi được in
+ | type: loại máy in0 - bluetooth1- wifi/lan
+ | type_template: loại mẫu in0 - mẫu in tạm tính1 - mẫu in thanh toán2 - chế biến3 - huỷ món4 - cung ứng
+5 - QR thanh toán
+6 - Tem nhãn
+bỏ7 - Đơn thuốc
+9-kho
+10-thuốc
+ | processing_area_id sẽ null khi thực hiện cấu hình ở phần thiết lập chung
+ | print_count: số lượng bản ghi được in khi cấu hình trực tiếp
+### 3.2.2. Đặc tả giao diện
+* Bản 1: Chỉ cấu hình cho mẫu in
+https://ai.studio/apps/3ffaa2f1-7992-43c0-abec-5e1b45d01ad9
+* Bản 2: Cấu hình cho mẫu in và không có mẫu in
+https://ai.studio/apps/bfa9c22b-0a67-4db7-aa1f-e8481631a299
+* Bản 3: Cấu hình cho mẫu in và không có mẫu in (kèm theo số lượng bản in)
+https://ai.studio/apps/e2f8d772-0007-4b82-9cfe-34ea6807cf42?fullscreenApplet=true
+### 3.2.3. Đặc tả chức năng
+ | Mục tiêu:
+ | Mở rộng cấu hình tool in với các chức năng khác bao gồm: Tạm tính, Thanh toán, Tem nhãn, QR Thanh toán, v.v
+ | Tác nhân kích hoạt:
+ | Người dùng truy cập thiết lập chung và cập nhật tool in tại EasyPosConnect
+ | Điều kiện tiên quyết:
+ | Người dùng đăng nhập EasyPosConnect thành công
+ | Điều kiện sau:
+ | Hệ thống hiển thị thông báo cập nhật thành công
+Quy tắc nghiệp vụ (Business Rules)
+ | Mã BR
+ | Mô tả
+ | BR 
+ | Quy tắc lưu trữ thiết lập chung
+Hệ thống tạo bản ghi mới như sau:
+- Type_template: thêm các giá trị gồm
+- processing_area_id: null (thiết lập chung không có khu vực chế biến)
+- print_template_id: Lưu trữ mẫu in cấu hình
+- print_name: Lưu trữ tên máy in
+- Các dữ liệu còn lại lưu trữ như cũ
+Hệ thống khởi tạo mặc định 1 bản ghi khi tạo tkhoan:
+- processing_area_id: null (không có khu vực chế biến)
+- print_template_id: null (không có mẫu in)
+- print_name: null (tạo mới dữ liệu null, sau khi cấu hình update sau)
+ | BR
+ | Quy tắc thông báo
+Hệ thống hiển thị thông báo không cập nhật thành công khi người dùng để trống dữ liệu khi có máy in mà không có mẫu in hoặc ngược lại

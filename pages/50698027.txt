@@ -1,0 +1,396 @@
+=== Tài liệu nghiệp vụ "Cấu hình máy in (Tool in)" | id 50698027 | v15 | sửa 2026-01-27 bởi Nguyễn Hạnh Kiều Trang BA EP | https://confluence-sds.softdreams.vn:8090/pages/viewpage.action?pageId=50698027
+*A – Tạo mới, M – Sửa đổi, D – Xóa bỏ
+ | Ngày
+thay đổi
+ | Vị trí
+thay đổi
+ | A*
+M, D
+ | Người chỉnh sửa
+ | Đầu mối
+ | Mô tả thay đổi
+ | Ghi chú
+ | 15/01/2025
+ | 
+ | A 
+ | TrangNHK
+ | 
+ |  Khởi tạo tài liệu
+ | 
+# 1. Ý nghĩa
+Mô tả cách hệ thống EasyPOS quản lý, kết nối để sử dụng máy in trong quá trình bán hàng, đảm bảo việc in ấn hoá đơn, phiếu lưu đơn và phiếu bếp được thực hiện đúng thiết bị, đúng thời điểm và có thể kiểm soát trạng thái in.
+- Đảm bảo luồng in ấn thống nhất giữa POS, mobile app và tool in
+- Phân tách rõ nghiệp vụ kết nối máy in qua tool bao gồm cảo mobile và web
+- Cho phép theo dõi, kiểm tra trạng thái tại backend
+# 2. NỘI DUNG 
+## 2.1 Mô tả chung về yêu cầu 
+Tài liệu mô tả toàn bộ nghiệp vụ liên quan đến: Khai báo và cấu hình máy in tại cửa hàng, quản lý thông tin kết nối của từng máy in, cách hệ thống sinh lệnh in, luồng gửi lệnh in tới tool in, cơ chế xác nhận kết quả in và cập nhật trạng thái.
+Trong đó, hệ thống áp dụng quy tắc bất đồng bộ:
+- BE đóng vai trò điều phối in ấn và quản lý trạng thái in (backlog)
+- Tool in đóng vai trò thực thi lệnh in 
+- Máy in là thiết bị đầu cuối
+## 2.2 Yêu cầu người dùng
+ |  | Yêu cầu người dùng
+ | Yêu cầu phần mềm
+ | 1 | Xem danh sách máy in đã cấu hình tại cửa hàng
+ | Hiển thị danh sách máy in theo cửa hàng
+ | 2
+ | Thêm mới máy in
+ | Cho phép thêm mới máy in với đầy đủ thông tin nhận dạng, kiểu kết nối
+ | 3
+ | Chỉnh sửa thông tin máy in
+ | Cho phép cập nhật thông tin cấu hình máy in, kiểu kết nối
+ | 4
+ | Xoá/ngưng sử dụng máy in
+ | Cho phép xoá thiết lập cấu hình máy in khi ngưng sử dụng máy in
+ | 5
+ | Thiết lập kiểu kết nối máy in (web & mobile)
+ | Hệ thống lưu đúng thông tin kết nối tương ứng với từng loại máy in
+ | 6
+ | Thực hiện in đơn & theo dõi trạng thái in của lệnh in
+ | Hệ thống gửi thông tin lệnh in & lưu kết quả in
+ | 7
+ | Đảm bảo không mất lệnh khi in offline
+ | Tool in lưu hàng đợi cục bộ và in lại khi kết nối được khôi phục
+## 2.3 Mô tả CSDL
+ |  | Bảng [print_setting]
+ | Name
+ | Type
+ | Description
+ | id
+ | INT
+ | id 
+ | com_id
+ | INT
+ | id công ty
+ | user_id
+ | INT
+ | id người dùng
+ | print_name
+ | VARCHAR(400)
+ | Tên máy in
+ | ip_address
+ | VARCHAR(100)
+ | Địa chỉ IP máy in
+ | type
+ | INT
+ | Loại máy in0 - bluetooth1 - wifi/lan
+ | page_size
+ | NVARCHAR(100)
+ | Khổ in (K58/K80/A5/...)
+ | processing_area_id
+ | INT
+ | id khu vực chế biến
+ | type_template
+ | VARCHAR(50)
+ | Loại mẫu in0: Mẫu in tạm tính1: Mẫu in thanh toán2: Chế biến3: Huỷ món4: Cung ứng
+ | creator
+ | INT
+ | id user tạo bản ghi
+ | updater
+ | INT
+ | id user cập nhật bản ghi
+ | create_time
+ | DATETIME
+ | Thời gian tạo bản ghi
+ | update_time
+ | DATETIME
+ | Thời gian cập nhật bản ghi
+ | normalized_name
+ | VARCHAR(400)
+ | Tên chuẩn hoá để tìm kiếm
+ | print_template_id
+ | INT
+ | id mẫu in
+ | position
+ | INT
+ | Thứ tự xử lý cấu hình in
+ |  | Bảng [config]
+ | Name
+ | Type
+ | Description
+ | id
+ | INT
+ | id 
+ | company_id
+ | INT
+ | id công ty
+ | code
+ | VARCHAR(50)
+ | code cấu hình tương ứng
+ | value
+ | VARCHAR(225)
+ | Giá trị của code cấu hình
+ | description
+ | VARCHAR(255)
+ | Mô tả cho từng code cấu hình tương ứng
+ | creator
+ | INT
+ | Id user khởi tạo cấu hình
+ | updater
+ | INT
+ | Id user cập nhật cấu hình
+ | create_time
+ | DATETIME
+ | Thời gian khởi tạo cấu hình
+ | update_time
+ | DATETIME
+ | Thời gian chỉnh sửa cấu hình
+ | test
+ | 
+ | 
+ | platform
+ | 
+ | 
+## 3. CHI TIẾT CÁC CHỨC NĂNG 
+### 3.1. Xem danh sách máy in đã cấu hình
+#### 3.1.1. Đặc tả giao diện
+ | #
+ | Thành phần
+ | Loại 
+ | Kích thước tối đa
+ | Bắt buộc
+ | Mô tả
+ | 1 | Khu vực chế biến | Text box | __ | Không | Thông tin danh sách khu vực chế biến của tài khoản
+ | 2 | Máy in | Select box (multiple choice) | __ | Không | Tab chứa tất cả các lịch sử đơn thuốc bác sỹ đã kê cho bệnh nhân
+ | 3 | Thêm máy in | Button | __ | Không | Thêm máy in vào khu vực tương ứng
+ | 4 | Mẫu in | Select box | __ | Không | Thêm mẫu in tương ứng với khu vực và máy in
+ | 5
+ | In mẫu | Icon button (print) | __ | Không | Thao tác in mẫu kiểm tra kết nối với máy in
+ | 6
+ | Xoá cấu hình | Icon button (garbage) | __ | Không | Thao tác xoá cấu hình máy in trong khu vực tương ứng
+ | 7
+ | Đồng bộ | Button | __ | Có | Đồng bộ lại dữ liệu cấu hình cũ
+ | 8
+ | Huỷ bỏ | Button | __ | Có | Huỷ bỏ thao tác cấu hình hiện tại thoát phiên
+ | 9
+ | Cập nhật | Button | __ | Có | Cập nhật cấu hình hiện tại/chỉnh sửa
+ | 10
+ | Đăng xuất | Button | __ | Có | Đăng xuất khỏi tài khoản
+#### 3.1.2. Đặc tả chức năng
+ | Mục tiêu:
+ | Hệ thống cho phép người dùng xem danh sách thông tin cấu hình máy in cho khu vực chế biến
+ | Tác nhân kích hoạt:
+ | Người dùng đăng nhập thành công vào EasyPosConnect
+ | Điều kiện tiên quyết:
+ | Người dùng đăng nhập thành công vào EasyPosConnect và đã cấu hình máy in trước đó
+ | Điều kiện sau:
+ | Hệ thống hiển thị danh sách cấu hình máy in thành công
+Quy tắc nghiệp vụ (Business Rules)
+ | Mã BR
+ | Mô tả
+ | BR 
+ | Quy tắc truy cập màn hình cấu hình máy in
+Người dùng đăng nhập thành công → Hệ thống tự động điều hướng tới màn hình "Danh sách cấu hình máy in"
+Tool in tải tập dữ liệu cấu hình máy in (print_setting) gồm:
+- print_name (web) - Máy in được gán
+- processing_area_id (web) - Khu vực chế biến
+- print_template_id (web) - Mẫu in áp dụng
+- Các thao tác cho phép (Xoá cấu hình, In mẫu)
+#### 3.1.3. Mô tả CSDL & API
+CSDL mô tả tại Mô tả CSDL
+### 3.2. Thêm mới cấu hình máy in
+#### 3.2.1. Đặc tả giao diện
+ | #
+ | Thành phần
+ | Loại 
+ | Kích thước tối đa
+ | Bắt buộc
+ | Mô tả
+ | 1 | Khu vực chế biến | Text box | __ | Không | Thông tin danh sách khu vực chế biến của tài khoản
+ | 2 | Máy in | Select box (multiple choice) | __ | Không | Tab chứa tất cả các lịch sử đơn thuốc bác sỹ đã kê cho bệnh nhân
+ | 3 | Thêm máy in | Button | __ | Không | Thêm máy in vào khu vực tương ứng
+ | 4 | Mẫu in | Select box | __ | Không | Thêm mẫu in tương ứng với khu vực và máy in
+ | 5
+ | In mẫu | Icon button (print) | __ | Không | Thao tác in mẫu kiểm tra kết nối với máy in
+ | 6
+ | Xoá cấu hình | Icon button (garbage) | __ | Không | Thao tác xoá cấu hình máy in trong khu vực tương ứng
+ | 7
+ | Đồng bộ | Button | __ | Có | Đồng bộ lại dữ liệu cấu hình cũ
+ | 8
+ | Huỷ bỏ | Button | __ | Có | Huỷ bỏ thao tác cấu hình hiện tại thoát phiên
+ | 9
+ | Cập nhật | Button | __ | Có | Cập nhật cấu hình hiện tại/chỉnh sửa
+ | 10
+ | Đăng xuất | Button | __ | Có | Đăng xuất khỏi tài khoản
+#### 3.1.2. Đặc tả chức năng
+ | Mục tiêu:
+ | Hệ thống cho phép người dùng thêm mới cấu hình máy in cho khu vực tương ứng
+ | Tác nhân kích hoạt:
+ | Người dùng thêm mới cấu hình máy in và nhấn cập nhật
+ | Điều kiện tiên quyết:
+ | Người dùng đăng nhập thành công vào EasyPosConnect
+ | Điều kiện sau:
+ | Hệ thống hiển thị danh sách cấu hình máy in thành công
+Quy tắc nghiệp vụ (Business Rules)
+ | Mã BR
+ | Mô tả
+ | BR 
+ | Quy tắc tải dữ liệu cấu hình
+Hệ thống phải hiển thị đầy đủ dữ liệu lựa chọn cấu hình gồm:
+- Thông tin khu vực chế biến: Lấy dữ liệu khu vực chế biến từ tài khoản đăng nhập tương ứng
+- Thông tin máy in đang kết nối: Lấy dữ [name] của thiết bị đang kết nối với máy tính
+- Thông tin mẫu in: Lấy dữ liệu mẫu in được tạo từ tài khoản đăng nhập tương ứng
+ | BR 
+ | Quy tắc nhập thông tin cấu hình
+Người dùng được phép chọn đối với 1 dòng dữ liệu cấu hình:
+- Máy in (chọn 1 hoặc nhiều máy in)
+- Mẫu in (chọn 1 hoặc nhiều mẫu in)
+- Tool in hiển thị đúng dữ liệu tương ứng với lựa chọn của người dùng
+ | BR
+ | Quy tắc lưu trữ dữ liệu & thông báo
+Hệ thống tool in kiểm tra tính hợp lệ của dữ liệu khi người dùng ấn "Cập nhật":
+- Máy in và mẫu in không rỗng
+- Không trùng cấu hình đã tồn tài cho dùng khu vực chế biến
+- Tool in lưu cấu hình mới vào tập dữ liệu (print_setting)
+Hệ thống hiển thị thông báo "Cập nhật dữ liệu thành công"
+#### 3.2.3. Mô tả CSDL & API
+CSDL mô tả tại Mô tả CSDL
+### 3.3. Chỉnh sửa & Xoá cấu hình máy in
+#### 3.3.1. Đặc tả giao diện
+ | #
+ | Thành phần
+ | Loại 
+ | Kích thước tối đa
+ | Bắt buộc
+ | Mô tả
+ | 1 | Khu vực chế biến | Text box | __ | Không | Thông tin danh sách khu vực chế biến của tài khoản
+ | 2 | Máy in | Select box (multiple choice) | __ | Không | Tab chứa tất cả các lịch sử đơn thuốc bác sỹ đã kê cho bệnh nhân
+ | 3 | Thêm máy in | Button | __ | Không | Thêm máy in vào khu vực tương ứng
+ | 4 | Mẫu in | Select box | __ | Không | Thêm mẫu in tương ứng với khu vực và máy in
+ | 5
+ | In mẫu | Icon button (print) | __ | Không | Thao tác in mẫu kiểm tra kết nối với máy in
+ | 6
+ | Xoá cấu hình | Icon button (garbage) | __ | Không | Thao tác xoá cấu hình máy in trong khu vực tương ứng
+ | 7
+ | Đồng bộ | Button | __ | Có | Đồng bộ lại dữ liệu cấu hình cũ
+ | 8
+ | Huỷ bỏ | Button | __ | Có | Huỷ bỏ thao tác cấu hình hiện tại thoát phiên
+ | 9
+ | Cập nhật | Button | __ | Có | Cập nhật cấu hình hiện tại/chỉnh sửa
+ | 10
+ | Đăng xuất | Button | __ | Có | Đăng xuất khỏi tài khoản
+#### 3.3.2. Đặc tả chức năng
+ | Mục tiêu:
+ | Hệ thống cho phép người dùng chỉnh sửa và xoá cấu hình mẫu in trên tool in
+ | Tác nhân kích hoạt:
+ | Người dùng chỉnh sửa hoặc xoá cấu hình mẫu in
+ | Điều kiện tiên quyết:
+ | Người dùng đăng nhập thành công vào EasyPosConnect
+ | Điều kiện sau:
+ | Hệ thống cập nhật dữ liệu chỉnh sửa/xoá thành công
+Quy tắc nghiệp vụ (Business Rules)
+ | Mã BR
+ | Mô tả
+ | BR 
+ | Quy tắc tải dữ liệu cấu hình
+Hệ thống phải hiển thị đầy đủ dữ liệu lựa chọn cấu hình gồm:
+- Thông tin khu vực chế biến: Lấy dữ liệu khu vực chế biến từ tài khoản đăng nhập tương ứng
+- Thông tin máy in đang kết nối: Lấy dữ [name] của thiết bị đang kết nối với máy tính
+- Thông tin mẫu in: Lấy dữ liệu mẫu in được tạo từ tài khoản đăng nhập tương ứng
+ | BR 
+ | Quy tắc chỉnh sửa thông tin cấu hình
+Người dùng được phép chọn chỉnh sửa đối với 1 dòng dữ liệu cấu hình:
+- Máy in (chọn 1 hoặc nhiều máy in)
+- Mẫu in (chọn 1 hoặc nhiều mẫu in)
+- Tool in hiển thị đúng dữ liệu tương ứng với lựa chọn chỉnh sửa của người dùng
+ | BR
+ | Quy tắc lưu trữ dữ liệu & thông báo
+Hệ thống tool in kiểm tra tính hợp lệ của dữ liệu khi chỉnh sửa → người dùng ấn "Cập nhật":
+- Máy in và mẫu in không rỗng
+- Không trùng cấu hình đã tồn tài cho dùng khu vực chế biến
+- Tool in cập nhật cấu hình mới vào tập dữ liệu (print_setting)
+Hệ thống tool in thực hiện xoá cấu hình khỏi hệ thống → người dùng ấn "Cập nhật" cấu hình bị xoá:
+- Không còn hiển thị trên giao diện
+- Không còn được sử dụng để xử lý lệnh in
+- Tool in cập nhật cấu hình mới vào tập dữ liệu (print_setting)
+Hệ thống hiển thị thông báo "Cập nhật dữ liệu thành công"
+#### 3.3.3. Mô tả CSDL & API
+### 3.3. Thực hiện lệnh in (WEB)
+#### 3.3.1. Đặc tả giao diện
+ | #
+ | Thành phần
+ | Loại 
+ | Kích thước tối đa
+ | Bắt buộc
+ | Mô tả
+ | 1 |  |  |  |  | 
+ | 2 |  |  |  |  | 
+ | 3 |  |  |  |  | 
+ | 4 |  |  |  |  | 
+ | 5
+ |  |  |  |  | 
+ | 6
+ |  |  |  |  | 
+ | 7
+ |  |  |  |  | 
+ | 8
+ |  |  |  |  | 
+ | 9
+ |  |  |  |  | 
+ | 10
+ |  |  |  |  | 
+#### 3.3.2. Đặc tả chức năng
+ | Mục tiêu:
+ | Đảm bảo hệ thống thực hiện in đơn hàng một cách tự động, chính xác qua cơ chế print_job
+ | Tác nhân kích hoạt:
+ | Người dùng nhấn lưu đơn, thanh toán, thông báo bếp
+ | Điều kiện tiên quyết:
+ | Đơn hàng hợp lệ, tồn tại cấu hình in hợp lệ tại tool in, máy in ở trạng thái hoạt động
+ | Điều kiện sau:
+ | Máy in in tem phiếu, hoá đơn thành công
+Quy tắc nghiệp vụ (Business Rules)
+ | Mã BR
+ | Mô tả
+ | BR 
+ | Quy tắc kiểm tra khởi tạo lệnh in
+Hệ thống kiểm tra trường hợp in chính xác gồm nhiều trường hợp khác nhau (in đơn nháp, in hoá đơn, in tem nhãn, in phiếu báo bếp, in đơn thuốc, v.v)
+Hệ thống tạo lệnh in tương ứng gồm:
+- Id của mẫu in
+- Loại in
+- Thông tin máy in
+ | BR 
+ | Quy tắc cập nhật trạng thái lệnh in
+Khi hệ thống khởi tạo lệnh in trạng thái của lệnh in sẽ được log trong hệ thống:
+- Trạng thái gửi lệnh in
+- Trạng thái in thành công
+- Trạng thái in thất bại
+#### 3.3.3. Mô tả CSDL & API
+CSDL mô tả tại Mô tả CSDL
+### 3.4. Thực hiện lệnh in (MOBILE)
+#### 3.4.1. Đặc tả giao diện
+ | #
+ | Thành phần
+ | Loại 
+ | Kích thước tối đa
+ | Bắt buộc
+ | Mô tả
+ | 1 | In hoá đơn | Button | __ | Có | Nhấn hiển thị danh sách thiết bị hợp lệ được sử dụng
+ | 2 | Tìm kiếm lại | Button | __ | Có | Load lại dữ liệu cấu hình
+ | 3 | Đóng | Icon button | __ | Có | Đóng cửa sổ lựa chọn máy in
+#### 3.4.2. Đặc tả chức năng
+ | Mục tiêu:
+ | Đảm bảo hệ thống thực hiện in đơn hàng một cách tự động, chính xác qua cơ chế print_job
+ | Tác nhân kích hoạt:
+ | Người dùng sử dụng thao tác in trên mobile
+ | Điều kiện tiên quyết:
+ | Đã cấu hình máy in qua tool in ở tài khoản đăng nhập tương ứng
+ | Điều kiện sau:
+ | Máy in in thành công phiếu tương ứng
+Quy tắc nghiệp vụ (Business Rules)
+ | Mã BR
+ | Mô tả
+ | BR 
+ | Quy tắc tải dữ liệu danh sách máy in
+Mobile gọi BE để tải đủ danh sách máy in hiện tại. Danh sách máy in bao gồm:
+- Máy in đã được Tool in sync
+- Máy in mà Mobile đã từng kết nối (Bluetooth / USB / LAN)
+ | BR 
+ | Quy tắc yêu cầu tạo lệnh in
+Mobile gửi yêu cầu tạo lệnh in tới BE. BE tạo bản ghi print_job tương ứng với yêu cầu tạo lệnh in tới máy in lựa chọn
+#### 3.4.3. Mô tả API & CSDL
+##### a. Mô tả API
+##### b. Mô tả CSDL
+CSDL mô tả tại Mô tả CSDL bảng [config]
+Thêm code = 'default_print_mode' & value = '0' / '1'
+description = 'Cách in mặc định khi in đơn trên mobile: 0 - In nhanh (tool in), 1 - In qua máy in cố định'

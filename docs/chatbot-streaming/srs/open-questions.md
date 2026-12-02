@@ -1,0 +1,7 @@
+# Câu hỏi mở — Chatbot Streaming (EasyPOS)
+
+| # | Câu hỏi | Người chịu trách nhiệm | Vị trí liên quan trong SRS |
+| :---- | :---- | :---- | :---- |
+| OQ-01 | Chốt nguyên văn thông báo lỗi hiển thị cho người dùng ứng với từng `error_code` (PROCESSING_FAILED, STREAM_TIMEOUT, NO_FINAL, WORKER_CANCELLED, REQUEST_EXPIRED, CIRCUIT_OPEN, STREAM_FAILED/STREAM_ABORTED) và cho 3 tình huống không có message nào trên Kafka. Hiện SRS đang tạm viết theo nghĩa hướng dẫn xử lý trong tài liệu kỹ thuật nguồn, chưa phải nguyên văn chính thức. — Đã xác nhận giữ nguyên hướng xử lý này, không cần sửa thêm. | UX/Content | 4.4.2 Exception flow (FR-04) |
+| OQ-02 | Chưa có Figma cho các trạng thái hiển thị streaming trên khung chat: bong bóng tiến trình, bong bóng trả lời đang hiện dần, nút "Dừng", nhãn "Đã dừng", thông báo "đang xử lý lại". Cần thiết kế UI cụ thể trước khi dev triển khai đúng theo hình. | Dev (phối hợp cùng UX Design khi triển khai) | 4.1.1, 4.2.1, 4.3.1, 4.4.1, 4.5.1 (mục Màn hình chức năng của mọi FR) |
+| OQ-03 | Ngưỡng thời gian chờ phía client (im lặng giữa 2 sự kiện ~90 giây, tổng một lượt hỏi ~180 giây, thời gian chờ thêm khi hệ thống xử lý lại ~30 giây) trong tài liệu kỹ thuật nguồn chỉ là "giá trị gợi ý", chưa phải quy định bắt buộc. Cần chốt giá trị chính thức áp dụng cho EasyPOS Web trước khi dev triển khai (BR-stream-009, BR-stream-010). | Dev (phối hợp cùng UX Design khi triển khai) | 4.4.2 Exception/Alternative flow, 4.4.3 BR-stream-009/010 (FR-04) |
