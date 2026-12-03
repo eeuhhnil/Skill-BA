@@ -342,11 +342,64 @@ Có 2 cách, cả hai đều được:
 
 > 💡 Sơ đồ luồng trong SRS được viết bằng `mermaid`.
 
+### Vẽ luồng màn hình theo FR: `figma-luong-man-hinh`
+
+Dùng **sau khi SRS đã có luồng xử lý và các màn đã có trên Figma**. Mỗi FR được vẽ thành một khung trên Figma: các màn thật xếp theo thứ tự bước, mũi tên nối từ chỗ bấm sang màn tiếp theo. Dev và QC nhìn là biết bấm gì → ra màn nào → hệ thống làm gì.
+
+Khung mẫu: [FR-01 · Luồng màn hình – Tab Tổng món](https://www.figma.com/design/sWkzUgnnhnNGnj94KXzim7/Pos?node-id=7260-163702).
+
+| | |
+|---|---|
+| **Câu gọi mẫu** | `/figma-luong-man-hinh`, hoặc `/figma-luong-man-hinh docs/qr-order/srs/srs.md vẽ tất cả luồng`, hoặc `Vẽ luồng màn hình FR-02 của SRS kiểm kê kho` |
+| **Đầu vào** | File SRS (mục Luồng xử lý của từng FR) + link file Figma và page muốn vẽ. Nghiệp vụ đã có `figma-log.md` thì skill lấy file, page và node id màn từ đó, chỉ hỏi xác nhận |
+| **Đầu ra** | Mỗi FR (và mỗi nền tảng nếu chọn) một khung `FR-xx · Luồng màn hình – <tên>` trên Figma, ghi thêm vào `docs/<nghiệp-vụ>/ux/figma/figma-log.md` |
+| **Cần có** | Figma Desktop đang mở file đích và chạy plugin **Reqwise Figma MCP** (xem Bước 8 trong `HUONG-DAN-CAI-DAT.md`). Các màn của nghiệp vụ **đã được vẽ** trên Figma (bằng `easypos-figma` hoặc do designer) |
+
+**Đọc khung như thế nào:**
+
+```
+   ┌────────────────────┐          ┌────────────────────┐
+   │ Ô chú thích trắng: │          │ Phản hồi hệ thống  │   ← cột "Phản hồi hệ thống"
+   │ phản hồi hệ thống  │          │ ở bước tiếp theo   │
+   └────────────────────┘          └────────────────────┘
+   ┌────────────────────┐          ┌────────────────────┐
+   │  Màn bước 1        │  Nhấn    │  Màn bước 2        │   ← HÀNG TRÊN: luồng chính
+   │        [▢ nút] ────┼─"Nhận"──▶│                    │     [▢] viền xanh = chỗ bấm
+   └────────────────────┘  đơn"    └────────────────────┘     nhãn xanh = hành động người dùng
+            │                                ▲
+            ▼                                ┆ nét đứt = Hủy / quay lại
+   ┌────────────────────┐          ┌────────────────────┐
+   │  Màn nhánh 3a      │          │  Màn lỗi 5d        │   ← HÀNG DƯỚI: luồng rẽ nhánh, luồng lỗi
+   └────────────────────┘          └────────────────────┘
+```
+
+**Skill sẽ làm gì:**
+
+```
+ ① Hỏi: link Figma + page, file SRS, FR nào (một / vài / tất cả), vẽ theo nền tảng nào
+ ② Kiểm tra plugin Figma đã kết nối, đúng file
+ ③ Đọc từng FR trong SRS:
+      Hành động người dùng → nhãn mũi tên + khung xanh chỗ bấm
+      Phản hồi hệ thống    → ô chú thích trên màn
+      Alternative / Exception flow → hàng dưới
+ ④ Tìm màn thật trên Figma (theo figma-log.md hoặc tên / mã màn)
+ ⑤ Trình bảng storyboard (bước → màn → mũi tên) để bạn DUYỆT
+ ⑥ Vẽ, tự kiểm tra bố cục, chụp ảnh kiểm tra
+ ⑦ Ghi figma-log.md, báo cáo bước thiếu màn và chỗ SRS lệch thiết kế
+```
+
+**Lưu ý:**
+- **Skill chỉ clone màn có sẵn, không tự vẽ UI mới** và không sửa màn gốc. Bước nào chưa có màn (toast, popup, phiếu in…) thì skill chỉ ghi vào chú thích và liệt kê trong báo cáo. Cần màn đó thì vẽ thêm bằng `/easypos-figma` rồi chạy lại.
+- **Duyệt kỹ bảng storyboard ở bước ⑤.** Thứ tự màn, nhánh nào ở hàng dưới, nhãn mũi tên đều chốt ở đây. Sửa trước khi vẽ thì nhanh hơn sửa trên Figma.
+- **Sau khi vẽ, màn kéo được nhưng mũi tên không tự chạy theo.** Muốn sắp lại thì kéo lại mũi tên, hoặc gọi lại skill và chọn **vẽ đè vào khung cũ** (giữ nguyên vị trí và comment trên khung).
+- SRS thay đổi luồng → chạy lại skill cho FR đó, chọn vẽ đè.
+
 ### ✅ Checklist hoàn thành Bước 5
 
 - [ ] Đã chạy `srs` ở chế độ Validate và sửa hết các lỗi
 - [ ] Không còn `[ASSUMPTION]`
 - [ ] Mỗi màn trong SRS khớp với màn Figma đã chốt ở Bước 4
+- [ ] (Nên có) Đã vẽ luồng màn hình cho từng FR bằng `figma-luong-man-hinh` và xử lý các bước thiếu màn trong báo cáo
 - [ ] Đã gửi SRS cho dev/QC trước buổi đào tạo
 
 ---
@@ -382,7 +435,7 @@ Mỗi nghiệp vụ có **một thư mục riêng** trong `docs/`, đặt theo t
      ├── ux/
      │   ├── EXPERIENCE.md                 ← 3a
      │   ├── wireframes/*.excalidraw       ← 3a  ⭐
-     │   └── figma/figma-log.md            ← 3b
+     │   └── figma/figma-log.md            ← 3b (+ khung luồng màn hình ở 5)
      └── srs/
          └── srs.md                        ← 5   ⭐
 ```
@@ -407,6 +460,7 @@ Lần đầu làm một nghiệp vụ, skill sẽ đề xuất tên thư mục v
 | Kiểm tra màn Figma | `Kiểm tra màn Figma <link> theo design system` | 3b |
 | Viết SRS | `Viết SRS cho …` | 5 |
 | Kiểm tra SRS | `Kiểm tra SRS …` | 5 |
+| Vẽ luồng màn hình từng FR lên Figma | `/figma-luong-man-hinh <file srs.md> vẽ tất cả luồng` | 5 |
 | Không biết bước tiếp theo | `/help` hoặc `Bước tiếp theo nên làm gì?` | — |
 
 ---
