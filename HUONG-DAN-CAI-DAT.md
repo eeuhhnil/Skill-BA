@@ -212,7 +212,7 @@ Hiện ra đúng key là đã lưu được.
 
 ## Bước 8. Kết nối Figma (chỉ khi cần vẽ màn hình lên Figma)
 
-Bỏ qua bước này nếu bạn không dùng skill `easypos-figma` hay các skill vẽ sơ đồ (`figma-userflow`, `figma-activity`, `figma-sequence`, `figma-state`, `figma-erd`, `figma-sitemap`).
+Bỏ qua bước này nếu bạn không dùng skill `easypos-figma` hay các skill vẽ sơ đồ (`figma-userflow`, `figma-activity`, `figma-sequence`, `figma-state`, `figma-erd`, `figma-sitemap`, `figma-luong-man-hinh`).
 
 Cần có Git (Bước 1, Cách B) và Node.js (Bước 5).
 
