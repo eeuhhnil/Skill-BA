@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nghiệp vụ thay thế đơn hàng</title>
+<!-- San Francisco là font hệ thống của macOS/iOS; Geist Mono chỉ là phương án thay thế
+     cho chữ đều nét trên máy không có SF Mono (Windows, Linux) -->
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --color-paper:       #f5f5f5;
+    --color-paper-2:     #ececec;
+    --color-ink:         #2d3142;
+    --color-muted:       #4f5d75;
+    --color-soft:        #7a8399;
+    --color-rule:        rgba(45,49,66,0.12);
+    --color-accent:      #eb6c36;
+    --color-accent-tint: rgba(235,108,54,0.08);
+    --font-sans:  -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+    --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    --font-mono:  "SF Mono", ui-monospace, "Geist Mono", Menlo, Consolas, monospace;
+    --sidebar-w:  244px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    line-height: 1.65;
+    font-size: 15px;
+  }
+
+  .wrap { max-width: none; margin: 0; padding: 4rem 2rem 6rem; }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-family: var(--font-serif);
+    font-size: 2.4rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    margin-bottom: 0.75rem;
+  }
+
+  .lede { font-size: 1.05rem; color: var(--color-muted); max-width: 92ch; }
+
+  h2 {
+    font-family: var(--font-serif);
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.5rem;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  h3 { font-size: 1rem; font-weight: 600; margin: 2.25rem 0 0.5rem; }
+
+  p { margin-bottom: 1rem; max-width: 96ch; }
+  ul, ol { margin: 0 0 1rem 1.25rem; max-width: 96ch; }
+  li { margin-bottom: 0.4rem; }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    color: #b4441a;
+    background: rgba(235,108,54,0.09);
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+  }
+
+  table { border-collapse: collapse; width: 100%; margin: 1.25rem 0 1.75rem; font-size: 14px; }
+  th, td { border: 1px solid var(--color-rule); padding: 0.55rem 0.7rem; text-align: left; vertical-align: top; }
+  th { background: var(--color-paper-2); font-weight: 600; font-size: 13px; }
+  td.k { white-space: nowrap; font-family: var(--font-mono); font-size: 12px; color: var(--color-muted); }
+
+  figure { margin: 1.75rem 0 2.25rem; overflow-x: auto; }
+  /* Sơ đồ co giãn theo bề ngang của khung, nhưng có trần riêng theo hình dạng từng loại:
+     đủ lớn để đọc thoải mái, đủ gọn để nhìn trọn một màn hình mà không phải cuộn. */
+  figure svg { display: block; width: 100%; height: auto; }
+  figure.fig-flow   svg { max-width: 1180px; }  /* ngang, thấp  — 1040 × 400 */
+  figure.fig-matrix svg { max-width: 1360px; }  /* bảng dày     — 1248 × 680 */
+  figure.fig-tall   svg { max-width: 800px;  }  /* dọc, hẹp     —  720 × 780 */
+  figcaption {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--color-soft);
+    margin-top: 0.75rem;
+  }
+
+  .aside {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--color-muted);
+    border-left: 2px solid var(--color-accent);
+    padding-left: 1rem;
+    margin: 1.5rem 0;
+    max-width: 86ch;
+  }
+
+  .note {
+    background: #ffffff;
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    padding: 1.1rem 1.25rem;
+    margin: 1.5rem 0;
+    max-width: 104ch;
+  }
+  .note .eyebrow { margin-bottom: 0.5rem; }
+  .note p:last-child { margin-bottom: 0; }
+
+  .grid3 { display: grid; grid-template-columns: 1.1fr 1fr 0.95fr; gap: 1rem; margin: 1.5rem 0 2rem; }
+  .card { background: #ffffff; border: 1px solid var(--color-rule); border-radius: 6px; padding: 1.25rem; }
+  .card h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+  .card ul { margin: 0 0 0 1.1rem; font-size: 14px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+  .dot.ink { background: var(--color-ink); }
+  .dot.coral { background: var(--color-accent); }
+  .dot.muted { background: var(--color-muted); }
+
+  /* Ba nhóm quy ước: khung chạy · chỗ được phép khác · luật chung.
+     Mỗi nhóm một màu riêng để phân biệt được ngay, không phải đọc tiêu đề mới biết. */
+  .card.c-frame { border-left: 3px solid #5a7d9a; }
+  .card.c-vary  { border-left: 3px solid var(--color-accent); }
+  .card.c-rule  { border-left: 3px solid #b85450; }
+  .card.c-frame h4 { color: #40607a; }
+  .card.c-vary  h4 { color: #b4441a; }
+  .card.c-rule  h4 { color: #97403c; }
+  .dot.frame { background: #5a7d9a; }
+  .dot.rule  { background: #b85450; }
+
+  /* Dòng công thức “X = CORE + …” mở đầu mỗi mục loại hình */
+  .formula {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.7;
+    background: #ffffff;
+    border: 1px solid var(--color-rule);
+    border-left: 3px solid var(--color-accent);
+    border-radius: 6px;
+    padding: 0.8rem 1.1rem;
+    margin: 0 0 1.5rem;
+    max-width: 96ch;
+  }
+  .formula b { color: var(--color-ink); font-weight: 600; }
+  .formula i { font-style: normal; color: var(--color-soft); }
+
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+
+  footer {
+    margin-top: 5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-soft);
+  }
+
+  /* Chữ trong sơ đồ dùng chung hệ font của trang; nhãn kỹ thuật giữ nguyên chữ đều nét */
+  svg text { font-family: var(--font-sans); }
+  svg text[font-family*="Mono"] { font-family: var(--font-mono); }
+
+  /* ── Bố cục hai cột ─────────────────────────────────────────── */
+  .layout { display: flex; align-items: flex-start; }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    flex: none;
+    width: var(--sidebar-w);
+    height: 100vh;
+    overflow-y: auto;
+    padding: 2rem 1rem 2rem 1.5rem;
+    border-right: 1px solid var(--color-rule);
+    background: var(--color-paper);
+  }
+
+  .sidebar .brand {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  .nav-group {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+    margin: 1.5rem 0 0.5rem 0.65rem;
+  }
+  .nav-group:first-of-type { margin-top: 0; }
+
+  .tab {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--color-muted);
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 0.5rem 0.65rem;
+    margin-bottom: 2px;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .tab:hover { background: rgba(45,49,66,0.05); color: var(--color-ink); }
+  .tab .num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--color-soft);
+    margin-right: 0.5rem;
+  }
+
+  .content { flex: 1; min-width: 0; }
+  .wrap { max-width: none; margin: 0; padding: 3rem 2.5rem 6rem; }
+
+  .pagehead { margin-bottom: 2.5rem; }
+
+  .panel { border-top: 1px solid var(--color-rule); padding-top: 2rem; margin-top: 3rem; }
+  .panel:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+
+  /* Chọn mục bằng CSS thuần — mỗi lần hiện đúng một mục, không cần JavaScript */
+  .tabstate { position: absolute; opacity: 0; pointer-events: none; }
+
+  .panel { display: none; border-top: none; padding-top: 0; margin-top: 0; }
+  #r-p-doc:checked ~ .content .wrap #p-doc,
+  #r-p-api:checked ~ .content .wrap #p-api,
+  #r-p-tongquan:checked ~ .content .wrap #p-tongquan,
+  #r-p-cua:checked ~ .content .wrap #p-cua,
+  #r-p-nua1:checked ~ .content .wrap #p-nua1,
+  #r-p-vandon:checked ~ .content .wrap #p-vandon,
+  #r-p-ve0:checked ~ .content .wrap #p-ve0,
+  #r-p-job:checked ~ .content .wrap #p-job,
+  #r-p-nua2:checked ~ .content .wrap #p-nua2,
+  #r-p-tonghop:checked ~ .content .wrap #p-tonghop,
+  #r-p-giadinh:checked ~ .content .wrap #p-giadinh
+  { display: block; }
+
+  #r-p-doc:checked ~ .sidebar .tab[for="r-p-doc"],
+  #r-p-api:checked ~ .sidebar .tab[for="r-p-api"],
+  #r-p-tongquan:checked ~ .sidebar .tab[for="r-p-tongquan"],
+  #r-p-cua:checked ~ .sidebar .tab[for="r-p-cua"],
+  #r-p-nua1:checked ~ .sidebar .tab[for="r-p-nua1"],
+  #r-p-vandon:checked ~ .sidebar .tab[for="r-p-vandon"],
+  #r-p-ve0:checked ~ .sidebar .tab[for="r-p-ve0"],
+  #r-p-job:checked ~ .sidebar .tab[for="r-p-job"],
+  #r-p-nua2:checked ~ .sidebar .tab[for="r-p-nua2"],
+  #r-p-tonghop:checked ~ .sidebar .tab[for="r-p-tonghop"],
+  #r-p-giadinh:checked ~ .sidebar .tab[for="r-p-giadinh"]
+  { background: var(--color-accent-tint); color: var(--color-ink); font-weight: 600;
+    box-shadow: inset 2px 0 0 var(--color-accent); }
+
+  #r-p-doc:checked ~ .sidebar .tab[for="r-p-doc"] .num,
+  #r-p-api:checked ~ .sidebar .tab[for="r-p-api"] .num,
+  #r-p-tongquan:checked ~ .sidebar .tab[for="r-p-tongquan"] .num,
+  #r-p-cua:checked ~ .sidebar .tab[for="r-p-cua"] .num,
+  #r-p-nua1:checked ~ .sidebar .tab[for="r-p-nua1"] .num,
+  #r-p-vandon:checked ~ .sidebar .tab[for="r-p-vandon"] .num,
+  #r-p-ve0:checked ~ .sidebar .tab[for="r-p-ve0"] .num,
+  #r-p-job:checked ~ .sidebar .tab[for="r-p-job"] .num,
+  #r-p-nua2:checked ~ .sidebar .tab[for="r-p-nua2"] .num,
+  #r-p-tonghop:checked ~ .sidebar .tab[for="r-p-tonghop"] .num,
+  #r-p-giadinh:checked ~ .sidebar .tab[for="r-p-giadinh"] .num
+  { color: var(--color-accent); }
+
+  .tabstate:focus-visible + * { outline: none; }
+  td.y { color: #4e8a68; font-weight: 600; text-align: center; }
+  td.n { color: var(--color-soft); text-align: center; }
+
+  /* ── Khối luật nghiệp vụ kèm trích code ────────────────────── */
+  h4 { font-size: 0.95rem; font-weight: 600; margin: 1.5rem 0 0.4rem; }
+
+  pre {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.6;
+    background: #ffffff;
+    border: 1px solid var(--color-rule);
+    border-left: 3px solid #5a7d9a;
+    border-radius: 5px;
+    padding: 0.85rem 1rem;
+    margin: 0.5rem 0 1rem;
+    overflow-x: auto;
+    max-width: 104ch;
+    color: #33384d;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: 1em; }
+  pre .cm { color: var(--color-soft); font-style: italic; }
+
+  .rule { margin: 1.4rem 0 1.9rem; max-width: 110ch; }
+  .rule .req {
+    font-weight: 600;
+    display: block;
+    padding-left: 0.85rem;
+    border-left: 3px solid var(--color-accent);
+    margin-bottom: 0.45rem;
+  }
+  .rule .req .tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    display: block;
+    font-weight: 500;
+    margin-bottom: 0.15rem;
+  }
+  .src {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--color-muted);
+    background: var(--color-paper-2);
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+    margin-bottom: 0.35rem;
+  }
+  .rule .after { font-size: 13.5px; color: var(--color-muted); margin: -0.4rem 0 0; }
+
+  /* ── Ngăn kéo code: gập lại mặc định, bấm mới mở ───────────── */
+  details.drawer { margin: 0.35rem 0 1rem; max-width: 104ch; }
+  details.drawer > summary {
+    list-style: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.6rem 0.3rem 0.5rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 5px;
+    background: #ffffff;
+    transition: background 0.12s ease, border-color 0.12s ease;
+    user-select: none;
+  }
+  details.drawer > summary::-webkit-details-marker { display: none; }
+  details.drawer > summary::marker { content: ""; }
+  details.drawer > summary:hover { background: var(--color-paper-2); border-color: rgba(45,49,66,0.25); }
+  details.drawer > summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+  /* mũi tên tam giác tự xoay khi mở */
+  details.drawer > summary::before {
+    content: "";
+    flex: none;
+    width: 0; height: 0;
+    border-left: 5px solid var(--color-soft);
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    transition: transform 0.15s ease;
+  }
+  details.drawer[open] > summary::before { transform: rotate(90deg); }
+
+  details.drawer > summary .src { margin-bottom: 0; background: none; padding: 0; }
+  .drawer-hint {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+  details.drawer[open] > summary .drawer-hint::after { content: " ▴"; }
+  details.drawer:not([open]) > summary .drawer-hint::after { content: " ▾"; }
+  details.drawer[open] > summary {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-color: transparent;
+    background: var(--color-paper-2);
+  }
+  details.drawer > pre { margin-top: 0; border-top-left-radius: 0; }
+
+  /* Nút mở/gập tất cả trong một mục */
+  .drawer-all {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+    margin: 0 0 1.25rem;
+  }
+  .drawer-all button {
+    font: inherit;
+    color: var(--color-muted);
+    background: #ffffff;
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    padding: 0.25rem 0.55rem;
+    cursor: pointer;
+  }
+  .drawer-all button:hover { background: var(--color-paper-2); color: var(--color-ink); }
+
+  .sidebar-tools {
+    margin-top: 1.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .sidebar-tools p {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+    margin: 0 0 0.5rem 0.65rem;
+  }
+  .sidebar-tools button {
+    display: block;
+    width: calc(100% - 0.65rem);
+    margin: 0 0 4px 0.65rem;
+    text-align: left;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    color: var(--color-muted);
+    background: #ffffff;
+    border: 1px solid var(--color-rule);
+    border-radius: 5px;
+    padding: 0.35rem 0.6rem;
+    cursor: pointer;
+  }
+  .sidebar-tools button:hover { background: var(--color-paper-2); color: var(--color-ink); }
+
+  .note.warn { border-left: 3px solid #b85450; }
+  .note.good { border-left: 3px solid #4e8a68; }
+  .note pre { margin-bottom: 0; }
+
+  .badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.45rem;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-left: 0.4rem;
+  }
+  .badge.hard { background: rgba(90,125,154,0.16); color: #40607a; }
+  .badge.cfg  { background: rgba(235,108,54,0.13); color: #b4441a; }
+  .badge.none { background: rgba(45,49,66,0.07); color: var(--color-soft); }
+
+  tbody tr.hl td { background: rgba(235,108,54,0.07); }
+  .sec-divider { margin: 2.5rem 0 0; border-top: 1px solid var(--color-rule); padding-top: 1.75rem; }
+
+@media (max-width: 980px) {
+    .layout { display: block; }
+    .sidebar {
+      position: static;
+      width: auto;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--color-rule);
+      padding: 1.25rem 1.1rem;
+    }
+    .sidebar .brand { margin-bottom: 1rem; }
+    .nav-group { margin: 1rem 0 0.4rem 0; }
+    .nav-group:first-of-type { margin-top: 0; }
+    .tab { display: inline-block; width: auto; margin: 0 4px 4px 0; }
+    .wrap { padding: 2.5rem 1.1rem 4rem; }
+    h1 { font-size: 1.8rem; }
+    .grid3, .pair { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<input class="tabstate" type="radio" name="chart" id="r-p-doc" checked>
+<input class="tabstate" type="radio" name="chart" id="r-p-api">
+<input class="tabstate" type="radio" name="chart" id="r-p-tongquan">
+<input class="tabstate" type="radio" name="chart" id="r-p-cua">
+<input class="tabstate" type="radio" name="chart" id="r-p-nua1">
+<input class="tabstate" type="radio" name="chart" id="r-p-vandon">
+<input class="tabstate" type="radio" name="chart" id="r-p-ve0">
+<input class="tabstate" type="radio" name="chart" id="r-p-job">
+<input class="tabstate" type="radio" name="chart" id="r-p-nua2">
+<input class="tabstate" type="radio" name="chart" id="r-p-tonghop">
+<input class="tabstate" type="radio" name="chart" id="r-p-giadinh">
+
+<nav class="sidebar" aria-label="Danh mục nghiệp vụ thay thế đơn">
+  <p class="brand">EasyPOS<br>Nghiệp vụ thay thế đơn hàng</p>
+
+  <p class="nav-group">Mở đầu</p>
+  <label class="tab" for="r-p-doc"><span class="num">00</span>Cách đọc tài liệu</label>
+  <label class="tab" for="r-p-api"><span class="num">01</span>Danh mục 3 API</label>
+  <label class="tab" for="r-p-tongquan"><span class="num">02</span>Ba chặng (sơ đồ)</label>
+  <p class="nav-group">Chặng 1 — người dùng bấm</p>
+  <label class="tab" for="r-p-cua"><span class="num">03</span>Điều kiện bắt buộc</label>
+  <label class="tab" for="r-p-nua1"><span class="num">04</span>Tạo đơn thay thế</label>
+  <label class="tab" for="r-p-vandon"><span class="num">05</span>Vận đơn GoShip</label>
+  <label class="tab" for="r-p-ve0"><span class="num">06</span>Thay thế về 0</label>
+  <p class="nav-group">Chặng 2, 3 — chạy nền</p>
+  <label class="tab" for="r-p-job"><span class="num">07</span>Job hoàn thành đơn</label>
+  <label class="tab" for="r-p-nua2"><span class="num">08</span>Dịch vụ hoá đơn gọi về</label>
+  <p class="nav-group">Khép lại</p>
+  <label class="tab" for="r-p-tonghop"><span class="num">09</span>Bảng tổng hợp cho Test</label>
+  <label class="tab" for="r-p-giadinh"><span class="num">10</span>Điểm cần xác nhận</label>
+
+  <div class="sidebar-tools">
+    <p>Khối code</p>
+    <button type="button" data-drawer="open">Mở tất cả code</button>
+    <button type="button" data-drawer="close">Gập tất cả code</button>
+  </div>
+</nav>
+
+<div class="content">
+<div class="wrap">
+
+<div class="pagehead">
+<p class="eyebrow">EasyPOS · Tài liệu nghiệp vụ</p>
+<h1>Nghiệp vụ thay thế đơn hàng</h1>
+<p class="lede">
+  Thay thế đơn là thay một đơn <strong>đã hoàn thành</strong> (và hoá đơn của nó) bằng một đơn mới có nội dung đúng.
+  Khác với huỷ, thay thế <strong>không xong trong một lần bấm</strong>: nó đi qua <strong>ba chặng</strong> ở ba nơi khác nhau —
+  phần mềm bán hàng, job chạy nền, và dịch vụ hoá đơn gọi ngược về. Chỉ khi chặng thứ ba chạy xong, đơn cũ mới thật sự
+  bị thay thế, tồn kho mới được hoàn.
+</p>
+<p class="lede" style="margin-top:0.7rem;">
+  Mỗi mục gồm <strong>điều kiện bắt buộc</strong> và <strong>việc hệ thống làm</strong>, mỗi luật kèm trích code và số dòng.
+  Mục <strong>10</strong> liệt kê những chỗ code đang có dấu hiệu lệch nghiệp vụ.
+</p>
+</div>
+
+<!-- ═════════════════════════════ 00 ═════════════════════════════ -->
+<section class="panel" id="p-doc">
+
+<div class="note">
+  <p class="eyebrow">Nguồn dữ liệu</p>
+  <p>
+    Rút từ mã nguồn đang chạy: <code>BillManagementResource</code>, <code>BillManagementServiceImpl.replaceBill</code> /
+    <code>completeReplaceBill</code> (easyposbackend), luồng tạo đơn <code>baseSaveBill</code> nhánh <code>REPLACE</code>
+    (easyposbase) và <code>BillCompletionListener</code> (easyposasync). Phần nào là suy luận được gom về mục 10.
+  </p>
+</div>
+
+<div class="note warn">
+  <p class="eyebrow">Khác với tài liệu tạo đơn (Sơ đồ 12)</p>
+  <p>
+    Tài liệu <em>bill-business-flow</em> ghi cửa đầu tiên của thay thế là "chỉ công ty dùng EasyInvoice hoặc NGP mới được thay thế".
+    <strong>Code hiện tại đã bỏ cửa này</strong> — biến <code>service</code> vẫn được đọc nhưng không còn dùng (xem mục 03).
+    Tài liệu này mô tả theo code hiện tại.
+  </p>
+</div>
+
+<h2>Cách đọc tài liệu</h2>
+<h3>Mọi thứ dựng trên một công thức</h3>
+<p class="formula"><b>Thay thế</b> &nbsp;=&nbsp; <b>Tạo đơn mới</b> <i>(xương sống tạo đơn, cờ REPLACE)</i> <i>+</i> <b>Huỷ mềm đơn cũ</b> <i>(chờ hoá đơn thay thế phát hành)</i></p>
+<p>
+  Đơn mới đi qua gần như toàn bộ luật tạo đơn (tồn kho, khách hàng, thanh toán…). Đơn cũ <strong>không bị huỷ ngay</strong> —
+  nó chỉ bị đánh dấu <em>Bị thay thế</em> và hoàn kho khi cơ quan thuế/dịch vụ hoá đơn đã chấp nhận hoá đơn thay thế.
+</p>
+
+<h3>Khuôn ba tầng của mỗi luật</h3>
+<div class="rule">
+  <span class="req"><span class="tag">Yêu cầu nghiệp vụ</span>
+    Câu này là thứ BA và Test cần thuộc — viết bằng ngôn ngữ nghiệp vụ, không có tên hàm.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../TenFile.java:123-135</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code><span class="cm">// Tầng ba: đoạn code thật — GẬP SẴN, bấm thanh xám phía trên mới hiện.</span>
+if (dieuKien) { throw new BadRequest(MA_LOI); }</code></pre>
+</details>
+  <p class="after">Dòng chữ nhỏ dưới cùng là ngoại lệ, mã lỗi hoặc cảnh báo.</p>
+</div>
+
+<h3>Bốn repo, đừng tìm nhầm chỗ</h3>
+<table>
+  <thead><tr><th style="width:22%">Repo</th><th style="width:42%">Chứa gì</th><th>Đường dẫn máy</th></tr></thead>
+  <tbody>
+    <tr class="hl"><td><strong>easyposbackend</strong></td><td>Chặng 1 (ngoài phần tạo đơn) và toàn bộ chặng 3</td><td class="k">C:\softdreams\easyposbackend</td></tr>
+    <tr><td><strong>easyposbase</strong></td><td>Tạo đơn mới (<code>baseSaveBill</code>), luật kiểm tồn riêng cho thay thế, hàm hoàn thành đơn thay thế</td><td class="k">C:\softdreams\easyposbase</td></tr>
+    <tr><td><strong>easyposasync</strong></td><td>Chặng 2 — job nhận queue <code>BILL_COMPLETION</code></td><td class="k">C:\softdreams\easyposasync</td></tr>
+    <tr><td><strong>easyposmodel</strong></td><td>Mã lỗi, hằng số</td><td class="k">C:\softdreams\easyposmodel</td></tr>
+  </tbody>
+</table>
+<p>Quy ước: <code>.../BillManagementServiceImpl.java:11152</code> — <code>...</code> là <code>src/main/java/vn/softdreams/easypos/service/impl/</code>.</p>
+
+<div class="note">
+  <p class="eyebrow">Độ tin cậy của số dòng</p>
+  <p>Lấy trên nhánh <code>cuongdk/deployUAT</code>. Tên hàm chính xác tuyệt đối; số dòng có thể lệch vài dòng — tìm theo <strong>tên hàm</strong>.</p>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 01 ═════════════════════════════ -->
+<section class="panel" id="p-api">
+<h2>Danh mục 3 API thay thế</h2>
+<span class="src">easyposbackend/.../web/rest/BillManagementResource.java:648-678</span>
+<table>
+  <thead><tr><th style="width:5%">#</th><th style="width:33%">API</th><th style="width:16%">Ai gọi</th><th style="width:20%">Hàm xử lý</th><th>Vai trò</th></tr></thead>
+  <tbody>
+    <tr class="hl"><td class="k">A</td><td class="k">PUT /client/page/bill/complete/replace-by-id</td><td>Người dùng (POS)</td><td class="k">replaceBill</td><td>Chặng 1 — tạo đơn thay thế, trả "thành công" ngay</td></tr>
+    <tr><td class="k">B</td><td class="k">POST /p/bill/complete/replace-by-id</td><td>Dịch vụ hoá đơn</td><td class="k">completeReplaceBill</td><td>Chặng 3 — đánh dấu đơn cũ <em>Bị thay thế</em>, hoàn kho, phiếu chi</td></tr>
+    <tr><td class="k">C</td><td class="k">GET /client/page/bill/get-all-replace/{id}</td><td>Người dùng (POS)</td><td class="k">getAllReturns(id, THAY_THE)</td><td>Xem danh sách đơn đã thay thế cho đơn {id}</td></tr>
+  </tbody>
+</table>
+<p>Chặng 2 không có API — là job <code>BILL_COMPLETION</code> do chặng 1 đẩy vào hàng đợi (mục 07).</p>
+
+<h3>API C — xem lịch sử thay thế</h3>
+<div class="rule">
+  <span class="req"><span class="tag">Luật hiển thị</span>
+    Trả về các đơn mới gắn với đơn {id} trong bảng đối chiếu, <strong>chỉ những đơn đang ở trạng thái Thay thế (6)</strong>.
+    Đơn thay thế đã bị thay thế tiếp hoặc đã huỷ sẽ biến mất khỏi danh sách.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:6577-6596 · repository/BillReturnRepository.java:14-18</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>Optional&lt;Bill&gt; billOptional = billRepository.findByIdAndComId(id, user.getCompanyId());
+if (billOptional.isEmpty()) throw new BaseInternalServerException(ENTITY_NAME, BILL_NOT_FOUND);
+List&lt;BillReturn&gt; billReturns = billReturnRepository.findAllByComIdAndBillIdAndStatus(user.getCompanyId(), id, billStatus);
+
+<span class="cm">-- lọc theo trạng thái của ĐƠN MỚI, không phải của dòng đối chiếu</span>
+select br.* from bill_return br join bill b on br.bill_id_return = b.id
+where br.com_id = ?1 and br.bill_id = ?2 and b.status = ?3</code></pre>
+</details>
+  <p class="after">Bảng <code>bill_return</code> dùng chung cho cả <strong>trả hàng</strong> và <strong>thay thế</strong> — chỉ phân biệt nhờ trạng thái đơn mới (4 = trả, 6 = thay thế).</p>
+</div>
+
+<h3>Phân quyền</h3>
+<p>
+  API A đang <strong>tắt</strong> <code>@CheckAuthorize(Bill.REPLACE, Invoice.CHANGE)</code> (dòng 659 bị comment). API B không cần đăng nhập,
+  chỉ cần mã băm liên service.
+</p>
+</section>
+
+<!-- ═════════════════════════════ 02 ═════════════════════════════ -->
+<section class="panel" id="p-tongquan">
+<h2>Sơ đồ — Thay thế diễn ra qua ba chặng</h2>
+<p>
+  Khi người dùng thấy thông báo thành công, mới xong <strong>chặng 1</strong>. Đơn cũ vẫn là đơn hoàn thành, tồn kho của nó
+  chưa hoàn — trong khi đơn mới lại sắp trừ kho. Đây là <strong>khoảng chờ</strong> mà Test cần biết.
+</p>
+
+<figure class="fig-flow">
+<svg viewBox="0 0 1040 520" role="img" aria-labelledby="rp-title rp-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="rp-title">Ba chặng của thay thế đơn</title>
+  <desc id="rp-desc">Chặng 1 trên phần mềm bán hàng tạo đơn mới và ghi bảng đối chiếu; chặng 2 là job nền tạo hoá đơn thay thế và gửi sang dịch vụ hoá đơn; chặng 3 là dịch vụ hoá đơn gọi ngược về để đánh dấu đơn cũ bị thay thế, hoàn tồn kho và lập phiếu chi.</desc>
+  <defs>
+    <marker id="rp-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+  <g font-family="'SF Mono', ui-monospace, 'Geist Mono', Menlo, monospace" font-size="8" fill="#7a8399" letter-spacing="0.14em">
+    <text x="28" y="34">CHẶNG 1 — POS · API A · ĐỒNG BỘ</text>
+    <text x="368" y="34">CHẶNG 2 — EASYPOSASYNC · JOB NỀN</text>
+    <text x="708" y="34">CHẶNG 3 — DỊCH VỤ HOÁ ĐƠN GỌI VỀ · API B</text>
+  </g>
+  <rect x="20" y="44" width="320" height="300" rx="6" fill="rgba(45,49,66,0.018)" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+  <rect x="360" y="44" width="320" height="300" rx="6" fill="rgba(45,49,66,0.018)" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+  <rect x="700" y="44" width="320" height="300" rx="6" fill="rgba(45,49,66,0.018)" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11.5" font-weight="600" fill="#2d3142">
+    <rect x="40" y="62" width="280" height="44" rx="6" fill="#ffffff" stroke="#2d3142"/>
+    <text x="54" y="89">Cửa chặn: trạng thái, hoá đơn, liệu trình</text>
+    <rect x="40" y="120" width="280" height="44" rx="6" fill="#ffffff" stroke="#2d3142"/>
+    <text x="54" y="141">Trả điểm / hạng thẻ của đơn cũ</text>
+    <text x="54" y="155" font-weight="400" font-size="9" fill="#7a8399" font-family="'SF Mono', ui-monospace, Menlo, monospace">calRankForCancelReturnBillV2 — lần 1</text>
+    <rect x="40" y="178" width="280" height="44" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36"/>
+    <text x="54" y="199">Tạo đơn mới — xương sống, cờ REPLACE</text>
+    <text x="54" y="213" font-weight="400" font-size="9" fill="#7a8399" font-family="'SF Mono', ui-monospace, Menlo, monospace">kiểm tồn cộng bù số lượng đơn cũ</text>
+    <rect x="40" y="236" width="280" height="44" rx="6" fill="#ffffff" stroke="#2d3142"/>
+    <text x="54" y="257">Ghi bill_return (cũ → mới), bảo hành</text>
+    <text x="54" y="271" font-weight="400" font-size="9" fill="#7a8399" font-family="'SF Mono', ui-monospace, Menlo, monospace">huỷ / tạo lại vận đơn GoShip</text>
+    <rect x="40" y="294" width="280" height="36" rx="6" fill="#ffffff" stroke="#2d3142" stroke-dasharray="5,4"/>
+    <text x="54" y="317">Đẩy queue BILL_COMPLETION (type replace)</text>
+
+    <rect x="380" y="62" width="280" height="44" rx="6" fill="#ffffff" stroke="#2d3142"/>
+    <text x="394" y="83">Đơn cũ phải có hoá đơn</text>
+    <text x="394" y="97" font-weight="400" font-size="9" fill="#7a8399" font-family="'SF Mono', ui-monospace, Menlo, monospace">không có → job lỗi INVOICE_OLD_EXISTS</text>
+    <rect x="380" y="120" width="280" height="44" rx="6" fill="#ffffff" stroke="#2d3142"/>
+    <text x="394" y="141">Hoàn thành đơn mới (trừ kho…)</text>
+    <text x="394" y="155" font-weight="400" font-size="9" fill="#7a8399" font-family="'SF Mono', ui-monospace, Menlo, monospace">sinh hoá đơn mới, refikey = ikey HĐ cũ</text>
+    <rect x="380" y="178" width="280" height="44" rx="6" fill="#ffffff" stroke="#2d3142"/>
+    <text x="394" y="205">Đơn mới → trạng thái Thay thế (6)</text>
+    <rect x="380" y="236" width="280" height="44" rx="6" fill="#ffffff" stroke="#2d3142" stroke-dasharray="5,4"/>
+    <text x="394" y="263">Queue REPLACE_INVOICE → dịch vụ HĐ</text>
+
+    <rect x="720" y="62" width="280" height="44" rx="6" fill="#ffffff" stroke="#2d3142"/>
+    <text x="734" y="83">Mã băm · khoá Redis theo hoá đơn</text>
+    <text x="734" y="97" font-weight="400" font-size="9" fill="#7a8399" font-family="'SF Mono', ui-monospace, Menlo, monospace">chỉ hoá đơn type = REPLACE</text>
+    <rect x="720" y="120" width="280" height="44" rx="6" fill="#ffffff" stroke="#2d3142"/>
+    <text x="734" y="141">Đơn cũ → Bị thay thế (5)</text>
+    <text x="734" y="155" font-weight="400" font-size="9" fill="#7a8399" font-family="'SF Mono', ui-monospace, Menlo, monospace">chỉ khi đang 1 hoặc 6</text>
+    <rect x="720" y="178" width="280" height="44" rx="6" fill="#ffffff" stroke="#2d3142"/>
+    <text x="734" y="199">Hoàn tồn kho đơn cũ · nhả IMEI thừa</text>
+    <text x="734" y="213" font-weight="400" font-size="9" fill="#7a8399" font-family="'SF Mono', ui-monospace, Menlo, monospace">phiếu nhập kho huỷ</text>
+    <rect x="720" y="236" width="280" height="44" rx="6" fill="#ffffff" stroke="#2d3142"/>
+    <text x="734" y="257">Phiếu chi, lịch sử chi, phiếu trả nợ</text>
+    <text x="734" y="271" font-weight="400" font-size="9" fill="#7a8399" font-family="'SF Mono', ui-monospace, Menlo, monospace">tính hạng thẻ đơn mới · trả điểm đơn cũ lần 2</text>
+    <rect x="720" y="294" width="280" height="36" rx="6" fill="#ffffff" stroke="#2d3142"/>
+    <text x="734" y="317">Thông báo "Thay thế đơn X bằng Y"</text>
+  </g>
+
+  <g stroke="#4f5d75" stroke-width="1" fill="none">
+    <line x1="180" y1="106" x2="180" y2="118" marker-end="url(#rp-arrow)"/>
+    <line x1="180" y1="164" x2="180" y2="176" marker-end="url(#rp-arrow)"/>
+    <line x1="180" y1="222" x2="180" y2="234" marker-end="url(#rp-arrow)"/>
+    <line x1="180" y1="280" x2="180" y2="292" marker-end="url(#rp-arrow)"/>
+    <path d="M 320,312 H 350 V 84 H 378" stroke-dasharray="5,4" marker-end="url(#rp-arrow)"/>
+    <line x1="520" y1="106" x2="520" y2="118" marker-end="url(#rp-arrow)"/>
+    <line x1="520" y1="164" x2="520" y2="176" marker-end="url(#rp-arrow)"/>
+    <line x1="520" y1="222" x2="520" y2="234" marker-end="url(#rp-arrow)"/>
+    <path d="M 660,258 H 690 V 84 H 718" stroke-dasharray="5,4" marker-end="url(#rp-arrow)"/>
+    <line x1="860" y1="106" x2="860" y2="118" marker-end="url(#rp-arrow)"/>
+    <line x1="860" y1="164" x2="860" y2="176" marker-end="url(#rp-arrow)"/>
+    <line x1="860" y1="222" x2="860" y2="234" marker-end="url(#rp-arrow)"/>
+    <line x1="860" y1="280" x2="860" y2="292" marker-end="url(#rp-arrow)"/>
+  </g>
+  <rect x="670" y="140" width="40" height="12" fill="#f5f5f5"/>
+  <text x="690" y="150" text-anchor="middle" font-size="7.5" fill="#7a8399" font-family="'SF Mono', ui-monospace, Menlo, monospace">PHÁT HÀNH</text>
+
+  <rect x="20" y="370" width="1000" height="70" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-dasharray="6,4"/>
+  <text x="40" y="396" font-size="12" font-weight="600" fill="#2d3142" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif">Khoảng chờ giữa chặng 1 và chặng 3 — dài ngắn tuỳ dịch vụ hoá đơn và cơ quan thuế</text>
+  <text x="40" y="418" font-size="9.5" fill="#4f5d75" font-family="'SF Mono', ui-monospace, Menlo, monospace">đơn cũ vẫn "Đã hoàn thành" · tồn kho đơn cũ chưa hoàn · đơn mới đã/đang trừ kho → tồn kho bị trừ HAI lần · phiếu chi chưa lập</text>
+
+  <line x1="20" y1="470" x2="1020" y2="470" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+  <text x="20" y="492" fill="#4f5d75" font-size="8" font-family="'SF Mono', ui-monospace, Menlo, monospace" letter-spacing="0.14em">CHÚ GIẢI</text>
+  <rect x="100" y="482" width="16" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-dasharray="4,3"/>
+  <text x="124" y="492" fill="#4f5d75" font-size="9" font-family="'SF Mono', ui-monospace, Menlo, monospace">đẩy queue, không chờ</text>
+  <rect x="280" y="482" width="16" height="12" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36"/>
+  <text x="304" y="492" fill="#4f5d75" font-size="9" font-family="'SF Mono', ui-monospace, Menlo, monospace">điểm cắm vào xương sống tạo đơn</text>
+  <rect x="540" y="482" width="16" height="12" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-dasharray="4,3"/>
+  <text x="564" y="492" fill="#4f5d75" font-size="9" font-family="'SF Mono', ui-monospace, Menlo, monospace">trạng thái tạm, chưa chốt</text>
+</svg>
+<figcaption>SƠ ĐỒ 1 — THAY THẾ ĐƠN: BA CHẶNG, HAI LẦN ĐẨY QUEUE, MỘT KHOẢNG CHỜ</figcaption>
+</figure>
+
+<h3>Vì sao phải chia chặng</h3>
+<p>
+  Đơn cũ chỉ được phép đánh dấu <em>Bị thay thế</em> khi <strong>hoá đơn thay thế đã phát hành thành công</strong>.
+  Đánh dấu sớm mà sau đó thuế từ chối hoá đơn thì sổ sách có một đơn đã huỷ trong khi hoá đơn gốc vẫn còn hiệu lực.
+  Vì vậy đơn thay thế <strong>cố tình không đẩy tác vụ phát hành hoá đơn thường</strong> (<code>INVOICE_COMPLETION</code>)
+  mà đi đường riêng <code>REPLACE_INVOICE</code>.
+</p>
+
+<h3>Trạng thái của hai đơn qua ba chặng</h3>
+<table>
+  <thead><tr><th style="width:24%">Thời điểm</th><th style="width:38%">Đơn cũ</th><th>Đơn mới</th></tr></thead>
+  <tbody>
+    <tr><td>Trước khi bấm</td><td>Đã hoàn thành (1) hoặc Thay thế (6)</td><td>—</td></tr>
+    <tr class="hl"><td>Sau chặng 1</td><td>Không đổi</td><td>Được tạo, trạng thái do xương sống tạo đơn quyết định</td></tr>
+    <tr><td>Sau chặng 2</td><td>Không đổi</td><td><strong>Thay thế (6)</strong>, có hoá đơn mới trỏ về hoá đơn cũ</td></tr>
+    <tr><td>Sau chặng 3</td><td><strong>Bị thay thế (5)</strong>, tồn kho đã hoàn</td><td>Thay thế (6)</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ═════════════════════════════ 03 ═════════════════════════════ -->
+<section class="panel" id="p-cua">
+<h2>Chặng 1 — Điều kiện bắt buộc <span class="badge none">API A</span></h2>
+<p><code>PUT /client/page/bill/complete/replace-by-id</code> → <code>replaceBill()</code>. Bảy cửa chặn, theo đúng thứ tự chạy.</p>
+<div class="drawer-all">Khối code mục này
+  <button type="button" onclick="this.closest('section').querySelectorAll('details.drawer').forEach(d=>d.open=true)">Mở hết</button>
+  <button type="button" onclick="this.closest('section').querySelectorAll('details.drawer').forEach(d=>d.open=false)">Gập hết</button>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa ① — Không có buổi liệu trình nào của đơn cũ đã sử dụng</span>
+    Đơn cũ bán gói liệu trình mà khách đã dùng ít nhất một buổi thì <strong>không được thay thế</strong>.
+    Nếu chưa dùng buổi nào, liệu trình của đơn cũ bị xoá ngay (đơn mới sẽ sinh liệu trình mới).</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../web/rest/BillManagementResource.java:662-667 · easyposbase/.../BaseTreatmentValidationServiceImpl.java:214-242</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>treatmentValidationService.validateCancelEntireBill(
+    request.getSourceBillId(), request.getComId(),
+    BaseExceptionMessages.CANNOT_REPLACE_BILL_WITH_USED_TREATMENT);
+<span class="cm">// easyposbase: có buổi đã dùng → ném lỗi; không có → deleteAllTreatmentsInBill (Mongo, xoá ngay)</span></code></pre>
+</details>
+  <p class="after">Mã lỗi <code>CANNOT_REPLACE_BILL_WITH_USED_TREATMENT</code>. Liệu trình bị xoá <strong>trước</strong> mọi cửa còn lại — xem mục 10.</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa ② — Người dùng thuộc công ty</span>
+    Lấy người dùng theo <code>comId</code> trong request.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11153-11156</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>BaseUser user = baseUserService.getUserWithAuthorities(comId);
+String service = Common.getServiceByJwt(userService.getInfoJwt());   <span class="cm">// ← đọc nhưng KHÔNG dùng: cửa EI/NGP cũ đã bỏ</span></code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa ③ — Đơn cũ tồn tại trong công ty</span>
+    Không tìm thấy đơn theo id + công ty thì từ chối.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11157-11160</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>Optional&lt;BaseBill&gt; billOptional = baseBillRepository.findByIdAndComId(sourceBillId, comId);
+if (billOptional.isEmpty()) throw new BaseBadRequestAlertException(ENTITY_NAME, BaseExceptionMessages.BILL_NOT_FOUND);</code></pre>
+</details>
+  <p class="after">Mã lỗi <code>BILL_NOT_FOUND</code> (400). Lưu ý cửa ① chạy trước nên id không tồn tại sẽ dính lỗi <code>BILL_NOT_FOUND</code> của easyposbase trước.</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa ④ — Lần thay thế gần nhất: hoá đơn không phải tích hợp thuế, không đang chờ thuế kiểm tra</span>
+    Nếu đơn <strong>đã từng</strong> được thay thế (hoặc trả hàng), xét hoá đơn của đơn mới nhất trong bảng đối chiếu:
+    hoá đơn nhập từ <strong>tích hợp thuế</strong> thì không cho thay thế; hoá đơn đã phát hành và <strong>đang kiểm tra</strong> thì cũng không.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../service/impl/bill/BillValidateService.java:860-881</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>public void checkBillReplace(Integer billId) {
+    Optional&lt;Integer&gt; billReturnOptional = billReturnRepository.findLastReturnIdByBillId(billId);
+    if (billReturnOptional.isEmpty()) return;                      <span class="cm">// thay thế lần đầu → bỏ qua cửa này</span>
+    Optional&lt;Invoice&gt; optionalInvoice = invoiceRepository.findOneByBillId(lastReplaceBillId);
+    if (optionalInvoice.isEmpty()) return;
+    if (TAX_INTEGRATION.equals(invoice.getTypeSource()))
+        throw new BaseBadRequestAlertException(ENTITY_NAME, CANNOT_REPLACE_TAX_INTEGRATION);
+    if (PUBLISHED.equals(invoice.getStatus()) &amp;&amp; DANG_KIEM_TRA.equals(invoice.getTaxCheckStatus()))
+        throw new BaseBadRequestAlertException(ENTITY_NAME, BILL_CANNOT_REPLACE);
+}</code></pre>
+</details>
+  <p class="after">
+    Thay thế <strong>lần đầu</strong> không kiểm tra hoá đơn của chính đơn gốc. <code>findLastReturnIdByBillId</code> không phân biệt
+    phiếu trả hàng và đơn thay thế. Cả hai điểm ở mục 10.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa ⑤ — Trạng thái đơn cũ</span>
+    Chỉ đơn <strong>Đã hoàn thành (1)</strong> hoặc <strong>Thay thế (6)</strong> mới được thay thế. Đơn đã bị thay thế, đã huỷ,
+    trả hàng, chưa hoàn thành đều bị từ chối.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11163-11165</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (!List.of(BillConstants.Status.BILL_COMPLETE, BillConstants.Status.THAY_THE).contains(sourceBill.getStatus()))
+    throw new BaseBadRequestAlertException(ENTITY_NAME, BaseExceptionMessages.BILL_STATUS_INVALID);</code></pre>
+</details>
+  <p class="after">
+    Mã lỗi <code>BILL_STATUS_INVALID</code>. Vì đơn cũ giữ trạng thái 1 trong suốt khoảng chờ, người dùng có thể <strong>bấm thay thế
+    lần hai</strong> trước khi chặng 3 chạy — không có khoá chống trùng ở chặng 1 (mục 10).
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa ⑥ — Vận đơn GoShip của đơn cũ phải còn cho trả</span>
+    Đơn cũ giao qua GoShip và thông tin giao hàng có thay đổi: vận đơn phải đang <em>còn ở shop</em> (chưa lấy / đã huỷ)
+    hoặc <em>đã hoàn về</em>. Đang giao thì từ chối.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11206 · DeliveryGoShipServiceImpl.java:611-619</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>handleShipmentOnReplace(sourceBill, null, request, true);     <span class="cm">// validateOnly = true</span>
+
+public void validateShipmentReturnAllowed(Integer comId, Integer billId, String shippingType) {
+    if (!GOSHIP.equals(shippingType) || billId == null) return;
+    if (isShipmentAtShopForReturn(comId, billId) || hasReturnedShipment(comId, billId)) return;
+    throw new BaseBadRequestAlertException(ENTITY_NAME, ExceptionConstants.GOSHIP_RETURN_STATUS_INVALID);
+}</code></pre>
+</details>
+  <p class="after">Mã lỗi <code>GOSHIP_RETURN_STATUS_INVALID</code>. Chi tiết 5 trường hợp vận đơn ở mục 05.</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa ⑦ — Toàn bộ luật tạo đơn, với ba nới lỏng riêng cho thay thế</span>
+    Đơn mới đi qua <code>baseSaveBill(…, REPLACE)</code> — mọi luật của tài liệu tạo đơn vẫn áp dụng, trừ ba chỗ được nới (mục 04, bước 4).</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11216</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>BaseResultDTO result = baseBillService.baseSaveBill(billCreateRequest, BillCompletionConstants.Type.REPLACE, null);</code></pre>
+</details>
+</div>
+
+<div class="note">
+  <p class="eyebrow">Không có trong chặng 1</p>
+  <p>
+    Không kiểm tra phiếu bảo hành đã sử dụng (khác với huỷ đơn), không kiểm tra phân bổ lô của đơn cũ, không có khoá Redis chống bấm trùng.
+  </p>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 04 ═════════════════════════════ -->
+<section class="panel" id="p-nua1">
+<h2>Chặng 1 — Việc hệ thống làm khi tạo đơn thay thế</h2>
+<p>Cả chặng 1 chạy trong <strong>một transaction</strong> (<code>@Transactional</code> ở mức class), trừ các lời gọi GoShip và xoá liệu trình.</p>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 1 — Trả điểm và hạng thẻ của đơn cũ ngay</span>
+    Điểm đã quy đổi được hoàn lại, điểm tích luỹ từ đơn cũ bị trừ, tiền thẻ đã tiêu được cộng lại ví, hạng thẻ tính lại —
+    <strong>ngay ở chặng 1</strong>, không chờ hoá đơn.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11169-11171 · 6244-6266</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>BaseAmountAllocation paymentSummary = getPaymentSummaryOrDefault(List.of(sourceBillId), comId);
+calRankForCancelReturnBillV2(comId, sourceBillId, sourceBillId, sourceBill.getCustomerId(), paymentSummary);
+
+<span class="cm">// bên trong: không có cờ "đã hoàn" — gọi bao nhiêu lần thì hoàn bấy nhiêu lần</span>
+refundPoint(...);        <span class="cm">// HOAN_DIEM + updatePointByCustomerId</span>
+minusEarnedPoint(...);
+refundCardMoney(...);    <span class="cm">// CONG_TIEN + updateCardAmountByCustomerId</span>
+resetRankAfterCancelBill(comId, customerId, cardOpt);</code></pre>
+</details>
+  <p class="after">Chặng 3 gọi <strong>lại đúng hàm này</strong> cho cùng đơn cũ — xem mục 10, điểm 01.</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 2 — Dựng đơn mới từ request</span>
+    Đơn mới mang <code>oldBillId</code> = đơn cũ, <strong>giữ nhân viên bán hàng của đơn cũ</strong>, lấy phương thức thanh toán
+    từ khối <code>payment</code>; mọi buổi liệu trình được sinh mới (bỏ id cũ).</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11173-11188 · easyposbase/.../BaseBillCommonCreateHandler.java:149-155</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>modelMapper.map(request, billCreateRequest);
+billCreateRequest.setOldBillId(sourceBill.getId());
+billCreateRequest.setSalePersonId(sourceBill.getSalePersonId());
+if (payment != null &amp;&amp; !Strings.isNullOrEmpty(payment.getPaymentMethod()))
+    billCreateRequest.setPaymentMethod(payment.getPaymentMethod());
+for (...) treatmentProduct.setId(null);
+
+<span class="cm">// easyposbase — xương sống tôn trọng nhân viên của đơn cũ</span>
+if (REPLACE.equals(type) &amp;&amp; Objects.nonNull(bill.getSalePersonId())) bill.setSalePersonId(bill.getSalePersonId());
+else bill.setSalePersonId(user.getId());</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 3 — Trả IMEI / serial về kho trước khi tạo</span>
+    Các IMEI/serial gửi trong đơn mới được đưa về <em>chưa bán</em> để không bị báo "đã bán" khi kiểm tra.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11190 · 11420-11433</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>for (BaseBillProductRequest product : billCreateRequest.getProducts())
+    imeiSerialIds.addAll(product.getImeiSerials());
+baseProductImeiSerialRepository.updateAllStatusByIdIn(imeiSerialIds, Status.AVAILABLE);</code></pre>
+</details>
+  <p class="after">
+    Hàm <strong>không kiểm tra</strong> IMEI đó có thuộc đơn cũ không — bất kỳ IMEI nào FE gửi (kể cả đã bán cho đơn khác) cũng bị
+    đưa về chưa bán rồi gắn vào đơn mới. Xem mục 10.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 3b — Xăng dầu: nguồn tiền "khác"</span>
+    Cửa hàng xăng dầu được nhập tên nguồn tiền mới cho thanh toán đơn thay thế; ngành khác thì trường này bị bỏ.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11192-11204</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (isGasBusiness(comId)) {
+    PaymentSource paymentSource = resolveGasOtherPaymentSource(comId, payment.getNewPaymentSourceName());
+    if (paymentSource != null) applyGasOtherPaymentSource(billCreateRequest, paymentSource);
+} else {
+    billCreateRequest.getPayment().setNewPaymentSourceName(null);
+}</code></pre>
+</details>
+  <p class="after"><span class="badge hard">hard-code</span> theo loại hình xăng dầu. Ở xương sống, nhánh REPLACE cũng <strong>bỏ chặn log bơm đã gắn đơn</strong> (<code>BaseBillCommonCreateHandler.java:338</code>).</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 4 — Tạo đơn mới với ba nới lỏng</span>
+    Đơn mới chạy xương sống tạo đơn. Riêng thay thế được nới ba chỗ:</span>
+  <table style="max-width:104ch;margin-top:0.5rem;">
+    <thead><tr><th style="width:30%">Chỗ</th><th style="width:35%">Đơn thường</th><th>Đơn thay thế</th></tr></thead>
+    <tbody>
+      <tr><td>Sản phẩm ngừng kinh doanh</td><td>Không bán được</td><td><strong>Vẫn dùng được</strong></td></tr>
+      <tr class="hl"><td>Kiểm tồn kho</td><td>Tồn ≥ số lượng đặt</td><td>Tồn <strong>+ số lượng của đơn cũ</strong> ≥ số lượng đặt</td></tr>
+      <tr><td>Hàng theo lô</td><td>Kiểm tồn từng lô</td><td>Gộp tồn mọi lô của cùng ĐVT + kho rồi mới kiểm</td></tr>
+      <tr><td>Phát hành hoá đơn</td><td>Đẩy <code>INVOICE_COMPLETION</code></td><td><strong>Không đẩy</strong> — đi đường <code>REPLACE_INVOICE</code> ở chặng 2</td></tr>
+    </tbody>
+  </table>
+  <details class="drawer">
+<summary><span class="src">easyposbase/.../BaseProductRepositoryImpl.java:91-94 · BaseBillValidateService.java:1690 · 1843-1851 · 2307-2319 · BaseBillServiceImpl.java:1250-1259</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code><span class="cm">// (1) sản phẩm ngừng kinh doanh</span>
+if (type == null || !REPLACE.equals(type)) baseQuery += " AND p.status = 1 ";
+
+<span class="cm">// (2) cộng bù số lượng đơn cũ — map theo productId, tổng mainQuantity mọi dòng mọi kho</span>
+for (BaseBillProduct bp : sourceBill.getProducts()) map.merge(bp.getProductId(), bp.getMainQuantity(), BigDecimal::add);
+...
+if ("replace".equals(type) &amp;&amp; oldBillProductMainQtyMap != null) {
+    BigDecimal oldMainQty = oldBillProductMainQtyMap.get(productCheck.getId());
+    if (oldMainQty != null) available = available.add(oldMainQty.divide(convertRate, 6, HALF_UP));
+}
+
+<span class="cm">// (3) lô: gộp theo (ppu, kho, batch = null)</span>
+if (REPLACE.equals(type) &amp;&amp; APPLY.equals(result.getHasBatch())) { aggregateMap.compute(new ConvertDetailKey(ppu, kho, null), ...); }
+
+<span class="cm">// (4) không đẩy tác vụ phát hành hoá đơn</span>
+if (!Objects.equals(type, BillCompletionConstants.Type.REPLACE)) baseTaskLogRequests.add(taskLogInvoiceRequest);</code></pre>
+</details>
+  <p class="after">
+    Cộng bù tính theo <strong>sản phẩm</strong>, không theo kho/lô — đơn cũ xuất kho A, đơn mới xuất kho B vẫn được cộng bù ở kho B. Xem mục 10.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 5 — Gắn nguồn tiền cho lịch sử thu của đơn mới</span>
+    Dòng thu tiền của đơn mới được ghi nguồn tiền người dùng chọn và mô tả "thu từ đơn thay thế".</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11218-11232</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>localPaymentHistoryRepository.updatePaymentSourceByRefIdAndTypeDoc(
+    response.getBill().getId(), TypeDoc.SALES, psId,
+    PaymentHistoryType.THU, BaseConstants.PAYMENT_HISTORY_DESC_THU_TU_DON_THAY_THE, psName);</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 6 — Ghi bảng đối chiếu và bảo hành</span>
+    Ghi một dòng <code>bill_return</code> (đơn cũ → đơn mới) — sợi dây duy nhất để chặng 3 tìm lại đơn cũ.
+    Phiếu bảo hành được chuyển / sinh lại theo đơn mới.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11233-11248</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>BillReturn billReturn = new BillReturn();
+billReturn.setBillId(sourceBillId);                         <span class="cm">// đơn CŨ</span>
+billReturn.setBillIdReturn(response.getBill().getId());     <span class="cm">// đơn MỚI</span>
+billReturn.setComId(comId);
+billReturnRepository.save(billReturn);
+baseWarrantyAfterBillService.saveWarrantyAfterBillReplace(newBillId, comId, sourceBill.getId(), billCreateRequest);
+handleShipmentOnReplace(sourceBill, response.getBill(), request, false);    <span class="cm">// mục 05</span>
+return new BaseResultDTO(SUCCESS, REPLACE_BILL_SUCCESS, true, new RefIdItem(billReturn.getBillIdReturn()));</code></pre>
+</details>
+  <p class="after">Chặng 1 kết thúc, trả "thành công" kèm id đơn mới. Đơn cũ <strong>vẫn là đơn hoàn thành</strong>.</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 7 — Đẩy job hoàn thành đơn (trong xương sống)</span>
+    Nếu đơn mới ở trạng thái hoàn thành và điều kiện giao hàng cho phép, xương sống đẩy <code>BILL_COMPLETION</code> với
+    <code>type = replace</code>, <code>refId = id đơn cũ</code>, kèm phân bổ lô người dùng chọn cho đơn cũ.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbase/.../bill/BaseBillServiceImpl.java:480-509</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (!BILL_COMPLETE.equals(bill.getStatus()) || !hasCompleteDeliveryBill(...)) { stockHoldService.releaseCurrentHolds(); return false; }
+stockHoldService.bindCurrentHoldsToBill(bill.getId());
+BaseBillComplete billComplete = new BaseBillComplete(..., getOnHandBatchAllocationsByBillId(request));
+sendTaskLogCompleteV2(CREATE_BILL_LOG, billComplete, type, request.getOldBillId(), ...);   <span class="cm">// refId = đơn cũ</span>
+
+private Map&lt;Integer, List&lt;BaseBatchBillRequest&gt;&gt; getOnHandBatchAllocationsByBillId(BaseBillCreateRequest request) {
+    if (request.getOldBillId() == null) return new HashMap&lt;&gt;();
+    return Map.of(request.getOldBillId(), Optional.ofNullable(request.getOnHandBatchAllocations()).orElse(emptyList()));
+}</code></pre>
+</details>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 05 ═════════════════════════════ -->
+<section class="panel" id="p-vandon">
+<h2>Vận đơn GoShip khi thay thế</h2>
+<p>
+  Chỉ áp dụng khi đơn cũ giao qua <strong>GoShip</strong>. Các đối tác khác (Transhub thường, tự giao) <strong>không</strong> được xử lý
+  vận đơn khi thay thế. Hàm được gọi <strong>hai lượt</strong>: lượt 1 trước khi tạo đơn mới chỉ để kiểm tra, lượt 2 sau khi có đơn mới mới thực thi.
+</p>
+<table>
+  <thead><tr><th style="width:8%">TH</th><th style="width:30%">Vận đơn cũ</th><th style="width:22%">Thay thế</th><th>Kết quả</th></tr></thead>
+  <tbody>
+    <tr><td class="k">TH1</td><td>Còn ở shop</td><td>Có hàng, đổi giao hàng</td><td>Huỷ vận đơn cũ, <strong>tạo vận đơn mới</strong> gắn đơn mới</td></tr>
+    <tr><td class="k">TH2</td><td>Đã hoàn về (RETURNED)</td><td>Có hàng, đổi giao hàng</td><td>Giữ vận đơn cũ, tạo vận đơn mới</td></tr>
+    <tr><td class="k">TH3</td><td>Còn ở shop</td><td>Về 0</td><td>Huỷ vận đơn cũ, không tạo mới</td></tr>
+    <tr><td class="k">TH4</td><td>Đã hoàn về</td><td>Về 0</td><td>Giữ nguyên, không tạo mới</td></tr>
+    <tr><td class="k">TH5</td><td>bất kỳ</td><td>Thông tin giao hàng không đổi</td><td>Bỏ qua — không đụng vận đơn</td></tr>
+    <tr class="hl"><td class="k">—</td><td>Đang giao / đã giao</td><td>Có đổi</td><td class="n">✗ <code>GOSHIP_RETURN_STATUS_INVALID</code></td></tr>
+  </tbody>
+</table>
+
+<div class="rule">
+  <span class="req"><span class="tag">Luật "thông tin giao hàng không đổi"</span>
+    So sánh dấu vân tay của thông tin giao hàng cũ và mới, <strong>bỏ qua</strong> mã vận đơn, phí ship, tiền hoàn shop, hãng vận chuyển,
+    cờ thu hồi; coi <code>rate</code> và <code>orderService</code> là một.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11251-11282 · 11348-11364</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (!GOSHIP.equals(sourceBill.getShippingType())) return;
+if (!replaceToZero &amp;&amp; Objects.equals(shippingFingerprint(oldShipping), shippingFingerprint(newShipping))) return;   <span class="cm">// TH5</span>
+if (validateOnly) { deliveryGoShipService.validateShipmentReturnAllowed(...); return; }
+if (deliveryGoShipService.handleShipmentOnReturn(...)) {      <span class="cm">// TH1/TH3: huỷ vận đơn ở GoShip</span>
+    sourceBill.setShippingStatus(ShippingStatus.CANCELLED);
+    baseBillRepository.save(sourceBill);
+}
+if (replaceToZero || newShipping == null) return;            <span class="cm">// TH3/TH4</span>
+createShipmentForReplacedBill(newBill, newShipping);         <span class="cm">// TH1/TH2</span></code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Tạo vận đơn mới</span>
+    Thông tin giao hàng mới phải hợp lệ (đối tác, số điện thoại gửi/nhận, phí COD); GoShip phải trả về mã vận đơn.
+    Thất bại thì <strong>cả thay thế bị huỷ</strong>.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11284-11334</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>validateShippingInfor(shipping);
+BaseResultDTO deliveryResponse = deliveryGoShipService.createOrder(newBill.getComId(), newBill.getId(), shipping, newBill.getTotalAmount());
+if (!CREATE_ORDER_SUCCESS.equals(deliveryResponse.getReason()))
+    throw new BaseBadRequestAlertException(ENTITY_NAME, reason != null ? reason : CREATE_DELIVERY_ORDER_FAILED);
+if (transhubResponse == null || Strings.isNullOrEmpty(transhubResponse.getOrderCode()))
+    throw new BaseBadRequestAlertException(ENTITY_NAME, CREATE_DELIVERY_ORDER_FAILED);</code></pre>
+</details>
+  <p class="after">
+    Thứ tự: <strong>huỷ vận đơn cũ ở GoShip → tạo vận đơn mới</strong>. Tạo mới lỗi thì DB rollback (đơn mới biến mất) nhưng vận đơn cũ
+    <strong>đã bị huỷ thật</strong> bên GoShip. Xem mục 10.
+  </p>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 06 ═════════════════════════════ -->
+<section class="panel" id="p-ve0">
+<h2>Thay thế về 0</h2>
+<p>
+  Biến thể khi người dùng muốn "xoá trắng" nội dung đơn bằng một hoá đơn thay thế giá trị 0 (cờ <code>isReplaceToZero = true</code>).
+  Đơn mới vẫn được tạo, giữ dòng hàng nhưng mọi con số về 0.
+</p>
+<div class="rule">
+  <span class="req"><span class="tag">Luật chuẩn hoá</span>
+    Mọi số lượng, đơn giá, tiền hàng, chiết khấu, thuế VAT, thuế TTĐB, phụ thu, voucher của đơn và từng dòng về 0;
+    thanh toán về 0, không nợ; danh sách voucher và phụ thu bị xoá; không lưu thông tin giao hàng.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11366-11415 · 11208-11214</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (!Boolean.TRUE.equals(request.getIsReplaceToZero())) return;
+request.setQuantity(ZERO); request.setAmount(ZERO); request.setTotalAmount(ZERO); ...
+request.setVouchers(new ArrayList&lt;&gt;()); request.setSurcharges(new ArrayList&lt;&gt;());
+payment.setAmount(ZERO); payment.setCardAmount(ZERO); payment.setPointAmount(ZERO); payment.setDebtType(NO_DEBT);
+products.forEach(p -&gt; { p.setQuantity(ZERO); p.setUnitPrice(ZERO); p.setTotalAmount(ZERO); ... });
+...
+if (TRUE.equals(request.getIsReplaceToZero())) {
+    billCreateRequest.setShippingInforRequest(null); billCreateRequest.setShippingInfo(null);
+    billCreateRequest.setShippingType(null);         billCreateRequest.setShippingStatus(null);
+}</code></pre>
+</details>
+  <p class="after">
+    <strong>Không xoá</strong> danh sách IMEI/serial, lô và liệu trình đi kèm dòng hàng — số lượng 0 nhưng IMEI vẫn có thể bị gắn vào đơn mới.
+    Hàm có ghi chú <code>// TO DO</code> ở đầu. Xem mục 10.
+  </p>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 07 ═════════════════════════════ -->
+<section class="panel" id="p-job">
+<h2>Chặng 2 — Job hoàn thành đơn thay thế</h2>
+<p>
+  <code>easyposasync</code> nhận queue <code>BILL_COMPLETION</code>. Với <code>type = replace</code>, job không chạy hoàn thành đơn thường
+  mà gọi <code>billReplaceCompletion</code> ở easyposbase.
+</p>
+
+<div class="rule">
+  <span class="req"><span class="tag">Điều kiện của job</span>
+    Đơn mới <strong>chưa có hoá đơn</strong>; đơn cũ (<code>refId</code>) <strong>phải có hoá đơn</strong>. Sai một trong hai thì job lỗi.</span>
+  <details class="drawer">
+<summary><span class="src">easyposasync/.../queueListener/BillCompletionListener.java:111-117 · 125-128</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (BillCompletionConstants.Type.REPLACE.equals(content.getType())) {
+    validateInvoiceExistence(taskLog, content);             <span class="cm">// đơn mới đã có HĐ → "INVOICE_EXISTS"</span>
+    Integer oldInvoiceId = baseInvoiceRepository.getIdByCompanyIdAndBillId(taskLog.getComId(), taskLog.getRefId());
+    if (oldInvoiceId == null) throw new Exception("INVOICE_OLD_EXISTS");    <span class="cm">// đơn cũ không có HĐ</span>
+    baseBillService.billReplaceCompletion(baseUser, bills.get(0), oldInvoiceId, false);
+}</code></pre>
+</details>
+  <p class="after">
+    Chặng 1 <strong>không kiểm tra</strong> đơn cũ có hoá đơn hay không. Thay thế một đơn chưa xuất hoá đơn sẽ "thành công" ở chặng 1
+    rồi job lỗi — đơn mới không bao giờ lên trạng thái 6, đơn cũ không bao giờ bị thay thế. Xem mục 10.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Việc job làm (một transaction)</span>
+    Hoàn thành đơn mới (giá vốn, trừ kho theo chuỗi hoàn thành), sinh hoá đơn mới <strong>trỏ về ikey hoá đơn cũ</strong>,
+    ghi bản ghi điều chỉnh loại <em>thay thế</em>, đơn mới → <strong>Thay thế (6)</strong>, đẩy queue <code>REPLACE_INVOICE</code>
+    sang dịch vụ hoá đơn, nhả giữ chỗ tồn kho sau commit.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbase/.../bill/BaseBillServiceImpl.java:1535-1572</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>calculateAndSetPurchasePriceAsync(comId, List.of(bill));
+BaseBillCompletionResult result = handlerBillCompletionChains(user, bill, completeConfig, chain);
+Integer invoiceId = saveAllBillCompletionChains(List.of(result), comId, user).get(0);
+targetInvoice.setRefikey(sourceInvoice.getIkey());
+adjustInv.setInvId(sourceInvoiceId); adjustInv.setDescription("Thay thế hoá đơn"); adjustInv.setType(REPLACE);
+baseAdjustInvRepository.save(adjustInv);
+bill.setStatus(BaseBillConstants.Status.THAY_THE);
+billRepository.save(bill);
+replaceQueueTaskInvoice(comId, sourceInvoiceId, targetInvoice);       <span class="cm">// REPLACE_INVOICE</span>
+stockHoldService.releaseByBillIdsAfterCommit(List.of(bill.getId()));</code></pre>
+</details>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 08 ═════════════════════════════ -->
+<section class="panel" id="p-nua2">
+<h2>Chặng 3 — Dịch vụ hoá đơn gọi về <span class="badge none">API B</span></h2>
+<p>
+  Dịch vụ hoá đơn phát hành hoá đơn thay thế xong thì gọi <code>POST /p/bill/complete/replace-by-id</code> với danh sách
+  <code>invoiceIds</code> → <code>completeReplaceBill()</code>. Chặng này đã được viết để <strong>gọi lặp an toàn</strong>.
+</p>
+
+<h3>Điều kiện bắt buộc</h3>
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 1 — Mã băm liên service</span>
+    Mã băm phải khớp cửa sổ 10 phút hiện tại hoặc liền trước. Danh sách hoá đơn rỗng thì trả thành công, không làm gì.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11437-11444</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (!createHashCodeIntegration().contains(request.getHashCode()))
+    throw new BaseBadRequestAlertException(ENTITY_NAME, HASH_INCORRECT_CODE);
+if (request.getInvoiceIds() == null || request.getInvoiceIds().isEmpty())
+    return new BaseResultDTO(SUCCESS, SUCCESS_UPDATE, true);</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 2 — Khoá Redis theo từng hoá đơn</span>
+    Mỗi hoá đơn giữ khoá <code>BILL_COMPLETE_REPLACE:{comId}:{invoiceId}</code> 5 phút. Đang có request khác xử lý → từ chối cả lô;
+    đã xử lý xong (<code>DONE</code>) → bỏ qua. Lỗi thì nhả khoá để thử lại ngay.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11446-11483</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>for (Integer invoiceId : new TreeSet&lt;&gt;(request.getInvoiceIds())) {
+    String key = COMPLETE_REPLACE_KEY_PREFIX + request.getComId() + ":" + invoiceId;
+    if (redisService.setIfAbsentWithTimeUnit(key, PROCESSING, 5, MINUTES)) { acquiredKeys.add(key); continue; }
+    if (!DONE.equals(String.valueOf(redisService.getValue(key))))
+        throw new BaseBadRequestAlertException(ENTITY_NAME, ExceptionConstants.BILL_COMPLETE_REPLACE_PROCESSING);
+}
+result = defaultIsolationTransactionTemplate.execute(status -&gt; doCompleteReplaceBill(request));
+acquiredKeys.forEach(key -&gt; redisService.setValueWithTimeUnit(key, DONE, 5, MINUTES));</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 3 — Chỉ hoá đơn loại thay thế</span>
+    Trong danh sách gửi về, chỉ hoá đơn <code>type = REPLACE</code> được xét; từ đó lấy đơn mới, tra <code>bill_return</code> ra đơn cũ.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11487-11505</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>List&lt;Integer&gt; replaceBillIds = invoiceList.stream()
+    .filter(invoice -&gt; Objects.equals(invoice.getType(), BaseInvoiceConstants.Type.REPLACE))
+    .map(InvoiceProjection::getBillId)...;
+List&lt;BillReturn&gt; billReturns = billReturnRepository.findAllByComIdAndBillIdReturnIn(comId, replaceBillIds);
+List&lt;Bill&gt; billList = billRepository.findByComIdAndIdIn(comId, billIds);   <span class="cm">// đơn bị thay thế</span></code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 4 — Đơn cũ phải còn ở trạng thái 1 hoặc 6</span>
+    Đơn cũ đã bị thay thế (5), đã huỷ… thì bỏ qua — nhờ vậy gọi lặp không xử lý hai lần.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11507-11528</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>List&lt;Bill&gt; workBill = billList.stream()
+    .filter(bill -&gt; List.of(BILL_COMPLETE, THAY_THE).contains(bill.getStatus())).collect(toList());
+if (workBill.isEmpty()) return new BaseResultDTO(SUCCESS, SUCCESS_UPDATE, true);
+<span class="cm">// chỉ giữ cặp (cũ, mới) của các đơn cũ được xử lý lần này</span></code></pre>
+</details>
+  <p class="after">
+    Nếu trong khoảng chờ người dùng đã <strong>huỷ đơn cũ</strong> (huỷ đơn hoàn thành được phép), chặng 3 lặng lẽ bỏ qua —
+    đơn mới vẫn là "Thay thế" trỏ tới một đơn đã huỷ.
+  </p>
+</div>
+
+<div class="sec-divider"></div>
+<h2>Việc hệ thống làm (một transaction)</h2>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 1 — Hạng thẻ của đơn mới</span>
+    Tính hạng thẻ / tích điểm cho <strong>đơn mới</strong> (trước đây chạy cho mọi đơn, nay chỉ cặp được xử lý để tránh cộng trùng).</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11530-11536</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>billReplaceList.forEach(item -&gt; billProcessService.calculateRankCardForReplaceBill(item, null, null));</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 2 — Đơn cũ → Bị thay thế, hoàn tồn kho</span>
+    Đơn cũ chuyển <strong>Bị thay thế (5)</strong>. Toàn bộ hàng của đơn cũ được nhập lại kho (theo lô gắn trên dòng hàng);
+    hàng có định lượng được tách nguyên vật liệu; dòng NVL do FE đã tách sẵn thì bỏ dòng cha.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11551-11620</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>for (Bill bill : workBill) { bill.setStatus(BI_THAY_THE); billProducts.addAll(bill.getProducts()); }
+billProducts = returnBillPostSaveEffectsService.filterBillProducts(billProducts, Boolean.FALSE);
+billProducts.forEach(bp -&gt; map.put(bp.getWarehouseId(), new PPUChangeOnHand(ppu, bp.getQuantity(), null, true, bp.getBatchId())));
+enrichMaterialBOMToOnHandInputs(...);                                  <span class="cm">// tách NVL</span>
+inventorySaveByPPU.setType(BaseInventoryLogConstants.Function.REPLACE_BILL.getValue());
+inventorySaveByPPU.setDirection(BaseInventoryLogConstants.Type.IN_HOUSE.getValue());
+inventoryRepository.saveAll(...); baseBatchesDetailRepository.saveAll(...);</code></pre>
+</details>
+  <p class="after">
+    Hoàn kho theo <code>batchId</code> trên dòng hàng. Phân bổ lô người dùng chọn ở chặng 1 (<code>onHandBatchAllocations</code>)
+    <strong>không được dùng ở đây</strong> — dòng hàng cũ không gắn lô sẽ hoàn về "không lô". Xem mục 10.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 3 — Nhả IMEI chỉ có ở đơn cũ</span>
+    IMEI/serial có trong đơn cũ nhưng <strong>không còn</strong> trong đơn mới được đưa về <em>chưa bán</em>.
+    IMEI giữ lại trong đơn mới không bị đụng.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11622-11663</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>Set&lt;Long&gt; oldIds = new HashSet&lt;&gt;(imeiIdsByBill.getOrDefault(billReturn.getBillId(), emptyList()));
+List&lt;Long&gt; newIds = imeiIdsByBill.getOrDefault(billReturn.getBillIdReturn(), emptyList());
+oldIds.removeAll(newIds);
+baseProductImeiSerialRepository.updateAllStatusByIdIn(new ArrayList&lt;&gt;(idsToRelease), Status.AVAILABLE);</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 4 — Phiếu nhập kho, phiếu chi, lịch sử chi, phiếu trả nợ</span>
+    Với từng đơn cũ: phiếu nhập kho loại <em>huỷ đơn</em> cho hàng theo dõi tồn (kèm NVL ảo, IMEI, số khung số máy);
+    một <strong>phiếu chi "thay thế"</strong> theo nguồn tiền của lần thu đầu tiên; một dòng <em>chi trả thay thế</em> trong lịch sử thanh toán
+    nếu đơn đã thu tiền; một phiếu trả nợ nếu đơn còn nợ.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11692-11837</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>RsInoutWard rsInoutWard = convertRsInoutWard(comId, bill, billProductInventory, null,
+        bill.getPaymentHistories().get(0).getPaymentSourceName(), RsInWard.CANCEL_BILL);
+...
+BasePaymentHistory originalPaymentHistory = bill.getPaymentHistories().get(0);
+mcPayment.setTypeDesc(PHIEU_CHI_THAY_THE.replace("@@code", bill.getCode()));
+mcPayment.setAmount(bill.getTotalAmount());                <span class="cm">// ← luôn = tổng tiền đơn cũ</span>
+mcPaymentRepository.save(mcPayment);
+if (totalPaid &gt; 0) { replaceHistory.setAmountReceived(totalPaid); ... PAYMENT_HISTORY_DESC_CHI_TRA_THAY_THE }
+if (totalDebt &gt; 0) { debtPayment.setAmount(totalDebt); debtPayment.setReceiptId(mcPayment.getId()); debtPaymentRepository.save(debtPayment); }</code></pre>
+</details>
+  <p class="after">
+    Phiếu chi <strong>luôn bằng tổng tiền đơn cũ</strong>, kể cả phần trả bằng điểm/thẻ hoặc còn nợ, kể cả đơn 0đ.
+    <code>getPaymentHistories().get(0)</code> lỗi nếu đơn không có dòng thanh toán nào. Xem mục 10.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 5 — Thông báo và trả điểm đơn cũ</span>
+    Gửi thông báo "Thay thế đơn hàng X bằng đơn hàng Y" cho mọi người dùng của công ty; tính lùi điểm/hạng thẻ của đơn cũ.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11839-11853</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>notiReq.setContent("Thay thế đơn hàng " + bill.getCode() + " bằng đơn hàng " + codeMap.get(bill.getId()));
+notificationManagementService.createNotification(notiReq, companyUsers);
+BaseBillPaymentSummary billPaymentSummary = billPaymentSummaries.get(bill.getId());
+BaseAmountAllocation amountAllocation = BaseAmountAllocation.of(billPaymentSummary.getAmountPoint(), ...);
+calRankForCancelReturnBillV2(comId, bill.getId(), bill.getId(), bill.getCustomerId(), amountAllocation);   <span class="cm">// ← lần 2</span></code></pre>
+</details>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 09 ═════════════════════════════ -->
+<section class="panel" id="p-tonghop">
+<h2>Bảng tổng hợp cho Test</h2>
+<h3>Điều kiện bắt buộc</h3>
+<table>
+  <thead><tr><th style="width:8%">Chặng</th><th style="width:44%">Điều kiện</th><th>Mã lỗi / kết quả khi vi phạm</th></tr></thead>
+  <tbody>
+    <tr><td class="k">1</td><td>Liệu trình của đơn cũ chưa dùng buổi nào</td><td class="k">CANNOT_REPLACE_BILL_WITH_USED_TREATMENT</td></tr>
+    <tr><td class="k">1</td><td>Đơn cũ tồn tại trong công ty</td><td class="k">BILL_NOT_FOUND</td></tr>
+    <tr><td class="k">1</td><td>Hoá đơn lần thay thế trước không phải tích hợp thuế</td><td class="k">CANNOT_REPLACE_TAX_INTEGRATION</td></tr>
+    <tr><td class="k">1</td><td>Hoá đơn lần thay thế trước không "đã phát hành + đang kiểm tra"</td><td class="k">BILL_CANNOT_REPLACE</td></tr>
+    <tr class="hl"><td class="k">1</td><td>Đơn cũ ở trạng thái 1 hoặc 6</td><td class="k">BILL_STATUS_INVALID</td></tr>
+    <tr><td class="k">1</td><td>Vận đơn GoShip còn ở shop / đã hoàn về (khi đổi giao hàng)</td><td class="k">GOSHIP_RETURN_STATUS_INVALID</td></tr>
+    <tr><td class="k">1</td><td>Tồn kho (cộng bù đơn cũ), khách hàng, thanh toán… của đơn mới</td><td>Mã lỗi của xương sống tạo đơn</td></tr>
+    <tr><td class="k">1</td><td>Tạo vận đơn GoShip mới thành công</td><td class="k">CREATE_DELIVERY_ORDER_FAILED / lý do GoShip</td></tr>
+    <tr class="hl"><td class="k">2</td><td>Đơn cũ có hoá đơn, đơn mới chưa có</td><td>Job lỗi <code>INVOICE_OLD_EXISTS</code> / <code>INVOICE_EXISTS</code> — người dùng không thấy</td></tr>
+    <tr><td class="k">3</td><td>Mã băm hợp lệ</td><td class="k">HASH_INCORRECT_CODE</td></tr>
+    <tr><td class="k">3</td><td>Không có request khác đang xử lý cùng hoá đơn</td><td class="k">BILL_COMPLETE_REPLACE_PROCESSING</td></tr>
+    <tr><td class="k">3</td><td>Hoá đơn loại REPLACE, có bill_return, đơn cũ ở 1/6</td><td>Bỏ qua, trả thành công</td></tr>
+  </tbody>
+</table>
+
+<h3>Đối chiếu sau khi thay thế xong cả ba chặng</h3>
+<table>
+  <thead><tr><th style="width:30%">Đối tượng</th><th>Kỳ vọng</th></tr></thead>
+  <tbody>
+    <tr><td>Trạng thái</td><td>Đơn cũ = 5, đơn mới = 6; <code>bill_return</code> có dòng (cũ → mới)</td></tr>
+    <tr><td>Hoá đơn</td><td>Hoá đơn mới có <code>refikey</code> = ikey hoá đơn cũ; có <code>adjust_inv</code> loại REPLACE</td></tr>
+    <tr><td>Tồn kho</td><td>Đơn mới trừ kho ở chặng 2; đơn cũ cộng lại ở chặng 3 — tổng cuối = tồn ban đầu − đơn mới</td></tr>
+    <tr><td>Tiền</td><td>Phiếu chi "thay thế" = tổng tiền đơn cũ; lịch sử chi = tiền đã thu đơn cũ; lịch sử thu đơn mới có nguồn tiền + mô tả "thu từ đơn thay thế"</td></tr>
+    <tr><td>Điểm / hạng thẻ</td><td>Đơn cũ bị tính lùi (lưu ý: chạy 2 lần), đơn mới được cộng</td></tr>
+    <tr><td>IMEI</td><td>IMEI chỉ có ở đơn cũ → chưa bán; IMEI ở đơn mới → đã bán</td></tr>
+    <tr><td>Nhân viên bán</td><td>Đơn mới giữ nhân viên của đơn cũ</td></tr>
+    <tr><td>Thông báo</td><td>Mọi người dùng công ty nhận "Thay thế đơn hàng X bằng đơn hàng Y"</td></tr>
+  </tbody>
+</table>
+
+<h3>Ba câu chốt lại</h3>
+<div class="grid3">
+  <div class="card c-frame">
+    <h4><span class="dot frame"></span>"Thành công" chỉ là chặng 1</h4>
+    <p style="font-size:14px;margin:0;">Test phải đợi job và callback hoá đơn rồi mới đối chiếu tồn kho, phiếu chi, trạng thái đơn cũ.</p>
+  </div>
+  <div class="card c-vary">
+    <h4><span class="dot coral"></span>Khoảng chờ là chỗ dễ lỗi</h4>
+    <p style="font-size:14px;margin:0;">Trong khoảng chờ: tồn kho bị trừ hai lần, đơn cũ vẫn thay thế / huỷ được tiếp.</p>
+  </div>
+  <div class="card c-rule">
+    <h4><span class="dot rule"></span>Ba lỗi nên sửa trước</h4>
+    <ul style="font-size:14px;">
+      <li>Điểm/tiền thẻ đơn cũ hoàn hai lần.</li>
+      <li>Đơn cũ không có hoá đơn: kẹt mãi.</li>
+      <li>Không chống bấm trùng ở chặng 1.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 10 ═════════════════════════════ -->
+<section class="panel" id="p-giadinh">
+<h2>Điểm cần xác nhận</h2>
+<p>
+  <span class="badge hard">chắc chắn</span> = đã lần đủ đường đi của code; <span class="badge cfg">nghi vấn</span> = cần chạy thử hoặc hỏi nghiệp vụ.
+</p>
+
+<div class="rule">
+  <span class="req"><span class="tag">01 · Lỗi <span class="badge hard">chắc chắn</span></span>
+    Điểm và tiền thẻ của đơn cũ được hoàn <strong>hai lần</strong>: ở chặng 1 và ở chặng 3.</span>
+  <p class="after">
+    <code>calRankForCancelReturnBillV2</code> gọi ở <code>BillManagementServiceImpl.java:11171</code> và lại ở <code>:11853</code> cho cùng đơn cũ,
+    với cùng tóm tắt thanh toán. Hàm không có cờ chống lặp: mỗi lần lưu thêm <code>HOAN_DIEM</code> / <code>CONG_TIEN</code> và cộng ví
+    (<code>:6244-6266</code>). Đơn trả 100 điểm → khách được hoàn 200 điểm.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">02 · Lỗi <span class="badge hard">chắc chắn</span></span>
+    Thay thế đơn <strong>chưa có hoá đơn</strong>: chặng 1 báo thành công, job chặng 2 lỗi <code>INVOICE_OLD_EXISTS</code>, quy trình kẹt vĩnh viễn.</span>
+  <p class="after">
+    Chặng 1 không kiểm tra đơn cũ có hoá đơn (<code>replaceBill</code> 11152-11249). Job ở <code>BillCompletionListener.java:114-115</code> ném lỗi.
+    Đơn mới không lên trạng thái 6, đơn cũ vẫn 1 — tồn kho đơn mới có thể không trừ, đơn cũ không hoàn; điểm đơn cũ đã bị trả ở chặng 1.
+    Cần chặn ngay ở chặng 1 hoặc nghiệp vụ xác nhận FE đã ẩn nút thay thế.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">03 · Lỗi <span class="badge hard">chắc chắn</span></span>
+    Chặng 1 không chống bấm trùng: đơn cũ có thể bị thay thế nhiều lần trong khoảng chờ.</span>
+  <p class="after">
+    Đơn cũ giữ trạng thái 1 tới chặng 3 và không có khoá Redis ở <code>replaceBill</code>. Bấm hai lần → hai đơn mới, hai dòng
+    <code>bill_return</code>, điểm đơn cũ bị trả thêm lần nữa. Chặng 3 chỉ xử lý đơn cũ một lần (cửa 4) nên đơn mới thứ hai sẽ treo.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">04 · Lỗi <span class="badge hard">chắc chắn</span></span>
+    Cửa "chỉ EasyInvoice / NGP" trong tài liệu tạo đơn đã không còn trong code.</span>
+  <p class="after"><code>String service = …</code> ở <code>:11156</code> không được dùng. Cần xác nhận việc bỏ là có chủ đích và cập nhật tài liệu <em>bill-business-flow</em>.</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">05 · Rủi ro <span class="badge hard">chắc chắn</span></span>
+    Liệu trình và vận đơn GoShip bị thay đổi <strong>ngoài transaction</strong>, trước khi chắc chắn thay thế thành công.</span>
+  <p class="after">
+    Liệu trình (Mongo) bị xoá ở controller trước mọi cửa (<code>BillManagementResource.java:663</code>). Vận đơn cũ bị huỷ ở GoShip
+    rồi mới tạo vận đơn mới (<code>:11272 → 11281</code>); tạo mới lỗi → DB rollback nhưng liệu trình và vận đơn cũ đã mất.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">06 · Nghi vấn <span class="badge cfg">nghi vấn</span></span>
+    Phiếu chi chặng 3 luôn bằng <strong>tổng tiền đơn cũ</strong>, không trừ phần điểm/thẻ/nợ.</span>
+  <p class="after">
+    <code>mcPayment.setAmount(bill.getTotalAmount())</code> (<code>:11774</code>). Đơn 1tr trả 600k tiền + 400k nợ → phiếu chi 1tr <em>và</em> phiếu trả nợ 400k.
+    Đơn về 0 trước đó (tổng 0đ) vẫn sinh phiếu chi 0đ. Cần đối chiếu với cách huỷ đơn chỉ chi phần tiền mặt.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">07 · Nghi vấn <span class="badge cfg">nghi vấn</span></span>
+    Kiểm tồn của đơn mới cộng bù theo <strong>sản phẩm</strong>, không theo kho/lô/đơn vị tính.</span>
+  <p class="after">
+    Map <code>productId → tổng mainQuantity</code> (<code>easyposbase BaseBillValidateService.java:2307-2319</code>) được cộng vào tồn của
+    <em>mọi</em> dòng kiểm tra cùng sản phẩm (<code>:1843-1851</code>). Đơn cũ xuất kho A, đơn mới xuất kho B (đang hết) vẫn qua kiểm tồn;
+    sản phẩm nằm ở hai dòng khác lô thì được cộng bù hai lần.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">08 · Nghi vấn <span class="badge cfg">nghi vấn</span></span>
+    Phân bổ lô cho đơn cũ gửi ở chặng 1 không được dùng khi hoàn kho ở chặng 3.</span>
+  <p class="after">
+    Chặng 1 gửi <code>onHandBatchAllocations</code> vào job (<code>BaseBillServiceImpl.java:501-509</code>), còn chặng 3 hoàn kho theo
+    <code>bp.getBatchId()</code> (<code>:11560-11563</code>). Cần xác nhận job chặng 2 có dùng phân bổ này để hoàn kho đơn cũ hay không.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">09 · Nghi vấn <span class="badge cfg">nghi vấn</span></span>
+    IMEI: chặng 1 đưa <strong>mọi IMEI FE gửi</strong> về chưa bán, không kiểm tra có thuộc đơn cũ không.</span>
+  <p class="after"><code>updateImeiStatusToAvailable</code> (<code>:11420-11433</code>). Thay thế về 0 cũng không xoá danh sách IMEI. Có thể "chiếm" IMEI đã bán cho đơn khác.</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">10 · Nghi vấn <span class="badge cfg">nghi vấn</span></span>
+    Cửa hoá đơn ở chặng 1 chỉ xét <strong>lần thay thế gần nhất</strong>, và lẫn với phiếu trả hàng.</span>
+  <p class="after">
+    Thay thế lần đầu: hoá đơn gốc đang chờ thuế kiểm tra hoặc là hoá đơn tích hợp thuế vẫn qua (<code>BillValidateService.java:861-864</code>).
+    Đơn đã có phiếu trả hàng: <code>findLastReturnIdByBillId</code> trả về phiếu trả, xét nhầm hoá đơn của phiếu trả.
+    Truy vấn dùng <code>select top 1</code> — chỉ chạy trên MSSQL.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">11 · Nghi vấn <span class="badge cfg">nghi vấn</span></span>
+    Đơn cũ bị <strong>huỷ</strong> trong khoảng chờ: chặng 3 bỏ qua, đơn mới "Thay thế" trỏ tới đơn đã huỷ.</span>
+  <p class="after">Huỷ đơn hoàn thành cho phép trạng thái 1 (<code>cancelBillCompleted</code>), chặng 3 lọc 1/6 (<code>:11508-11511</code>). Có nên chặn huỷ khi đơn đang có <code>bill_return</code> chờ?</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">12 · Nghi vấn <span class="badge cfg">nghi vấn</span></span>
+    Chặng 3 có thể lỗi <code>NullPointerException</code> / <code>IndexOutOfBounds</code> với đơn không có dòng thanh toán.</span>
+  <p class="after">
+    <code>bill.getPaymentHistories().get(0)</code> (<code>:11729, 11756</code>) và <code>billPaymentSummaries.get(bill.getId()).getAmountPoint()</code>
+    (<code>:11847-11849</code>) không kiểm tra rỗng. Lỗi → rollback, nhả khoá, dịch vụ hoá đơn phải gọi lại — sẽ lỗi mãi.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">13 · Chưa lần tới</span>
+    Công nợ khách: chặng 3 lưu phiếu trả nợ nhưng <strong>không gọi</strong> cập nhật số dư công nợ khách (khác luồng huỷ).</span>
+  <p class="after">So với <code>calculateCustomerDebtWhenCancelBill</code> có gọi <code>baseDebtService.calculateCustomerDebt</code>. Cần xác nhận số dư công nợ có được tính lại ở nơi khác không.</p>
+</div>
+</section>
+
+<footer>
+  EasyPOS · Nghiệp vụ thay thế đơn hàng · Bản rà soát mã nguồn<br>
+  Nguồn: nhánh cuongdk/deployUAT · easyposbackend + easyposbase + easyposasync + easyposmodel<br>
+  3 API · 3 chặng · 12 điều kiện bắt buộc · 13 điểm cần xác nhận (mục 10)
+</footer>
+
+</div>
+</div>
+</div>
+
+<script>
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-drawer]');
+    if (!btn) return;
+    var shouldOpen = btn.getAttribute('data-drawer') === 'open';
+    document.querySelectorAll('details.drawer').forEach(function (d) { d.open = shouldOpen; });
+  });
+  var openedForPrint = [];
+  window.addEventListener('beforeprint', function () {
+    openedForPrint = [];
+    document.querySelectorAll('details.drawer:not([open])').forEach(function (d) { openedForPrint.push(d); d.open = true; });
+  });
+  window.addEventListener('afterprint', function () {
+    openedForPrint.forEach(function (d) { d.open = false; });
+    openedForPrint = [];
+  });
+</script>
+</body>
+</html>

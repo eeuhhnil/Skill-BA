@@ -166,7 +166,7 @@ FR-02 — Tạo/sửa phiếu nhập kho (P1)
 | 38 | Sản phẩm có theo dõi lô nhưng chưa chọn lô | "Vui lòng bổ sung lô hàng cho sản phẩm {0}" | "Vui lòng **bổ sung lô hàng** cho sản phẩm {0}." (giữ nguyên câu gốc, chỉ thêm in đậm — trùng câu trang Bán hàng FR-01 STT 51) |
 | 39 | Lô hàng không tồn tại | "Thông tin lô hàng không tồn tại trong hệ thống" | "**Lô đã chọn không tồn tại hoặc đã bị xoá**. Vui lòng **chọn lô khác**." |
 | 40 | Nhập kho vào lô đã hết hạn | "Không được nhập kho vào lô đã hết hạn" | **Nâng cấp thành Popup có 2 nút hành động** (xem khối mẫu cuối mục FR-02). |
-| 41 | Sản phẩm là đơn vị chuyển đổi — không bật tồn kho | "Sản phẩm là đơn vị tính chuyển đổi không thể bật tồn kho" | "**Chỉ bật tồn kho ở đơn vị tính chính**." (dùng chung câu với trang Sản phẩm FR-01 STT 38) |
+| 41 | Sản phẩm là đơn vị chuyển đổi — không bật tồn kho | "Sản phẩm là đơn vị tính chuyển đổi không thể bật tồn kho" | "**Chỉ bật tồn kho được ở đơn vị tính gốc**. Vui lòng **bật tồn kho ở đơn vị tính gốc trong tab Đơn vị**." (dùng chung câu với trang Sản phẩm FR-01 STT 38) |
 | 42 | Sửa phiếu điều chỉnh tồn do hệ thống sinh | "Không được sửa phiếu điều chỉnh tồn kho do hệ thống sinh" | "Không thể sửa phiếu điều chỉnh tồn do **phiếu được hệ thống tạo tự động**." |
 | 43 | Sửa phiếu sinh từ kiểm kê | "Không được sửa phiếu nhập/xuất do cân bằng kiểm kê sinh ra" | **Nâng cấp thành Popup có 2 nút hành động** — dùng chung khối mẫu cuối mục FR-05. |
 | 44 | Phiếu đã đồng bộ Dược Quốc gia — không sửa | "Phiếu đã được đồng bộ lên Cơ sở dữ liệu Dược Quốc gia thành công nên không thể thực hiện cập nhật" | "Không thể sửa phiếu do **phiếu đã gửi lên hệ thống Dược Quốc gia**." |
@@ -207,7 +207,7 @@ FR-03 — Tạo/sửa phiếu xuất kho (P1)
 | 11 | Xoá phiếu điều chỉnh tồn do hệ thống sinh | "Không được xoá phiếu điều chỉnh tồn kho do hệ thống sinh" | "Không thể xoá phiếu điều chỉnh tồn do **phiếu được hệ thống tạo tự động**." |
 | 12 | Xoá phiếu sinh từ kiểm kê | "Không được xoá phiếu nhập/xuất do cân bằng kiểm kê sinh ra" | **Nâng cấp thành Popup có 2 nút hành động** — dùng chung khối mẫu cuối mục FR-05. |
 | 13 | Phiếu đã đồng bộ Dược Quốc gia — không xoá | "Phiếu đã được đồng bộ lên Cơ sở dữ liệu Dược Quốc gia thành công nên không thể thực hiện xóa" | "Không thể xoá phiếu do **phiếu đã gửi lên hệ thống Dược Quốc gia**." |
-| 14 | Trạng thái thanh toán không hợp lệ | "Trạng thái thanh toán không hợp lệ" | "**Trạng thái thanh toán không hợp lệ**. Vui lòng **tải lại trang**." **[cần Dev xác nhận điều kiện chặn]** |
+| 14 | Trạng thái thanh toán không hợp lệ | "Trạng thái thanh toán không hợp lệ" | "**Trạng thái thanh toán không hợp lệ**. Vui lòng **tải lại trang**." **[cần xác nhận điều kiện chặn]** |
 | 15 | Phiếu nhập kho không còn nợ | "Phiếu nhập kho không còn nợ" | "Không thể thanh toán nợ do **phiếu nhập kho đã được trả đủ**." |
 | 16 | Xoá phiếu thành công | "Xóa đơn nhập/xuất hàng thành công" | "**Xoá phiếu nhập/xuất kho thành công**." |
 
@@ -219,8 +219,8 @@ FR-04 — Chuyển kho
 | 1 | Kho chuyển đi trống | "Id kho hàng trống" | "Vui lòng **chọn kho chuyển đi**." |
 | 2 | Kho nhận để trống | "Không được để trống kho luân chuyển" | "Vui lòng **chọn kho nhận**." |
 | 3 | Kho chuyển đi và kho nhận giống nhau | "Kho chuyển đi và kho nhận phải khác nhau" | "**Kho chuyển đi và kho nhận phải khác nhau**. Vui lòng **chọn lại kho nhận**." |
-| 4 | Số lượng chuyển kho không hợp lệ | "Số lượng luân chuyển kho không hợp lệ" | "**Số lượng chuyển kho phải lớn hơn 0**." **[cần Dev xác nhận điều kiện chặn]** |
-| 5 | Sản phẩm là đơn vị chuyển đổi — không cho chuyển kho | "Sản phẩm {0}({1}) là đơn vị tính chuyển đổi, không được phép luân chuyển kho" | "Không thể chuyển kho {0} theo đơn vị {1}. Vui lòng **chọn đơn vị chính**." **[cần PO xác nhận hướng xử lý]** |
+| 4 | Số lượng chuyển kho không hợp lệ | "Số lượng luân chuyển kho không hợp lệ" | "**Số lượng chuyển kho phải lớn hơn 0 và không vượt quá tồn kho ở kho chuyển đi**." (xác nhận điều kiện chặn qua bài CSKH `docs/cai-tien-toast-kho/Danh sách lỗi Sản phẩm và Kho.md` STT 90) |
+| 5 | Sản phẩm là đơn vị chuyển đổi — không cho chuyển kho | "Sản phẩm {0}({1}) là đơn vị tính chuyển đổi, không được phép luân chuyển kho" | "Không thể chuyển kho {0} theo đơn vị {1} do **chỉ chuyển kho được theo đơn vị tính gốc**. Vui lòng **chọn lại sản phẩm theo đơn vị tính gốc**." (xác nhận hướng xử lý qua bài CSKH STT 86 — sau khi chuyển theo ĐVT gốc, tồn các ĐVT chuyển đổi tự cập nhật theo quy đổi) |
 | 6 | Sản phẩm vượt tồn kho chuyển | "Sản phẩm {0} vượt quá số lượng tồn kho" | "Sản phẩm **{0} không đủ tồn ở kho chuyển đi**. Vui lòng **giảm số lượng**." |
 | 7 | Lô không đủ tồn kho chuyển | "Sản phẩm [{0} - {1}]: Số lô [{2}] không đủ số lượng tồn kho" | "Sản phẩm {0} - {1}, **lô {2} không đủ tồn kho**. Vui lòng **chọn lô khác**." |
 
@@ -245,7 +245,7 @@ FR-05 — Xoá phiếu nhập/xuất/chuyển kho
 * Nút hành động: **"Tạo phiếu kiểm kê mới"** (mở màn tạo nháp kiểm kê — FR-08 — cho đúng kho của phiếu này)
 * Nút phụ: "Xem phiếu kiểm kê gốc" (mở phiếu kiểm kê đã sinh ra phiếu nhập/xuất này)
 
-*(Dùng chung khối với trang Sản phẩm FR-16 STT 11 & 12. Cần PO xác nhận "tạo phiếu kiểm kê mới" đúng là cách nghiệp vụ dùng để điều chỉnh lại tồn; nút phụ cần Dev trả thêm mã phiếu kiểm kê gốc.)*
+*(Khối này là bản duy nhất cho tính năng Kiểm kê — trước đây bị ghi trùng thêm một lần ở `docs/cai-tien-toast-san-pham/de-xuat-toast-popup-san-pham.md` FR-16 STT 11 & 12 với nội dung gần như giống hệt; đã gộp về đây, bên Sản phẩm chỉ còn trỏ sang. **Cần xác nhận** "tạo phiếu kiểm kê mới" đúng là cách nghiệp vụ dùng để điều chỉnh lại tồn; nút phụ cần Dev trả thêm mã phiếu kiểm kê gốc.)*
 
 FR-06 — Import phiếu nhập/xuất kho từ Excel
 -------------------------------------------
@@ -274,7 +274,7 @@ FR-06 — Import phiếu nhập/xuất kho từ Excel
 | 18 | Chiết khấu không hợp lệ | "Chiết khấu không hợp lệ" | "Chiết khấu không hợp lệ" (giữ nguyên câu gốc) |
 | 19 | Chiết khấu phiếu lớn hơn tổng tiền + chi phí | "Chiết khấu phiếu không được lớn hơn tổng tiền hàng và chi phí" | "Chiết khấu phiếu không được lớn hơn tổng tiền hàng và chi phí" (giữ nguyên câu) |
 | 20 | Chi phí phát sinh không hợp lệ | "Chi phí phát sinh không hợp lệ" | "Chi phí phát sinh không hợp lệ" (giữ nguyên câu gốc) |
-| 21 | Định dạng giảm giá không đúng | "Cột định dạng giảm giá không đúng" | "Cột kiểu giảm giá chỉ nhận % hoặc số tiền" **[cần Dev xác nhận các giá trị hợp lệ]** |
+| 21 | Định dạng giảm giá không đúng | "Cột định dạng giảm giá không đúng" | "Cột kiểu giảm giá chỉ nhận % hoặc số tiền" **[cần xác nhận các giá trị hợp lệ]** |
 | 22 | Giảm giá % chỉ cho 1 giá trị | "Cột giảm giá chỉ được phép nhập một giá trị" | "Cột giảm giá chỉ được phép nhập một giá trị" (giữ nguyên câu gốc) |
 | 23 | Giảm giá âm | "Giảm giá không được phép nhỏ hơn 0" | "Giảm giá không được phép nhỏ hơn 0" (giữ nguyên câu gốc) |
 | 24 | Giảm giá % vượt 100% | "Giảm giá (%) không được phép vượt quá 100%" | "Giảm giá (%) không được phép vượt quá 100%" (giữ nguyên câu gốc) |
@@ -381,7 +381,7 @@ FR-08 — Kiểm kê kho
 | 9 | Tạo/Sửa | Sản phẩm kiểm kê để trống | "Sản phẩm kiểm kê không được để trống" | "**Sản phẩm kiểm kê** không được để trống." (giữ nguyên câu gốc, chỉ thêm in đậm) |
 | 10 | Tạo/Sửa | Đơn vị tính sản phẩm để trống | "Đơn vị tính sản phẩm kiểm kê không được để trống" | "**Đơn vị tính** sản phẩm kiểm kê không được để trống." (giữ nguyên câu gốc, chỉ thêm in đậm) |
 | 11 | Tạo/Sửa | Sản phẩm kiểm kê bị trùng | "Sản phẩm kiểm kê bị trùng" | "**Có sản phẩm bị trùng trong phiếu**. Vui lòng **xoá dòng bị trùng**." |
-| 12 | Tạo/Sửa | Sản phẩm kiểm kê không hợp lệ | "Sản phẩm kiểm kê không hợp lệ" | "**Có sản phẩm không thể kiểm kê**. Vui lòng **xoá dòng đó khỏi phiếu**." **[cần Dev xác nhận điều kiện chặn]** |
+| 12 | Tạo/Sửa | Sản phẩm kiểm kê không hợp lệ | "Sản phẩm kiểm kê không hợp lệ" | "**Có sản phẩm không thể kiểm kê**. Vui lòng **xoá dòng đó khỏi phiếu**." **[cần xác nhận điều kiện chặn]** |
 | 13 | Tạo/Sửa | Mã, tên sản phẩm hoặc lý do vượt độ dài | "Mã, tên sản phẩm hoặc lý do kiểm kê vượt quá độ dài cho phép" | "**Lý do kiểm kê quá dài**. Vui lòng **rút gọn lý do**." **[cần Dev bổ sung giới hạn ký tự; mã/tên sản phẩm do hệ thống điền nên người dùng chỉ sửa được lý do]** |
 | 14 | Tạo/Sửa | Không sinh được mã phiếu không trùng | "Không sinh được mã phiếu kiểm kê không trùng, vui lòng thử lại" | "Lưu phiếu không thành công. Vui lòng **thử lại hoặc liên hệ tổng đài**." |
 | 15 | Sửa | Id phiếu để trống | "Id phiếu kiểm kê không được để trống" | "Không thể lưu phiếu kiểm kê. Vui lòng **tải lại trang và mở lại phiếu**." |
@@ -408,7 +408,7 @@ Câu hiện tại chỉ yêu cầu "thử lại", nhưng nếu cân bằng lại
 * Nút hành động: **"Tải lại phiếu"** (lấy số tồn hệ thống mới nhất để đối chiếu lại chênh lệch)
 * Nút phụ: "Cân bằng lại" (cân bằng ngay với số hiện tại)
 
-*(Cần PO/UX xác nhận có nên chỉ giữ nút "Tải lại phiếu" để buộc người dùng xem lại chênh lệch trước khi cân bằng, tránh cân bằng sai.)*
+*(**Cần xác nhận** có nên chỉ giữ nút "Tải lại phiếu" để buộc người dùng xem lại chênh lệch trước khi cân bằng, tránh cân bằng sai.)*
 
 FR-09 — Quản lý lô hàng (P1)
 ----------------------------

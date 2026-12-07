@@ -18,7 +18,7 @@
 * **Ưu tiên giữ câu gốc:** câu gốc đã rõ nghĩa, đúng, đủ ngắn thì **giữ nguyên câu gốc**, chỉ thêm in đậm (ghi chú "giữ nguyên câu gốc"). Chỉ viết lại khi câu gốc có lỗi thật: mã thô, sai nghĩa, mơ hồ, thiếu hướng dẫn, sai chính tả, lộ thuật ngữ kỹ thuật. **Không thêm quy tắc/nguyên nhân không có trong SRS** — chỗ cần thêm thì ghi **[cần Dev bổ sung…]**. **Giữ đúng thuật ngữ trên màn hình** (vd "đơn vị tính chuyển đổi", "tiền tố", "Kích hoạt lại").
 * **Câu dùng chung:** các tình huống lặp lại (hết phiên, không tìm thấy, trùng mã/tên, còn đơn hàng chưa hoàn thành, lô không đủ tồn kho, thiếu quyền, lỗi hệ thống) dùng đúng một mẫu câu ở cả tài liệu Sản phẩm và Kho; các mã dùng chung với nghiệp vụ Bán hàng giữ cùng ý với trang Bán hàng. Các mã khác nhau nhưng cùng nội dung dùng chung 1 câu và ghi chú đề nghị Dev hợp nhất.
 * **Placeholder và ghi chú:** giữ nguyên `{0}`, `{1}`... của bản gốc; chỗ cần thêm dữ liệu mới ghi **[cần Dev trả thêm dữ liệu]**. Sửa các câu sai chính tả/sai nhãn trong `srs-product-material.md` ("Mã vạch **cửa** thuộc tính", "nhóm **bàn** kèm", "thực **hiên**", "**phầm** mềm", "Theo dõi **đơn hàng**" cho trường theo dõi tồn kho). Thống nhất thuật ngữ: "danh mục", "mã sản phẩm phụ (mã 2)", "giá nhập", "đơn vị tính chuyển đổi", "IMEI/Serial".
-* **Nâng cấp Toast → Popup có nút hành động:** chỗ nào đang chỉ báo "không làm được X" nhưng hệ thống đã có sẵn một tính năng KHÁC (đã tài liệu hoá trong `srs-product-material.md`) giải quyết đúng nhu cầu thật của người dùng, thì thay bằng popup có 1–2 nút hành động (tiêu đề "Thông báo", lý do ngắn, rồi nút hành động thay vì chỉ có "Đóng"). Các khối này nằm cuối mỗi mục FR có áp dụng (FR-01, FR-02, FR-03, FR-05, FR-08, FR-13, FR-15, FR-16), không bịa thêm tính năng mới.
+* **Nâng cấp Toast → Popup có nút hành động:** chỗ nào đang chỉ báo "không làm được X" nhưng hệ thống đã có sẵn một tính năng KHÁC (đã tài liệu hoá trong `srs-product-material.md`) giải quyết đúng nhu cầu thật của người dùng, thì thay bằng popup có 1–2 nút hành động (tiêu đề "Thông báo", lý do ngắn, rồi nút hành động thay vì chỉ có "Đóng"). Các khối này nằm cuối mỗi mục FR có áp dụng (FR-01, FR-02, FR-03, FR-05, FR-08, FR-13, FR-15), không bịa thêm tính năng mới. (FR-16 đã gộp khối nâng cấp về trang Kho — xem mục FR-16.)
 
 ## Tham khảo phần mềm khác & chuẩn giọng văn
 
@@ -68,10 +68,10 @@ FR-01 — Tạo & Sửa sản phẩm (CORE)
 | --- | --- | --- | --- | --- |
 | 1 | `PRODUCT_NAME_NOT_NULL` | Tên sản phẩm để trống | "Tên sản phẩm không được để trống" | "**Tên sản phẩm** không được để trống." (giữ nguyên câu gốc, chỉ thêm in đậm) |
 | 2 | `PRODUCT_NAME_MUST_NOT_EMPTY` | Tên sản phẩm rỗng (validate request) | "Tên sản phẩm không được để trống" | Dùng chung câu với STT 1 (đề nghị Dev hợp nhất 2 mã). |
-| 3 | `PRODUCT_NAME_INVALID` | Tên sản phẩm chứa ký tự không hợp lệ | "Tên sản phẩm không hợp lệ" | "**Tên sản phẩm chứa ký tự không hợp lệ** (@, #, %)." **[cần Dev xác nhận danh sách ký tự bị chặn]** |
+| 3 | `PRODUCT_NAME_INVALID` | Tên sản phẩm chứa ký tự không hợp lệ | "Tên sản phẩm không hợp lệ" | "**Tên sản phẩm chứa ký tự không hợp lệ** (@, #, %)." **[cần xác nhận danh sách ký tự bị chặn]** |
 | 4 | `PRODUCT_NAME_MAX_LENGTH_INVALID` | Tên sản phẩm vượt quá 500 ký tự | "Trường tên vượt quá 500 ký tự." | "**Tên sản phẩm không được vượt quá 500 ký tự**." |
 | 5 | `PRODUCT_CODE_NOT_NULL` | Mã sản phẩm để trống | "Mã sản phẩm không được để trống" | "**Mã sản phẩm** không được để trống." (giữ nguyên câu gốc, chỉ thêm in đậm) |
-| 6 | `PRODUCT_CODE_INVALID` | Mã sản phẩm chứa ký tự không hợp lệ | "Mã sản phẩm không hợp lệ" | "**Mã sản phẩm chứa ký tự không hợp lệ**." **[cần Dev xác nhận danh sách ký tự bị chặn]** |
+| 6 | `PRODUCT_CODE_INVALID` | Mã sản phẩm chứa ký tự không hợp lệ | "Mã sản phẩm không hợp lệ" | "**Mã sản phẩm chứa ký tự không hợp lệ**." **[cần xác nhận danh sách ký tự bị chặn]** |
 | 7 | `PRODUCT_CODE_DUPLICATED` | Trùng mã sản phẩm với sản phẩm khác | "Trùng mã sản phẩm" | "**Mã sản phẩm đã tồn tại trên hệ thống**. Vui lòng **nhập mã khác**." |
 | 8 | `PRODUCT_CODE2_EMPTY` | Mã sản phẩm 2 để trống (khi bắt buộc) | "Mã sản phẩm không được để trống" (dễ nhầm với mã chính) | "**Mã sản phẩm phụ (mã 2)** không được để trống." (câu gốc dễ nhầm với mã chính) |
 | 9 | `PRODUCT_CODE2_EXISTS` | Trùng mã sản phẩm 2 | "Trùng mã sản phẩm" (dễ nhầm với mã chính) | "**Mã sản phẩm phụ đã tồn tại trên hệ thống**. Vui lòng **nhập mã khác**." |
@@ -82,7 +82,7 @@ FR-01 — Tạo & Sửa sản phẩm (CORE)
 | 14 | `PRODUCT_SCALE_BARCODE_LENGTH_MUST_BE_5` | Mã vạch cân khác 5 ký tự | "PRODUCT\_SCALE\_BARCODE\_LENGTH\_MUST\_BE\_5" (mã thô) | "**Mã vạch cân phải gồm đúng 5 ký tự**." |
 | 15 | `PRODUCT_OUT_PRICE_MUST_NOT_EMPTY` | Giá bán để trống | "Giá bán không được để trống" | "**Giá bán** không được để trống." (giữ nguyên câu gốc, chỉ thêm in đậm) |
 | 16 | `PRODUCT_OUT_PRICE_INVALID` | Giá bán ≤ 0 | "Giá bán sản phẩm phải lớn hơn 0" | "**Giá bán sản phẩm phải lớn hơn 0**." (giữ nguyên câu gốc, chỉ thêm in đậm) |
-| 17 | `PRODUCT_IN_PRICE_TOO_LARGE` | Giá bán vượt ngưỡng cho phép | "Giá bán quá lớn" | "**Giá bán vượt quá mức cho phép**. Vui lòng **nhập số tiền nhỏ hơn**." **[cần Dev xác nhận: tên mã là IN\_PRICE (giá nhập) nhưng câu lại nói giá bán]** |
+| 17 | `PRODUCT_IN_PRICE_TOO_LARGE` | Giá bán vượt ngưỡng cho phép | "Giá bán quá lớn" | "**Giá bán vượt quá mức cho phép**. Vui lòng **nhập số tiền nhỏ hơn**." **[cần xác nhận: tên mã là IN\_PRICE (giá nhập) nhưng câu lại nói giá bán]** |
 | 18 | `PRODUCT_PURCHASE_PRICE_INVALID` | Giá mua/nhập không hợp lệ | "Giá mua không hợp lệ" | "**Giá nhập không hợp lệ**." **[cần Dev bổ sung lý do cụ thể]** (sửa "Giá mua" → "Giá nhập" cho thống nhất) |
 | 19 | `PRODUCT_PURCHASE_PRICE_TOO_LARGE` | Giá nhập vượt ngưỡng | "Giá nhập quá lớn" | "**Giá nhập vượt quá mức cho phép**. Vui lòng **nhập số tiền nhỏ hơn**." **[cần Dev bổ sung mức tối đa vào câu]** |
 | 20 | `PRODUCT_UNIT_MUST_NOT_EMPTY` | Đơn vị tính để trống | "Đơn vị không được để trống" | "**Đơn vị tính** không được để trống." |
@@ -103,7 +103,7 @@ FR-01 — Tạo & Sửa sản phẩm (CORE)
 | 35 | `PRODUCT_MATERIAL_NOT_DELETE` | Xoá liên kết NVL nhưng còn đơn đang xử lý | "Không thể xoá liên kết với Nguyên vật liệu này do còn đơn hàng đang xử lý" | "Không thể gỡ nguyên vật liệu do **còn đơn hàng chưa hoàn thành**." |
 | 36 | `PRODUCT_NOT_NULL` | Sản phẩm để trống (validate) | "Sản phẩm không được để trống" | "Vui lòng **chọn sản phẩm**." |
 | 37 | `PRODUCT_INVALID` | Sản phẩm không hợp lệ (validate tổng quát) | "Sản phẩm {0} không hợp lệ" | "**Sản phẩm {0} không hợp lệ**." **[cần Dev bổ sung lý do cụ thể]** |
-| 38 | `BATCH_CONVERSION_UNIT_IN_VALID` | Sản phẩm là ĐVT chuyển đổi, không thể bật tồn | "Sản phẩm là đơn vị tính chuyển đổi không thể bật tồn kho" | "**Chỉ bật tồn kho ở đơn vị tính chính**." **[cần PO xác nhận hướng xử lý]** |
+| 38 | `BATCH_CONVERSION_UNIT_IN_VALID` | Sản phẩm là ĐVT chuyển đổi, không thể bật tồn | "Sản phẩm là đơn vị tính chuyển đổi không thể bật tồn kho" | "**Chỉ bật tồn kho được ở đơn vị tính gốc**. Vui lòng **bật tồn kho ở đơn vị tính gốc trong tab Đơn vị**." (xác nhận hướng xử lý qua bài CSKH `docs/cai-tien-toast-kho/Danh sách lỗi Sản phẩm và Kho.md` STT 56 — bật tồn ở ĐVT gốc thì các ĐVT chuyển đổi tự cộng trừ theo giá trị quy đổi) |
 | 39 | `MEDICINE_PRODUCT_INVALID` | Thông tin thuốc không hợp lệ (nhà thuốc) | "Thông tin thuốc không hợp lệ" | "**Thông tin thuốc không hợp lệ**." **[cần Dev bổ sung trường thông tin bị sai]** |
 | 40 | `EXCEPTION_ERROR` | Lỗi hệ thống không xác định | "EXCEPTION\_ERROR" (mã thô) | "**Hệ thống đang gặp sự cố**. Vui lòng **thử lại hoặc liên hệ tổng đài**." |
 
@@ -120,7 +120,7 @@ FR-01 — Tạo & Sửa sản phẩm (CORE)
 | 7 | `ATTRIBUTE_NOT_DELETE` | Thuộc tính đang liên kết sản phẩm | "Tồn tại sản phẩm liên kết với Thuộc tính này, tạm thời không thể xoá" | "Không thể xoá thuộc tính do **đang được sản phẩm sử dụng**." |
 | 8 | `ATTRIBUTE_LIST_INVALID` | Danh sách thuộc tính không hợp lệ | "Danh sách thuộc tính không hợp lệ" | "**Danh sách thuộc tính không hợp lệ**." **[cần Dev bổ sung lý do cụ thể]** |
 | 9 | `DUPLICATE_VARIANT_NAME` | Tên biến thể trùng | "Biến thể không được trùng nhau" | "**Biến thể không được trùng nhau**. Vui lòng **xoá biến thể trùng**." |
-| 10 | `VARIANT_PRODUCT_LIST_INVALID` | Danh sách biến thể không hợp lệ | "Danh sách sản phẩm không hợp lệ" (sai đối tượng) | "**Thông tin biến thể chưa đầy đủ**." **[cần Dev xác nhận điều kiện chặn]** |
+| 10 | `VARIANT_PRODUCT_LIST_INVALID` | Danh sách biến thể không hợp lệ | "Danh sách sản phẩm không hợp lệ" (sai đối tượng) | "**Thông tin biến thể chưa đầy đủ**." **[cần xác nhận điều kiện chặn]** |
 | 11 | `VARIANT_INFOS_INVALID` | Thông tin biến thể thiếu/sai | "Danh sách thông tin biến thể không hợp lệ. Vui lòng cung cấp danh sách thuộc tính hợp lệ cho từng biến thể sản phẩm." | "**Biến thể chưa chọn đủ thuộc tính**." |
 | 12 | `BARCODE_DUPLICATE_VARIANT_PRODUCT` | Mã vạch biến thể trùng sản phẩm khác (câu toast sai chính tả) | "Mã vạch **cửa** thuộc tính đã tồn tại ở sản phẩm khác" | **Nâng cấp thành Popup có nút hành động** (dùng chung khối mẫu với FR-01 STT 11). |
 | 13 | `INVENTORY_DETAIL_INVALID` | Tồn kho theo kho không hợp lệ | "Thông tin tồn kho theo kho không hợp lệ" | "**Số lượng tồn theo kho không hợp lệ**." **[cần Dev bổ sung lý do cụ thể]** |
@@ -141,7 +141,7 @@ FR-02 — Xoá sản phẩm (CORE)
 
 | STT | Mã lỗi | Điều kiện kích hoạt | Nội dung hiện tại | Đề xuất nội dung mới |
 | --- | --- | --- | --- | --- |
-| 1 | — (Popup xác nhận) | Người dùng bấm nút Xoá | "Bạn có chắc chắn muốn xoá sản phẩm này?" | "Xác nhận **xoá sản phẩm {tên sản phẩm}**?" — thêm tên để tránh xoá nhầm khi thao tác trên danh sách. **[cần PO xác nhận xoá cứng hay xoá mềm; nếu xoá cứng nên thêm "Sản phẩm đã xoá không thể khôi phục."]** |
+| 1 | — (Popup xác nhận) | Người dùng bấm nút Xoá | "Bạn có chắc chắn muốn xoá sản phẩm này?" | "Xác nhận **xoá sản phẩm {tên sản phẩm}**?" — thêm tên để tránh xoá nhầm khi thao tác trên danh sách. **[cần xác nhận xoá cứng hay xoá mềm; nếu xoá cứng nên thêm "Sản phẩm đã xoá không thể khôi phục."]** |
 | 2 | `PRODUCT_NOT_DELETE` | Sản phẩm đã có đơn hàng hoặc chứng từ nhập/xuất kho | "Sản phẩm không thể xóa do đã có đơn hàng hoặc giao dịch nhập/xuất kho liên quan." | **Nâng cấp thành Popup có nút hành động** (xem khối mẫu cuối mục FR-02). |
 | 3 | `PRODUCT_NOT_DELETE_2` | Sản phẩm đang gắn với vòi bơm (xăng dầu) | "Sản phẩm {0} đang gắn với vòi bơm, tạm thời không thể xóa" | "Không thể xoá {0} do **sản phẩm đang gắn với vòi bơm**." |
 | 4 | `PRODUCT_NOT_DELETE_4` | Sản phẩm đã phát sinh chứng từ Nhập/Xuất kho | "Sản phẩm {0} đã phát sinh chứng từ Nhập/Xuất kho, không thể xóa" | **Nâng cấp thành Popup có nút hành động** (xem khối mẫu cuối mục FR-02) — cùng khối với STT 2. |
@@ -234,7 +234,7 @@ FR-05 — Quản lý đơn vị tính (CORE)
 | 1 | `UNIT_NAME_NOT_NULL` | Tên đơn vị trống | "Tên đơn vị không được bỏ trống" | "**Tên đơn vị tính** không được để trống." |
 | 2 | `UNIT_NAME_IS_EXISTED` | Tên đơn vị đã tồn tại | "Đơn vị tính đã tồn tại" | "**Đơn vị tính đã tồn tại trên hệ thống**. Vui lòng **chọn trong danh sách**." |
 | 3 | `UNIT_NAME_IS_NOT_VALID` | ĐVT chính trống khi có ĐVT chuyển đổi | "Sản phẩm có đơn vị tính chuyển đổi thì đơn vị tính chính không được để trống" | "Vui lòng **chọn đơn vị tính chính**." |
-| 4 | `CONVERSION_UNIT_IS_NOT_VALID` | Có ĐVT chính nhưng thiếu danh sách ĐVT chuyển đổi | "Sản phẩm có đơn vị tính chính thì cũng cần đưa vào danh sách đơn vị tính chuyển đổi" | "**Danh sách đơn vị tính chuyển đổi thiếu đơn vị tính chính**." **[cần Dev xác nhận đúng ý nghĩa điều kiện]** |
+| 4 | `CONVERSION_UNIT_IS_NOT_VALID` | Có ĐVT chính nhưng thiếu danh sách ĐVT chuyển đổi | "Sản phẩm có đơn vị tính chính thì cũng cần đưa vào danh sách đơn vị tính chuyển đổi" | "**Danh sách đơn vị tính chuyển đổi thiếu đơn vị tính chính**." **[cần xác nhận đúng ý nghĩa điều kiện]** |
 | 5 | `CONVERSION_UNIT_NAME_EMPTY` | Chưa chọn ĐVT chuyển đổi | "Vui lòng chọn đơn vị tính chuyển đổi" | "Vui lòng **chọn đơn vị tính chuyển đổi**." (giữ nguyên câu gốc, chỉ thêm in đậm) |
 | 6 | `CONVERSION_RATE_MUST_NOT_EMPTY` | Giá trị quy đổi ≤ 0 | "Giá trị quy đổi phải lớn hơn 0" | "**Giá trị quy đổi phải lớn hơn 0**." |
 | 7 | `CONVERSION_RATE_INVALID` | Tỷ lệ chuyển đổi sai format | "Tỷ lệ chuyển đổi chỉ chấp nhận số thập phân lẻ 2 chữ số" (dễ hiểu nhầm "lẻ 2 chữ số") | "**Giá trị quy đổi chỉ được có tối đa 2 chữ số sau dấu phẩy**." |
@@ -248,7 +248,7 @@ FR-05 — Quản lý đơn vị tính (CORE)
 | 15 | `UNIT_IS_NOT_VALID` | Danh sách ĐVT không hợp lệ | "Danh sách đơn vị tính không hợp lệ" | "**Danh sách đơn vị tính không hợp lệ**." **[cần Dev bổ sung lý do cụ thể]** |
 | 16 | `UNIT_NOT_FOUND` | Đơn vị tính không tìm thấy | "Không tìm thấy mã đơn vị" | "**Đơn vị tính không tồn tại hoặc đã bị xoá**. Vui lòng **tải lại trang**." |
 | 17 | `UNIT_CAN_NOT_CHANGE` | Sản phẩm có đơn đang xử lý | "Sản phẩm {0} có đơn hàng đang xử lý, không thể cập nhật đơn vị tính" | "Không thể đổi đơn vị tính của {0} do **còn đơn hàng chưa hoàn thành**." |
-| 18 | `UNIT_IMPORT_CAN_NOT_CHANGE` | Sản phẩm không cho cập nhật ĐVT (import) | "Sản phẩm không thể cập nhật đơn vị tính" | "Không thể đổi đơn vị tính qua file. Vui lòng **đổi tại trang sản phẩm**." **[cần Dev xác nhận lý do chặn]** |
+| 18 | `UNIT_IMPORT_CAN_NOT_CHANGE` | Sản phẩm không cho cập nhật ĐVT (import) | "Sản phẩm không thể cập nhật đơn vị tính" | "Không thể đổi đơn vị tính qua file. Vui lòng **đổi tại trang sản phẩm**." **[cần xác nhận lý do chặn]** |
 | 19 | `PRODUCT_UNIT_NOT_FOUND` | Đơn vị tính không tồn tại | "Đơn vị tính không tồn tại" | Dùng chung câu với STT 16. |
 | 20 | `PRODUCT_UNIT_CANNOT_DELETE` | Đơn vị tính đã xoá trước đó | "Đơn vị tính đã bị xóa trước đó" | "**Đơn vị tính đã bị xoá trước đó**. Vui lòng **tải lại trang**." |
 | 21 | `PRODUCT_UNIT_CANNOT_DELETE_2` | Đơn vị tính còn đơn đang xử lý | "Đơn vị tính không thể xóa do còn đơn hàng đang xử lý" | "Không thể xoá đơn vị tính do **còn đơn hàng chưa hoàn thành**." |
@@ -288,7 +288,7 @@ FR-06 — Quản lý Combo
 | 9 | `CREATE_COMBO_REQUEST_INVALID` | Request tạo combo không hợp lệ | "Yêu cầu tạo combo không hợp lệ." | "**Thông tin combo không hợp lệ**. Vui lòng **kiểm tra tên, nhóm và sản phẩm**." |
 | 10 | `UPDATE_COMBO_FAILED` | Cập nhật combo thất bại | "Cập nhật combo thất bại." | "Cập nhật combo không thành công. Vui lòng **thử lại hoặc liên hệ tổng đài**." |
 | 11 | `PRODUCT_NOT_FOUND` | Sản phẩm trong combo không tồn tại | "Không tìm thấy thông tin sản phẩm" | "**Combo có sản phẩm đã bị xoá**. Vui lòng **gỡ sản phẩm đó khỏi combo**." |
-| 12 | `PRODUCT_NOT_FOUND_WITH_PPUID` | Sản phẩm không tìm thấy theo PPU ID | "Không tìm thấy sản phẩm với PPU ID." (thuật ngữ kỹ thuật) | "**Sản phẩm trong combo thiếu đơn vị tính**. Vui lòng **chọn lại đơn vị tính**." **[cần Dev xác nhận PPU = đơn vị tính của sản phẩm]** |
+| 12 | `PRODUCT_NOT_FOUND_WITH_PPUID` | Sản phẩm không tìm thấy theo PPU ID | "Không tìm thấy sản phẩm với PPU ID." (thuật ngữ kỹ thuật) | "**Sản phẩm trong combo thiếu đơn vị tính**. Vui lòng **chọn lại đơn vị tính**." **[cần xác nhận PPU = đơn vị tính của sản phẩm]** |
 | 13 | `BAD_REQUEST` | Request không hợp lệ | "BAD\_REQUEST" (mã thô) | "Không thể lưu combo. Vui lòng **kiểm tra tên, nhóm và sản phẩm**." |
 
 FR-07 — Quản lý nhóm bán kèm (Topping)
@@ -300,7 +300,7 @@ FR-07 — Quản lý nhóm bán kèm (Topping)
 | 2 | `TOPPING_GROUP_ID_NOT_NULL` | Id nhóm bán kèm trống | "Id nhóm bán kèm không được để trống" | "Không thể lưu nhóm bán kèm. Vui lòng **tải lại trang và mở lại nhóm**." |
 | 3 | `TOPPING_ID_NOT_NULL` | Id sản phẩm/nhóm bán kèm trống | "Id sản phẩm bán kèm/nhóm bán kèm không được để trống" | Dùng chung câu với STT 2. |
 | 4 | `TOPPING_PRODUCT_NOT_NULL` | Danh sách sản phẩm trong nhóm trống | "Danh sách sản phẩm không được để trống" | "**Nhóm bán kèm chưa có sản phẩm**." |
-| 5 | `TOPPING_PRODUCT_NOT_NULL_CODE` | Danh sách sản phẩm trống (kèm context; thiếu khoảng trắng) | "Danh sách {0}sản phẩm không được để trống" | "**Danh sách {0} sản phẩm đang trống**. Vui lòng **thêm sản phẩm**." **[cần Dev xác nhận {0} điền gì và thêm khoảng trắng sau {0}]** |
+| 5 | `TOPPING_PRODUCT_NOT_NULL_CODE` | Danh sách sản phẩm trống (kèm context; thiếu khoảng trắng) | "Danh sách {0}sản phẩm không được để trống" | "**Danh sách {0} sản phẩm đang trống**. Vui lòng **thêm sản phẩm**." **[cần xác nhận {0} điền gì và thêm khoảng trắng sau {0}]** |
 | 6 | `TOPPING_GROUP_NOT_FOUND` | Nhóm bán kèm không tồn tại | "Không tìm thấy nhóm bán kèm" | "**Nhóm bán kèm không tồn tại hoặc đã bị xoá**. Vui lòng **tải lại trang**." |
 | 7 | `DUPLICATE_TOPPING_PRODUCT_NAME_CODE` | Tên nhóm bán kèm đã tồn tại | "Tên nhóm bán kèm đã tồn tại" | "**Tên nhóm bán kèm đã tồn tại trên hệ thống**. Vui lòng **đặt tên khác**." |
 | 8 | `DUPLICATE_TOPPING_PRODUCT_ID_CODE` | Sản phẩm bán kèm trùng trong nhóm | "Các sản phẩm bán kèm trong một nhóm không được trùng nhau" | "**Sản phẩm không được trùng trong nhóm bán kèm**. Vui lòng **xoá dòng trùng**." |
@@ -341,7 +341,7 @@ FR-08 — Quản lý lô hàng & hạn dùng
 | 16 | `EXPIRY_WARNING_UNIT_NOT_NULL` | Đơn vị thời gian cảnh báo trống | "Đơn vị thời gian cảnh báo không được để trống" | "**Đơn vị thời gian cảnh báo** không được để trống." (giữ nguyên câu gốc, chỉ thêm in đậm) |
 | 17 | `EXPIRY_WARNING_UNIT_BETWEEN_VALUE` | Đơn vị cảnh báo ngoài khoảng [1,3] | "Đơn vị thời gian cảnh báo phải nằm trong khoảng [1,3]" (giá trị kỹ thuật) | "Vui lòng **chọn đơn vị cảnh báo là Ngày, Tháng hoặc Năm**." (câu gốc lộ giá trị kỹ thuật [1,3]) |
 | 18 | `BATCH_OVER_STOCK` | Lô không đủ tồn (xuất kho) | "Sản phẩm [{0} - {1}]: Số lô [{2}] không đủ số lượng tồn kho" | "Sản phẩm {0} - {1}, **lô {2} không đủ tồn kho**. Vui lòng **chọn lô khác**." (cùng ý với trang Bán hàng FR-01 STT 54) |
-| 19 | `BATCH_OVER_STOCK_2` | Lô không đủ tồn (cần chọn lô khác) | "Sản phẩm [{0}]: Số lô [{1}] không đủ số lượng tồn, vui lòng chọn lô khác và nhập số lượng để xoá" ("để xoá" gây khó hiểu) | "Sản phẩm {0}, **lô {1} không đủ tồn kho**. Vui lòng **chọn lô khác**." **[cần Dev xác nhận ngữ cảnh "để xoá"]** |
+| 19 | `BATCH_OVER_STOCK_2` | Lô không đủ tồn (cần chọn lô khác) | "Sản phẩm [{0}]: Số lô [{1}] không đủ số lượng tồn, vui lòng chọn lô khác và nhập số lượng để xoá" ("để xoá" gây khó hiểu) | "Sản phẩm {0}, **lô {1} không đủ tồn kho**. Vui lòng **chọn lô khác**." **[cần xác nhận ngữ cảnh "để xoá"]** |
 | 20 | `BATCH_OVER_STOCK_3` | Lô không đủ tồn kho (biến thể 3) | "Sản phẩm [{0}]: Số lô [{1}] không đủ số lượng tồn kho" | Dùng chung câu với STT 19 (đề nghị Dev hợp nhất các mã `BATCH_OVER_STOCK_*`). |
 | 21 | `BATCH_ID_NOT_NULL` | Chưa chọn lô hàng | "Vui lòng chọn lô hàng cho sản phẩm [{0}]" | "Vui lòng **chọn lô hàng** cho sản phẩm {0}." (giữ nguyên câu gốc, chỉ thêm in đậm) |
 | 22 | `BATCH_NOT_FOUND` | Lô không tìm thấy | "Lô [{0}] không tìm thấy" | "**Lô {0} không tồn tại hoặc đã bị xoá**. Vui lòng **chọn lô khác**." |
@@ -379,7 +379,7 @@ FR-09 — Quản lý IMEI/Serial
 
 | STT | Mã lỗi | Điều kiện kích hoạt | Nội dung hiện tại | Đề xuất nội dung mới |
 | --- | --- | --- | --- | --- |
-| 1 | `SERIAL_IMEI_INVALID` | IMEI/Serial không hợp lệ | "Serial/IMEI không hợp lệ" | "**IMEI/Serial chứa ký tự không hợp lệ** (@, #, %)." **[cần Dev xác nhận danh sách ký tự bị chặn]** |
+| 1 | `SERIAL_IMEI_INVALID` | IMEI/Serial không hợp lệ | "Serial/IMEI không hợp lệ" | "**IMEI/Serial chứa ký tự không hợp lệ** (@, #, %)." **[cần xác nhận danh sách ký tự bị chặn]** |
 | 2 | `IMEI_SERIAL_LIST_INVALID` | Danh sách IMEI/Serial không hợp lệ | "Danh sách imei/serial không hợp lệ" | Dùng chung câu với STT 1. |
 | 3 | `SERIAL_IMEI_REQUEST_CONFLICT` | IMEI/Serial trùng lặp trong request | "Có Serial/IMEI bị trùng lặp trong request" (thuật ngữ kỹ thuật) | "**IMEI/Serial bị nhập trùng**. Vui lòng **xoá số bị trùng**." |
 | 4 | `SERIAL_IMEI_EXISTED` | IMEI/Serial đã tồn tại | "Đã tồn tại Serial/IMEI" | "**IMEI/Serial đã tồn tại trên hệ thống**. Vui lòng **kiểm tra số vừa nhập**." |
@@ -553,31 +553,7 @@ FR-15 — Cấu hình mã vạch tự động
 FR-16 — Kiểm kê tồn kho
 -----------------------
 
-| STT | Mã lỗi | Điều kiện kích hoạt | Nội dung hiện tại | Đề xuất nội dung mới |
-| --- | --- | --- | --- | --- |
-| 1 | `INVENTORY_CHECK_NOT_FOUND` | Phiếu kiểm kê không tồn tại | "Phiếu kiểm kê không tồn tại" | "**Phiếu kiểm kê không tồn tại hoặc đã bị xoá**. Vui lòng **tải lại trang**." |
-| 2 | `INVENTORY_CHECK_PROCESSED` | Phiếu đã xử lý, không thao tác được | "Phiếu kiểm kê đã được xử lý, không thể thao tác" | "Không thể sửa hoặc xoá phiếu do **phiếu kiểm kê đã được cân bằng**." |
-| 3 | `INVENTORY_CHECK_CREATE_ID_INVALID` | Tạo mới mà truyền id | "Tạo mới phiếu kiểm kê không được truyền id" (câu kỹ thuật) | "Không thể tạo phiếu kiểm kê. Vui lòng **tải lại trang và tạo mới**." |
-| 4 | `INVENTORY_CHECK_ID_NOT_NULL` | Id phiếu kiểm kê trống | "Id phiếu kiểm kê không được để trống" | "Không thể lưu phiếu kiểm kê. Vui lòng **tải lại trang và mở lại phiếu**." |
-| 5 | `INVENTORY_CHECK_WAREHOUSE_INVALID` | Kho kiểm kê không tồn tại hoặc ngừng hoạt động | "Kho kiểm kê không tồn tại hoặc đã ngừng hoạt động" | "Kho kiểm kê **đã ngừng hoạt động hoặc bị xoá**. Vui lòng **chọn kho khác**." |
-| 6 | `INVENTORY_CHECK_DATE_INVALID` | Ngày kiểm kê > ngày hiện tại | "Ngày kiểm kê không được lớn hơn ngày hiện tại" | "**Ngày kiểm kê không được sau ngày hiện tại**." |
-| 7 | `INVENTORY_CHECK_DATE_RANGE_INVALID` | Từ ngày > đến ngày | "Từ ngày không được lớn hơn đến ngày" | "**\"Từ ngày\" không được sau \"Đến ngày\"**." |
-| 8 | `INVENTORY_CHECK_ITEM_DUPLICATE` | Sản phẩm kiểm kê bị trùng | "Sản phẩm kiểm kê bị trùng" | "**Sản phẩm không được trùng trong phiếu kiểm kê**. Vui lòng **xoá dòng trùng**." |
-| 9 | `INVENTORY_CHECK_ITEM_INVALID` | Sản phẩm kiểm kê không hợp lệ | "Sản phẩm kiểm kê không hợp lệ" | "**Có sản phẩm không thể kiểm kê**. Vui lòng **xoá dòng đó khỏi phiếu**." **[cần Dev xác nhận điều kiện chặn]** |
-| 10 | `INVENTORY_CHECK_PRINT_ROW_TEMPLATE_MISSING` | Mẫu in thiếu dòng sản phẩm | "Mẫu in phiếu kiểm kê thiếu phần dòng sản phẩm" | "**Mẫu in thiếu danh sách sản phẩm**. Vui lòng **liên hệ tổng đài**." |
-| 11 | `INVENTORY_CHECK_RS_INOUTWARD_NOT_DELETABLE` | Phiếu nhập/xuất sinh từ kiểm kê không xoá được | "Phiếu nhập/xuất sinh từ phiếu kiểm kê không được phép xóa" | **Nâng cấp thành Popup có 2 nút hành động** (xem khối mẫu cuối mục FR-16). |
-| 12 | `INVENTORY_CHECK_RS_INOUTWARD_NOT_EDITABLE` | Phiếu nhập/xuất sinh từ kiểm kê không sửa được | "Phiếu nhập/xuất sinh từ phiếu kiểm kê không được phép sửa" | **Nâng cấp thành Popup có 2 nút hành động** (xem khối mẫu cuối mục FR-16) — cùng khối với STT 11. |
-
-### Đề xuất nâng cấp Toast → Popup có lựa chọn hành động (FR-16)
-
-**STT 11 & 12 — Sửa/xoá phiếu nhập/xuất được sinh tự động từ phiếu kiểm kê**
-
-* Tiêu đề: "Thông báo"
-* Nội dung: "Không thể sửa hoặc xoá phiếu do **phiếu được tạo từ kiểm kê**. Để điều chỉnh tồn kho, vui lòng **tạo phiếu kiểm kê mới**."
-* Nút hành động: **"Tạo phiếu kiểm kê mới"** (mở màn tạo phiếu kiểm kê — FR-16 — cho đúng kho của phiếu này)
-* Nút phụ: "Xem phiếu kiểm kê gốc" (mở phiếu kiểm kê đã sinh ra phiếu nhập/xuất này)
-
-*(Cần PO xác nhận "tạo phiếu kiểm kê mới" đúng là cách nghiệp vụ dùng để điều chỉnh lại tồn sau khi đã xử lý kiểm kê; nút phụ cần Dev trả thêm id phiếu kiểm kê gốc.)*
+*(Đã gộp về `docs/cai-tien-toast-kho/de-xuat-toast-popup-kho.md` mục FR-05, khối "Đề xuất nâng cấp Toast → Popup có lựa chọn hành động (FR-05)", STT 4. Đây là cùng một tính năng Kiểm kê với trang Kho — xem ghi chú đối chiếu tại `srs-product-material.md` mục 3.16. Giữ một bản đề xuất duy nhất bên Kho để tránh 2 bên lệch nội dung khi sửa.)*
 
 Toast/Popup chung (không gắn FR cụ thể)
 ---------------------------------------

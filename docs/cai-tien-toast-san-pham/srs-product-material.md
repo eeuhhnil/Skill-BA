@@ -83,7 +83,7 @@ Module `easypos-product-material` bao gồm các nhóm chức năng:
 | FR-13 | Chủ CH / QL | Import/Export sản phẩm qua Excel | Nhập hàng loạt sản phẩm từ file Excel, xuất danh sách | HIGH |
 | FR-14 | Chủ CH / QL | Quản lý ảnh sản phẩm | Upload/xoá/sắp xếp ảnh sản phẩm | LOW |
 | FR-15 | Chủ CH / QL | Cấu hình mã vạch tự động | Thiết lập tiền tố, độ dài, loại mã vạch tự sinh | LOW |
-| FR-16 | NV Kho | Kiểm kê tồn kho | Tạo/sửa/xoá/xử lý phiếu kiểm kê | HIGH |
+| FR-16 | NV Kho | Kiểm kê tồn kho | **Đã gộp vào `srs-warehouse.md` FR-08** — cùng một tính năng, tránh ghi trùng 2 nơi | HIGH |
 
 **Thang ưu tiên:**
 
@@ -540,22 +540,7 @@ Module `easypos-product-material` bao gồm các nhóm chức năng:
 
 ### 3.16. FR-16 – Kiểm kê tồn kho
 
-#### 3.16.1. Danh mục Toast/Popup
-
-| STT | Loại | Mã lỗi | Điều kiện kích hoạt | Nội dung hiển thị | Hành động hệ thống |
-| :---- | :---- | :---- | :---- | :---- | :---- |
-| 1 | Lỗi | INVENTORY_CHECK_NOT_FOUND | Phiếu kiểm kê không tồn tại | "Phiếu kiểm kê không tồn tại" | Chặn |
-| 2 | Lỗi | INVENTORY_CHECK_PROCESSED | Phiếu đã xử lý, không thao tác được | "Phiếu kiểm kê đã được xử lý, không thể thao tác" | Chặn |
-| 3 | Lỗi | INVENTORY_CHECK_CREATE_ID_INVALID | Tạo mới mà truyền id | "Tạo mới phiếu kiểm kê không được truyền id" | Chặn |
-| 4 | Lỗi | INVENTORY_CHECK_ID_NOT_NULL | Id phiếu kiểm kê trống | "Id phiếu kiểm kê không được để trống" | Chặn |
-| 5 | Lỗi | INVENTORY_CHECK_WAREHOUSE_INVALID | Kho kiểm kê không tồn tại hoặc ngừng hoạt động | "Kho kiểm kê không tồn tại hoặc đã ngừng hoạt động" | Chặn |
-| 6 | Lỗi | INVENTORY_CHECK_DATE_INVALID | Ngày kiểm kê > ngày hiện tại | "Ngày kiểm kê không được lớn hơn ngày hiện tại" | Chặn, không lưu |
-| 7 | Lỗi | INVENTORY_CHECK_DATE_RANGE_INVALID | Từ ngày > đến ngày | "Từ ngày không được lớn hơn đến ngày" | Chặn |
-| 8 | Lỗi | INVENTORY_CHECK_ITEM_DUPLICATE | SP kiểm kê bị trùng | "Sản phẩm kiểm kê bị trùng" | Chặn, không lưu |
-| 9 | Lỗi | INVENTORY_CHECK_ITEM_INVALID | SP kiểm kê không hợp lệ | "Sản phẩm kiểm kê không hợp lệ" | Chặn, không lưu |
-| 10 | Lỗi | INVENTORY_CHECK_PRINT_ROW_TEMPLATE_MISSING | Mẫu in thiếu dòng SP | "Mẫu in phiếu kiểm kê thiếu phần dòng sản phẩm" | Chặn |
-| 11 | Lỗi | INVENTORY_CHECK_RS_INOUTWARD_NOT_DELETABLE | Phiếu N/X từ kiểm kê không xoá được | "Phiếu nhập/xuất sinh từ phiếu kiểm kê không được phép xóa" | Chặn |
-| 12 | Lỗi | INVENTORY_CHECK_RS_INOUTWARD_NOT_EDITABLE | Phiếu N/X từ kiểm kê không sửa được | "Phiếu nhập/xuất sinh từ phiếu kiểm kê không được phép sửa" | Chặn |
+*(Đã gộp về `docs/cai-tien-toast-kho/srs-warehouse.md` mục 4.8 — FR-08 "Kiểm kê kho". Đối chiếu nguyên văn 12 toast ở đây với 26 toast của FR-08 bên Kho thì trùng khớp gần như từng chữ ở mọi dòng chung — đây là MỘT tính năng Kiểm kê duy nhất trong hệ thống, bị 2 đợt rà soát mã nguồn độc lập (quét riêng cho Kho, quét riêng cho Sản phẩm) ghi nhận thành 2 FR ở 2 tài liệu khác nhau. Giữ một bản duy nhất ở `srs-warehouse.md` FR-08 (bản đầy đủ hơn, có thêm Tra cứu/Cân bằng/In phiếu) để không phải cập nhật trùng 2 nơi mỗi khi đổi nội dung toast.)*
 
 ---
 
@@ -594,7 +579,7 @@ Module `easypos-product-material` bao gồm các nhóm chức năng:
 | FR-13 – Import/Export Excel | 41 |
 | FR-14 – Ảnh sản phẩm | 5 |
 | FR-15 – Cấu hình mã vạch | 10 |
-| FR-16 – Kiểm kê tồn kho | 12 |
+| FR-16 – Kiểm kê tồn kho | 0 (đã gộp vào `srs-warehouse.md` FR-08, xem mục 3.16) |
 | Chung (không gắn FR) | 9 |
 | **TỔNG CỘNG** | **313** |
 

@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nghiệp vụ xoá đơn hàng</title>
+<!-- San Francisco là font hệ thống của macOS/iOS; Geist Mono chỉ là phương án thay thế
+     cho chữ đều nét trên máy không có SF Mono (Windows, Linux) -->
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --color-paper:       #f5f5f5;
+    --color-paper-2:     #ececec;
+    --color-ink:         #2d3142;
+    --color-muted:       #4f5d75;
+    --color-soft:        #7a8399;
+    --color-rule:        rgba(45,49,66,0.12);
+    --color-accent:      #eb6c36;
+    --color-accent-tint: rgba(235,108,54,0.08);
+    --font-sans:  -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+    --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    --font-mono:  "SF Mono", ui-monospace, "Geist Mono", Menlo, Consolas, monospace;
+    --sidebar-w:  244px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    line-height: 1.65;
+    font-size: 15px;
+  }
+
+  .wrap { max-width: none; margin: 0; padding: 4rem 2rem 6rem; }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-family: var(--font-serif);
+    font-size: 2.4rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    margin-bottom: 0.75rem;
+  }
+
+  .lede { font-size: 1.05rem; color: var(--color-muted); max-width: 92ch; }
+
+  h2 {
+    font-family: var(--font-serif);
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.5rem;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  h3 { font-size: 1rem; font-weight: 600; margin: 2.25rem 0 0.5rem; }
+
+  p { margin-bottom: 1rem; max-width: 96ch; }
+  ul, ol { margin: 0 0 1rem 1.25rem; max-width: 96ch; }
+  li { margin-bottom: 0.4rem; }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    color: #b4441a;
+    background: rgba(235,108,54,0.09);
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+  }
+
+  table { border-collapse: collapse; width: 100%; margin: 1.25rem 0 1.75rem; font-size: 14px; }
+  th, td { border: 1px solid var(--color-rule); padding: 0.55rem 0.7rem; text-align: left; vertical-align: top; }
+  th { background: var(--color-paper-2); font-weight: 600; font-size: 13px; }
+  td.k { white-space: nowrap; font-family: var(--font-mono); font-size: 12px; color: var(--color-muted); }
+
+  figure { margin: 1.75rem 0 2.25rem; overflow-x: auto; }
+  /* Sơ đồ co giãn theo bề ngang của khung, nhưng có trần riêng theo hình dạng từng loại:
+     đủ lớn để đọc thoải mái, đủ gọn để nhìn trọn một màn hình mà không phải cuộn. */
+  figure svg { display: block; width: 100%; height: auto; }
+  figure.fig-flow   svg { max-width: 1180px; }  /* ngang, thấp  — 1040 × 400 */
+  figure.fig-matrix svg { max-width: 1360px; }  /* bảng dày     — 1248 × 680 */
+  figure.fig-tall   svg { max-width: 800px;  }  /* dọc, hẹp     —  720 × 780 */
+  figcaption {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--color-soft);
+    margin-top: 0.75rem;
+  }
+
+  .aside {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--color-muted);
+    border-left: 2px solid var(--color-accent);
+    padding-left: 1rem;
+    margin: 1.5rem 0;
+    max-width: 86ch;
+  }
+
+  .note {
+    background: #ffffff;
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    padding: 1.1rem 1.25rem;
+    margin: 1.5rem 0;
+    max-width: 104ch;
+  }
+  .note .eyebrow { margin-bottom: 0.5rem; }
+  .note p:last-child { margin-bottom: 0; }
+
+  .grid3 { display: grid; grid-template-columns: 1.1fr 1fr 0.95fr; gap: 1rem; margin: 1.5rem 0 2rem; }
+  .card { background: #ffffff; border: 1px solid var(--color-rule); border-radius: 6px; padding: 1.25rem; }
+  .card h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+  .card ul { margin: 0 0 0 1.1rem; font-size: 14px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+  .dot.ink { background: var(--color-ink); }
+  .dot.coral { background: var(--color-accent); }
+  .dot.muted { background: var(--color-muted); }
+
+  /* Ba nhóm quy ước: khung chạy · chỗ được phép khác · luật chung.
+     Mỗi nhóm một màu riêng để phân biệt được ngay, không phải đọc tiêu đề mới biết. */
+  .card.c-frame { border-left: 3px solid #5a7d9a; }
+  .card.c-vary  { border-left: 3px solid var(--color-accent); }
+  .card.c-rule  { border-left: 3px solid #b85450; }
+  .card.c-frame h4 { color: #40607a; }
+  .card.c-vary  h4 { color: #b4441a; }
+  .card.c-rule  h4 { color: #97403c; }
+  .dot.frame { background: #5a7d9a; }
+  .dot.rule  { background: #b85450; }
+
+  /* Dòng công thức “X = CORE + …” mở đầu mỗi mục loại hình */
+  .formula {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.7;
+    background: #ffffff;
+    border: 1px solid var(--color-rule);
+    border-left: 3px solid var(--color-accent);
+    border-radius: 6px;
+    padding: 0.8rem 1.1rem;
+    margin: 0 0 1.5rem;
+    max-width: 96ch;
+  }
+  .formula b { color: var(--color-ink); font-weight: 600; }
+  .formula i { font-style: normal; color: var(--color-soft); }
+
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+
+  footer {
+    margin-top: 5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-soft);
+  }
+
+  /* Chữ trong sơ đồ dùng chung hệ font của trang; nhãn kỹ thuật giữ nguyên chữ đều nét */
+  svg text { font-family: var(--font-sans); }
+  svg text[font-family*="Mono"] { font-family: var(--font-mono); }
+
+  /* ── Bố cục hai cột ─────────────────────────────────────────── */
+  .layout { display: flex; align-items: flex-start; }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    flex: none;
+    width: var(--sidebar-w);
+    height: 100vh;
+    overflow-y: auto;
+    padding: 2rem 1rem 2rem 1.5rem;
+    border-right: 1px solid var(--color-rule);
+    background: var(--color-paper);
+  }
+
+  .sidebar .brand {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  .nav-group {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+    margin: 1.5rem 0 0.5rem 0.65rem;
+  }
+  .nav-group:first-of-type { margin-top: 0; }
+
+  .tab {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--color-muted);
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 0.5rem 0.65rem;
+    margin-bottom: 2px;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .tab:hover { background: rgba(45,49,66,0.05); color: var(--color-ink); }
+  .tab .num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--color-soft);
+    margin-right: 0.5rem;
+  }
+
+  .content { flex: 1; min-width: 0; }
+  .wrap { max-width: none; margin: 0; padding: 3rem 2.5rem 6rem; }
+
+  .pagehead { margin-bottom: 2.5rem; }
+
+  .panel { border-top: 1px solid var(--color-rule); padding-top: 2rem; margin-top: 3rem; }
+  .panel:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+
+  /* Chọn mục bằng CSS thuần — mỗi lần hiện đúng một mục, không cần JavaScript */
+  .tabstate { position: absolute; opacity: 0; pointer-events: none; }
+
+  .panel { display: none; border-top: none; padding-top: 0; margin-top: 0; }
+  #r-p-doc:checked ~ .content .wrap #p-doc,
+  #r-p-api:checked ~ .content .wrap #p-api,
+  #r-p-sosanh:checked ~ .content .wrap #p-sosanh,
+  #r-p-chondon:checked ~ .content .wrap #p-chondon,
+  #r-p-dieukien:checked ~ .content .wrap #p-dieukien,
+  #r-p-hoadon:checked ~ .content .wrap #p-hoadon,
+  #r-p-xoadulieu:checked ~ .content .wrap #p-xoadulieu,
+  #r-p-tonghop:checked ~ .content .wrap #p-tonghop,
+  #r-p-giadinh:checked ~ .content .wrap #p-giadinh
+  { display: block; }
+
+  #r-p-doc:checked ~ .sidebar .tab[for="r-p-doc"],
+  #r-p-api:checked ~ .sidebar .tab[for="r-p-api"],
+  #r-p-sosanh:checked ~ .sidebar .tab[for="r-p-sosanh"],
+  #r-p-chondon:checked ~ .sidebar .tab[for="r-p-chondon"],
+  #r-p-dieukien:checked ~ .sidebar .tab[for="r-p-dieukien"],
+  #r-p-hoadon:checked ~ .sidebar .tab[for="r-p-hoadon"],
+  #r-p-xoadulieu:checked ~ .sidebar .tab[for="r-p-xoadulieu"],
+  #r-p-tonghop:checked ~ .sidebar .tab[for="r-p-tonghop"],
+  #r-p-giadinh:checked ~ .sidebar .tab[for="r-p-giadinh"]
+  { background: var(--color-accent-tint); color: var(--color-ink); font-weight: 600;
+    box-shadow: inset 2px 0 0 var(--color-accent); }
+
+  #r-p-doc:checked ~ .sidebar .tab[for="r-p-doc"] .num,
+  #r-p-api:checked ~ .sidebar .tab[for="r-p-api"] .num,
+  #r-p-sosanh:checked ~ .sidebar .tab[for="r-p-sosanh"] .num,
+  #r-p-chondon:checked ~ .sidebar .tab[for="r-p-chondon"] .num,
+  #r-p-dieukien:checked ~ .sidebar .tab[for="r-p-dieukien"] .num,
+  #r-p-hoadon:checked ~ .sidebar .tab[for="r-p-hoadon"] .num,
+  #r-p-xoadulieu:checked ~ .sidebar .tab[for="r-p-xoadulieu"] .num,
+  #r-p-tonghop:checked ~ .sidebar .tab[for="r-p-tonghop"] .num,
+  #r-p-giadinh:checked ~ .sidebar .tab[for="r-p-giadinh"] .num
+  { color: var(--color-accent); }
+
+  td.y { color: #4e8a68; font-weight: 600; text-align: center; }
+  td.n { color: var(--color-soft); text-align: center; }
+
+  /* ── Khối luật nghiệp vụ kèm trích code ────────────────────── */
+  h4 { font-size: 0.95rem; font-weight: 600; margin: 1.5rem 0 0.4rem; }
+
+  pre {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.6;
+    background: #ffffff;
+    border: 1px solid var(--color-rule);
+    border-left: 3px solid #5a7d9a;
+    border-radius: 5px;
+    padding: 0.85rem 1rem;
+    margin: 0.5rem 0 1rem;
+    overflow-x: auto;
+    max-width: 104ch;
+    color: #33384d;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: 1em; }
+  pre .cm { color: var(--color-soft); font-style: italic; }
+
+  .rule { margin: 1.4rem 0 1.9rem; max-width: 110ch; }
+  .rule .req {
+    font-weight: 600;
+    display: block;
+    padding-left: 0.85rem;
+    border-left: 3px solid var(--color-accent);
+    margin-bottom: 0.45rem;
+  }
+  .rule .req .tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    display: block;
+    font-weight: 500;
+    margin-bottom: 0.15rem;
+  }
+  .src {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--color-muted);
+    background: var(--color-paper-2);
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+    margin-bottom: 0.35rem;
+  }
+  .rule .after { font-size: 13.5px; color: var(--color-muted); margin: -0.4rem 0 0; }
+
+  /* ── Ngăn kéo code: gập lại mặc định, bấm mới mở ───────────── */
+  details.drawer { margin: 0.35rem 0 1rem; max-width: 104ch; }
+  details.drawer > summary {
+    list-style: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.6rem 0.3rem 0.5rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 5px;
+    background: #ffffff;
+    transition: background 0.12s ease, border-color 0.12s ease;
+    user-select: none;
+  }
+  details.drawer > summary::-webkit-details-marker { display: none; }
+  details.drawer > summary::marker { content: ""; }
+  details.drawer > summary:hover { background: var(--color-paper-2); border-color: rgba(45,49,66,0.25); }
+  details.drawer > summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+  /* mũi tên tam giác tự xoay khi mở */
+  details.drawer > summary::before {
+    content: "";
+    flex: none;
+    width: 0; height: 0;
+    border-left: 5px solid var(--color-soft);
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    transition: transform 0.15s ease;
+  }
+  details.drawer[open] > summary::before { transform: rotate(90deg); }
+
+  details.drawer > summary .src { margin-bottom: 0; background: none; padding: 0; }
+  .drawer-hint {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+  details.drawer[open] > summary .drawer-hint::after { content: " ▴"; }
+  details.drawer:not([open]) > summary .drawer-hint::after { content: " ▾"; }
+  details.drawer[open] > summary {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-color: transparent;
+    background: var(--color-paper-2);
+  }
+  details.drawer > pre { margin-top: 0; border-top-left-radius: 0; }
+
+  /* Nút mở/gập tất cả trong một mục */
+  .drawer-all {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+    margin: 0 0 1.25rem;
+  }
+  .drawer-all button {
+    font: inherit;
+    color: var(--color-muted);
+    background: #ffffff;
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    padding: 0.25rem 0.55rem;
+    cursor: pointer;
+  }
+  .drawer-all button:hover { background: var(--color-paper-2); color: var(--color-ink); }
+
+  .sidebar-tools {
+    margin-top: 1.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .sidebar-tools p {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+    margin: 0 0 0.5rem 0.65rem;
+  }
+  .sidebar-tools button {
+    display: block;
+    width: calc(100% - 0.65rem);
+    margin: 0 0 4px 0.65rem;
+    text-align: left;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    color: var(--color-muted);
+    background: #ffffff;
+    border: 1px solid var(--color-rule);
+    border-radius: 5px;
+    padding: 0.35rem 0.6rem;
+    cursor: pointer;
+  }
+  .sidebar-tools button:hover { background: var(--color-paper-2); color: var(--color-ink); }
+
+  .note.warn { border-left: 3px solid #b85450; }
+  .note.good { border-left: 3px solid #4e8a68; }
+  .note pre { margin-bottom: 0; }
+
+  .badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.45rem;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-left: 0.4rem;
+  }
+  .badge.hard { background: rgba(90,125,154,0.16); color: #40607a; }
+  .badge.cfg  { background: rgba(235,108,54,0.13); color: #b4441a; }
+  .badge.none { background: rgba(45,49,66,0.07); color: var(--color-soft); }
+
+  tbody tr.hl td { background: rgba(235,108,54,0.07); }
+  .sec-divider { margin: 2.5rem 0 0; border-top: 1px solid var(--color-rule); padding-top: 1.75rem; }
+
+@media (max-width: 980px) {
+    .layout { display: block; }
+    .sidebar {
+      position: static;
+      width: auto;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--color-rule);
+      padding: 1.25rem 1.1rem;
+    }
+    .sidebar .brand { margin-bottom: 1rem; }
+    .nav-group { margin: 1rem 0 0.4rem 0; }
+    .nav-group:first-of-type { margin-top: 0; }
+    .tab { display: inline-block; width: auto; margin: 0 4px 4px 0; }
+    .wrap { padding: 2.5rem 1.1rem 4rem; }
+    h1 { font-size: 1.8rem; }
+    .grid3, .pair { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<input class="tabstate" type="radio" name="chart" id="r-p-doc" checked>
+<input class="tabstate" type="radio" name="chart" id="r-p-api">
+<input class="tabstate" type="radio" name="chart" id="r-p-sosanh">
+<input class="tabstate" type="radio" name="chart" id="r-p-chondon">
+<input class="tabstate" type="radio" name="chart" id="r-p-dieukien">
+<input class="tabstate" type="radio" name="chart" id="r-p-hoadon">
+<input class="tabstate" type="radio" name="chart" id="r-p-xoadulieu">
+<input class="tabstate" type="radio" name="chart" id="r-p-tonghop">
+<input class="tabstate" type="radio" name="chart" id="r-p-giadinh">
+
+<nav class="sidebar" aria-label="Danh mục nghiệp vụ xoá đơn">
+  <p class="brand">EasyPOS<br>Nghiệp vụ xoá đơn hàng</p>
+
+  <p class="nav-group">Mở đầu</p>
+  <label class="tab" for="r-p-doc"><span class="num">00</span>Cách đọc tài liệu</label>
+  <label class="tab" for="r-p-api"><span class="num">01</span>API xoá đơn &amp; sơ đồ</label>
+  <label class="tab" for="r-p-sosanh"><span class="num">02</span>Xoá khác huỷ ở đâu</label>
+  <p class="nav-group">Luồng xoá</p>
+  <label class="tab" for="r-p-chondon"><span class="num">03</span>Chọn đơn cần xoá</label>
+  <label class="tab" for="r-p-dieukien"><span class="num">04</span>Điều kiện bắt buộc</label>
+  <label class="tab" for="r-p-hoadon"><span class="num">05</span>Hoá đơn điện tử khi xoá</label>
+  <label class="tab" for="r-p-xoadulieu"><span class="num">06</span>Dữ liệu bị xoá</label>
+  <p class="nav-group">Khép lại</p>
+  <label class="tab" for="r-p-tonghop"><span class="num">07</span>Bảng tổng hợp cho Test</label>
+  <label class="tab" for="r-p-giadinh"><span class="num">08</span>Điểm cần xác nhận</label>
+
+  <div class="sidebar-tools">
+    <p>Khối code</p>
+    <button type="button" data-drawer="open">Mở tất cả code</button>
+    <button type="button" data-drawer="close">Gập tất cả code</button>
+  </div>
+</nav>
+
+<div class="content">
+<div class="wrap">
+
+<div class="pagehead">
+<p class="eyebrow">EasyPOS · Tài liệu nghiệp vụ</p>
+<h1>Nghiệp vụ xoá đơn hàng</h1>
+<p class="lede">
+  Xoá đơn là bước <strong>sau</strong> huỷ đơn: chỉ đơn <strong>Đã huỷ</strong> mới được xoá, và xoá là
+  <strong>xoá cứng</strong> — đơn cùng mọi chứng từ đi kèm biến mất khỏi cơ sở dữ liệu. Toàn bộ luồng nằm trong
+  <strong>một API</strong> duy nhất, xoá theo lô, đơn nào không đủ điều kiện thì bỏ qua và báo lý do.
+</p>
+<p class="lede" style="margin-top:0.7rem;">
+  Tài liệu này đi cùng <strong>Nghiệp vụ huỷ đơn hàng</strong> (<code>bill-cancel-flow.html</code>): huỷ là
+  <em>gỡ ngược</em> tồn kho, tiền, công nợ; xoá là <em>dọn sạch dấu vết</em> sau khi đã gỡ. Mục <strong>02</strong>
+  so sánh hai nghiệp vụ, mục <strong>08</strong> liệt kê chỗ code có dấu hiệu lệch nghiệp vụ.
+</p>
+</div>
+
+<!-- ═════════════════════════════ 00 ═════════════════════════════ -->
+<section class="panel" id="p-doc">
+
+<div class="note">
+  <p class="eyebrow">Nguồn dữ liệu</p>
+  <p>
+    Toàn bộ nội dung rút từ mã nguồn đang chạy — <code>BillManagementResource.deleteBill</code>,
+    <code>BillManagementServiceImpl.deleteBill</code> / <code>asyncDeleteBill</code> /
+    <code>updateOldMcReceipt</code>, <code>BillRepositoryImpl.getAllForDelete</code> — không phải từ tài liệu đặc tả.
+    Phần nào là <em>suy luận</em> đều được đánh dấu và gom về mục <em>08 — Điểm cần xác nhận</em>.
+  </p>
+</div>
+
+<h2>Cách đọc tài liệu</h2>
+
+<h3>Mọi thứ dựng trên một công thức</h3>
+<p class="formula"><b>Xoá đơn</b> &nbsp;=&nbsp; <b>Chọn đơn</b> <i>(chỉ đơn Đã huỷ)</i> <i>+</i> <b>Cửa chặn</b> <i>(hoá đơn)</i> <i>+</i> <b>Xoá cứng</b> <i>(đơn + chứng từ đi kèm)</i></p>
+<p>
+  Khi huỷ, hệ thống đã hoàn kho, hoàn tiền, giảm công nợ, tính lại hạng thẻ. Nên khi xoá, hệ thống
+  <strong>không tính lại gì nữa</strong> — chỉ xoá bản ghi. Câu hỏi cho Test là:
+  <strong>đơn nào được xoá, và xoá đã sạch chưa (hay xoá lố sang dữ liệu khác)</strong>.
+</p>
+
+<h3>Khuôn ba tầng của mỗi luật</h3>
+<div class="rule">
+  <span class="req"><span class="tag">Yêu cầu nghiệp vụ</span>
+    Câu này là thứ BA và Test cần thuộc — viết bằng ngôn ngữ nghiệp vụ, không có tên hàm.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../TenFile.java:123-135</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code><span class="cm">// Tầng ba: đoạn code thật, chép từ mã nguồn — GẬP SẴN, bấm thanh xám phía trên mới hiện.</span>
+if (dieuKien) { boQuaVaBaoLyDo(); }</code></pre>
+</details>
+  <p class="after">Dòng chữ nhỏ dưới cùng (nếu có) là ngoại lệ, mã lỗi trả về hoặc cảnh báo kèm theo.</p>
+</div>
+
+<h3>Hai loại kết quả — khác huỷ đơn</h3>
+<table>
+  <thead><tr><th style="width:22%">Loại</th><th style="width:38%">Nghĩa</th><th>Cách test</th></tr></thead>
+  <tbody>
+    <tr><td><span class="badge hard">chặn cả lô</span></td><td>API ném lỗi, <strong>không đơn nào bị xoá</strong></td><td>Chỉ có hai trường hợp: thiếu quyền, và nhà thuốc có phiếu kho đã đồng bộ (mục 04).</td></tr>
+    <tr><td><span class="badge cfg">bỏ qua từng đơn</span></td><td>Đơn không đủ điều kiện nằm trong <code>dataFalse</code> kèm lý do; các đơn khác vẫn bị xoá</td><td>Gửi lô lẫn đơn hợp lệ và không hợp lệ, đối chiếu <code>countSuccess</code> / <code>countFalse</code> / <code>dataFalse</code>.</td></tr>
+  </tbody>
+</table>
+
+<h3>Ba repo, đừng tìm nhầm chỗ</h3>
+<table>
+  <thead><tr><th style="width:24%">Repo</th><th style="width:40%">Chứa gì</th><th>Đường dẫn máy</th></tr></thead>
+  <tbody>
+    <tr class="hl"><td><strong>easyposbackend</strong></td><td><strong>Toàn bộ nghiệp vụ xoá</strong> — controller, service, câu truy vấn chọn đơn</td><td class="k">C:\softdreams\easyposbackend</td></tr>
+    <tr><td><strong>easyposbase</strong></td><td>Xoá lịch sử bảo hành, kiểm tra đồng bộ dược</td><td class="k">C:\softdreams\easyposbase</td></tr>
+    <tr><td><strong>easyposmodel</strong></td><td>Mã lỗi, hằng số dùng chung</td><td class="k">C:\softdreams\easyposmodel</td></tr>
+  </tbody>
+</table>
+<p>
+  Quy ước viết tắt: <code>.../BillManagementServiceImpl.java:10955</code> — phần <code>...</code> là
+  <code>src/main/java/vn/softdreams/easypos/service/impl/</code>.
+</p>
+
+<div class="note">
+  <p class="eyebrow">Độ tin cậy của số dòng</p>
+  <p>
+    Lấy trên nhánh <code>cuongdk/deployUAT</code> ngày rà soát. Tên hàm chính xác tuyệt đối; số dòng có thể lệch
+    vài dòng nếu code đã sửa sau đó — khi mở file hãy tìm theo <strong>tên hàm</strong>.
+  </p>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 01 ═════════════════════════════ -->
+<section class="panel" id="p-api">
+<h2>API xoá đơn</h2>
+<p>
+  Chỉ có <strong>một</strong> API xoá đơn hàng. Không có đường xoá riêng cho dịch vụ hoá đơn gọi về, không có xoá lẻ
+  tách khỏi xoá lô — xoá một đơn là gửi lô gồm một id.
+</p>
+<span class="src">easyposbackend/.../web/rest/BillManagementResource.java:981-993</span>
+<table>
+  <thead><tr><th style="width:34%">API</th><th style="width:18%">Ai gọi</th><th style="width:22%">Hàm xử lý</th><th>Ghi chú</th></tr></thead>
+  <tbody>
+    <tr class="hl"><td class="k">POST /client/page/bill/delete</td><td>Người dùng (POS)</td><td class="k">deleteBill → asyncDeleteBill</td><td>Có kiểm tra quyền <code>Bill.DELETE</code>; ghi nhật ký hệ thống loại <code>DELETE</code></td></tr>
+  </tbody>
+</table>
+
+<details class="drawer">
+<summary><span class="src">easyposbackend/.../web/rest/BillManagementResource.java:981-993</span><span class="drawer-hint">Xem code</span></summary>
+<pre><code>@PostMapping("/client/page/bill/delete")
+@CheckAuthorize(value = AuthoritiesConstants.Bill.DELETE)                 <span class="cm">// ← BẬT (khác 6 API huỷ đều tắt)</span>
+@WriteSystemLog(type = SystemLogConstants.Type.BILL, actionType = SystemLogConstants.ActionType.DELETE, isMultipleData = true)
+public ResponseEntity&lt;BaseResultDTO&gt; deleteBill(@RequestBody BillCancelMultipleRequest req) {
+    BillDeleteAsync response = billManagementServiceImpl.deleteBill(req);
+    BaseResultDTO resultDTO = new BaseResultDTO(
+        ResultConstants.SUCCESS,
+        response.getBills().isEmpty() ? BILL_COMPLETED_REMOVE_FAIL : BILL_COMPLETED_REMOVE_SUCCESS,
+        true,                                                             <span class="cm">// ← status luôn true</span>
+        response.getInfo());
+    return new ResponseEntity&lt;&gt;(resultDTO, HttpStatus.OK);
+}</code></pre>
+</details>
+<p class="after" style="font-size:13.5px;color:var(--color-muted);">
+  Không gọi <code>validateInput</code> — request không được kiểm tra hợp lệ ở controller. Kết quả luôn <code>status = true</code>;
+  FE phân biệt bằng <code>message</code> (<code>…_REMOVE_SUCCESS</code> khi xoá được ít nhất một đơn, <code>…_REMOVE_FAIL</code> khi không xoá được đơn nào).
+</p>
+
+<div class="note">
+  <p class="eyebrow">Các đường "xoá" khác — không thuộc tài liệu này</p>
+  <p>
+    Không tìm thấy API nào khác xoá bản ghi <code>bill</code>. Các API có chữ "xoá" quanh đơn hàng là chuyện khác:
+    <code>/client/page/bill/import-excel/save-data/temp</code> lưu dữ liệu import tạm (không xoá đơn);
+    huỷ đơn (6 API) chỉ đổi trạng thái — xem <code>bill-cancel-flow.html</code>.
+    Hàm <code>asyncDeleteBill</code> dù tên là "async" nhưng <strong>chạy đồng bộ</strong> và chỉ được gọi từ <code>deleteBill</code>.
+  </p>
+</div>
+
+<h2 style="margin-top:2.5rem;">Sơ đồ — Trình tự xoá đơn</h2>
+<figure class="fig-tall">
+<svg viewBox="0 0 860 760" role="img" aria-labelledby="dd-title dd-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="dd-title">Trình tự xoá đơn hàng</title>
+  <desc id="dd-desc">Kiểm tra quyền, chọn các đơn đã huỷ theo bộ lọc, duyệt từng đơn để bỏ qua đơn có hoá đơn còn hiệu lực, xoá dữ liệu Mongo trước, xoá cứng đơn và các bảng liên quan trong một transaction, sau khi commit báo dịch vụ hoá đơn thuế.</desc>
+  <defs>
+    <marker id="dd-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+  <text x="40" y="30" fill="#7a8399" font-size="8" font-family="'SF Mono', ui-monospace, 'Geist Mono', Menlo, monospace" letter-spacing="0.14em">CHẶN CẢ LÔ</text>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif">
+    <rect x="40" y="44" width="520" height="40" rx="6" fill="#ffffff" stroke="#2d3142"/>
+    <text x="56" y="69" fill="#2d3142" font-size="12" font-weight="600">① Người dùng có quyền Xoá đơn hàng</text>
+  </g>
+  <text x="620" y="68" fill="#b85450" font-size="9" font-family="'SF Mono', ui-monospace, 'Geist Mono', Menlo, monospace">403 — không có quyền</text>
+  <line x1="560" y1="64" x2="612" y2="64" stroke="#b85450" stroke-width="0.8" stroke-dasharray="3,3"/>
+
+  <line x1="300" y1="84" x2="300" y2="104" stroke="#4f5d75" stroke-width="1" marker-end="url(#dd-arrow)"/>
+  <rect x="40" y="108" width="520" height="52" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36"/>
+  <text x="56" y="130" fill="#2d3142" font-size="12" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif">② Chọn đơn: công ty + trạng thái Đã huỷ + bộ lọc</text>
+  <text x="56" y="148" fill="#7a8399" font-size="9" font-family="'SF Mono', ui-monospace, 'Geist Mono', Menlo, monospace">danh sách id  ·  hoặc "chọn tất cả" trừ id  ·  ngày · tên KH · SP · khu vực</text>
+
+  <text x="40" y="192" fill="#7a8399" font-size="8" font-family="'SF Mono', ui-monospace, 'Geist Mono', Menlo, monospace" letter-spacing="0.14em">DUYỆT TỪNG ĐƠN — KHÔNG ĐẠT THÌ BỎ QUA, ĐƠN KHÁC VẪN XOÁ</text>
+  <text x="620" y="192" fill="#7a8399" font-size="8" font-family="'SF Mono', ui-monospace, 'Geist Mono', Menlo, monospace" letter-spacing="0.14em">LÝ DO TRONG dataFalse</text>
+  <line x1="300" y1="160" x2="300" y2="200" stroke="#4f5d75" stroke-width="1" marker-end="url(#dd-arrow)"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif">
+    <rect x="40" y="204" width="520" height="40" rx="6" fill="#ffffff" stroke="#2d3142"/>
+    <text x="56" y="229" fill="#2d3142" font-size="12" font-weight="600">③ Đơn đang ở trạng thái Đã huỷ</text>
+    <rect x="40" y="256" width="520" height="52" rx="6" fill="#ffffff" stroke="#2d3142"/>
+    <text x="56" y="278" fill="#2d3142" font-size="12" font-weight="600">④ Không còn hoá đơn điện tử ràng buộc</text>
+    <text x="56" y="296" fill="#7a8399" font-size="9" font-family="'SF Mono', ui-monospace, 'Geist Mono', Menlo, monospace">HĐ nguồn bán hàng: cho qua  ·  HĐ nháp/chưa gửi: hỏi dịch vụ HĐ</text>
+  </g>
+  <g font-family="'SF Mono', ui-monospace, 'Geist Mono', Menlo, monospace" font-size="9" fill="#b85450">
+    <text x="620" y="228">BILL_STATUS_INVALID</text>
+    <text x="620" y="280">BILL_NOT_REMOVE</text>
+  </g>
+  <g stroke="#b85450" stroke-width="0.8" stroke-dasharray="3,3">
+    <line x1="560" y1="224" x2="612" y2="224"/><line x1="560" y1="276" x2="612" y2="276"/>
+  </g>
+  <rect x="580" y="300" width="250" height="40" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-dasharray="5,4"/>
+  <text x="592" y="318" fill="#2d3142" font-size="10" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif">Ca lơ lửng: HĐ bị xoá nhưng đơn</text>
+  <text x="592" y="332" fill="#2d3142" font-size="10" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif">không xoá, không báo lý do (mục 05)</text>
+
+  <text x="40" y="366" fill="#7a8399" font-size="8" font-family="'SF Mono', ui-monospace, 'Geist Mono', Menlo, monospace" letter-spacing="0.14em">DỌN TRƯỚC LỆNH XOÁ ĐƠN — VẪN TRONG TRANSACTION</text>
+  <line x1="300" y1="308" x2="300" y2="374" stroke="#4f5d75" stroke-width="1" marker-end="url(#dd-arrow)"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif">
+    <rect x="40" y="378" width="520" height="40" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.35)" stroke-dasharray="5,4"/>
+    <text x="56" y="403" fill="#2d3142" font-size="12" font-weight="600">⑤ Xoá lịch sử bảo hành (từng đơn, ngay trong vòng lặp)</text>
+    <rect x="40" y="430" width="520" height="40" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.35)" stroke-dasharray="5,4"/>
+    <text x="56" y="455" fill="#2d3142" font-size="12" font-weight="600">⑥ Gửi sự kiện xoá tham chiếu IMEI / serial (outbox)</text>
+  </g>
+
+  <line x1="300" y1="470" x2="300" y2="494" stroke="#4f5d75" stroke-width="1" marker-end="url(#dd-arrow)"/>
+  <rect x="40" y="498" width="780" height="150" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36"/>
+  <text x="56" y="522" fill="#2d3142" font-size="12" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif">⑦ Một transaction — xoá cứng đơn và chứng từ đi kèm</text>
+  <g font-family="'SF Mono', ui-monospace, 'Geist Mono', Menlo, monospace" font-size="10" fill="#4f5d75">
+    <text x="56" y="548">· bill + bill_product + payment_history</text>
+    <text x="56" y="566">· hoá đơn, phiếu thu, phiếu chi của đơn</text>
+    <text x="56" y="584">· công nợ, phiếu trả nợ; trừ phiếu thu trả nợ</text>
+    <text x="56" y="602">· phiếu nhập/xuất kho (rs_inout_ward)</text>
+    <text x="56" y="620">· log bơm xăng: gỡ liên kết với đơn</text>
+    <text x="430" y="548">· thông báo, voucher đã dùng, thẻ đã dùng</text>
+    <text x="430" y="566">· bảng đối chiếu trả / thay thế</text>
+    <text x="430" y="584">· cấu hình đơn, yêu cầu bếp</text>
+    <text x="430" y="602">· tham chiếu IMEI (Mongo)</text>
+    <text x="430" y="620" fill="#b85450">· nhà thuốc: phiếu kho đã đồng bộ → lỗi cả lô</text>
+  </g>
+
+  <path d="M 300,648 V 690" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#dd-arrow)"/>
+  <rect x="40" y="694" width="520" height="40" rx="6" fill="#ffffff" stroke="#2d3142" stroke-dasharray="5,4"/>
+  <text x="56" y="719" fill="#2d3142" font-size="12" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif">Sau commit: báo dịch vụ hoá đơn thuế xoá tham chiếu đơn</text>
+</svg>
+<figcaption>SƠ ĐỒ 1 — XOÁ ĐƠN: 1 CỬA CẢ LÔ · 2 CỬA TỪNG ĐƠN · XOÁ NGOÀI SQL TRƯỚC · 1 TRANSACTION XOÁ CỨNG</figcaption>
+</figure>
+
+<div class="note warn">
+  <p class="eyebrow">Thứ tự này có hệ quả</p>
+  <p>
+    Cửa nhà thuốc nằm <strong>cuối</strong> bước ⑦, sau khi mọi thứ đã được lệnh xoá. Các bước SQL được rollback nhờ transaction
+    của class, nhưng người dùng chỉ nhận một lỗi chung cho <strong>cả lô</strong>, không biết đơn nào gây chặn.
+    Lệnh gọi dịch vụ hoá đơn kiểm tra hoá đơn nháp (bước ④) cũng đã chạy và có thể đã xoá hoá đơn — phần này cũng được rollback.
+  </p>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 02 ═════════════════════════════ -->
+<section class="panel" id="p-sosanh">
+<h2>Xoá khác huỷ ở đâu</h2>
+<p>
+  Huỷ và xoá là <strong>hai bước nối tiếp</strong>, không phải hai cách làm cùng một việc. Huỷ giữ lại đơn để đối chiếu
+  (sổ sách, báo cáo, hoá đơn); xoá dọn sạch đơn đã huỷ khi không còn cần đối chiếu.
+</p>
+<p class="formula"><b>Đơn đang có</b> &nbsp;—huỷ→&nbsp; <b>Đã huỷ</b> <i>(gỡ tồn kho, tiền, công nợ, hạng thẻ)</i> &nbsp;—xoá→&nbsp; <b>Không còn</b> <i>(xoá bản ghi, không tính lại gì)</i></p>
+
+<table>
+  <thead><tr><th style="width:24%">Khía cạnh</th><th style="width:38%">Huỷ đơn (<code>bill-cancel-flow.html</code>)</th><th>Xoá đơn</th></tr></thead>
+  <tbody>
+    <tr class="hl"><td>Trạng thái được phép</td><td>Chưa HT (API A); Hoàn thành / Bị thay thế / Thay thế (API B, F); gần như mọi trạng thái (API D/E)</td><td><strong>Chỉ Đã huỷ</strong></td></tr>
+    <tr class="hl"><td>Cách làm</td><td>Xoá mềm — đổi trạng thái sang <em>Đã huỷ</em>, đơn vẫn hiện trong danh sách</td><td><strong>Xoá cứng</strong> — <code>DELETE</code> khỏi bảng <code>bill</code>, không khôi phục được</td></tr>
+    <tr><td>Số API</td><td>6 API, 3 bộ luật</td><td>1 API</td></tr>
+    <tr><td>Phân quyền</td><td>Cả 6 API đều <strong>tắt</strong> <code>@CheckAuthorize</code></td><td><strong>Bật</strong> quyền <code>Bill.DELETE</code></td></tr>
+    <tr><td>Tồn kho</td><td><strong>Hoàn kho</strong> + sinh phiếu nhập kho "huỷ đơn"</td><td><strong>Không đụng số tồn</strong>; xoá cả phiếu xuất (lúc bán) lẫn phiếu nhập (lúc huỷ) → hai bút toán triệt tiêu biến mất cùng nhau</td></tr>
+    <tr><td>Tiền</td><td>Sinh <strong>phiếu chi</strong> hoàn tiền + dòng lịch sử chi</td><td><strong>Xoá</strong> phiếu thu lúc bán, phiếu chi lúc huỷ, toàn bộ lịch sử thanh toán của đơn</td></tr>
+    <tr><td>Công nợ</td><td>Giảm công nợ khách + phiếu trả nợ</td><td>Xoá chứng từ nợ và phiếu trả nợ của đơn; trừ bớt / xoá phiếu thu trả nợ liên quan; <strong>không</strong> tính lại số dư nợ khách</td></tr>
+    <tr><td>Hạng thẻ, điểm</td><td>Tính lùi doanh số, điểm</td><td><strong>Không</strong> tính lại; chỉ xoá bản ghi "thẻ đã dùng cho đơn"</td></tr>
+    <tr><td>IMEI / serial</td><td>Trả về <em>chưa bán</em> (API A, B, F)</td><td>Xoá <em>tham chiếu</em> IMEI ↔ đơn / phiếu kho; không đổi trạng thái IMEI</td></tr>
+    <tr><td>Hoá đơn điện tử</td><td>Ma trận theo người gọi × nhà cung cấp × trạng thái (cho huỷ hoặc chặn)</td><td>HĐ nguồn bán hàng: xoá luôn; HĐ khác còn tồn tại: <strong>không cho xoá đơn</strong></td></tr>
+    <tr><td>Vận đơn</td><td>Gọi đối tác huỷ vận đơn</td><td>Không đụng tới</td></tr>
+    <tr><td>Bảo hành</td><td>Xoá phiếu bảo hành (<code>deleteWarrantyByBill</code>)</td><td>Xoá <em>lịch sử</em> bảo hành (<code>deleteWarrantyHistoryByBill</code>)</td></tr>
+    <tr><td>Log bơm xăng</td><td>Không đụng</td><td>Gỡ liên kết → log bơm được gắn lại vào đơn khác</td></tr>
+    <tr><td>Kết quả lô</td><td>Huỷ lẻ: ném lỗi ngay. Huỷ hàng loạt: đếm thành công / thất bại</td><td>Đếm thành công / thất bại, <code>status</code> luôn <code>true</code></td></tr>
+    <tr><td>Giới hạn số đơn</td><td>Huỷ hàng loạt tối đa 50</td><td><strong>Không giới hạn</strong></td></tr>
+  </tbody>
+</table>
+
+<div class="aside">
+  Vì xoá không tính lại gì, mọi sai sót của bước huỷ (mục 10 của tài liệu huỷ) sẽ bị <em>đóng băng vĩnh viễn</em>
+  khi đơn bị xoá — không còn chứng từ nào để đối chiếu ngược lại. Ví dụ: phiếu chi sai số tiền lúc huỷ bị xoá theo
+  đơn, nhưng số dư quỹ / công nợ đã tính theo nó thì vẫn còn.
+</div>
+</section>
+
+<!-- ═════════════════════════════ 03 ═════════════════════════════ -->
+<section class="panel" id="p-chondon">
+<h2>Chọn đơn cần xoá</h2>
+<p>
+  Request dùng chung kiểu <code>BillCancelMultipleRequest</code> với huỷ hàng loạt, nhưng câu truy vấn chọn đơn là
+  <strong>câu riêng</strong> (<code>getAllForDelete</code>), không dùng chung bộ lọc với màn hình danh sách.
+</p>
+
+<div class="rule">
+  <span class="req"><span class="tag">Luật 1 — Chỉ lấy đơn Đã huỷ của đúng công ty</span>
+    Câu truy vấn luôn lọc <strong>công ty</strong> và <strong>trạng thái Đã huỷ</strong>. Đơn ở trạng thái khác
+    không bao giờ lọt vào danh sách xoá.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../repository/impl/BillRepositoryImpl.java:945-950</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>strQuery.append("SELECT * FROM bill WHERE com_id = :comId AND status = :status ");
+params.put("comId", req.getComId());
+params.put("status", BillConstants.Status.BILL_CANCEL);</code></pre>
+</details>
+  <p class="after">
+    <code>comId</code> lấy từ body; <code>getUserWithAuthorities(req.getComId())</code> ở service là chỗ đối chiếu người dùng với công ty
+    (<code>BillManagementServiceImpl.java:10956</code>).
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Luật 2 — Hai chế độ chọn</span>
+    <strong>Chọn từng đơn</strong> (<code>paramCheckAll</code> khác <code>true</code>): xoá đúng các id gửi lên.
+    <strong>Chọn tất cả</strong> (<code>paramCheckAll = true</code>): xoá mọi đơn Đã huỷ khớp bộ lọc, <em>trừ</em> các id gửi lên.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../repository/impl/BillRepositoryImpl.java:960-1023</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (Boolean.TRUE.equals(req.getParamCheckAll())) {
+    if (billIds != null &amp;&amp; !billIds.isEmpty()) strQuery.append(" AND id NOT IN (:ids) ");   <span class="cm">// id = loại trừ</span>
+    if (productIds ...) strQuery.append(" AND id IN (SELECT bill_id FROM bill_product WHERE product_id IN (:productIds)) ");
+    if (productGroupIds ...) strQuery.append(" AND product_product_unit_id IN (:productGroupIds) ");
+    if (req.getAreaId() != null) {
+        strQuery.append(" AND area_unit_id = :areaId ");
+        if (req.getAreaUnitId() != null) strQuery.append(" AND area_unit_id = :areaUnitId ");
+    }
+} else {
+    if (billIds != null &amp;&amp; !billIds.isEmpty()) strQuery.append(" AND id IN (:ids) ");          <span class="cm">// rỗng → KHÔNG lọc id</span>
+}</code></pre>
+</details>
+  <p class="after">
+    <strong>Nguy hiểm:</strong> chế độ chọn từng đơn mà <code>billIds</code> rỗng thì câu truy vấn không có điều kiện id →
+    <strong>xoá toàn bộ đơn Đã huỷ</strong> của công ty (trong khoảng ngày / từ khoá nếu có). Xem mục 08.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Luật 3 — Bộ lọc dùng chung cho cả hai chế độ</span>
+    <strong>Khoảng ngày</strong> (theo ngày đơn) và <strong>từ khoá</strong> — từ khoá chỉ so với <em>tên khách hàng</em>
+    đã chuẩn hoá, không so với mã đơn.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../repository/impl/BillRepositoryImpl.java:952-958</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (!Strings.isNullOrEmpty(req.getFromDate()) || !Strings.isNullOrEmpty(req.getToDate()))
+    Common.addDateSearchCustom(req.getFromDate(), req.getToDate(), params, strQuery, "bill_date", "bill");
+if (!Strings.isNullOrEmpty(req.getKeyword())) {
+    strQuery.append(" AND customer_normalized_name LIKE :keyword ");
+    params.put("keyword", "%" + Common.normalizedName(Arrays.asList(req.getKeyword())) + "%");
+}</code></pre>
+</details>
+  <p class="after">
+    Người dùng gõ mã đơn vào ô tìm kiếm, chọn tất cả rồi xoá → danh sách xoá có thể khác danh sách đang thấy trên màn hình
+    (nếu màn hình tìm theo cả mã đơn). Cần đối chiếu với bộ lọc của màn hình danh sách.
+  </p>
+</div>
+
+<div class="note warn">
+  <p class="eyebrow">Hai bộ lọc của chế độ "chọn tất cả" đang sai</p>
+  <p>
+    <strong>Khu vực:</strong> so <code>area_unit_id</code> (bàn/phòng) với <code>areaId</code> (khu vực) — hai loại id khác nhau, nên lọc
+    theo khu vực gần như luôn ra rỗng hoặc ra nhầm bàn có id trùng số với khu vực.
+    <strong>Nhóm hàng:</strong> lọc cột <code>product_product_unit_id</code> trên bảng <code>bill</code> — entity <code>Bill</code> không có cột này,
+    nhiều khả năng câu SQL lỗi. Xem mục 08.
+  </p>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 04 ═════════════════════════════ -->
+<section class="panel" id="p-dieukien">
+<h2>Điều kiện bắt buộc kèm code</h2>
+<div class="drawer-all">Khối code mục này
+  <button type="button" onclick="this.closest('section').querySelectorAll('details.drawer').forEach(d=>d.open=true)">Mở hết</button>
+  <button type="button" onclick="this.closest('section').querySelectorAll('details.drawer').forEach(d=>d.open=false)">Gập hết</button>
+</div>
+
+<h3>Chặn cả lô</h3>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa ① — Có quyền Xoá đơn hàng</span>
+    Người dùng phải được cấp quyền <code>Bill.DELETE</code>. Đây là nghiệp vụ duy nhất trong nhóm huỷ / xoá có bật phân quyền.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../web/rest/BillManagementResource.java:982</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>@CheckAuthorize(value = AuthoritiesConstants.Bill.DELETE)</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa ② — Nhà thuốc: phiếu kho của đơn chưa đồng bộ dược</span>
+    Cửa hàng <strong>nhà thuốc</strong>: nếu bất kỳ phiếu nhập/xuất kho nào của các đơn trong lô
+    <strong>đã đồng bộ lên hệ thống dược quốc gia</strong> thì không cho xoá — <strong>cả lô</strong> bị từ chối.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11079-11090</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>List&lt;Integer&gt; rsInOutWardIds = rsInoutWardRepository.getIdRsInoutWardByBillIdIns(ids);
+if (baseConfigService.isMedicine(comId)) {
+    if (!basePharmaSyncGateService.canDeleteRsInoutWards(comId, rsInOutWardIds)) {
+        throw new BaseBadRequestAlertException(ENTITY_NAME, ExceptionConstants.RS_INOUT_WARD_PHARMA_SYNCED_CANNOT_DELETE);
+    }
+    rsInoutWardRepository.deleteAllByIdForMedicine(rsInOutWardIds);
+} else {
+    rsInoutWardRepository.deleteByIdIn(rsInOutWardIds);
+}</code></pre>
+</details>
+  <p class="after">
+    Cửa này nằm <strong>sau</strong> lệnh xoá đơn (dòng 11046) — nhờ transaction của class mà toàn bộ phần SQL được rollback.
+    Thông báo lỗi không nói <em>đơn nào</em> gây chặn, nên người dùng phải tự bỏ dần từng đơn ra khỏi lô. Đây là <span class="badge hard">hard-code</span>
+    theo loại hình nhà thuốc — duy nhất trong luồng xoá.
+  </p>
+</div>
+
+<h3>Bỏ qua từng đơn</h3>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa ③ — Đơn phải ở trạng thái Đã huỷ</span>
+    Đơn không ở trạng thái Đã huỷ thì bỏ qua, báo <code>BILL_STATUS_INVALID</code>.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:10966-10980</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>for (Bill bill : bills) {
+    if (!Objects.equals(bill.getStatus(), BillConstants.Status.BILL_CANCEL)) {
+        info.add(new DeleteMulBillResponse(bill.getId(), bill.getCode(), ..., baseCommon.getMessageI18n(BILL_STATUS_INVALID, null)));
+        continue;
+    }
+    ...</code></pre>
+</details>
+  <p class="after">
+    Câu truy vấn đã lọc Đã huỷ (mục 03), nên trên thực tế cửa này không bao giờ bắt được đơn nào — đơn không Đã huỷ
+    gửi lên sẽ <strong>không xuất hiện</strong> trong kết quả, kể cả trong <code>dataFalse</code>.
+    <code>countAll</code> chỉ đếm đơn tìm được, không đếm số id gửi lên.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa ④ — Không còn hoá đơn điện tử ràng buộc</span>
+    Đơn còn hoá đơn (trừ hoá đơn sinh từ <em>hoá đơn bán hàng</em>) thì không được xoá, báo <code>BILL_NOT_REMOVE</code>.
+    Chi tiết từng trường hợp ở mục 05.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:10981-11017</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (invoiceMap.containsKey(bill.getId())) {
+    Invoice invoice = invoiceMap.get(bill.getId());
+    if (SALE_INVOICE.equals(invoice.getTypeSource())) {
+        log.info("... will delete both bill and invoice");     <span class="cm">// cho qua, xoá cả HĐ ở bước sau</span>
+    } else {
+        ... <span class="cm">// mục 05</span>
+        continue;                                               <span class="cm">// ← MỌI nhánh khác đều bỏ qua đơn</span>
+    }
+}</code></pre>
+</details>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 05 ═════════════════════════════ -->
+<section class="panel" id="p-hoadon">
+<h2>Hoá đơn điện tử khi xoá đơn</h2>
+<p>
+  Luật cốt lõi: <strong>hoá đơn còn sống thì đơn còn sống</strong>. Riêng hoá đơn nháp / chưa gửi, hệ thống hỏi
+  dịch vụ hoá đơn xem hoá đơn còn tồn tại bên đó không.
+</p>
+<span class="src">easyposbackend/.../BillManagementServiceImpl.java:10981-11017 · service/InvoiceIntegratedApiService.java:20-39</span>
+
+<table>
+  <thead><tr><th style="width:30%">Hoá đơn của đơn</th><th style="width:20%">Nhà cung cấp (theo token)</th><th style="width:14%">Đơn</th><th>Hoá đơn / lý do</th></tr></thead>
+  <tbody>
+    <tr><td>Không có hoá đơn</td><td>—</td><td class="y">xoá</td><td>—</td></tr>
+    <tr><td>Nguồn <em>hoá đơn bán hàng</em> (<code>typeSource = 1</code>)</td><td>bất kỳ</td><td class="y">xoá</td><td>Xoá luôn hoá đơn ở bước ⑦</td></tr>
+    <tr class="hl"><td>Nháp (0) / chưa gửi (null), dịch vụ HĐ báo <strong>còn tồn tại</strong></td><td>EI hoặc trống</td><td class="n">bỏ qua</td><td><code>BILL_NOT_REMOVE</code></td></tr>
+    <tr class="hl"><td>Nháp (0) / chưa gửi (null), dịch vụ HĐ báo <strong>không còn</strong></td><td>EI hoặc trống</td><td class="n">bỏ qua ⚠</td><td>Hoá đơn bị xoá ở POS, nhưng đơn <strong>không</strong> bị xoá và <strong>không có</strong> trong <code>dataFalse</code></td></tr>
+    <tr><td>Nháp / chưa gửi, gọi dịch vụ HĐ lỗi</td><td>EI hoặc trống</td><td class="n">bỏ qua</td><td><code>BILL_NOT_REMOVE</code> (log ghi nhầm "deleted successfully")</td></tr>
+    <tr><td>Nháp / chưa gửi</td><td>VTE / NGP</td><td class="n">bỏ qua</td><td><code>BILL_NOT_REMOVE</code> — không hỏi, coi như còn</td></tr>
+    <tr><td>Đã phát hành (1)</td><td>bất kỳ</td><td class="n">bỏ qua</td><td><code>BILL_NOT_REMOVE</code></td></tr>
+    <tr><td>Đã huỷ (5) hoặc trạng thái khác</td><td>bất kỳ</td><td class="n">bỏ qua</td><td><code>BILL_NOT_REMOVE</code></td></tr>
+  </tbody>
+</table>
+
+<div class="rule">
+  <span class="req"><span class="tag">Luật hỏi dịch vụ hoá đơn</span>
+    Chỉ hỏi khi hoá đơn nháp / chưa gửi <strong>và</strong> người dùng thuộc EI (hoặc token không ghi nhà cung cấp).
+    Dịch vụ trả "không còn" thì xoá hoá đơn ở POS.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:10989-11015</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>boolean checkIkeyExists = true;
+if (invoice.getStatus() == null || invoice.getStatus().equals(0)) {
+    BaseJwtDTO jwtDTO = userService.getInfoJwt();
+    if (Strings.isNullOrEmpty(jwtDTO.getService()) || jwtDTO.getService().equals(UserConstants.Service.EI)) try {
+        checkIkeyExists = invoiceIntegratedApiService.checkInvoicesCancel(bill.getComId(), new String[] { invoice.getIkey() });
+        if (!checkIkeyExists) {
+            invoiceRepository.delete(invoice);                                  <span class="cm">// xoá HĐ ở POS</span>
+        }
+    } catch (Exception e) {
+        log.info("{} invoice id {} deleted successfully", "CALL_API_CHECK_STATUS_INVOICE", ...);   <span class="cm">// ← log sai nghĩa</span>
+    }
+}
+if (checkIkeyExists || (invoice.getStatus() != null &amp;&amp; invoice.getStatus().equals(1))) {
+    info.add(... BILL_NOT_REMOVE ...);
+}
+continue;                                                                       <span class="cm">// ← đơn KHÔNG vào danh sách xoá dù HĐ đã xoá</span></code></pre>
+</details>
+  <p class="after">
+    Lần xoá thứ hai, đơn không còn hoá đơn nên sẽ xoá được — người dùng phải <strong>bấm xoá hai lần</strong>.
+    Địa chỉ dịch vụ hoá đơn đang <strong>viết cứng</strong> <code>http://10.100.110.73:8081/api/p/check-invoices-cancel</code>
+    (<code>InvoiceIntegratedApiService.java:31</code>) — môi trường nào không thông IP này thì mọi đơn có HĐ nháp đều không xoá được.
+  </p>
+</div>
+
+<div class="note">
+  <p class="eyebrow">Đối chiếu với huỷ đơn</p>
+  <p>
+    Huỷ đơn qua API B cho phép huỷ khi hoá đơn đã phát hành nhưng <em>không hợp lệ</em> (giữ nguyên hoá đơn); dịch vụ hoá đơn gọi huỷ (API F)
+    thì đổi hoá đơn đã phát hành sang <em>Đã huỷ</em>. Cả hai trường hợp, hoá đơn <strong>vẫn còn</strong> → theo bảng trên, đơn
+    <strong>không bao giờ xoá được</strong>. Có thể là chủ ý (giữ đơn làm chứng cứ cho hoá đơn), cần xác nhận.
+  </p>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 06 ═════════════════════════════ -->
+<section class="panel" id="p-xoadulieu">
+<h2>Dữ liệu bị xoá</h2>
+<p>
+  Toàn bộ nằm trong <strong>một transaction</strong> (class <code>BillManagementServiceImpl</code> có <code>@Transactional</code>);
+  riêng tham chiếu IMEI ở Mongo và lệnh báo dịch vụ hoá đơn thuế nằm ngoài. Không có bước tính lại tồn kho, tiền, công nợ hay hạng thẻ.
+</p>
+
+<div class="rule">
+  <span class="req"><span class="tag">Xoá 1 — Trước phần xoá chính: bảo hành và IMEI</span>
+    Lịch sử bảo hành của từng đơn bị xoá ngay trong vòng lặp duyệt đơn. Sau vòng lặp, gửi sự kiện xoá tham chiếu IMEI/serial
+    gắn với đơn và với phiếu kho của đơn.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11018-11022 · 11042-11044 · 14998-15017 · easyposbase/.../BaseWarrantyAfterBillServiceImpl.java:93-101</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>response.add(bill);
+baseWarrantyAfterBillService.deleteWarrantyHistoryByBill(baseBillForWarranty);   <span class="cm">// lỗi thì chỉ log, không chặn</span>
+...
+if (!response.isEmpty()) deleteImeiReferencesByOutbox(response, user);
+<span class="cm">// → baseOutBoxEventManagementService.deleteImeiSerialReferenceByRefIdAndTypeDoc([(billId, BILL), (wardId, WAREHOUSE)], user)</span></code></pre>
+</details>
+  <p class="after">Trạng thái IMEI <strong>không</strong> đổi ở bước này — IMEI đã được trả về <em>chưa bán</em> lúc huỷ (nếu huỷ bằng API A/B/F).</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Xoá 2 — Đơn, dòng hàng, lịch sử thanh toán</span>
+    Xoá cứng bản ghi đơn; dòng hàng và lịch sử thanh toán (gồm cả dòng chi hoàn tiền sinh ra lúc huỷ) bị xoá theo.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11046 · domain/Bill.java:469-482</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>billRepository.deleteAll(response);
+
+<span class="cm">// Bill.java — quan hệ cascade ALL</span>
+@OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+@JoinColumn(name = "ref_id", referencedColumnName = "id")
+private List&lt;BasePaymentHistory&gt; paymentHistories;
+@OneToMany(mappedBy = "bill", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+private List&lt;BillProduct&gt; products;</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Xoá 3 — Log bơm xăng được giải phóng</span>
+    Log bơm đã gắn vào đơn được <strong>gỡ liên kết</strong>, để có thể tạo đơn mới từ chính log bơm đó.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11057-11066</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>List&lt;GasLog&gt; gasLogs = gasLogRepository.findAllByRefId(bill.getId());
+for (GasLog gasLog : gasLogs) gasLog.setRefId(null);     <span class="cm">// lưu nhờ dirty-checking của transaction</span></code></pre>
+</details>
+  <p class="after">Khi <strong>huỷ</strong>, log bơm <em>không</em> được gỡ — nên đơn xăng dầu chỉ huỷ mà chưa xoá thì log bơm vẫn bị khoá.</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Xoá 4 — Chứng từ tiền và công nợ</span>
+    Xoá hoá đơn, phiếu thu, phiếu chi gắn với đơn; xoá chứng từ nợ và phiếu trả nợ của đơn. Phiếu thu <em>trả nợ</em> (khách trả nợ cho
+    nhiều đơn cùng lúc) được <strong>trừ bớt</strong> phần của đơn này, hết tiền thì xoá hẳn.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11073-11077 · 11109-11149</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>invoiceRepository.deleteByBillIdIn(ids);
+mcPaymentRepository.deleteByRefIdInAndTypeDoc(ids, BaseDebtConstants.TypeMcDoc.SALES);   <span class="cm">// phiếu chi (gồm phiếu chi huỷ hàng)</span>
+mcReceiptRepository.deleteByRefIdInAndTypeDoc(ids, BaseDebtConstants.TypeMcDoc.SALES);   <span class="cm">// phiếu thu lúc bán</span>
+updateOldMcReceipt(ids, BaseDebtConstants.TypeDoc.SALES);
+
+public void updateOldMcReceipt(List&lt;Integer&gt; refIds, Integer typeDoc) {
+    List&lt;BaseDebtPayment&gt; debtPayments = debtPaymentRepository.findByRefIdInAndTypeDoc(refIds, typeDoc);
+    List&lt;Integer&gt; mcReceiptIds = debtPayments.stream().map(BaseDebtPayment::getReceiptId)...;
+    List&lt;McReceipt&gt; mcReceipts = mcReceiptRepository.findAllById(mcReceiptIds);          <span class="cm">// tra trong bảng PHIẾU THU</span>
+    for (receiptId, totalSubtract) {
+        if (mcReceipt.getAmount() &lt;= totalSubtract) mcReceiptToDeletes.add(mcReceipt);
+        else mcReceipt.setAmount(mcReceipt.getAmount().subtract(totalSubtract));
+    }
+    mcReceiptRepository.saveAll(...); mcReceiptRepository.deleteAll(...);
+    debtPaymentRepository.deleteByRefIdInAndTypeDoc(refIds, typeDoc);
+    debtRepository.deleteByRefIdInAndTypeDoc(refIds, typeDoc);
+}</code></pre>
+</details>
+  <p class="after">
+    <strong>Lỗi tra nhầm bảng:</strong> phiếu trả nợ sinh ra lúc <em>huỷ</em> lưu <code>receiptId</code> = id <strong>phiếu chi</strong>
+    (<code>BillManagementServiceImpl.java:5227</code>, <code>2723</code>), nhưng ở đây id đó được tra trong bảng <strong>phiếu thu</strong>,
+    không lọc công ty. Phiếu thu nào trùng số id sẽ bị trừ tiền hoặc bị xoá. Xem mục 08.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Xoá 5 — Phiếu kho và dữ liệu nghiệp vụ đi kèm</span>
+    Xoá phiếu nhập/xuất kho của đơn (cả phiếu xuất lúc bán và phiếu nhập lúc huỷ), thông báo, lượt dùng voucher, lượt dùng thẻ,
+    bảng đối chiếu trả / thay thế, cấu hình đơn, toàn bộ dữ liệu bếp, tham chiếu IMEI ở Mongo.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11079-11106</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>rsInoutWardRepository.deleteByIdIn(rsInOutWardIds);                 <span class="cm">// nhà thuốc: deleteAllByIdForMedicine</span>
+notificationRepository.deleteByRefIdIn(ids);
+voucherUsageRepository.deleteByBillIdIn(ids);
+billReturnRepository.deleteByBillIdIn(ids);                          <span class="cm">// đối chiếu trả / thay thế</span>
+billConfigRepository.deleteByBillIdIn(ids);
+processingRequestRepository.deleteByBillIdIn(ids);
+processingRequestDetailRepository.deleteByBillIdIn(ids);
+processingProductRepository.deleteByBillIdIn(ids);
+loyaltyCardUsageRepository.deleteByRefIdIn(ids);
+baseMongoImeiSerialReferenceRepository.deleteByRefIdInAndTypeDoc(ids, TypeDoc.BILL);
+baseMongoImeiSerialReferenceRepository.deleteByRefIdInAndTypeDoc(rsInOutWardIds, TypeDoc.WAREHOUSE);</code></pre>
+</details>
+  <p class="after">
+    <code>billReturnRepository.deleteByBillIdIn</code> chỉ xoá theo cột <em>đơn gốc</em>. Đơn đã huỷ là <em>đơn trả / đơn thay thế</em>
+    (nằm ở cột <code>bill_id_return</code>) thì dòng đối chiếu vẫn còn, trỏ tới đơn không tồn tại — cần xác nhận.
+    <code>notificationRepository.deleteByRefIdIn</code> xoá theo <code>ref_id</code> không phân biệt loại thông báo.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Xoá 6 — Sau khi commit: báo dịch vụ hoá đơn thuế</span>
+    Chỉ khi transaction đã commit, hệ thống mới báo dịch vụ hoá đơn thuế xoá tham chiếu tới các đơn vừa xoá.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:11068-11070 · eventlistener/BillDeletedEventListener.java:23-28</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>applicationEventPublisher.publishEvent(new BillDeletedEvent(comId.longValue(), billIds));
+
+@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+public void handleDeleteBill(BillDeletedEvent event) {
+    taxInvoiceApiClient.deleteBillRefId(new BillDeleteRefDTO(event.getComId(), event.getBillIds()));
+}</code></pre>
+</details>
+  <p class="after">Gọi lỗi thì đơn đã xoá ở POS nhưng tham chiếu bên dịch vụ hoá đơn thuế còn — không có cơ chế thử lại.</p>
+</div>
+
+<h3>Những gì xoá đơn KHÔNG đụng tới</h3>
+<table>
+  <thead><tr><th style="width:30%">Dữ liệu</th><th>Ghi chú</th></tr></thead>
+  <tbody>
+    <tr><td>Số tồn kho (<code>inventory</code>, lô)</td><td>Đã hoàn lúc huỷ. Đơn Đã huỷ bằng API A (chưa hoàn thành) chưa từng trừ kho.</td></tr>
+    <tr><td>Số dư công nợ khách</td><td>Đã giảm lúc huỷ; xoá chỉ xoá chứng từ.</td></tr>
+    <tr><td>Hạng thẻ, điểm</td><td>Đã tính lùi lúc huỷ.</td></tr>
+    <tr><td>Trạng thái IMEI / serial</td><td>Đã trả về chưa bán lúc huỷ — <strong>trừ</strong> đơn huỷ bằng huỷ hàng loạt (D/E), IMEI vẫn ở trạng thái đã bán và sau khi xoá không còn tham chiếu để lần lại.</td></tr>
+    <tr><td>Liệu trình</td><td>Không xoá — nếu lúc huỷ còn sót (huỷ hàng loạt không xoá liệu trình) thì liệu trình mồ côi.</td></tr>
+    <tr><td>Phiếu bảo hành</td><td>Chỉ xoá <em>lịch sử</em> bảo hành; phiếu bảo hành đã xoá lúc huỷ (API B/F), huỷ hàng loạt thì không.</td></tr>
+    <tr><td>Lịch sử vận chuyển</td><td>Không xoá.</td></tr>
+    <tr><td>Sổ nhật ký tồn kho</td><td>Không xoá — các dòng nhật ký xuất / nhập trỏ tới phiếu kho đã bị xoá.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ═════════════════════════════ 07 ═════════════════════════════ -->
+<section class="panel" id="p-tonghop">
+<h2>Bảng tổng hợp cho Test</h2>
+
+<h3>Điều kiện và kết quả</h3>
+<table>
+  <thead><tr><th style="width:38%">Ca kiểm thử</th><th style="width:20%">Phạm vi</th><th>Kết quả mong đợi theo code</th></tr></thead>
+  <tbody>
+    <tr><td>Người dùng không có quyền <code>Bill.DELETE</code></td><td>cả lô</td><td class="k">403</td></tr>
+    <tr><td>Gửi id đơn Hoàn thành / Chưa hoàn thành</td><td>từng đơn</td><td>Không xoá, <strong>không</strong> xuất hiện trong <code>dataFalse</code></td></tr>
+    <tr><td>Đơn Đã huỷ, không có hoá đơn</td><td>từng đơn</td><td>Xoá</td></tr>
+    <tr><td>Đơn Đã huỷ, HĐ nguồn bán hàng</td><td>từng đơn</td><td>Xoá cả đơn và hoá đơn</td></tr>
+    <tr class="hl"><td>Đơn Đã huỷ, HĐ đã phát hành / đã huỷ</td><td>từng đơn</td><td class="k">BILL_NOT_REMOVE</td></tr>
+    <tr class="hl"><td>Đơn Đã huỷ, HĐ nháp, dịch vụ HĐ báo không còn</td><td>từng đơn</td><td>HĐ bị xoá, đơn còn, không có lý do → bấm lần hai mới xoá</td></tr>
+    <tr><td>Đơn Đã huỷ, HĐ nháp, công ty VTE / NGP</td><td>từng đơn</td><td class="k">BILL_NOT_REMOVE</td></tr>
+    <tr class="hl"><td>Nhà thuốc, phiếu kho đã đồng bộ dược</td><td>cả lô</td><td class="k">RS_INOUT_WARD_PHARMA_SYNCED_CANNOT_DELETE — không đơn nào bị xoá</td></tr>
+    <tr class="hl"><td><code>paramCheckAll</code> = false, <code>billIds</code> rỗng</td><td>cả công ty</td><td><strong>Xoá mọi đơn Đã huỷ</strong> khớp ngày / từ khoá</td></tr>
+    <tr><td>Chọn tất cả + lọc khu vực</td><td>lọc</td><td>So bàn với khu vực — sai kết quả</td></tr>
+    <tr><td>Chọn tất cả + lọc nhóm hàng</td><td>lọc</td><td>Nhiều khả năng lỗi SQL</td></tr>
+    <tr><td>Từ khoá là mã đơn</td><td>lọc</td><td>Không khớp — từ khoá chỉ tìm theo tên khách</td></tr>
+  </tbody>
+</table>
+
+<h3>Sau khi xoá thành công — đối chiếu</h3>
+<table>
+  <thead><tr><th style="width:34%">Bảng / màn hình</th><th>Mong đợi</th></tr></thead>
+  <tbody>
+    <tr><td>Danh sách đơn</td><td>Đơn biến mất hẳn, kể cả bộ lọc "Đã huỷ"</td></tr>
+    <tr><td>Sổ quỹ (phiếu thu / chi)</td><td>Phiếu thu lúc bán và phiếu chi lúc huỷ đều biến mất; phiếu thu trả nợ nhiều đơn bị trừ đúng phần đơn này</td></tr>
+    <tr><td>Công nợ khách</td><td>Số dư <strong>không đổi</strong> so với trước khi xoá; chi tiết công nợ không còn dòng của đơn</td></tr>
+    <tr><td>Tồn kho</td><td>Số tồn <strong>không đổi</strong>; thẻ kho không còn phiếu xuất / nhập của đơn</td></tr>
+    <tr><td>Log bơm xăng</td><td>Log của đơn hiện lại, tạo được đơn mới</td></tr>
+    <tr><td>Voucher, thẻ thành viên</td><td>Lượt dùng của đơn bị xoá — voucher giới hạn lượt có thể dùng lại được</td></tr>
+  </tbody>
+</table>
+
+<h3>Ba câu chốt lại</h3>
+<div class="grid3">
+  <div class="card c-frame">
+    <h4><span class="dot frame"></span>Xoá chỉ dọn, không gỡ</h4>
+    <p style="font-size:14px;margin:0;">
+      Mọi việc gỡ tồn kho, tiền, công nợ, hạng thẻ đã làm ở bước huỷ. Đơn huỷ sai thì xoá sẽ <strong>đóng băng</strong> cái sai,
+      vì chứng từ để đối chiếu bị xoá theo.
+    </p>
+  </div>
+  <div class="card c-vary">
+    <h4><span class="dot coral"></span>Hoá đơn là cửa duy nhất</h4>
+    <p style="font-size:14px;margin:0;">
+      Ngoài trạng thái Đã huỷ và nhà thuốc, chỉ có hoá đơn điện tử chặn được việc xoá. Không kiểm tra bảo hành, lô,
+      liệu trình, vận đơn như bước huỷ.
+    </p>
+  </div>
+  <div class="card c-rule">
+    <h4><span class="dot rule"></span>Ba lỗi nên sửa trước</h4>
+    <ul style="font-size:14px;">
+      <li><code>billIds</code> rỗng xoá toàn bộ đơn Đã huỷ.</li>
+      <li>Tra phiếu chi trong bảng phiếu thu.</li>
+      <li>Đơn có HĐ nháp phải xoá hai lần.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 08 ═════════════════════════════ -->
+<section class="panel" id="p-giadinh">
+<h2>Điểm cần xác nhận</h2>
+<p>
+  <span class="badge hard">chắc chắn</span> = đã lần đủ đường đi của code; <span class="badge cfg">nghi vấn</span> = cần chạy thử
+  hoặc hỏi nghiệp vụ.
+</p>
+
+<div class="rule">
+  <span class="req"><span class="tag">01 · Lỗi <span class="badge hard">chắc chắn</span></span>
+    Chế độ chọn từng đơn mà danh sách id rỗng → <strong>xoá toàn bộ đơn Đã huỷ</strong> của công ty, không giới hạn số lượng.</span>
+  <p class="after">Nhánh <code>else</code> chỉ thêm <code>AND id IN</code> khi danh sách không rỗng. FE gửi sai một lần là mất dữ liệu không khôi phục được. <code>BillRepositoryImpl.java:1018-1023</code></p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">02 · Lỗi <span class="badge hard">chắc chắn</span></span>
+    Phiếu trả nợ sinh lúc huỷ lưu id <strong>phiếu chi</strong>, nhưng khi xoá lại tra id đó trong bảng <strong>phiếu thu</strong>.</span>
+  <p class="after">
+    Huỷ: <code>debtPayment.setReceiptId(savedPayments.get(0).getId())</code> với <code>savedPayments</code> là <code>McPayment</code>
+    (<code>BillManagementServiceImpl.java:5227</code>; huỷ hàng loạt <code>:2723</code>). Xoá: <code>mcReceiptRepository.findAllById(mcReceiptIds)</code>
+    không lọc công ty (<code>:11116</code>). Phiếu thu nào — kể cả của công ty khác — có id trùng sẽ bị trừ tiền hoặc bị xoá.
+    Đường code chắc chắn; mức thiệt hại phụ thuộc việc id hai bảng có trùng nhau trong thực tế.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">03 · Lỗi <span class="badge hard">chắc chắn</span></span>
+    Đơn có hoá đơn nháp mà dịch vụ hoá đơn báo "không còn": hoá đơn bị xoá, đơn <strong>không</strong> bị xoá và
+    <strong>không</strong> có lý do trong kết quả.</span>
+  <p class="after"><code>continue</code> ở dòng 11015 nằm ngoài <code>if (checkIkeyExists …)</code>. <code>countFalse</code> đếm đơn này nhưng <code>dataFalse</code> thiếu dòng. Người dùng phải xoá lần hai. <code>BillManagementServiceImpl.java:10995-11015</code></p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">04 · Lỗi <span class="badge hard">chắc chắn</span></span>
+    Lọc theo <strong>khu vực</strong> khi chọn tất cả so sánh id bàn với id khu vực.</span>
+  <p class="after"><code>AND area_unit_id = :areaId</code>, rồi thêm <code>AND area_unit_id = :areaUnitId</code>. Huỷ hàng loạt thì đổi khu vực ra danh sách bàn trước (<code>BillManagementServiceImpl.java:2340-2350</code>) — xoá thì không. <code>BillRepositoryImpl.java:1009-1016</code></p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">05 · Nghi vấn <span class="badge cfg">nghi vấn</span></span>
+    Lọc theo <strong>nhóm hàng</strong> khi chọn tất cả dùng cột <code>product_product_unit_id</code> không có trên bảng <code>bill</code>.</span>
+  <p class="after">Entity <code>Bill</code> không có cột này → nhiều khả năng lỗi SQL, cả request trả 500. Chưa kiểm tra schema DB thật. <code>BillRepositoryImpl.java:1003-1006</code></p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">06 · Nghi vấn <span class="badge cfg">nghi vấn</span></span>
+    Nhà thuốc: một đơn có phiếu kho đã đồng bộ dược làm hỏng <strong>cả lô</strong>, lỗi không chỉ ra đơn nào.</span>
+  <p class="after">Cửa kiểm tra chạy sau khi mọi đơn đã được lệnh xoá; phần SQL được rollback (lịch sử bảo hành là bảng SQL, <code>BaseWarrantyHistoryRepository</code> là JPA nên cũng rollback). Nên kiểm tra sớm và đưa đơn vi phạm vào <code>dataFalse</code> thay vì chặn cả lô. <code>BillManagementServiceImpl.java:11080-11086</code></p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">07 · Nghi vấn <span class="badge cfg">nghi vấn</span></span>
+    Đơn huỷ khi hoá đơn đã phát hành (HĐ không hợp lệ, hoặc HĐ bị dịch vụ hoá đơn huỷ) <strong>không bao giờ xoá được</strong>.</span>
+  <p class="after">Hoá đơn vẫn còn bản ghi, trạng thái 1 hoặc 5 → luôn <code>BILL_NOT_REMOVE</code>. Nếu là chủ ý (giữ chứng cứ) thì FE nên ẩn nút xoá cho các đơn này.</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">08 · Nghi vấn <span class="badge cfg">nghi vấn</span></span>
+    Đơn trả / đơn thay thế bị xoá nhưng dòng đối chiếu trỏ tới nó vẫn còn.</span>
+  <p class="after"><code>billReturnRepository.deleteByBillIdIn(ids)</code> chỉ xoá theo cột đơn gốc. Màn hình "danh sách phiếu trả / đơn thay thế" của đơn gốc có thể lỗi khi tra đơn đã mất. <code>BillManagementServiceImpl.java:11094</code></p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">09 · Rủi ro cấu hình <span class="badge hard">chắc chắn</span></span>
+    Địa chỉ dịch vụ kiểm tra hoá đơn viết cứng IP nội bộ.</span>
+  <p class="after"><code>http://10.100.110.73:8081/api/p/check-invoices-cancel</code>. Môi trường không thông IP này: mọi đơn có HĐ nháp đều báo <code>BILL_NOT_REMOVE</code>, log ghi nhầm "deleted successfully". <code>InvoiceIntegratedApiService.java:31 · BillManagementServiceImpl.java:10999-11001</code></p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">10 · Lỗi nhỏ <span class="badge hard">chắc chắn</span></span>
+    Kết quả luôn <code>status = true</code>; đơn gửi lên nhưng không ở trạng thái Đã huỷ không có trong kết quả; không validate request; không giới hạn số đơn.</span>
+  <p class="after"><code>BillManagementResource.java:984-992</code> · <code>BillRepositoryImpl.java:948</code></p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">11 · Nghi vấn <span class="badge cfg">nghi vấn</span></span>
+    Đơn huỷ bằng <strong>huỷ hàng loạt</strong> rồi xoá: IMEI kẹt ở trạng thái đã bán, liệu trình và phiếu bảo hành mồ côi.</span>
+  <p class="after">Huỷ hàng loạt không trả IMEI / không xoá liệu trình / phiếu bảo hành (tài liệu huỷ, mục 06); xoá thì chỉ xoá tham chiếu IMEI và lịch sử bảo hành. Sau xoá không còn đường lần ngược.</p>
+</div>
+</section>
+
+<footer>
+  EasyPOS · Nghiệp vụ xoá đơn hàng · Bản rà soát mã nguồn<br>
+  Nguồn: nhánh cuongdk/deployUAT · easyposbackend + easyposbase + easyposmodel<br>
+  1 API · 4 điều kiện bắt buộc · 11 điểm cần xác nhận (mục 08) · Đọc kèm bill-cancel-flow.html
+</footer>
+
+</div>
+</div>
+</div>
+
+<script>
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-drawer]');
+    if (!btn) return;
+    var shouldOpen = btn.getAttribute('data-drawer') === 'open';
+    document.querySelectorAll('details.drawer').forEach(function (d) { d.open = shouldOpen; });
+  });
+  var openedForPrint = [];
+  window.addEventListener('beforeprint', function () {
+    openedForPrint = [];
+    document.querySelectorAll('details.drawer:not([open])').forEach(function (d) { openedForPrint.push(d); d.open = true; });
+  });
+  window.addEventListener('afterprint', function () {
+    openedForPrint.forEach(function (d) { d.open = false; });
+    openedForPrint = [];
+  });
+</script>
+</body>
+</html>

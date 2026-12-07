@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nghiệp vụ gộp tách đơn</title>
+<!-- San Francisco là font hệ thống của macOS/iOS; Geist Mono chỉ là phương án thay thế
+     cho chữ đều nét trên máy không có SF Mono (Windows, Linux) -->
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --color-paper:       #f5f5f5;
+    --color-paper-2:     #ececec;
+    --color-ink:         #2d3142;
+    --color-muted:       #4f5d75;
+    --color-soft:        #7a8399;
+    --color-rule:        rgba(45,49,66,0.12);
+    --color-accent:      #eb6c36;
+    --color-accent-tint: rgba(235,108,54,0.08);
+    --font-sans:  -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+    --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    --font-mono:  "SF Mono", ui-monospace, "Geist Mono", Menlo, Consolas, monospace;
+    --sidebar-w:  244px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    line-height: 1.65;
+    font-size: 15px;
+  }
+
+  .wrap { max-width: none; margin: 0; padding: 4rem 2rem 6rem; }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-family: var(--font-serif);
+    font-size: 2.4rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    margin-bottom: 0.75rem;
+  }
+
+  .lede { font-size: 1.05rem; color: var(--color-muted); max-width: 92ch; }
+
+  h2 {
+    font-family: var(--font-serif);
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.5rem;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  h3 { font-size: 1rem; font-weight: 600; margin: 2.25rem 0 0.5rem; }
+
+  p { margin-bottom: 1rem; max-width: 96ch; }
+  ul, ol { margin: 0 0 1rem 1.25rem; max-width: 96ch; }
+  li { margin-bottom: 0.4rem; }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    color: #b4441a;
+    background: rgba(235,108,54,0.09);
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+  }
+
+  table { border-collapse: collapse; width: 100%; margin: 1.25rem 0 1.75rem; font-size: 14px; }
+  th, td { border: 1px solid var(--color-rule); padding: 0.55rem 0.7rem; text-align: left; vertical-align: top; }
+  th { background: var(--color-paper-2); font-weight: 600; font-size: 13px; }
+  td.k { white-space: nowrap; font-family: var(--font-mono); font-size: 12px; color: var(--color-muted); }
+
+  figure { margin: 1.75rem 0 2.25rem; overflow-x: auto; }
+  /* Sơ đồ co giãn theo bề ngang của khung, nhưng có trần riêng theo hình dạng từng loại:
+     đủ lớn để đọc thoải mái, đủ gọn để nhìn trọn một màn hình mà không phải cuộn. */
+  figure svg { display: block; width: 100%; height: auto; }
+  figure.fig-flow   svg { max-width: 1180px; }  /* ngang, thấp  — 1040 × 400 */
+  figure.fig-matrix svg { max-width: 1360px; }  /* bảng dày     — 1248 × 680 */
+  figure.fig-tall   svg { max-width: 800px;  }  /* dọc, hẹp     —  720 × 780 */
+  figcaption {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--color-soft);
+    margin-top: 0.75rem;
+  }
+
+  .aside {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--color-muted);
+    border-left: 2px solid var(--color-accent);
+    padding-left: 1rem;
+    margin: 1.5rem 0;
+    max-width: 86ch;
+  }
+
+  .note {
+    background: #ffffff;
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    padding: 1.1rem 1.25rem;
+    margin: 1.5rem 0;
+    max-width: 104ch;
+  }
+  .note .eyebrow { margin-bottom: 0.5rem; }
+  .note p:last-child { margin-bottom: 0; }
+
+  .grid3 { display: grid; grid-template-columns: 1.1fr 1fr 0.95fr; gap: 1rem; margin: 1.5rem 0 2rem; }
+  .card { background: #ffffff; border: 1px solid var(--color-rule); border-radius: 6px; padding: 1.25rem; }
+  .card h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+  .card ul { margin: 0 0 0 1.1rem; font-size: 14px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+  .dot.ink { background: var(--color-ink); }
+  .dot.coral { background: var(--color-accent); }
+  .dot.muted { background: var(--color-muted); }
+
+  /* Ba nhóm quy ước: khung chạy · chỗ được phép khác · luật chung.
+     Mỗi nhóm một màu riêng để phân biệt được ngay, không phải đọc tiêu đề mới biết. */
+  .card.c-frame { border-left: 3px solid #5a7d9a; }
+  .card.c-vary  { border-left: 3px solid var(--color-accent); }
+  .card.c-rule  { border-left: 3px solid #b85450; }
+  .card.c-frame h4 { color: #40607a; }
+  .card.c-vary  h4 { color: #b4441a; }
+  .card.c-rule  h4 { color: #97403c; }
+  .dot.frame { background: #5a7d9a; }
+  .dot.rule  { background: #b85450; }
+
+  /* Dòng công thức “X = CORE + …” mở đầu mỗi mục loại hình */
+  .formula {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.7;
+    background: #ffffff;
+    border: 1px solid var(--color-rule);
+    border-left: 3px solid var(--color-accent);
+    border-radius: 6px;
+    padding: 0.8rem 1.1rem;
+    margin: 0 0 1.5rem;
+    max-width: 96ch;
+  }
+  .formula b { color: var(--color-ink); font-weight: 600; }
+  .formula i { font-style: normal; color: var(--color-soft); }
+
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+
+  footer {
+    margin-top: 5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-soft);
+  }
+
+  /* Chữ trong sơ đồ dùng chung hệ font của trang; nhãn kỹ thuật giữ nguyên chữ đều nét */
+  svg text { font-family: var(--font-sans); }
+  svg text[font-family*="Mono"] { font-family: var(--font-mono); }
+
+  /* ── Bố cục hai cột ─────────────────────────────────────────── */
+  .layout { display: flex; align-items: flex-start; }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    flex: none;
+    width: var(--sidebar-w);
+    height: 100vh;
+    overflow-y: auto;
+    padding: 2rem 1rem 2rem 1.5rem;
+    border-right: 1px solid var(--color-rule);
+    background: var(--color-paper);
+  }
+
+  .sidebar .brand {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  .nav-group {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+    margin: 1.5rem 0 0.5rem 0.65rem;
+  }
+  .nav-group:first-of-type { margin-top: 0; }
+
+  .tab {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--color-muted);
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 0.5rem 0.65rem;
+    margin-bottom: 2px;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .tab:hover { background: rgba(45,49,66,0.05); color: var(--color-ink); }
+  .tab .num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--color-soft);
+    margin-right: 0.5rem;
+  }
+
+  .content { flex: 1; min-width: 0; }
+  .wrap { max-width: none; margin: 0; padding: 3rem 2.5rem 6rem; }
+
+  .pagehead { margin-bottom: 2.5rem; }
+
+  .panel { border-top: 1px solid var(--color-rule); padding-top: 2rem; margin-top: 3rem; }
+  .panel:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+
+  /* Chọn mục bằng CSS thuần — mỗi lần hiện đúng một mục, không cần JavaScript */
+  .tabstate { position: absolute; opacity: 0; pointer-events: none; }
+
+  .panel { display: none; border-top: none; padding-top: 0; margin-top: 0; }
+  #r-p-doc:checked ~ .content .wrap #p-doc,
+  #r-p-api:checked ~ .content .wrap #p-api,
+  #r-p-trangthai:checked ~ .content .wrap #p-trangthai,
+  #r-p-gop:checked ~ .content .wrap #p-gop,
+  #r-p-tach:checked ~ .content .wrap #p-tach,
+  #r-p-huygop:checked ~ .content .wrap #p-huygop,
+  #r-p-huytach:checked ~ .content .wrap #p-huytach,
+  #r-p-ghepphong:checked ~ .content .wrap #p-ghepphong,
+  #r-p-tacdong:checked ~ .content .wrap #p-tacdong,
+  #r-p-tonghop:checked ~ .content .wrap #p-tonghop,
+  #r-p-giadinh:checked ~ .content .wrap #p-giadinh
+  { display: block; }
+
+  #r-p-doc:checked ~ .sidebar .tab[for="r-p-doc"],
+  #r-p-api:checked ~ .sidebar .tab[for="r-p-api"],
+  #r-p-trangthai:checked ~ .sidebar .tab[for="r-p-trangthai"],
+  #r-p-gop:checked ~ .sidebar .tab[for="r-p-gop"],
+  #r-p-tach:checked ~ .sidebar .tab[for="r-p-tach"],
+  #r-p-huygop:checked ~ .sidebar .tab[for="r-p-huygop"],
+  #r-p-huytach:checked ~ .sidebar .tab[for="r-p-huytach"],
+  #r-p-ghepphong:checked ~ .sidebar .tab[for="r-p-ghepphong"],
+  #r-p-tacdong:checked ~ .sidebar .tab[for="r-p-tacdong"],
+  #r-p-tonghop:checked ~ .sidebar .tab[for="r-p-tonghop"],
+  #r-p-giadinh:checked ~ .sidebar .tab[for="r-p-giadinh"]
+  { background: var(--color-accent-tint); color: var(--color-ink); font-weight: 600;
+    box-shadow: inset 2px 0 0 var(--color-accent); }
+
+  #r-p-doc:checked ~ .sidebar .tab[for="r-p-doc"] .num,
+  #r-p-api:checked ~ .sidebar .tab[for="r-p-api"] .num,
+  #r-p-trangthai:checked ~ .sidebar .tab[for="r-p-trangthai"] .num,
+  #r-p-gop:checked ~ .sidebar .tab[for="r-p-gop"] .num,
+  #r-p-tach:checked ~ .sidebar .tab[for="r-p-tach"] .num,
+  #r-p-huygop:checked ~ .sidebar .tab[for="r-p-huygop"] .num,
+  #r-p-huytach:checked ~ .sidebar .tab[for="r-p-huytach"] .num,
+  #r-p-ghepphong:checked ~ .sidebar .tab[for="r-p-ghepphong"] .num,
+  #r-p-tacdong:checked ~ .sidebar .tab[for="r-p-tacdong"] .num,
+  #r-p-tonghop:checked ~ .sidebar .tab[for="r-p-tonghop"] .num,
+  #r-p-giadinh:checked ~ .sidebar .tab[for="r-p-giadinh"] .num
+  { color: var(--color-accent); }
+
+  .tabstate:focus-visible + * { outline: none; }
+  td.y { color: #4e8a68; font-weight: 600; text-align: center; }
+  td.n { color: var(--color-soft); text-align: center; }
+
+  /* ── Khối luật nghiệp vụ kèm trích code ────────────────────── */
+  h4 { font-size: 0.95rem; font-weight: 600; margin: 1.5rem 0 0.4rem; }
+
+  pre {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.6;
+    background: #ffffff;
+    border: 1px solid var(--color-rule);
+    border-left: 3px solid #5a7d9a;
+    border-radius: 5px;
+    padding: 0.85rem 1rem;
+    margin: 0.5rem 0 1rem;
+    overflow-x: auto;
+    max-width: 104ch;
+    color: #33384d;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: 1em; }
+  pre .cm { color: var(--color-soft); font-style: italic; }
+
+  .rule { margin: 1.4rem 0 1.9rem; max-width: 110ch; }
+  .rule .req {
+    font-weight: 600;
+    display: block;
+    padding-left: 0.85rem;
+    border-left: 3px solid var(--color-accent);
+    margin-bottom: 0.45rem;
+  }
+  .rule .req .tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    display: block;
+    font-weight: 500;
+    margin-bottom: 0.15rem;
+  }
+  .src {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--color-muted);
+    background: var(--color-paper-2);
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+    margin-bottom: 0.35rem;
+  }
+  .rule .after { font-size: 13.5px; color: var(--color-muted); margin: -0.4rem 0 0; }
+
+  /* ── Ngăn kéo code: gập lại mặc định, bấm mới mở ───────────── */
+  details.drawer { margin: 0.35rem 0 1rem; max-width: 104ch; }
+  details.drawer > summary {
+    list-style: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.6rem 0.3rem 0.5rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 5px;
+    background: #ffffff;
+    transition: background 0.12s ease, border-color 0.12s ease;
+    user-select: none;
+  }
+  details.drawer > summary::-webkit-details-marker { display: none; }
+  details.drawer > summary::marker { content: ""; }
+  details.drawer > summary:hover { background: var(--color-paper-2); border-color: rgba(45,49,66,0.25); }
+  details.drawer > summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+  /* mũi tên tam giác tự xoay khi mở */
+  details.drawer > summary::before {
+    content: "";
+    flex: none;
+    width: 0; height: 0;
+    border-left: 5px solid var(--color-soft);
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    transition: transform 0.15s ease;
+  }
+  details.drawer[open] > summary::before { transform: rotate(90deg); }
+
+  details.drawer > summary .src { margin-bottom: 0; background: none; padding: 0; }
+  .drawer-hint {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+  details.drawer[open] > summary .drawer-hint::after { content: " ▴"; }
+  details.drawer:not([open]) > summary .drawer-hint::after { content: " ▾"; }
+  details.drawer[open] > summary {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-color: transparent;
+    background: var(--color-paper-2);
+  }
+  details.drawer > pre { margin-top: 0; border-top-left-radius: 0; }
+
+  /* Nút mở/gập tất cả trong một mục */
+  .drawer-all {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+    margin: 0 0 1.25rem;
+  }
+  .drawer-all button {
+    font: inherit;
+    color: var(--color-muted);
+    background: #ffffff;
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    padding: 0.25rem 0.55rem;
+    cursor: pointer;
+  }
+  .drawer-all button:hover { background: var(--color-paper-2); color: var(--color-ink); }
+
+  .sidebar-tools {
+    margin-top: 1.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .sidebar-tools p {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+    margin: 0 0 0.5rem 0.65rem;
+  }
+  .sidebar-tools button {
+    display: block;
+    width: calc(100% - 0.65rem);
+    margin: 0 0 4px 0.65rem;
+    text-align: left;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    color: var(--color-muted);
+    background: #ffffff;
+    border: 1px solid var(--color-rule);
+    border-radius: 5px;
+    padding: 0.35rem 0.6rem;
+    cursor: pointer;
+  }
+  .sidebar-tools button:hover { background: var(--color-paper-2); color: var(--color-ink); }
+
+  .note.warn { border-left: 3px solid #b85450; }
+  .note.good { border-left: 3px solid #4e8a68; }
+  .note pre { margin-bottom: 0; }
+
+  .badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.45rem;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-left: 0.4rem;
+  }
+  .badge.hard { background: rgba(90,125,154,0.16); color: #40607a; }
+  .badge.cfg  { background: rgba(235,108,54,0.13); color: #b4441a; }
+  .badge.none { background: rgba(45,49,66,0.07); color: var(--color-soft); }
+
+  tbody tr.hl td { background: rgba(235,108,54,0.07); }
+  .sec-divider { margin: 2.5rem 0 0; border-top: 1px solid var(--color-rule); padding-top: 1.75rem; }
+
+@media (max-width: 980px) {
+    .layout { display: block; }
+    .sidebar {
+      position: static;
+      width: auto;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--color-rule);
+      padding: 1.25rem 1.1rem;
+    }
+    .sidebar .brand { margin-bottom: 1rem; }
+    .nav-group { margin: 1rem 0 0.4rem 0; }
+    .nav-group:first-of-type { margin-top: 0; }
+    .tab { display: inline-block; width: auto; margin: 0 4px 4px 0; }
+    .wrap { padding: 2.5rem 1.1rem 4rem; }
+    h1 { font-size: 1.8rem; }
+    .grid3, .pair { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<input class="tabstate" type="radio" name="chart" id="r-p-doc" checked>
+<input class="tabstate" type="radio" name="chart" id="r-p-api">
+<input class="tabstate" type="radio" name="chart" id="r-p-trangthai">
+<input class="tabstate" type="radio" name="chart" id="r-p-gop">
+<input class="tabstate" type="radio" name="chart" id="r-p-tach">
+<input class="tabstate" type="radio" name="chart" id="r-p-huygop">
+<input class="tabstate" type="radio" name="chart" id="r-p-huytach">
+<input class="tabstate" type="radio" name="chart" id="r-p-ghepphong">
+<input class="tabstate" type="radio" name="chart" id="r-p-tacdong">
+<input class="tabstate" type="radio" name="chart" id="r-p-tonghop">
+<input class="tabstate" type="radio" name="chart" id="r-p-giadinh">
+
+<nav class="sidebar" aria-label="Danh mục nghiệp vụ gộp tách đơn">
+  <p class="brand">EasyPOS<br>Nghiệp vụ gộp / tách đơn</p>
+
+  <p class="nav-group">Mở đầu</p>
+  <label class="tab" for="r-p-doc"><span class="num">00</span>Cách đọc tài liệu</label>
+  <label class="tab" for="r-p-api"><span class="num">01</span>Danh mục API</label>
+  <label class="tab" for="r-p-trangthai"><span class="num">02</span>Vòng đời trạng thái (sơ đồ)</label>
+  <p class="nav-group">Gộp &amp; tách</p>
+  <label class="tab" for="r-p-gop"><span class="num">03</span>Gộp đơn</label>
+  <label class="tab" for="r-p-tach"><span class="num">04</span>Tách đơn</label>
+  <p class="nav-group">Hoàn tác</p>
+  <label class="tab" for="r-p-huygop"><span class="num">05</span>Huỷ gộp</label>
+  <label class="tab" for="r-p-huytach"><span class="num">06</span>Huỷ tách</label>
+  <p class="nav-group">Lưu trú</p>
+  <label class="tab" for="r-p-ghepphong"><span class="num">07</span>Ghép phòng</label>
+  <p class="nav-group">Khép lại</p>
+  <label class="tab" for="r-p-tacdong"><span class="num">08</span>Bếp, bàn, tiền đi đâu</label>
+  <label class="tab" for="r-p-tonghop"><span class="num">09</span>Bảng tổng hợp cho Test</label>
+  <label class="tab" for="r-p-giadinh"><span class="num">10</span>Điểm cần xác nhận</label>
+
+  <div class="sidebar-tools">
+    <p>Khối code</p>
+    <button type="button" data-drawer="open">Mở tất cả code</button>
+    <button type="button" data-drawer="close">Gập tất cả code</button>
+  </div>
+</nav>
+
+<div class="content">
+<div class="wrap">
+
+<div class="pagehead">
+<p class="eyebrow">EasyPOS · Tài liệu nghiệp vụ</p>
+<h1>Nghiệp vụ gộp / tách đơn hàng</h1>
+<p class="lede">
+  Gộp và tách đơn chỉ áp dụng cho <strong>đơn đang mở</strong> (chưa hoàn thành) — bàn đang phục vụ, phòng đang ở.
+  Hệ thống có <strong>hai cơ chế gộp khác hẳn nhau</strong>: gộp đơn bàn (đi qua API tạo đơn, đánh dấu đơn cũ
+  <em>Đã gộp</em>) và ghép phòng lưu trú (API riêng, chuyển phòng và tiền cọc giữa hai đơn).
+</p>
+<p class="lede" style="margin-top:0.7rem;">
+  Mỗi mục gồm <strong>điều kiện bắt buộc</strong> và <strong>việc hệ thống làm</strong>, kèm trích code và số dòng.
+  Điểm đáng chú ý nhất: gộp và tách <strong>chỉ đổi trạng thái đơn</strong> — dòng hàng, bếp, bàn, tiền không được di chuyển
+  bởi backend mà phụ thuộc hoàn toàn vào dữ liệu FE gửi lên (mục 08).
+</p>
+</div>
+
+<!-- ═════════════════════════════ 00 ═════════════════════════════ -->
+<section class="panel" id="p-doc">
+<div class="note">
+  <p class="eyebrow">Nguồn dữ liệu</p>
+  <p>
+    Rút từ mã nguồn đang chạy — <code>BillManagementResource</code>, <code>BillManagementServiceImpl</code> (easyposbackend)
+    và chuỗi tạo đơn ở easyposbase (<code>BaseBillValidateService</code>, <code>BaseBillProcessService</code>,
+    <code>BaseFaBCreateHandler</code>). Phần suy luận được đánh dấu và gom về mục <em>10</em>.
+  </p>
+</div>
+
+<h2>Cách đọc tài liệu</h2>
+<h3>Mọi thứ dựng trên một công thức</h3>
+<p class="formula"><b>Gộp / tách</b> &nbsp;=&nbsp; <b>tạo đơn mới</b> <i>(xương sống tạo đơn chạy đủ)</i> <i>+</i> <b>đổi trạng thái đơn cũ</b> <i>+</i> <b>ghi bảng nối</b> <code>merge_split</code></p>
+<p>
+  Gộp hay tách đều không "di chuyển" dòng hàng trong DB. FE dựng sẵn đơn mới (gồm mọi món của các đơn cũ, hoặc một phần món
+  của đơn gốc), gửi qua xương sống tạo đơn; backend chỉ <strong>đổi trạng thái đơn cũ</strong> và <strong>ghi một dòng nối</strong>
+  vào bảng <code>merge_split</code> để sau này huỷ gộp / huỷ tách tìm lại được.
+</p>
+
+<h3>Khuôn ba tầng của mỗi luật</h3>
+<div class="rule">
+  <span class="req"><span class="tag">Yêu cầu nghiệp vụ</span>
+    Câu này là thứ BA và Test cần thuộc — viết bằng ngôn ngữ nghiệp vụ, không có tên hàm.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../TenFile.java:123-135</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code><span class="cm">// Tầng ba: code thật, gập sẵn.</span>
+if (dieuKien) { throw new BadRequest(MA_LOI); }</code></pre>
+</details>
+  <p class="after">Dòng chữ nhỏ dưới cùng là ngoại lệ, mã lỗi hoặc cảnh báo.</p>
+</div>
+
+<h3>Bảng nối <code>merge_split</code></h3>
+<table>
+  <thead><tr><th style="width:16%">type</th><th style="width:28%">bill_id</th><th style="width:28%">ref_id</th><th>Đọc là</th></tr></thead>
+  <tbody>
+    <tr><td class="k">MERGE</td><td>đơn gộp (mới)</td><td>từng đơn cũ bị gộp</td><td>"Đơn C được gộp từ A" — mỗi đơn cũ một dòng</td></tr>
+    <tr><td class="k">SPLIT</td><td>từng đơn con (mới)</td><td>đơn gốc bị tách</td><td>"Đơn X1 được tách ra từ X" — mỗi đơn con một dòng</td></tr>
+  </tbody>
+</table>
+<p>Hai chiều ngược nhau: với MERGE, đơn <em>mới</em> nằm ở <code>bill_id</code>; với SPLIT, đơn <em>mới</em> cũng nằm ở <code>bill_id</code> nhưng đơn gốc ở <code>ref_id</code>.</p>
+
+<h3>Ba repo</h3>
+<table>
+  <thead><tr><th style="width:24%">Repo</th><th style="width:40%">Chứa gì</th><th>Đường dẫn</th></tr></thead>
+  <tbody>
+    <tr><td><strong>easyposbackend</strong></td><td>Tách, huỷ gộp, huỷ tách, ghép phòng</td><td class="k">C:\softdreams\easyposbackend</td></tr>
+    <tr class="hl"><td><strong>easyposbase</strong></td><td><strong>Gộp đơn</strong> — nằm trong xương sống tạo đơn</td><td class="k">C:\softdreams\easyposbase</td></tr>
+    <tr><td><strong>easyposmodel</strong></td><td>Trạng thái <code>MERGED = 7</code>, <code>SPLITTED = 8</code>, mã lỗi</td><td class="k">C:\softdreams\easyposmodel</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  <p class="eyebrow">Độ tin cậy của số dòng</p>
+  <p>Nhánh <code>cuongdk/deployUAT</code> (backend, base) ngày rà soát. Khi mở file hãy tìm theo <strong>tên hàm</strong>.</p>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 01 ═════════════════════════════ -->
+<section class="panel" id="p-api">
+<h2>Danh mục API gộp / tách</h2>
+<span class="src">easyposbackend/.../web/rest/BillManagementResource.java:153 · 231-241 · 1021-1037</span>
+<table>
+  <thead><tr><th style="width:5%">#</th><th style="width:31%">API</th><th style="width:17%">Quyền</th><th style="width:20%">Hàm xử lý</th><th>Ghi chú</th></tr></thead>
+  <tbody>
+    <tr class="hl"><td class="k">G</td><td class="k">POST /client/page/bill/create<br>(kèm <code>mergeBillIds</code>)</td><td>theo API tạo đơn</td><td class="k">baseSaveBill → updateMergeBill</td><td><strong>Gộp đơn</strong> không có API riêng — mục 03</td></tr>
+    <tr><td class="k">T</td><td class="k">POST /client/page/bill/split</td><td class="k">Bill.SPLIT (0715)</td><td class="k">splitBill</td><td>Tách một đơn thành ≥ 2 đơn — mục 04</td></tr>
+    <tr><td class="k">H</td><td class="k">POST /client/page/bill/cancel-merge-split</td><td class="k">SPLIT, MERGE</td><td class="k">cancelMergeSplit</td><td>Một API cho cả huỷ gộp (<code>isCancelMerge = true</code>) và huỷ tách (<code>false</code>) — mục 05, 06</td></tr>
+    <tr><td class="k">P</td><td class="k">POST /client/page/bill/merge</td><td><strong>không kiểm tra</strong></td><td class="k">mergeRoomToBill</td><td>"Ghép phòng" cho lưu trú — tên API là <em>merge</em> nhưng không dùng trạng thái Đã gộp — mục 07</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <p class="eyebrow">API liên quan, không nằm trong tài liệu này</p>
+  <p>
+    <code>POST /client/page/area-unit/transfer</code> (<code>AreaUnitManagementResource.java:273</code>) — chuyển bàn/phòng
+    cho một đơn, không tạo đơn mới. Huỷ đơn <em>Đã gộp</em> bị chặn ở API huỷ đơn chưa hoàn thành
+    (<code>BILL_ALREADY_MERGE</code>) — xem tài liệu Huỷ đơn.
+  </p>
+</div>
+
+<h3>Phân quyền</h3>
+<details class="drawer">
+<summary><span class="src">easyposbackend/.../web/rest/BillManagementResource.java:231-233 · 1021-1023 · 1030-1032</span><span class="drawer-hint">Xem code</span></summary>
+<pre><code>@PostMapping("/client/page/bill/merge")
+@WriteSystemLog(type = SystemLogConstants.Type.BILL)                  <span class="cm">// ← không có @CheckAuthorize</span>
+
+@PostMapping("/client/page/bill/split")
+@CheckAuthorize(value = AuthoritiesConstants.Bill.SPLIT)
+
+@PostMapping("/client/page/bill/cancel-merge-split")
+@CheckAuthorize(value = AuthoritiesConstants.Bill.SPLIT + "," + AuthoritiesConstants.Bill.MERGE)</code></pre>
+</details>
+<p class="after" style="font-size:13.5px;color:var(--color-muted);">
+  Quyền <code>Bill.MERGE</code> (0714) chỉ được dùng ở API huỷ; thao tác <strong>gộp</strong> thật sự (G) đi qua API tạo đơn nên
+  không bị kiểm tra quyền gộp. Xem mục 10.
+</p>
+</section>
+
+<!-- ═════════════════════════════ 02 ═════════════════════════════ -->
+<section class="panel" id="p-trangthai">
+<h2>Sơ đồ — Vòng đời trạng thái khi gộp, tách và hoàn tác</h2>
+<p>Bốn thao tác chỉ chạm tới bốn trạng thái: <code>0</code> Chưa hoàn thành, <code>2</code> Đã huỷ, <code>7</code> Đã gộp, <code>8</code> Đã tách.</p>
+
+<figure class="fig-flow">
+<svg viewBox="0 0 1000 520" role="img" aria-labelledby="dm-title dm-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="dm-title">Vòng đời trạng thái gộp và tách đơn</title>
+  <desc id="dm-desc">Gộp: hai đơn chưa hoàn thành A và B sinh ra đơn gộp C, A và B chuyển sang Đã gộp. Huỷ gộp: A và B về Chưa hoàn thành, C chuyển Đã huỷ. Tách: đơn X sinh ra X1 và X2, X chuyển Đã tách. Huỷ tách: X1 và X2 chuyển Đã huỷ, X về Chưa hoàn thành.</desc>
+  <defs>
+    <marker id="dm-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+  <rect x="30" y="30" width="455" height="440" rx="6" fill="rgba(45,49,66,0.018)" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+  <text x="46" y="52" fill="#7a8399" font-size="8" font-family="'SF Mono', ui-monospace, 'Geist Mono', Menlo, monospace" letter-spacing="0.14em">GỘP — API TẠO ĐƠN KÈM mergeBillIds</text>
+  <rect x="515" y="30" width="455" height="440" rx="6" fill="rgba(45,49,66,0.018)" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+  <text x="531" y="52" fill="#7a8399" font-size="8" font-family="'SF Mono', ui-monospace, 'Geist Mono', Menlo, monospace" letter-spacing="0.14em">TÁCH — POST /bill/split</text>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#2d3142">
+    <!-- merge before -->
+    <rect x="56" y="74" width="130" height="44" rx="6" fill="#ffffff" stroke="#2d3142"/><text x="121" y="101" text-anchor="middle">Đơn A · 0</text>
+    <rect x="56" y="130" width="130" height="44" rx="6" fill="#ffffff" stroke="#2d3142"/><text x="121" y="157" text-anchor="middle">Đơn B · 0</text>
+    <rect x="300" y="102" width="160" height="44" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36"/><text x="380" y="129" text-anchor="middle">Đơn gộp C · 0</text>
+    <!-- merge after -->
+    <rect x="56" y="216" width="130" height="44" rx="6" fill="#ffffff" stroke="#2d3142" stroke-dasharray="5,4"/><text x="121" y="243" text-anchor="middle">A · 7 Đã gộp</text>
+    <rect x="56" y="272" width="130" height="44" rx="6" fill="#ffffff" stroke="#2d3142" stroke-dasharray="5,4"/><text x="121" y="299" text-anchor="middle">B · 7 Đã gộp</text>
+    <!-- cancel merge -->
+    <rect x="56" y="380" width="130" height="44" rx="6" fill="#ffffff" stroke="#2d3142"/><text x="121" y="407" text-anchor="middle">A, B · 0</text>
+    <rect x="300" y="380" width="160" height="44" rx="6" fill="#ffffff" stroke="#b85450"/><text x="380" y="407" text-anchor="middle">C · 2 Đã huỷ</text>
+
+    <!-- split before -->
+    <rect x="541" y="102" width="130" height="44" rx="6" fill="#ffffff" stroke="#2d3142"/><text x="606" y="129" text-anchor="middle">Đơn X · 0</text>
+    <rect x="785" y="74" width="160" height="44" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36"/><text x="865" y="101" text-anchor="middle">Đơn con X1 · 0</text>
+    <rect x="785" y="130" width="160" height="44" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36"/><text x="865" y="157" text-anchor="middle">Đơn con X2 · 0</text>
+    <rect x="541" y="244" width="130" height="44" rx="6" fill="#ffffff" stroke="#2d3142" stroke-dasharray="5,4"/><text x="606" y="271" text-anchor="middle">X · 8 Đã tách</text>
+    <!-- cancel split -->
+    <rect x="541" y="380" width="130" height="44" rx="6" fill="#ffffff" stroke="#2d3142"/><text x="606" y="407" text-anchor="middle">X · 0</text>
+    <rect x="785" y="380" width="160" height="44" rx="6" fill="#ffffff" stroke="#b85450"/><text x="865" y="407" text-anchor="middle">X1, X2 · 2 Đã huỷ</text>
+  </g>
+
+  <g stroke="#4f5d75" stroke-width="1" fill="none">
+    <path d="M 186,96 H 240 Q 250,96 250,106 V 124 H 296" marker-end="url(#dm-arrow)"/>
+    <path d="M 186,152 H 240 Q 250,152 250,142 V 124" />
+    <line x1="121" y1="174" x2="121" y2="212" marker-end="url(#dm-arrow)"/>
+    <line x1="671" y1="124" x2="730" y2="124"/>
+    <path d="M 730,124 V 96 H 781" marker-end="url(#dm-arrow)"/>
+    <path d="M 730,124 V 152 H 781" marker-end="url(#dm-arrow)"/>
+    <line x1="606" y1="146" x2="606" y2="240" marker-end="url(#dm-arrow)"/>
+  </g>
+  <g stroke="#b85450" stroke-width="1" fill="none" stroke-dasharray="5,4">
+    <line x1="121" y1="316" x2="121" y2="376" marker-end="url(#dm-arrow)"/>
+    <line x1="380" y1="146" x2="380" y2="376" marker-end="url(#dm-arrow)"/>
+    <line x1="606" y1="288" x2="606" y2="376" marker-end="url(#dm-arrow)"/>
+    <line x1="865" y1="174" x2="865" y2="376" marker-end="url(#dm-arrow)"/>
+  </g>
+  <g font-family="'SF Mono', ui-monospace, 'Geist Mono', Menlo, monospace" font-size="9" fill="#7a8399">
+    <text x="200" y="196">merge_split: (C, A, MERGE) · (C, B, MERGE)</text>
+    <text x="680" y="210">merge_split: (X1, X, SPLIT) · (X2, X, SPLIT)</text>
+    <text x="132" y="350" fill="#b85450">huỷ gộp — gọi bằng id của C</text>
+    <text x="617" y="350" fill="#b85450">huỷ tách — gọi bằng id của X</text>
+    <text x="196" y="446">Món thêm vào C sau khi gộp: mất</text>
+    <text x="681" y="446">Đơn con nào ≠ 0 → không huỷ tách được</text>
+  </g>
+
+  <line x1="30" y1="488" x2="970" y2="488" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+  <text x="30" y="508" fill="#4f5d75" font-size="8" font-family="'SF Mono', ui-monospace, 'Geist Mono', Menlo, monospace" letter-spacing="0.14em">CHÚ GIẢI</text>
+  <rect x="110" y="498" width="16" height="12" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36"/>
+  <text x="132" y="508" fill="#4f5d75" font-size="9" font-family="'SF Mono', ui-monospace, 'Geist Mono', Menlo, monospace">Đơn mới sinh ra</text>
+  <rect x="250" y="498" width="16" height="12" rx="2" fill="#fff" stroke="#2d3142" stroke-dasharray="4,3"/>
+  <text x="272" y="508" fill="#4f5d75" font-size="9" font-family="'SF Mono', ui-monospace, 'Geist Mono', Menlo, monospace">Đơn cũ bị "đóng băng"</text>
+  <line x1="420" y1="504" x2="450" y2="504" stroke="#b85450" stroke-dasharray="5,4"/>
+  <text x="458" y="508" fill="#4f5d75" font-size="9" font-family="'SF Mono', ui-monospace, 'Geist Mono', Menlo, monospace">Hoàn tác</text>
+</svg>
+<figcaption>SƠ ĐỒ 1 — GỘP / TÁCH CHỈ ĐỔI TRẠNG THÁI; HUỶ GỘP / HUỶ TÁCH ĐỔI NGƯỢC LẠI</figcaption>
+</figure>
+
+<table>
+  <thead><tr><th style="width:18%">Thao tác</th><th style="width:22%">Đơn đầu vào phải là</th><th style="width:30%">Đơn cũ thành</th><th>Đơn mới thành</th></tr></thead>
+  <tbody>
+    <tr><td>Gộp</td><td>mọi đơn bị gộp: <code>0</code></td><td><code>7</code> Đã gộp</td><td>giữ trạng thái gửi lên</td></tr>
+    <tr><td>Tách</td><td>đơn gốc: <code>0</code></td><td><code>8</code> Đã tách</td><td>mỗi đơn con: <code>0</code> (ép cứng)</td></tr>
+    <tr><td>Huỷ gộp</td><td>đơn gộp: <code>0</code></td><td>đơn bị gộp: về <code>0</code></td><td>đơn gộp: <code>2</code> Đã huỷ</td></tr>
+    <tr><td>Huỷ tách</td><td>đơn gốc: <code>8</code>; mọi đơn con: <code>0</code></td><td>đơn gốc: về <code>0</code></td><td>đơn con: <code>2</code> Đã huỷ</td></tr>
+  </tbody>
+</table>
+<span class="src">easyposmodel/.../constants/BaseBillConstants.java:44-50</span>
+</section>
+
+<!-- ═════════════════════════════ 03 ═════════════════════════════ -->
+<section class="panel" id="p-gop">
+<h2>Gộp đơn <span class="badge none">API G</span></h2>
+<p>
+  Không có API "gộp" riêng. FE gọi <code>POST /client/page/bill/create</code> (tạo đơn mới hoặc cập nhật đơn đích) và gửi kèm
+  <code>mergeBillIds</code> = danh sách id các đơn cần gộp, <code>mergeAreaUnitIds</code> = các bàn cần gộp. Đơn mới chạy qua
+  <strong>toàn bộ xương sống tạo đơn</strong> (kiểm tồn kho, giá, khuyến mãi…) rồi mới tới phần gộp.
+</p>
+<p class="formula"><b>Gộp</b> = xương sống tạo đơn <i>+</i> 3 cửa riêng <i>+</i> đổi đơn cũ → Đã gộp <i>+</i> ghi <code>merge_split</code> <i>+</i> ghi bàn gộp <i>−</i> bỏ qua báo bếp</p>
+
+<h3>Điều kiện bắt buộc</h3>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 1 — Phải gộp từ hai đơn trở lên</span>
+    Danh sách đơn gộp có đúng một phần tử thì từ chối.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbase/.../bill/process/BaseBillValidateService.java:453-463 · 269</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>private void checkMergeBillIds(BaseBillCreateRequest billDTO, BaseBillMergePrefetch mergeData) {
+    if (billDTO.getMergeBillIds() != null &amp;&amp; !billDTO.getMergeBillIds().isEmpty()) {
+        if (billDTO.getMergeBillIds().size() == 1) {                     <span class="cm">// fix bug EPB-2423</span>
+            throw new BaseBadRequestAlertException(ENTITY_NAME, BAD_REQUEST);
+        }
+        checkStatusMergeBill(mergeData.getBills());
+        checkBillAlreadyMerge(mergeData.getAlreadyMergedItems());
+    }
+}</code></pre>
+</details>
+  <p class="after">Mã lỗi <code>BAD_REQUEST</code> — chung chung, FE không biết lý do.</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 2 — Mọi đơn bị gộp đang mở</span>
+    Đơn đã gộp trước đó → báo "đơn đã gộp" kèm mã đơn. Đơn ở trạng thái khác <em>Chưa hoàn thành</em>
+    (hoàn thành, huỷ, đã tách…) → báo trạng thái không hợp lệ.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbase/.../bill/process/BaseBillValidateService.java:465-474 · 2415-2420</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>private void checkStatusMergeBill(List&lt;BaseBill&gt; bills) {
+    for (BaseBill bill : bills) {
+        if (Objects.equals(bill.getStatus(), BaseBillConstants.Status.MERGED))
+            throw new BaseBadRequestAlertException(ENTITY_NAME, BILL_ALREADY_MERGE, new Object[] { bill.getCode() });
+        if (!Objects.equals(bill.getStatus(), BaseBillConstants.Status.BILL_DONT_COMPLETE))
+            throw new BaseBadRequestAlertException(ENTITY_NAME, BILL_STATUS_IN_VALID);
+    }
+}
+<span class="cm">// danh sách đơn lấy bằng findByComIdAndIdIn(comId, mergeBillIds) — lọc theo công ty</span></code></pre>
+</details>
+  <p class="after">
+    Đơn lấy theo công ty: id của công ty khác hoặc id không tồn tại sẽ <strong>không bị báo lỗi</strong> — đơn đó đơn giản không có trong danh sách để kiểm tra. Xem mục 10.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 3 — Không gộp tiếp một đơn là kết quả gộp</span>
+    Đơn nào trong danh sách đã từng là <strong>đơn gộp</strong> (có dòng <code>MERGE</code> trong <code>merge_split</code>
+    với vai trò đơn mới) thì không được đem gộp tiếp. Lỗi liệt kê mã các đơn vi phạm.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbase/.../bill/process/BaseBillValidateService.java:476-487 · repositories/BaseBillRepository.java:77-80</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>@Query("select b.id, b.code name from bill b join merge_split ms on b.id = ms.bill_id ... and type = 'MERGE' " +
+       "where b.com_id = ?1 and b.id in ?2 ")
+List&lt;BaseProductToppingItem&gt; getBillValidToMerge(Integer comId, Collection&lt;Integer&gt; mergeBillIds);
+
+private void checkBillAlreadyMerge(List&lt;BaseProductToppingItem&gt; items) {
+    if (!items.isEmpty()) {
+        String codeMess = new ObjectMapper().writeValueAsString(codes);   <span class="cm">// ["HD001","HD002"]</span>
+        throw new BaseBadRequestAlertException(ENTITY_NAME, BILL_ALREADY_MERGE, new Object[] { codeMess });
+    }
+}</code></pre>
+</details>
+  <p class="after">Nghĩa là: A + B → C; muốn gộp C với D thì phải <strong>huỷ gộp C trước</strong>. Dòng <code>merge_split</code> chỉ bị xoá khi huỷ gộp.</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa chung — Mọi luật của xương sống tạo đơn</span>
+    Đơn gộp phải qua đủ kiểm tra tồn kho, bảng giá, khuyến mãi, khách hàng, bàn… như một đơn bình thường.</span>
+  <p class="after">Xem tài liệu <em>Nghiệp vụ tạo đơn hàng</em>. Cửa gộp chạy cuối cùng trong nhóm kiểm tra đơn (<code>BaseBillValidateService.java:269</code>), trước kiểm tra danh sách sản phẩm.</p>
+</div>
+
+<div class="sec-divider"></div>
+<h2>Việc hệ thống làm khi gộp</h2>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 1 — Đơn cũ thành Đã gộp, ghi bảng nối</span>
+    Sau khi lưu đơn mới, mọi đơn trong <code>mergeBillIds</code> chuyển trạng thái <strong>Đã gộp (7)</strong>; đơn mới được
+    đặt lại đúng trạng thái của nó; mỗi đơn cũ sinh một dòng <code>(đơn mới, đơn cũ, MERGE)</code>.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbase/.../bill/process/BaseBillProcessService.java:3170-3176 · 3444-3480</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>private void updateMergeBill(BaseBill bill, BaseBillCreateRequest billDTO, List&lt;BaseMergeSplit&gt; saveList) {
+    if (billDTO.getMergeBillIds() != null &amp;&amp; !billDTO.getMergeBillIds().isEmpty()) {
+        try {
+            billRepository.updateMergeBillId(MERGED, bill.getComId(), billDTO.getMergeBillIds());
+        } catch (Exception e) { log.error("[SAVE_MERGE_BILL] error: {}", e.getMessage()); }   <span class="cm">// ← nuốt lỗi</span>
+        try {
+            billRepository.updateMergeBillId(bill.getStatus(), bill.getComId(), List.of(bill.getId()));  <span class="cm">// đặt lại trạng thái đơn mới</span>
+        } catch (Exception e) { log.error(...); }
+        createMergeList(billDTO.getMergeBillIds(), saveList, bill.getComId(), bill.getId());
+    }
+}
+<span class="cm">// updateMergeBillId: update bill set status = ?1 where com_id = ?2 and id in ?3</span></code></pre>
+</details>
+  <p class="after">
+    Câu "đặt lại trạng thái đơn mới" chỉ có nghĩa nếu <strong>đơn mới cũng nằm trong <code>mergeBillIds</code></strong> — tức FE gộp
+    vào một đơn có sẵn và gửi cả id của nó. Trường hợp đó sinh dòng <code>(C, C, MERGE)</code>; xem rủi ro ở mục 10.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 2 — Ghi các bàn được gộp</span>
+    Loại hình <strong>không phải lưu trú</strong>: mỗi bàn trong <code>mergeAreaUnitIds</code> được gắn vào đơn mới
+    (bảng <code>bill_area_unit</code>). Lưu trú bỏ qua bước này — dùng ghép phòng (mục 07).</span>
+  <details class="drawer">
+<summary><span class="src">easyposbase/.../bill/process/BaseBillProcessService.java:3179-3191</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (HOTEL_TYPE.contains(String.valueOf(configCreateBill.getBusinessType())) || listIsNullOrEmpty(billDTO.getMergeAreaUnitIds()))
+    return;
+for (Integer areaUnitId : billDTO.getMergeAreaUnitIds())
+    billAreaUnits.add(createBillAreaUnit(billDTO, billId, areaUnitId));
+billAreaUnitRepository.saveAll(billAreaUnits);</code></pre>
+</details>
+  <p class="after"><span class="badge hard">hard-code</span> theo <code>HOTEL_TYPE</code> (khách sạn, karaoke, bida, homestay).</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 3 — Không báo bếp</span>
+    Đơn sinh ra từ gộp <strong>không gửi món xuống bếp</strong> — món đã được báo bếp từ các đơn cũ.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbase/.../chainResponsibility/handler/BaseFaBCreateHandler.java:108-121</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>private void saveKitchen(...) {
+    if (billDTO.getMergeBillIds() != null &amp;&amp; !billDTO.getMergeBillIds().isEmpty()) return;   <span class="cm">// gộp: bỏ qua bếp</span>
+    if (billDTO.getSplitBillId() != null) return;                                            <span class="cm">// tách: bỏ qua bếp</span>
+    ...
+}</code></pre>
+</details>
+  <p class="after">Phiếu bếp cũ vẫn gắn với <em>đơn cũ</em> (đã gộp), không được chuyển sang đơn mới. Xem mục 08.</p>
+</div>
+
+<div class="note">
+  <p class="eyebrow">Áp dụng cho loại hình nào</p>
+  <p>
+    Phần gộp nằm trong <code>saveBillRelate</code>, được gọi từ <code>BaseFaBCreateHandler</code> (mọi loại hình trừ xăng dầu)
+    và <code>BaseGasCreateHandler</code> — tức <strong>mọi loại hình đều gộp được</strong> qua API tạo đơn; chỉ có bước ghi bàn
+    gộp là loại trừ lưu trú. <span class="src">BaseBillProcessService.java:2974-2984</span>
+  </p>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 04 ═════════════════════════════ -->
+<section class="panel" id="p-tach">
+<h2>Tách đơn <span class="badge none">API T</span></h2>
+<p>
+  <code>POST /client/page/bill/split</code> → <code>splitBill()</code>. FE gửi id đơn gốc và danh sách
+  <code>splitDatas</code> — mỗi phần tử là <strong>một request tạo đơn đầy đủ</strong> cho một đơn con.
+</p>
+<p class="formula"><b>Tách</b> = 3 cửa <i>+</i> tạo từng đơn con qua xương sống <i>+</i> ghi <code>merge_split</code> <i>+</i> đơn gốc → Đã tách</p>
+
+<h3>Điều kiện bắt buộc</h3>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 1 — Người dùng thuộc công ty, có quyền tách</span>
+    Cần quyền <code>Bill.SPLIT</code>; người dùng phải thuộc <code>comId</code> gửi lên.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../web/rest/BillManagementResource.java:1022 · BillManagementServiceImpl.java:2053</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>@CheckAuthorize(value = AuthoritiesConstants.Bill.SPLIT)
+...
+baseUserService.getUserWithAuthorities(request.getComId());</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 2 — Tách ra ít nhất hai đơn</span>
+    <code>splitDatas</code> rỗng hoặc chỉ có một phần tử thì từ chối.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:2054-2058</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (request.getSplitDatas() == null || request.getSplitDatas().size() &lt; 2)   <span class="cm">// fix bug EPB-2511</span>
+    throw new BaseBadRequestAlertException(ENTITY_NAME, BAD_REQUEST);</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 3 — Đơn gốc tồn tại và đang mở</span>
+    Đơn gốc phải thuộc công ty và ở trạng thái <strong>Chưa hoàn thành</strong>.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:2059-2066</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>Optional&lt;Bill&gt; billOptional = billRepository.findByIdAndComId(request.getId(), request.getComId());
+if (billOptional.isEmpty()) throw new BaseBadRequestAlertException(ENTITY_NAME, BILL_NOT_FOUND);
+if (!Objects.equals(bill.getStatus(), BillConstants.Status.BILL_DONT_COMPLETE))
+    throw new BaseBadRequestAlertException(ENTITY_NAME, BILL_STATUS_INVALID);</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 4 — Mỗi đơn con qua đủ xương sống tạo đơn</span>
+    Từng đơn con được tạo như một đơn bình thường: kiểm tồn kho, giá, khuyến mãi, khách hàng… Một đơn con lỗi thì cả lần tách thất bại.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:2068-2072</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>for (BaseBillCreateRequest splitData : request.getSplitDatas()) {
+    splitData.setSplitBillId(request.getId());
+    splitData.setStatus(BillConstants.Status.BILL_DONT_COMPLETE);     <span class="cm">// ép đơn con luôn là "chưa hoàn thành"</span>
+    baseBillService.baseSaveBill(splitData, BillCompletionConstants.Type.NORMAL, null);   <span class="cm">// không đọc kết quả trả về</span>
+}</code></pre>
+</details>
+  <p class="after">
+    <strong>Không có cửa nào</strong> đối chiếu tổng món của các đơn con với món của đơn gốc. Kết quả <code>baseSaveBill</code>
+    cũng không được kiểm tra (khác ghép phòng). Xem mục 10.
+  </p>
+</div>
+
+<div class="sec-divider"></div>
+<h2>Việc hệ thống làm khi tách</h2>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 1 — Ghi bảng nối cho từng đơn con, không báo bếp</span>
+    Mỗi đơn con sinh dòng <code>(đơn con, đơn gốc, SPLIT)</code>. Đơn con không gửi món xuống bếp.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbase/.../bill/process/BaseBillProcessService.java:3482-3491 · BaseFaBCreateHandler.java:119-121</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (billDTO.getSplitBillId() != null) {
+    item.setBillId(bill.getId());              <span class="cm">// đơn con</span>
+    item.setRefId(billDTO.getSplitBillId());   <span class="cm">// đơn gốc</span>
+    item.setType(BaseBillConstants.MergeType.SPLIT);
+}</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 2 — Đơn gốc thành Đã tách</span>
+    Sau khi tạo xong mọi đơn con, đơn gốc chuyển <strong>Đã tách (8)</strong> — không còn bán tiếp, không thanh toán được.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:2074-2077</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>bill.setStatus(BaseBillConstants.Status.SPLITTED);
+billRepository.save(bill);
+return new BaseResultDTO(SUCCESS, SUCCESS_UPDATE, true, new RefIdItem(request.getId()));</code></pre>
+</details>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 05 ═════════════════════════════ -->
+<section class="panel" id="p-huygop">
+<h2>Huỷ gộp <span class="badge none">API H · isCancelMerge = true</span></h2>
+<p>
+  <code>POST /client/page/bill/cancel-merge-split</code> với <code>isCancelMerge = true</code>, <code>billId</code> = <strong>id đơn gộp</strong>
+  (đơn mới). Các đơn cũ "sống lại" với đúng món cũ của chúng; đơn gộp bị huỷ.
+</p>
+
+<h3>Điều kiện bắt buộc</h3>
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 1 — Có quyền tách hoặc gộp</span>
+    Người dùng cần một trong hai quyền <code>Bill.SPLIT</code>, <code>Bill.MERGE</code>.</span>
+  <p class="after"><code>BillManagementResource.java:1031</code> · <code>isCancelMerge</code> để trống → trả <code>status = false</code>, không làm gì (<code>BillManagementServiceImpl.java:2088</code>).</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 2 — Đơn gộp tồn tại và vẫn đang mở</span>
+    Đơn gộp phải thuộc công ty của người dùng và ở trạng thái <strong>Chưa hoàn thành</strong>. Đơn gộp đã thanh toán, đã huỷ,
+    hoặc đã bị tách tiếp → không huỷ gộp được.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:2091-2099</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>Optional&lt;Bill&gt; billOptional = billRepository.findByIdAndComId(request.getBillId(), user.getCompanyId());
+if (billOptional.isEmpty()) throw new BaseBadRequestAlertException(ENTITY_NAME, BILL_NOT_FOUND);
+if (!Objects.equals(sourceBill.getStatus(), BillConstants.Status.BILL_DONT_COMPLETE))
+    throw new BaseBadRequestAlertException(ENTITY_NAME, BILL_STATUS_INVALID);</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 3 — Đơn phải là kết quả gộp</span>
+    Không có dòng nối nào → trả thành công nhưng <strong>không làm gì</strong>.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:2101-2104</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>List&lt;MergeSplitItem&gt; mergeSplitItems = mergeSplitRepository.findByComIdAndBillId(user.getCompanyId(), request.getBillId());
+if (mergeSplitItems.isEmpty()) return new BaseResultDTO(SUCCESS, SUCCESS_UPDATE, true);</code></pre>
+</details>
+</div>
+
+<div class="sec-divider"></div>
+<h2>Việc hệ thống làm</h2>
+<div class="rule">
+  <span class="req"><span class="tag">Hoàn tác — đơn cũ về Chưa hoàn thành, đơn gộp thành Đã huỷ</span>
+    Mọi đơn cũ (từ các dòng <code>MERGE</code>) về <strong>Chưa hoàn thành</strong>, xoá các dòng nối, đơn gộp chuyển <strong>Đã huỷ</strong>.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:2105-2114</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>for (MergeSplitItem item : mergeSplitItems)
+    if (MERGE.equals(item.getType())) refIds.add(item.getRefId());
+billRepository.updateMergeBillId(BillConstants.Status.BILL_DONT_COMPLETE, user.getCompanyId(), refIds);
+mergeSplitRepository.deleteByComIdAndBillIdAndType(user.getCompanyId(), request.getBillId(), MergeType.MERGE);
+sourceBill.setStatus(BillConstants.Status.BILL_CANCEL);       <span class="cm">// lưu nhờ dirty-checking (class @Transactional)</span></code></pre>
+</details>
+  <p class="after">
+    <strong>Chỉ đổi trạng thái.</strong> Không kiểm tra / không trả lại: món đã thêm vào đơn gộp sau khi gộp, tiền đã thu trên đơn gộp,
+    phiếu bếp của đơn gộp, bàn đã gắn vào đơn gộp, IMEI, lịch đặt. Đơn gộp chuyển Đã huỷ <strong>không đi qua luồng huỷ đơn</strong>. Xem mục 08, 10.
+  </p>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 06 ═════════════════════════════ -->
+<section class="panel" id="p-huytach">
+<h2>Huỷ tách <span class="badge none">API H · isCancelMerge = false</span></h2>
+<p>
+  Cùng API với huỷ gộp, <code>isCancelMerge = false</code>, <code>billId</code> = <strong>id đơn gốc</strong> (đơn đã tách).
+  Mọi đơn con bị huỷ; đơn gốc mở lại.
+</p>
+
+<h3>Điều kiện bắt buộc</h3>
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 1 — Đơn gốc tồn tại và đang ở Đã tách</span>
+    Đơn gốc phải thuộc công ty của người dùng và đúng trạng thái <strong>Đã tách (8)</strong>.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:2117-2125</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (billOptional.isEmpty()) throw new BaseBadRequestAlertException(ENTITY_NAME, BILL_NOT_FOUND);
+if (!Objects.equals(sourceBill.getStatus(), BaseBillConstants.Status.SPLITTED))
+    throw new BaseBadRequestAlertException(ENTITY_NAME, BILL_STATUS_INVALID);</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 2 — Mọi đơn con vẫn đang mở</span>
+    Chỉ cần <strong>một</strong> đơn con đã thanh toán, đã huỷ, đã gộp tiếp hoặc đã tách tiếp → không huỷ tách được;
+    lỗi kèm <strong>mã đơn con</strong> vi phạm.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:2127-2143</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>List&lt;MergeSplitItem&gt; mergeSplitItems = mergeSplitRepository.findByComIdAndRefId(user.getCompanyId(), request.getBillId());
+if (mergeSplitItems.isEmpty()) return new BaseResultDTO(SUCCESS, SUCCESS_UPDATE, true);   <span class="cm">// không có đơn con → thành công, không làm gì</span>
+for (MergeSplitItem item : mergeSplitItems) if (SPLIT.equals(item.getType())) billIds.add(item.getBillId());
+<span class="cm">// fix bug EPB-2428</span>
+for (Bill bill : billRepository.findByComIdAndIdIn(user.getCompanyId(), billIds)) {
+    if (!Objects.equals(bill.getStatus(), BillConstants.Status.BILL_DONT_COMPLETE))
+        throw new BaseBadRequestAlertException(ENTITY_NAME, BILL_CANNOT_CANCEL_SPLIT, new Object[] { bill.getCode() });
+}</code></pre>
+</details>
+  <p class="after">
+    Khi không có đơn con nào được ghi nối, API trả thành công nhưng đơn gốc <strong>vẫn ở Đã tách</strong> — kẹt vĩnh viễn.
+  </p>
+</div>
+
+<div class="sec-divider"></div>
+<h2>Việc hệ thống làm</h2>
+<div class="rule">
+  <span class="req"><span class="tag">Hoàn tác — đơn con thành Đã huỷ, đơn gốc về Chưa hoàn thành</span>
+    Mọi đơn con chuyển <strong>Đã huỷ</strong>, xoá các dòng nối <code>SPLIT</code>, đơn gốc mở lại với đúng món ban đầu.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:2145-2148</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>billRepository.updateMergeBillId(BillConstants.Status.BILL_CANCEL, user.getCompanyId(), billIds);
+mergeSplitRepository.deleteByComIdAndRefIdAndType(user.getCompanyId(), request.getBillId(), MergeType.SPLIT);
+sourceBill.setStatus(BillConstants.Status.BILL_DONT_COMPLETE);</code></pre>
+</details>
+  <p class="after">Đơn con bị huỷ bằng câu <code>update</code> trực tiếp — không qua luồng huỷ đơn (không báo bếp, không trả IMEI, không huỷ vận đơn).</p>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 07 ═════════════════════════════ -->
+<section class="panel" id="p-ghepphong">
+<h2>Ghép phòng <span class="badge none">API P</span></h2>
+<p>
+  <code>POST /client/page/bill/merge</code> → <code>mergeRoomToBill()</code>. Dành cho <strong>lưu trú</strong>: chuyển toàn bộ hoặc
+  một phần phòng/sản phẩm từ <strong>đơn nguồn</strong> sang <strong>đơn đích</strong>. Khác gộp đơn ở mục 03: không dùng trạng thái
+  Đã gộp, không ghi <code>merge_split</code>, không huỷ gộp được — hai đơn chỉ đơn giản được <em>cập nhật lại</em>.
+</p>
+<p class="formula"><b>Ghép phòng</b> = (huỷ đơn nguồn <i>hoặc</i> cập nhật đơn nguồn) <i>+</i> chuyển lịch đặt &amp; tiền cọc <i>+</i> cập nhật đơn đích</p>
+
+<h3>Điều kiện bắt buộc</h3>
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 1 — Request đủ dữ liệu</span>
+    Bắt buộc có <strong>đơn đích</strong> và cờ <strong>có huỷ đơn nguồn không</strong> (<code>cancelSource</code>).</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../dto/bill/BillMergeRequest.java</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>private BaseBillCreateRequest sourceBill;                                         <span class="cm">// KHÔNG @NotNull</span>
+@NotNull(message = BaseExceptionMessages.BILL_TARGET_NOT_NULL)         private BaseBillCreateRequest targetBill;
+@NotNull(message = BaseExceptionMessages.BILL_SOURCE_STATUS_NOT_NULL) private Boolean cancelSource;
+private String billCode;   <span class="cm">// mã đơn nguồn — dùng khi huỷ đơn nguồn</span></code></pre>
+</details>
+  <p class="after">Thiếu <code>sourceBill</code> → lỗi 500 (NullPointer ở <code>sourceBill.getId()</code>, dòng 15229).</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 2 — Huỷ đơn nguồn: theo luật huỷ đơn chưa hoàn thành</span>
+    Nếu đơn nguồn không còn phòng nào (<code>cancelSource = true</code>), đơn nguồn bị huỷ bằng chính API huỷ đơn chưa hoàn thành —
+    nên chịu đủ luật của nó: không được hoàn thành / huỷ / gộp, mã đơn phải khớp, chưa trả món cho khách.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:15234-15239 · 15304-15311</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (isCancelSourceBill) cancelSourceBill(sourceBillId, sourceBillCode);
+else billsToSave.add(sourceBill);
+
+private void cancelSourceBill(Integer sourceBillId, String sourceBillCode) {
+    BaseResultDTO cancelResult = cancelBillByID(new BillCancelRequest(sourceBillId, sourceBillCode));
+    if (!cancelResult.isStatus()) throw new BaseBadRequestAlertException(ENTITY_NAME, reason != null ? reason : BILL_SOURCE_UPDATE_FAIL);
+}</code></pre>
+</details>
+  <p class="after">
+    <code>cancelBillByID</code> trả <code>status = true</code> cả khi <strong>mã đơn không khớp</strong> (xem tài liệu Huỷ đơn) →
+    đơn nguồn không bị huỷ mà ghép phòng vẫn chạy tiếp. Xem mục 10.
+  </p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 3 — Lịch đặt của đơn nguồn phải tồn tại</span>
+    Đơn nguồn có gắn lịch đặt (reservation) thì lịch đặt đó phải thuộc công ty.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:15264-15276</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (sourceReservationId == null) return List.of();      <span class="cm">// không có lịch đặt → bỏ qua phần lịch đặt</span>
+Reservation sourceReservation = reservationRepository.findByIdAndComId(sourceReservationId, comId)
+    .orElseThrow(() -&gt; new BaseBadRequestAlertException(ENTITY_NAME, RESERVATION_NOT_EXISTS_CODE));</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Cửa 4 — Đơn nguồn (nếu giữ) và đơn đích phải lưu được</span>
+    Hai đơn được lưu lại qua xương sống tạo đơn (đủ luật lưu trú: trùng giờ phòng…). Lỗi → trả lý do của xương sống, hoặc
+    <code>BILL_SOURCE_UPDATE_FAIL</code> / <code>BILL_TARGET_UPDATE_FAIL</code>.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:15249-15259</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>for (BaseBillCreateRequest bill : billsToSave) {
+    BaseResultDTO result = baseBillService.baseSaveBill(bill, BillCompletionConstants.Type.NORMAL, null);
+    if (!result.isStatus())
+        throw new BaseBadRequestAlertException(ENTITY_NAME, reason != null ? reason : (isTarget ? BILL_TARGET_UPDATE_FAIL : BILL_SOURCE_UPDATE_FAIL));
+    sendSocketToToolIn(response, bill, false, isTarget ? platform : bill.getPlatform());
+}</code></pre>
+</details>
+</div>
+
+<div class="sec-divider"></div>
+<h2>Việc hệ thống làm</h2>
+<div class="rule">
+  <span class="req"><span class="tag">Bước 1 — Chọn lịch đặt đích</span>
+    Đơn đích chưa có lịch đặt <strong>và</strong> đơn nguồn bị huỷ → đơn đích nhận luôn lịch đặt của đơn nguồn.
+    Ngược lại dùng lịch đặt của đơn đích (không có → bỏ qua phần lịch đặt).</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:15293-15302</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (targetReservationId == null &amp;&amp; Boolean.TRUE.equals(isCancelSourceBill)) {
+    targetBill.setReservationId(sourceReservationId);
+    return sourceReservation;
+}
+return reservationRepository.findByIdAndComId(targetReservationId, sourceReservation.getComId()).orElse(null);</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 2 — Chuyển chi tiết lịch đặt theo phòng</span>
+    Các dòng lịch đặt của đơn nguồn có phòng nằm trong <strong>danh sách phòng của đơn đích</strong> được chuyển sang lịch đặt đích.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:15313-15341</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>Set&lt;Integer&gt; targetBillAreaUnitIds = targetBillProducts.filter(isHotelProduct).map(getAreaUnitId);
+List&lt;ReservationDetail&gt; moveDetails = sourceReservation.getDetails().filter(x -&gt; targetBillAreaUnitIds.contains(x.getAreaUnitId()));
+if (targetReservation == sourceReservation) return;
+for (ReservationDetail detail : moveDetails) { sourceReservation.getDetails().remove(detail); detail.setReservation(targetReservation); targetReservation.getDetails().add(detail); }</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 3 — Chuyển tiền cọc</span>
+    Chỉ khi <strong>đơn nguồn bị huỷ</strong> và hai đơn khác lịch đặt: <strong>toàn bộ</strong> tiền cọc của lịch đặt nguồn cộng vào
+    lịch đặt đích, lịch đặt nguồn về 0. Ghép một phần (giữ đơn nguồn) thì tiền cọc <strong>ở nguyên</strong> đơn nguồn.</span>
+  <details class="drawer">
+<summary><span class="src">easyposbackend/.../BillManagementServiceImpl.java:15286-15289 · 15343-15364</span><span class="drawer-hint">Xem code</span></summary>
+  <pre><code>if (Boolean.TRUE.equals(request.getCancelSource()) &amp;&amp; targetReservation != sourceReservation)
+    updateDeposit(sourceReservation, targetReservation);
+
+targetAreaExpand.setDeposit(targetDeposit.add(sourceDeposit));
+sourceAreaExpand.setDeposit(BigDecimal.ZERO);</code></pre>
+</details>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">Bước 4 — Lưu hai đơn và báo các máy khác</span>
+    Đơn nguồn (nếu giữ) lưu trước, đơn đích lưu sau; mỗi đơn bắn socket cập nhật màn hình.</span>
+  <p class="after"><code>BillManagementServiceImpl.java:15249-15261</code>. Kết quả trả về id đơn đích.</p>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 08 ═════════════════════════════ -->
+<section class="panel" id="p-tacdong">
+<h2>Bếp, bàn, tiền đi đâu</h2>
+<p>
+  Đây là phần Test hay bỏ sót. Backend chỉ đổi trạng thái; mọi thứ "đi kèm" đơn cũ ở lại với đơn cũ, trừ khi FE tự đưa vào đơn mới.
+</p>
+<table>
+  <thead><tr><th style="width:15%">Thứ</th><th style="width:21%">Gộp</th><th style="width:21%">Tách</th><th style="width:21%">Huỷ gộp</th><th>Huỷ tách</th></tr></thead>
+  <tbody>
+    <tr><td>Dòng hàng</td><td>FE gửi lại đủ món cho đơn mới; đơn cũ <strong>giữ nguyên</strong> món</td><td>FE chia món cho đơn con; đơn gốc <strong>giữ nguyên</strong> món</td><td>đơn cũ sống lại với món cũ; món thêm vào đơn gộp <strong>mất</strong></td><td>đơn gốc sống lại với món gốc; món thêm vào đơn con <strong>mất</strong></td></tr>
+    <tr class="hl"><td>Phiếu bếp</td><td>không gửi bếp; phiếu cũ vẫn gắn đơn cũ</td><td>không gửi bếp; phiếu cũ vẫn gắn đơn gốc</td><td>không xử lý</td><td>không xử lý</td></tr>
+    <tr><td>Bàn</td><td>ghi bàn gộp vào đơn mới (trừ lưu trú)</td><td>theo dữ liệu FE của từng đơn con</td><td>không gỡ bàn khỏi đơn gộp</td><td>không xử lý</td></tr>
+    <tr class="hl"><td>Tiền đã thu</td><td>không chuyển</td><td>không chuyển</td><td>không hoàn</td><td>không hoàn</td></tr>
+    <tr><td>Tồn kho</td><td colspan="4">không ảnh hưởng — mọi đơn liên quan đều <em>chưa hoàn thành</em>, chưa trừ kho</td></tr>
+    <tr><td>Tiền cọc (lưu trú)</td><td colspan="2">—</td><td colspan="2">— &nbsp;(chỉ ghép phòng mới chuyển cọc, mục 07)</td></tr>
+  </tbody>
+</table>
+<p class="after" style="font-size:13.5px;color:var(--color-muted);">
+  Nguồn: các hàm ở mục 03–06 không có đoạn nào xử lý <code>processing_request</code>, <code>payment_history</code>,
+  <code>bill_area_unit</code> ngoài những gì liệt kê.
+</p>
+</section>
+
+<!-- ═════════════════════════════ 09 ═════════════════════════════ -->
+<section class="panel" id="p-tonghop">
+<h2>Bảng tổng hợp cho Test</h2>
+<table>
+  <thead><tr><th style="width:36%">Điều kiện</th><th style="width:8%">Gộp</th><th style="width:8%">Tách</th><th style="width:9%">Huỷ gộp</th><th style="width:9%">Huỷ tách</th><th>Mã lỗi</th></tr></thead>
+  <tbody>
+    <tr><td>Quyền</td><td class="n">—</td><td class="y">SPLIT</td><td class="y">SPLIT/MERGE</td><td class="y">SPLIT/MERGE</td><td class="k">(chặn quyền)</td></tr>
+    <tr><td>Ít nhất 2 đơn gộp / 2 đơn con</td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td><td class="k">BAD_REQUEST</td></tr>
+    <tr><td>Đơn chính tồn tại trong công ty</td><td class="n">không báo</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="k">BILL_NOT_FOUND</td></tr>
+    <tr class="hl"><td>Đơn đầu vào đang mở (0)</td><td class="y">mọi đơn cũ</td><td class="y">đơn gốc</td><td class="y">đơn gộp</td><td class="y">mọi đơn con</td><td class="k">BILL_STATUS_IN_VALID · BILL_STATUS_INVALID · BILL_CANNOT_CANCEL_SPLIT</td></tr>
+    <tr><td>Đơn cũ chưa bị gộp (≠ 7)</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="k">BILL_ALREADY_MERGE (kèm mã)</td></tr>
+    <tr><td>Không gộp lại đơn là kết quả gộp</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="k">BILL_ALREADY_MERGE (kèm danh sách mã)</td></tr>
+    <tr><td>Đơn gốc đang Đã tách (8)</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td><td class="k">BILL_STATUS_INVALID</td></tr>
+    <tr><td>Luật xương sống tạo đơn</td><td class="y">✓</td><td class="y">từng đơn con</td><td class="n">—</td><td class="n">—</td><td class="k">theo tài liệu tạo đơn</td></tr>
+    <tr><td>Tổng món đơn con = món đơn gốc</td><td class="n">—</td><td class="n">không có</td><td class="n">—</td><td class="n">—</td><td class="k">—</td></tr>
+  </tbody>
+</table>
+
+<h3>Ghép phòng (API P)</h3>
+<table>
+  <thead><tr><th style="width:44%">Điều kiện</th><th>Mã lỗi</th></tr></thead>
+  <tbody>
+    <tr><td>Có đơn đích, có cờ huỷ nguồn</td><td class="k">BILL_TARGET_NOT_NULL · BILL_SOURCE_STATUS_NOT_NULL</td></tr>
+    <tr><td>Huỷ đơn nguồn đạt luật huỷ đơn chưa hoàn thành</td><td class="k">BILL_NOT_CANCEL · BILL_ALREADY_MERGE · BILL_SOURCE_UPDATE_FAIL</td></tr>
+    <tr><td>Lịch đặt nguồn tồn tại</td><td class="k">RESERVATION_NOT_EXISTS_CODE</td></tr>
+    <tr><td>Lưu đơn nguồn / đích thành công</td><td class="k">lý do của xương sống · BILL_SOURCE_UPDATE_FAIL · BILL_TARGET_UPDATE_FAIL</td></tr>
+  </tbody>
+</table>
+
+<h3>Ca kiểm thử nên có</h3>
+<ul>
+  <li>Gộp A + B → C, thêm món vào C, huỷ gộp → kiểm tra món thêm có mất không, bếp còn hiện món không.</li>
+  <li>Gộp có A đã thanh toán trước một phần → tiền nằm ở đâu sau gộp và sau huỷ gộp.</li>
+  <li>Tách X → X1, X2 mà tổng món X1 + X2 khác X (thừa / thiếu) → hệ thống có chặn không.</li>
+  <li>Tách X, thanh toán X1, rồi huỷ tách → phải bị chặn kèm mã X1.</li>
+  <li>Gộp vào đơn có sẵn (id đơn đích nằm trong <code>mergeBillIds</code>) rồi huỷ gộp → đơn đích gốc có bị huỷ không.</li>
+  <li>Ghép phòng có huỷ nguồn, gửi sai <code>billCode</code> → đơn nguồn còn sống mà phòng đã sang đích.</li>
+</ul>
+
+<h3>Ba câu chốt lại</h3>
+<div class="grid3">
+  <div class="card c-frame">
+    <h4><span class="dot frame"></span>Hai cơ chế "gộp"</h4>
+    <p style="font-size:14px;margin:0;">Gộp đơn bàn (API tạo đơn, có huỷ gộp) và ghép phòng (<code>/bill/merge</code>, không hoàn tác) là hai nghiệp vụ khác nhau dù cùng tên.</p>
+  </div>
+  <div class="card c-vary">
+    <h4><span class="dot coral"></span>Backend chỉ đổi trạng thái</h4>
+    <p style="font-size:14px;margin:0;">Món, bếp, bàn, tiền đều do FE dựng. Mọi sai lệch số liệu sau gộp / tách phải soi request FE trước.</p>
+  </div>
+  <div class="card c-rule">
+    <h4><span class="dot rule"></span>Ba việc cần nghiệp vụ quyết</h4>
+    <ul style="font-size:14px;">
+      <li>Huỷ gộp khi đơn gộp đã thêm món / thu tiền?</li>
+      <li>Tách có phải khớp tổng món đơn gốc?</li>
+      <li>Có cần quyền MERGE cho thao tác gộp?</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<!-- ═════════════════════════════ 10 ═════════════════════════════ -->
+<section class="panel" id="p-giadinh">
+<h2>Điểm cần xác nhận</h2>
+<p>
+  <span class="badge hard">chắc chắn</span> = đã lần đủ đường đi của code; <span class="badge cfg">nghi vấn</span> = cần chạy thử hoặc hỏi nghiệp vụ.
+</p>
+
+<div class="rule">
+  <span class="req"><span class="tag">01 · Lỗi <span class="badge hard">chắc chắn</span></span>
+    Ghép phòng có huỷ nguồn: gửi sai mã đơn nguồn thì đơn nguồn <strong>không bị huỷ</strong> nhưng ghép vẫn chạy tiếp.</span>
+  <p class="after"><code>cancelBillByID</code> trả <code>BILL_NOT_EXIST</code> với <code>status = true</code> khi mã không khớp (<code>BillManagementServiceImpl.java:2240</code>) → <code>cancelSourceBill</code> coi là thành công (<code>:15307</code>). Phòng có thể nằm ở cả hai đơn; tiền cọc vẫn bị chuyển.</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">02 · Lệch nghiệp vụ <span class="badge hard">chắc chắn</span></span>
+    Huỷ gộp / huỷ tách chỉ đổi trạng thái: món thêm sau khi gộp/tách mất, tiền đã thu trên đơn bị huỷ không được hoàn, phiếu bếp không được huỷ.</span>
+  <p class="after"><code>BillManagementServiceImpl.java:2111-2113 · 2145-2147</code> — chỉ có <code>updateMergeBillId</code>, xoá <code>merge_split</code>, <code>setStatus</code>. Không có cửa chặn "đơn gộp/đơn con đã có thanh toán".</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">03 · Thiếu kiểm tra <span class="badge hard">chắc chắn</span></span>
+    Tách đơn không đối chiếu món của các đơn con với đơn gốc, và không đọc kết quả <code>baseSaveBill</code>.</span>
+  <p class="after"><code>BillManagementServiceImpl.java:2068-2072</code>. Đơn con có thể chứa món không có trong đơn gốc, hoặc thiếu món. Nếu một <code>splitData</code> mang sẵn <code>id</code> của đơn khác, <code>baseSaveBill</code> sẽ <em>cập nhật</em> đơn đó (nghi vấn — chưa lần idempotency).</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">04 · Thiếu kiểm tra <span class="badge hard">chắc chắn</span></span>
+    Gộp không kiểm tra số đơn tìm thấy bằng số id gửi lên.</span>
+  <p class="after">Id không tồn tại / của công ty khác lọt qua <code>checkStatusMergeBill</code> (<code>BaseBillValidateService.java:2417</code>), không bị đổi trạng thái (câu update có lọc <code>com_id</code>) nhưng <strong>vẫn ghi dòng <code>merge_split</code></strong> (<code>BaseBillProcessService.java:3471-3480</code>). Huỷ gộp về sau sẽ cố "mở lại" id đó — câu update lọc <code>com_id</code> nên vô hại, nhưng dữ liệu nối bị bẩn.</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">05 · Nghi vấn <span class="badge cfg">nghi vấn</span></span>
+    Gộp vào một đơn có sẵn (id đơn đích nằm trong <code>mergeBillIds</code>) rồi huỷ gộp → <strong>đơn đích gốc bị huỷ</strong>.</span>
+  <p class="after">Câu "đặt lại trạng thái đơn mới" (<code>BaseBillProcessService.java:3456-3464</code>) cho thấy trường hợp này có thật. Khi đó có dòng <code>(C, C, MERGE)</code>; huỷ gộp mở lại C rồi ngay sau đó <code>setStatus(BILL_CANCEL)</code> cho chính C (<code>BillManagementServiceImpl.java:2111-2113</code>). Cần xác nhận FE có gửi id đơn đích trong <code>mergeBillIds</code> không.</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">06 · Nghi vấn <span class="badge cfg">nghi vấn</span></span>
+    Lỗi khi đổi đơn cũ sang Đã gộp bị nuốt.</span>
+  <p class="after"><code>try { updateMergeBillId(...) } catch (Exception e) { log.error }</code> (<code>BaseBillProcessService.java:3447-3454</code>). Nếu câu update lỗi, đơn mới vẫn tạo, đơn cũ vẫn mở → món bị tính hai lần; hoặc transaction đã bị đánh dấu rollback và người dùng nhận lỗi 500 khó hiểu.</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">07 · Nghi vấn <span class="badge cfg">nghi vấn</span></span>
+    Bếp sau gộp / tách: phiếu bếp vẫn gắn đơn cũ; lần cập nhật đầu tiên của đơn mới có thể gửi lại toàn bộ món xuống bếp.</span>
+  <p class="after">Đơn mới không có phiếu bếp (<code>BaseFaBCreateHandler.java:116-121</code>). Ở lần cập nhật sau, <code>saveProcessProduct</code> so với số lượng cũ của đơn mới — cần chạy thử xem bếp có nhận trùng món không.</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">08 · Phân quyền <span class="badge cfg">nghi vấn</span></span>
+    Thao tác gộp không kiểm tra quyền <code>Bill.MERGE</code>; ghép phòng không kiểm tra quyền nào.</span>
+  <p class="after">Quyền MERGE (0714) chỉ xuất hiện ở API huỷ gộp/tách (<code>BillManagementResource.java:1031</code>). <code>/bill/merge</code> không có <code>@CheckAuthorize</code> (<code>:231-233</code>).</p>
+</div>
+
+<div class="rule">
+  <span class="req"><span class="tag">09 · Lỗi nhỏ <span class="badge hard">chắc chắn</span></span>
+    Huỷ tách khi không có dòng nối trả thành công nhưng đơn gốc kẹt ở Đã tách; <code>isCancelMerge</code> trống trả <code>status=false</code> với message <code>SUCCESS</code>; ghép phòng thiếu <code>sourceBill</code> → 500.</span>
+  <p class="after"><code>BillManagementServiceImpl.java:2128-2130 · 2088 · 15229</code></p>
+</div>
+</section>
+
+<footer>
+  EasyPOS · Nghiệp vụ gộp / tách đơn hàng · Bản rà soát mã nguồn<br>
+  Nguồn: nhánh cuongdk/deployUAT · easyposbackend + easyposbase + easyposmodel<br>
+  4 API · 9 điểm cần xác nhận (mục 10)
+</footer>
+
+</div>
+</div>
+</div>
+
+<script>
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-drawer]');
+    if (!btn) return;
+    var shouldOpen = btn.getAttribute('data-drawer') === 'open';
+    document.querySelectorAll('details.drawer').forEach(function (d) { d.open = shouldOpen; });
+  });
+  var openedForPrint = [];
+  window.addEventListener('beforeprint', function () {
+    openedForPrint = [];
+    document.querySelectorAll('details.drawer:not([open])').forEach(function (d) { openedForPrint.push(d); d.open = true; });
+  });
+  window.addEventListener('afterprint', function () {
+    openedForPrint.forEach(function (d) { d.open = false; });
+    openedForPrint = [];
+  });
+</script>
+</body>
+</html>
