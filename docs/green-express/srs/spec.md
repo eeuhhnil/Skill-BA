@@ -13,6 +13,8 @@
 | 5 | Hồng | 2026-11-17 | Bỏ "Xem hành trình" (vị trí tài xế thời gian thực) khỏi v1 — để lại cho bản sau |
 | 6 | Hồng | 2026-11-17 | Gộp FR-02 (tính phí) và FR-03 (tạo đơn) thành 1 FR, đúng cấu trúc đang dùng cho GHN/Ahamove |
 | 7 | Hồng | 2026-12-02 | Rà lại với GreenSM: link `transport_license` (FR-03) thực chất là link theo dõi hành trình vận đơn, không phải chỉ link in. Dùng trực tiếp link này để xem hành trình, như đang làm với `shared_link` của Ahamove — không cần tự dựng bản đồ riêng. Bỏ ghi chú "Xem hành trình chưa đáp ứng ở v1" (dòng #5) |
+| 8 | Hồng | 2026-12-02 | Tách "Xem hành trình" thành FR riêng (FR-04), đúng cấu trúc Ahamove FR-03 "Theo dõi hành trình vận đơn (thay cho 'In vận đơn')": 3 điểm vào, chỉ hiện khi đơn đang "Giao đi". FR-04 (Hủy đơn) → FR-05, FR-05 (Theo dõi trạng thái) → FR-06, FR-06 (COD) → FR-07 |
+| 9 | Hồng | 2026-12-02 | Chốt ẩn nút "Xem hành trình" theo BR-green-015 (đơn "Kết thúc"/"Hủy") — không chờ GreenSM xác nhận hạn dùng link |
 
 ## 1. Mục đích
 
@@ -64,7 +66,7 @@ Figma: chưa có.
 |---|---|---|
 | 1 | Đăng ký Application, kích hoạt scope `express.trips` | Nhận `client_id`/`client_secret` |
 | 2 | Lưu vào cấu hình hệ thống | Gọi `POST /v1/public/token` (`grant_type=client_credentials`) lấy `access_token`, lưu kèm hạn dùng (BR-green-001) |
-| 3 | Cấu hình Webhook URL + Signing Key, khai báo IP Whitelist | Green Express bắt đầu gửi sự kiện tới URL đã cấu hình cho mọi đơn (FR-05) |
+| 3 | Cấu hình Webhook URL + Signing Key, khai báo IP Whitelist | Green Express bắt đầu gửi sự kiện tới URL đã cấu hình cho mọi đơn (FR-06) |
 
 **Lỗi/ngoại lệ:**
 
@@ -117,7 +119,7 @@ Green Express định tuyến bằng tọa độ (`latitude`/`longitude`), khôn
 
 | Tình huống | Thông báo hiển thị | Hành động hệ thống |
 |---|---|---|
-| Tạo thành công | "Tạo đơn Green Express thành công. Mã đơn: {mã đơn}." | Lưu mã đơn + mã từng điểm (cần cho FR-04/FR-05); đơn chuyển "Đang tìm tài xế" |
+| Tạo thành công | "Tạo đơn Green Express thành công. Mã đơn: {mã đơn}." | Lưu mã đơn + mã từng điểm (cần cho FR-05/FR-06); đơn chuyển "Đang tìm tài xế" |
 | Thiếu dữ liệu/dữ liệu không hợp lệ | "Thông tin chưa hợp lệ: {thông điệp lỗi}." | Giữ dữ liệu trên form để sửa |
 | Mã báo giá hết hạn hoặc không khớp bước 4 | "Báo giá đã hết hiệu lực hoặc thay đổi, vui lòng thử lại." | Quay lại bước 2 tính phí lại |
 | Lỗi xác thực | "Không thể kết nối Green Express lúc này. Vui lòng thử lại sau." | Tự làm mới token (BR-green-001), thử lại |
@@ -133,9 +135,9 @@ Green Express định tuyến bằng tọa độ (`latitude`/`longitude`), khôn
 | BR-green-007 | Mã báo giá có hạn dùng (`expires_at`) — hết hạn phải tính phí lại. |
 | BR-green-008 | Sau lỗi/timeout ở bước Tạo đơn, hệ thống kiểm tra qua API (tra theo mã đơn nội bộ) xem đơn đã được tạo chưa trước khi gọi lại — tránh tạo trùng. |
 
-### FR-03 — Xem chi tiết & danh sách vận đơn, in vận đơn
+### FR-03 — Xem chi tiết & danh sách vận đơn
 
-**Màn hình:** Popup "Chi tiết vận đơn" dùng chung khung với các ĐVVC khác, bổ sung khối "Tài xế" và link webview xem/in vận đơn (Green Express không có token in riêng như GHN hay PDF base64 như VNPost).
+**Màn hình:** Popup "Chi tiết vận đơn" dùng chung khung với các ĐVVC khác, bổ sung khối "Tài xế" và "Phương tiện". Chân popup có nút "Hủy vận đơn" (FR-05) và nút "Xem hành trình" (FR-04).
 
 | Nhóm | Thông tin hiển thị | Ghi chú |
 |---|---|---|
@@ -143,8 +145,7 @@ Green Express định tuyến bằng tọa độ (`latitude`/`longitude`), khôn
 | Thời gian | Thời điểm tạo, giao dự kiến, gán tài xế, hết hạn | |
 | Tài xế | Tên, SĐT, đánh giá, trạng thái thiết bị | Chỉ có khi đơn đã "Đã gán tài xế" trở lên — field riêng Green Express |
 | Phương tiện | Model, biển số, màu xe | |
-| Điểm lấy/giao | Loại điểm, trạng thái, liên hệ, địa chỉ, thời điểm đến/hoàn tất, ảnh bằng chứng, COD thu tại điểm | Trạng thái điểm gom theo FR-05 |
-| Vận đơn | Link xem/in vận đơn | |
+| Điểm lấy/giao | Loại điểm, trạng thái, liên hệ, địa chỉ, thời điểm đến/hoàn tất, ảnh bằng chứng, COD thu tại điểm | Trạng thái điểm gom theo FR-06 |
 
 **Luồng xử lý:**
 
@@ -152,7 +153,6 @@ Green Express định tuyến bằng tọa độ (`latitude`/`longitude`), khôn
 |---|---|---|
 | 1 | Mở "Chi tiết vận đơn" | Gọi lại API chi tiết đơn (kèm tài xế + lộ trình) để làm mới dữ liệu |
 | 2 | — | Đơn đã gán tài xế → hiện khối "Tài xế" |
-| 3 | Bấm "Xem vận đơn" | Mở link webview trong tab mới |
 
 Màn danh sách vận đơn dùng dữ liệu đơn hàng lưu nội bộ của EasyPOS làm nguồn chính (tự ghi nhận khi tạo đơn, cập nhật qua webhook); API danh sách của Green Express chỉ dùng đối chiếu phụ.
 
@@ -160,11 +160,59 @@ Màn danh sách vận đơn dùng dữ liệu đơn hàng lưu nội bộ của 
 
 | Mã BR | Mô tả |
 |---|---|
-| BR-green-009 | Trạng thái đơn gom theo 4 nhóm dùng chung các ĐVVC khác: Chờ thanh toán/Đã lên lịch/Đang tìm tài xế/Đã gán tài xế/Đang giao → **Giao đi**; Hoàn tất → **Kết thúc**; Đã hủy → **Hủy**. Green Express không có nhóm "Ngoại lệ" ở cấp đơn — thất bại phản ánh ở cấp điểm (FR-05). |
+| BR-green-009 | Trạng thái đơn gom theo 4 nhóm dùng chung các ĐVVC khác: Chờ thanh toán/Đã lên lịch/Đang tìm tài xế/Đã gán tài xế/Đang giao → **Giao đi**; Hoàn tất → **Kết thúc**; Đã hủy → **Hủy**. Green Express không có nhóm "Ngoại lệ" ở cấp đơn — thất bại phản ánh ở cấp điểm (FR-06). |
 
-**Xem hành trình:** dùng trực tiếp link "Xem vận đơn" ở bảng trên (`transport_license`) — link này mở trang hành trình/trạng thái vận đơn do Green Express host, giống cách EasyPOS đang dùng `shared_link` của Ahamove. Không cần tự dựng bản đồ riêng (đính chính lại ghi chú trước đây).
+### FR-04 — Theo dõi hành trình vận đơn (thay cho "In vận đơn")
 
-### FR-04 — Hủy đơn
+**Nguồn:** `express_detail.transport_license` trong API chi tiết đơn (`GET /orders/{order_id}?extra_components=path`) — Green Express không có API lấy link hành trình riêng như Ahamove (`/shared-link`), link trả luôn trong chi tiết đơn.
+
+> **Giống Ahamove:** 3 điểm vào, chỉ hiện khi đơn đang "Giao đi", cơ chế mở tab trống trước khi gọi API (tránh bị trình duyệt chặn cửa sổ mới).
+>
+> **Khác GHN:** Green Express không có API in nhãn/label/waybill riêng — link webview thay thế hoàn toàn nghiệp vụ "in vận đơn dán lên kiện hàng".
+>
+> **Khác Ahamove:** chỉ có 1 nguồn link duy nhất (`transport_license`, lấy trong chi tiết đơn) dùng chung cho cả xem vận đơn và xem hành trình, nên EasyPOS gộp vào đúng 1 nút "Xem hành trình" — Ahamove phải tách 2 nút vì có 2 nguồn dữ liệu khác nhau (`shared_link` cho bản đồ sống vs `GET /orders` cho chi tiết vận đơn).
+
+**Màn hình:** Nút "Xem hành trình" xuất hiện ở **3 điểm vào** (thao tác 1 chạm, không có bảng field nhập liệu):
+
+| # | Điểm vào | Điều kiện hiện |
+|---|---|---|
+| 1 | Icon ở cột Thao tác, màn Quản lý vận đơn (tab Green Express) | Vận đơn đang ở nhóm "Giao đi" (BR-green-009) |
+| 2 | Nút ở footer popup Chi tiết vận đơn (FR-03) | Như trên |
+| 3 | Nút ở footer popup Chi tiết hóa đơn | Như trên, và chỉ hiện khi chính lần Thanh toán đó vừa tạo đơn Green Express thành công |
+
+**Luồng xử lý:**
+
+| Hạng mục | Nội dung |
+|---|---|
+| Mục tiêu | Cho phép xem thông tin/hành trình vận đơn Green Express ngay trong EasyPOS, không cần mở app Green Express |
+| Tác nhân | Nhân viên bán hàng, thu ngân, chủ shop |
+| Điều kiện tiên quyết | Vận đơn Green Express đã tạo thành công (FR-02); đang ở nhóm "Giao đi" (BR-green-015) |
+
+| Bước | Điều kiện để thực hiện | Người dùng làm gì | Hệ thống phản hồi gì |
+|---|---|---|---|
+| 1 | Không có | Bấm "Xem hành trình" tại 1 trong 3 điểm vào | Mở ngay 1 tab trống (trong cùng thao tác bấm, tránh bị trình duyệt chặn cửa sổ mới) — chưa gọi Green Express |
+| 2 | Tab trống đã mở | (Hệ thống tự động) | Gọi `GET /orders/{order_id}?extra_components=path`, nhận `express_detail.transport_license` |
+| 3 | Đã nhận link | (Hệ thống tự động) | Chuyển tab trống sang link (trang hành trình/trạng thái vận đơn do Green Express host); nếu mở từ popup Chi tiết vận đơn/Chi tiết hóa đơn thì đóng popup đó, giữ nguyên màn nguồn |
+
+**Lỗi/ngoại lệ:**
+
+| Tình huống | Thông báo hiển thị | Hành động hệ thống |
+|---|---|---|
+| Green Express báo không tìm thấy đơn hoặc không có quyền xem | "Không lấy được link theo dõi hành trình." | Đóng tab trống đã mở ở bước 1, không mở link |
+| Chi tiết đơn không có link (trường trống) | Như trên | Đóng tab trống, không mở link |
+| Lỗi hệ thống hoặc quá thời gian chờ | "Vui lòng thử lại." | Đóng tab trống, cho thử lại |
+| Trình duyệt vẫn chặn tab mới | "Trình duyệt đã chặn cửa sổ xem hành trình. Vui lòng cho phép mở cửa sổ mới rồi thử lại." | Bỏ link vừa nhận; lần bấm sau lấy lại link mới |
+
+**Quy tắc nghiệp vụ:**
+
+| Mã BR | Mô tả |
+|---|---|
+| BR-green-015 | Nút "Xem hành trình" chỉ hiện khi vận đơn đang ở nhóm "Giao đi" theo BR-green-009 — ẩn khi đơn chuyển "Kết thúc" hoặc "Hủy". |
+| BR-green-016 | Link lấy từ `express_detail.transport_license`, gọi lại API chi tiết đơn mỗi lần bấm (không cache link cũ) — không phải nguồn tạo/lưu file in, không có chức năng chọn khổ in. |
+
+> **Chốt (2026-12-02):** Ẩn nút theo đúng BR-green-015 khi đơn "Kết thúc"/"Hủy", không chờ GreenSM xác nhận hạn dùng link — giữ nhất quán với cách Ahamove đang ẩn "Xem hành trình" ngoài nhóm "Giao đi". Nếu sau này phát sinh nhu cầu tra cứu lại vận đơn đã kết thúc, sẽ xem xét lại điều kiện này.
+
+### FR-05 — Hủy đơn
 
 **Màn hình:** Popup xác nhận "Hủy đơn hàng" dùng chung khung với các ĐVVC khác.
 
@@ -178,7 +226,7 @@ Màn danh sách vận đơn dùng dữ liệu đơn hàng lưu nội bộ của 
 |---|---|---|
 | 1 | Bấm "Hủy đơn" | Hiện popup xác nhận, yêu cầu nhập lý do |
 | 2 | Nhập lý do, bấm "Xác nhận hủy" | Gọi "Hủy đơn" với lý do đã nhập (mã lý do cố định — BR-green-011) |
-| 3 | — | Đơn chuyển "Đã hủy"; chờ webhook xác nhận trạng thái cuối cùng (FR-05) |
+| 3 | — | Đơn chuyển "Đã hủy"; chờ webhook xác nhận trạng thái cuối cùng (FR-06) |
 
 **Lỗi/ngoại lệ:**
 
@@ -194,11 +242,11 @@ Màn danh sách vận đơn dùng dữ liệu đơn hàng lưu nội bộ của 
 | BR-green-010 | Chỉ cho hủy khi điểm lấy hàng chưa "Hoàn tất" — EasyPOS tự chặn ở giao diện (ẩn nút "Hủy đơn"). |
 | BR-green-011 | Mã lý do hủy gửi cố định; nội dung lý do là freetext tự do. |
 
-### FR-05 — Theo dõi trạng thái & hoàn hàng tự động
+### FR-06 — Theo dõi trạng thái & hoàn hàng tự động
 
 **Màn hình:** Tab "Lịch sử giao hàng" trong popup "Chi tiết vận đơn" (FR-03).
 
-Webhook gồm 3 loại sự kiện: thay đổi trạng thái đơn, thay đổi trạng thái điểm, và vị trí GPS tài xế (`driver.location.updated` — không dùng, vì đã có link theo dõi hành trình ở FR-03). Retry theo cơ chế exponential back-off (30 giây, tối đa 7 lần/~1 giờ). EasyPOS chỉ đăng ký nhận 2 sự kiện đầu.
+Webhook gồm 3 loại sự kiện: thay đổi trạng thái đơn, thay đổi trạng thái điểm, và vị trí GPS tài xế (`driver.location.updated` — không dùng, vì đã có link theo dõi hành trình ở FR-04). Retry theo cơ chế exponential back-off (30 giây, tối đa 7 lần/~1 giờ). EasyPOS chỉ đăng ký nhận 2 sự kiện đầu.
 
 **Luồng xử lý:**
 
@@ -214,7 +262,7 @@ Webhook gồm 3 loại sự kiện: thay đổi trạng thái đơn, thay đổi
 | BR-green-012 | Khử trùng lặp theo mã sự kiện. Cần biết trạng thái mới nhất chắc chắn thì gọi lại API chi tiết đơn, không tin tuyệt đối payload webhook. Chỉ "Hoàn tất" và "Đã hủy" là trạng thái cuối. |
 | BR-green-013 | Khi điểm giao hàng "Thất bại", Green Express tự tạo điểm "Hoàn trả" — không có API/hành động nào EasyPOS phải gọi để yêu cầu hoàn. Trạng thái tổng của đơn vẫn là "Hoàn tất" kèm trạng thái phụ (đang hoàn/đã hoàn/hoàn thất bại) — EasyPOS ánh xạ thành nhóm hiển thị riêng "Đang hoàn hàng", không hiển thị nhầm "Giao thành công". |
 
-### FR-06 — Thu hộ (COD) & hoa hồng phí ship
+### FR-07 — Thu hộ (COD) & hoa hồng phí ship
 
 **Màn hình:** Không có màn "Đối soát" riêng — chỉ hiển thị thông tin COD mang tính theo dõi trong "Chi tiết vận đơn" (FR-03).
 
@@ -231,10 +279,10 @@ COD và phí ship phát sinh trực tiếp giữa shop và tài xế Xanh SM (ti
 | Phạm vi | Tên nghiệp vụ/tab bị ảnh hưởng | Mức độ | Mô tả ảnh hưởng cụ thể |
 |---|---|---|---|
 | Nội bộ | Cài đặt > Cấu hình vận chuyển | Thấp | Không có thao tác "Kết nối" cấp shop — chỉ 1 cấu hình hệ thống (FR-01) |
-| Nội bộ | Đơn hàng (tạo đơn, danh sách, chi tiết) | Cao | Bổ sung Green Express vào ĐVVC; bổ sung khối "Tài xế" và popup "Chi tiết vận đơn" |
-| Nội bộ | Bán hàng > Thanh toán | Trung bình | "Thanh toán" khi đã chọn Green Express kiêm luôn gửi yêu cầu tạo đơn |
+| Nội bộ | Đơn hàng (tạo đơn, danh sách, chi tiết) | Cao | Bổ sung Green Express vào ĐVVC; bổ sung khối "Tài xế", popup "Chi tiết vận đơn" và nút "Xem hành trình" (FR-04) ở 3 điểm vào |
+| Nội bộ | Bán hàng > Thanh toán | Trung bình | "Thanh toán" khi đã chọn Green Express kiêm luôn gửi yêu cầu tạo đơn; popup Chi tiết hóa đơn bổ sung nút "Xem hành trình" (FR-04) |
 | Nội bộ | Quản lý địa chỉ / dữ liệu bản đồ | Trung bình | Cần tọa độ GPS cho địa chỉ lấy/giao hàng — khác các ĐVVC khác chỉ cần mã hành chính |
-| Nội bộ | Báo cáo / Đối soát vận chuyển | Thấp | Không cần đối soát COD theo shop; chỉ cần báo cáo tổng doanh thu phí ship theo kỳ để đối chiếu hoa hồng (FR-06) |
+| Nội bộ | Báo cáo / Đối soát vận chuyển | Thấp | Không cần đối soát COD theo shop; chỉ cần báo cáo tổng doanh thu phí ship theo kỳ để đối chiếu hoa hồng (FR-07) |
 | Nội bộ | Cài đặt > Phân quyền | Thấp | Chưa phát hiện cần quyền mới riêng cho Green Express |
 
 ## 4. Yêu cầu phi chức năng

@@ -4,6 +4,8 @@
 |---|---|---|---|
 | 20/10/2026 | Toàn bộ | Nguyễn Thành Trung | Tạo mới tài liệu đặc tả chức năng |
 | 02/12/2026 | 4.2.1, 4.2.2, 4.2.3, 4.6.2, 4.6.3, 4.7.1, 4.8.1 | | Bổ sung thiết lập "Cộng tiền thuế vào doanh thu tính hoa hồng" (mặc định Tắt): sửa BR-hoahong-002, BR-hoahong-028, thêm BR-hoahong-034 (cách lấy tiền thuế, giá đã gồm thuế, cửa hàng không kê thuế, trả hàng/hủy/hoàn), cập nhật ví dụ tính và cột Doanh thu báo cáo. Sửa tham chiếu BR sắp xếp ở FR-01 (002 → 001), sửa "3 cấu hình" → "2 cấu hình" |
+| 02/12/2026 | 4.2.1, 4.2.2, 4.2.3, 4.6.2, 4.6.3, 4.7.1 | | Bỏ toggle "Cộng tiền thuế vào doanh thu tính hoa hồng": doanh thu tính hoa hồng mặc định luôn gồm thuế (giá sau thuế), không còn thiết lập bật/tắt; giảm giá vẫn trừ như cũ. Cập nhật BR-hoahong-002, BR-hoahong-028, BR-hoahong-034, popup và luồng FR-02, luồng FR-06, ví dụ tính và cột Doanh thu báo cáo |
+| 03/12/2026 | 4 | | Thêm quy ước chung: toast thông báo hiển thị ở góc trên bên phải màn hình |
 
 # **TÀI LIỆU LIÊN QUAN**
 
@@ -57,6 +59,8 @@ _ 8:Nail & Spa
 | FR-06 | Quản lý cửa hàng | Báo cáo hoa hồng nhân viên | Báo cáo hoa hồng nhân viên | Xem hoa hồng từng nhân viên theo kỳ, mở chi tiết đến từng đơn | P1 |
 
 # **4. Chi tiết các chức năng**
+
+Quy ước chung: tất cả toast thông báo nhắc tới trong tài liệu này hiển thị ở góc trên bên phải màn hình.
 
 ### 4.1.  Quản lý danh sách bảng hoa hồng
 
@@ -131,8 +135,7 @@ Không có màn riêng và không có mục menu riêng: chức năng là **m�
 
 | Tên trường | Kiểu dữ liệu | Mô tả | Rule | Xử lý |
 |---|---|---|---|---|
-| Cách ghi nhận doanh thu để tính hoa hồng và thưởng | Radio group | Cơ sở doanh thu dùng để tính hoa hồng % của dòng bán | Giá trị: Doanh thu trước giảm giá, Doanh thu sau giảm giá. Hiển thị lựa chọn đang áp dụng, mặc định Doanh thu sau giảm giá. Áp dụng chung cho cửa hàng | Đổi lựa chọn trong popup, chưa lưu |
-| Cộng tiền thuế vào doanh thu tính hoa hồng | Toggle | Cộng tiền thuế GTGT của dòng (cửa hàng thu hộ Nhà nước) vào cơ sở doanh thu tính hoa hồng % | Nằm ngay dưới nhóm Cách ghi nhận doanh thu. Mặc định Tắt. Áp dụng chung cho cửa hàng, dùng được với cả hai cách ghi nhận doanh thu. Đổi thiết lập chỉ áp dụng cho đơn ghi nhận hoa hồng sau đó (BR-hoahong-002, BR-hoahong-034) | Đổi trạng thái trong popup, chưa lưu |
+| Cách ghi nhận doanh thu để tính hoa hồng và thưởng | Radio group | Cơ sở doanh thu dùng để tính hoa hồng % của dòng bán | Giá trị: Doanh thu trước giảm giá, Doanh thu sau giảm giá. Hiển thị lựa chọn đang áp dụng, mặc định Doanh thu sau giảm giá. Doanh thu luôn tính theo giá đã gồm thuế (BR-hoahong-002). Áp dụng chung cho cửa hàng | Đổi lựa chọn trong popup, chưa lưu |
 | Nút đóng | Icon Button | Đóng popup |  | Đóng popup, không lưu |
 | Nút Hủy bỏ | Button | Đóng popup không lưu |  | Đóng popup, không lưu |
 | Nút Lưu | Button | Lưu thiết lập |  | Xem luồng xử lý |
@@ -141,15 +144,15 @@ Không có màn riêng và không có mục menu riêng: chức năng là **m�
 
 | Hạng mục | Mô tả |
 |---|---|
-| Mục đích UC | Quản lý chọn doanh thu nào làm cơ sở tính hoa hồng và có cộng tiền thuế hay không, phù hợp cách cửa hàng đang tính cho nhân viên |
+| Mục đích UC | Quản lý chọn doanh thu nào làm cơ sở tính hoa hồng, phù hợp cách cửa hàng đang tính cho nhân viên |
 | Điều kiện kích hoạt | Người dùng có quyền thiết lập hoa hồng (BR-hoahong-024) |
 
 **Main flow – Luồng chính**
 
 | Bước | Hành động người dùng | Phản hồi hệ thống |
 |---|---|---|
-| 1 | Nhấn nút Thiết lập ở màn Bảng hoa hồng (FR-01) | Mở popup Thiết lập hoa hồng và thưởng với lựa chọn đang áp dụng (mặc định Doanh thu sau giảm giá, Cộng tiền thuế: Tắt) |
-| 2 | Chọn cách ghi nhận doanh thu khác và/hoặc bật/tắt Cộng tiền thuế, nhấn Lưu | Lưu thiết lập. FE: Đóng popup, hiển thị toast "Cập nhật thành công!" |
+| 1 | Nhấn nút Thiết lập ở màn Bảng hoa hồng (FR-01) | Mở popup Thiết lập hoa hồng và thưởng với lựa chọn đang áp dụng (mặc định Doanh thu sau giảm giá) |
+| 2 | Chọn cách ghi nhận doanh thu khác và nhấn Lưu | Lưu thiết lập. FE: Đóng popup, hiển thị toast "Cập nhật thành công!" |
 
 **Alternative flow – Luồng rẽ nhánh**
 
@@ -169,8 +172,8 @@ Không có màn riêng và không có mục menu riêng: chức năng là **m�
 
 | BR-ID | Quy tắc nghiệp vụ |
 |---|---|
-| BR-hoahong-002 | Cơ sở doanh thu để tính hoa hồng % của dòng bán theo thiết lập của cửa hàng, mặc định Doanh thu sau giảm giá:<br>(1) Doanh thu trước giảm giá: giá bán của dòng trên đơn, chưa trừ giảm giá và khuyến mại;<br>(2) Doanh thu sau giảm giá: giá bán của dòng sau khi trừ giảm giá và khuyến mại<br>Giá bán ở (1), (2) là giá chưa thuế. Nếu cửa hàng bật "Cộng tiền thuế vào doanh thu tính hoa hồng", cơ sở doanh thu được cộng thêm tiền thuế của dòng theo BR-hoahong-034; dòng không có thuế giữ nguyên cách tính.<br>Hoa hồng mức VNĐ không phụ thuộc các thiết lập này. Đổi thiết lập chỉ áp dụng cho đơn ghi nhận hoa hồng sau đó |
-| BR-hoahong-034 | Tiền thuế của dòng dùng để tính hoa hồng:<br>(1) Lấy đúng số thuế GTGT đã tính trên đơn = thuế suất × giá trị dòng sau giảm giá. Hệ thống không tính lại thuế theo giá trước giảm giá, kể cả khi cửa hàng chọn Doanh thu trước giảm giá;<br>(2) Sản phẩm có giá đã gồm thuế: đơn giá chưa thuế = giá đã gồm thuế ÷ (1 + thuế suất), tiền thuế = giá đã gồm thuế − giá chưa thuế. Khi bật cộng thuế, cơ sở doanh thu bằng đúng giá đã gồm thuế, không cộng thuế lần nữa; khi tắt, cơ sở doanh thu là giá chưa thuế;<br>(3) Dòng không có tiền thuế trên đơn (sản phẩm không cài thuế hoặc cửa hàng không kê thuế trên đơn) thì tiền thuế = 0, bật hay tắt thiết lập đều cho cùng kết quả;<br>(4) Trả hàng, hủy, hoàn: hoa hồng điều chỉnh giảm theo tỷ lệ số lượng bị trả, tính trên cơ sở doanh thu đã chốt lúc bán (gồm thuế nếu lúc bán có cộng), không phụ thuộc thiết lập hiện tại. |
+| BR-hoahong-002 | Cơ sở doanh thu để tính hoa hồng % của dòng bán theo thiết lập của cửa hàng, mặc định Doanh thu sau giảm giá:<br>(1) Doanh thu trước giảm giá: giá bán của dòng trên đơn (đã gồm thuế GTGT nếu dòng có thuế), chưa trừ giảm giá và khuyến mại;<br>(2) Doanh thu sau giảm giá: giá bán của dòng (đã gồm thuế GTGT nếu dòng có thuế) sau khi trừ giảm giá và khuyến mại.<br>Doanh thu luôn tính theo giá đã gồm thuế, không có thiết lập bật/tắt; cách lấy tiền thuế theo BR-hoahong-034. Hoa hồng mức VNĐ không phụ thuộc thiết lập này. Đổi thiết lập chỉ áp dụng cho đơn ghi nhận hoa hồng sau đó |
+| BR-hoahong-034 | Tiền thuế của dòng luôn được cộng vào doanh thu tính hoa hồng:<br>(1) Lấy đúng số thuế GTGT đã tính trên đơn = thuế suất × giá trị dòng sau giảm giá. Hệ thống không tính lại thuế theo giá trước giảm giá, kể cả khi cửa hàng chọn Doanh thu trước giảm giá;<br>(2) Sản phẩm có giá đã gồm thuế: đơn giá chưa thuế = giá đã gồm thuế ÷ (1 + thuế suất), tiền thuế = giá đã gồm thuế − giá chưa thuế. Cơ sở doanh thu dùng đúng giá đã gồm thuế, không cộng thuế lần nữa;<br>(3) Dòng không có tiền thuế trên đơn (sản phẩm không cài thuế hoặc cửa hàng không kê thuế trên đơn) thì tiền thuế = 0;<br>(4) Trả hàng, hủy, hoàn: hoa hồng điều chỉnh giảm theo tỷ lệ số lượng bị trả, tính trên cơ sở doanh thu đã chốt lúc bán (đã gồm thuế). |
 
 ### 4.3. FR-03 – Thêm mới và sửa bảng hoa hồng
 
@@ -350,7 +353,7 @@ Muốn xem chi tiết hoặc chỉnh sửa : Dùng lại trường **Nhân vi�
 | Bước | Hành động người dùng | Phản hồi hệ thống |
 |---|---|---|
 | 1 | Thêm sản phẩm, dịch vụ hoặc liệu trình vào đơn | Hiển thị dòng bán kèm tên nhân viên phục vụ như hiện nay |
-| 2 | Nhấn vào dòng bán, chọn Nhân viên phục vụ trong drawer Chi tiết sản phẩm | Hiển thị khối hoa hồng với Kiểu hoa hồng và mức lấy từ bảng của nhân viên, kèm Hoa hồng nhân viên tính theo cấu hình ở FR-02 (cách ghi nhận doanh thu và Cộng tiền thuế) |
+| 2 | Nhấn vào dòng bán, chọn Nhân viên phục vụ trong drawer Chi tiết sản phẩm | Hiển thị khối hoa hồng với Kiểu hoa hồng và mức lấy từ bảng của nhân viên, kèm Hoa hồng nhân viên tính theo cấu hình ở FR-02 |
 | 3 | Nhấn Lưu trong drawer | Đóng drawer, dòng bán hiển thị nhân viên đã chọn |
 | 4 | Thanh toán đơn | Kiểm tra nhân viên hợp lệ, lưu nhân viên phục vụ của từng dòng và tính, chốt hoa hồng |
 
@@ -361,7 +364,7 @@ Muốn xem chi tiết hoặc chỉnh sửa : Dùng lại trường **Nhân vi�
 | 2a | Để trống Nhân viên phục vụ | Dòng không có hoa hồng (BR-hoahong-014) |
 | 2b | Chọn lại nhân viên khác trên cùng dòng | Nhân viên mới thay nhân viên cũ |
 | 3a | Nhấn Hủy bỏ hoặc nút đóng drawer | Đóng drawer, giữ nhân viên cũ của dòng |
-| 4a | Đổi thiết lập cơ sở doanh thu hoặc Cộng tiền thuế ở FR-02 khi đơn đang lập | Dùng thiết lập tại thời điểm thanh toán |
+| 4a | Đổi thiết lập cơ sở doanh thu ở FR-02 khi đơn đang lập | Dùng thiết lập tại thời điểm thanh toán |
 
 **Exception flow – Luồng lỗi**
 
@@ -374,7 +377,7 @@ Muốn xem chi tiết hoặc chỉnh sửa : Dùng lại trường **Nhân vi�
 | BR-ID | Quy tắc nghiệp vụ |
 |---|---|
 | BR-hoahong-014 | Mỗi dòng bán có tối đa một nhân viên thực hiện, là nhân viên đang hoạt động và thuộc chi nhánh đang bán. Dòng không có nhân viên thực hiện thì không phát sinh hoa hồng. |
-| BR-hoahong-028 | Hoa hồng của dòng tính theo cấu hình cách ghi nhận doanh thu của cửa hàng ở FR-02.<br>Kiểu Theo phần trăm: hoa hồng = cơ sở doanh thu của dòng × % hoa hồng.<br> Kiểu Theo giá trị: hoa hồng = giá trị × số lượng, không phụ thuộc cấu hình.<br>Cơ sở doanh thu của dòng: (1) Doanh thu trước giảm giá = đơn giá chưa thuế × số lượng; (2) Doanh thu sau giảm giá = đơn giá chưa thuế × số lượng − giảm giá của dòng.<br>Nếu bật Cộng tiền thuế ở FR-02: cơ sở doanh thu = (1) hoặc (2) + tiền thuế của dòng (BR-hoahong-034). |
+| BR-hoahong-028 | Hoa hồng của dòng tính theo cấu hình cách ghi nhận doanh thu của cửa hàng ở FR-02.<br>Kiểu Theo phần trăm: hoa hồng = cơ sở doanh thu của dòng × % hoa hồng.<br> Kiểu Theo giá trị: hoa hồng = giá trị × số lượng, không phụ thuộc cấu hình.<br>Cơ sở doanh thu của dòng (luôn gồm tiền thuế theo BR-hoahong-034): (1) Doanh thu trước giảm giá = (đơn giá chưa thuế × số lượng) + tiền thuế của dòng; (2) Doanh thu sau giảm giá = (đơn giá chưa thuế × số lượng − giảm giá của dòng) + tiền thuế của dòng. |
 | BR-hoahong-029 | Người dùng được sửa Kiểu hoa hồng và mức hoa hồng của dòng ngay trong drawer Chi tiết sản phẩm. Mức đã sửa thay cho mức trong bảng và chỉ áp dụng cho dòng đó, không đổi bảng hoa hồng. Hoa hồng chốt theo mức đã sửa (FR-07). Quyền sửa mức và giới hạn mức tối đa cần chốt |
 
 **Ví dụ tính theo 2 cấu hình (FR-02)**
@@ -386,22 +389,22 @@ Dòng bán: Sơn gel tay, đơn giá bán 150.000đ, giá bán 150.000đ, số l
 | Doanh thu trước giảm giá | 150.000đ | 150.000 × 15% = 22.500đ |
 | Doanh thu sau giảm giá (mặc định) | 150.000 − 30.000 = 120.000đ | 120.000 × 15% = 18.000đ |
 
-Cùng dòng bán đó nhưng mức là Theo giá trị 30.000đ: hoa hồng là 30.000đ × 1 = 30.000đ ở cả 2 cấu hình và không phụ thuộc Cộng tiền thuế.
+Cùng dòng bán đó nhưng mức là Theo giá trị 30.000đ: hoa hồng là 30.000đ × 1 = 30.000đ ở cả 2 cấu hình.
 
 Ví dụ khi đơn giá bán khác giá bán: đơn giá bán 100.000đ, giá bán 150.000đ, số lượng 2, giảm giá 20.000đ, mức 10%: trước giảm giá = 200.000 × 10% = 20.000đ; sau giảm giá = 180.000 × 10% = 18.000đ;
 
-**Ví dụ có thuế (Cộng tiền thuế ở FR-02)**
+**Ví dụ có thuế**
 
 Dòng bán: Sơn gel tay, số lượng 1, giảm giá 30.000đ, thuế GTGT 8%, mức 15%. Tiền thuế trên đơn = (150.000 − 30.000) × 8% = 9.600đ (BR-hoahong-034).
 
-| Giá nhập trên sản phẩm | Cách ghi nhận doanh thu | Tắt Cộng tiền thuế | Bật Cộng tiền thuế |
-|---|---|---|---|
-| 150.000đ chưa thuế | Sau giảm giá (mặc định) | 120.000 × 15% = 18.000đ | (120.000 + 9.600) × 15% = 19.440đ |
-| 150.000đ chưa thuế | Trước giảm giá | 150.000 × 15% = 22.500đ | (150.000 + 9.600) × 15% = 23.940đ |
-| 108.000đ đã gồm thuế 8%, không giảm giá | Sau giảm giá (mặc định) | 100.000 × 15% = 15.000đ | 108.000 × 15% = 16.200đ |
-| 120.000đ, sản phẩm không cài thuế | Sau giảm giá (mặc định) | (120.000 − 30.000) × 15% = 13.500đ | 13.500đ (tiền thuế = 0) |
+| Giá nhập trên sản phẩm | Cách ghi nhận doanh thu | Hoa hồng nhân viên |
+|---|---|---|
+| 150.000đ chưa thuế | Sau giảm giá (mặc định) | (120.000 + 9.600) × 15% = 19.440đ |
+| 150.000đ chưa thuế | Trước giảm giá | (150.000 + 9.600) × 15% = 23.940đ |
+| 108.000đ đã gồm thuế 8%, không giảm giá | Sau giảm giá (mặc định) | 108.000 × 15% = 16.200đ |
+| 120.000đ, sản phẩm không cài thuế | Sau giảm giá (mặc định) | 13.500đ (tiền thuế = 0) |
 
-Trả hàng: dòng 2 sản phẩm đã chốt hoa hồng 38.880đ (đã gồm phần thuế), khách trả 1 → điều chỉnh −19.440đ, kể cả khi cửa hàng đã tắt Cộng tiền thuế sau đó.
+Trả hàng: dòng 2 sản phẩm đã chốt hoa hồng 38.880đ (đã gồm phần thuế), khách trả 1 → điều chỉnh −19.440đ.
 
 ### 4.7. FR-07 – Báo cáo hoa hồng nhân viên
 
@@ -440,7 +443,7 @@ Trả hàng: dòng 2 sản phẩm đã chốt hoa hồng 38.880đ (đã gồm ph
 | ↳ Tên nhân viên | Link | Tên nhân viên |  | Nhấn để mở chi tiết |
 | ↳ Bảng hoa hồng | Text | Bảng hoa hồng đang áp dụng cho nhân viên tại chi nhánh đã chọn | Nằm sau cột Tên nhân viên. Hiển thị tên bảng, hoặc "--" nếu chưa áp dụng. Là bảng đang áp dụng tại thời điểm xem báo cáo, không phải bảng tại thời điểm từng đơn |  |
 | ↳ Số sản phẩm | Number | Số sản phẩm có hoa hồng của nhân viên |  |  |
-| ↳ Doanh thu | Number | Doanh thu của các dòng nhân viên thực hiện | Mỗi dòng chỉ có một nhân viên nên không bị đếm trùng. Tính theo đúng cơ sở doanh thu đã chốt trên từng dòng theo cấu hình ở FR-02 (trước giảm giá hoặc sau giảm giá, gồm tiền thuế nếu cửa hàng bật Cộng tiền thuế), để hoa hồng chia cho doanh thu ra đúng mức % |  |
+| ↳ Doanh thu | Number | Doanh thu của các dòng nhân viên thực hiện | Mỗi dòng chỉ có một nhân viên nên không bị đếm trùng. Tính theo đúng cơ sở doanh thu đã chốt trên từng dòng theo cấu hình ở FR-02 (trước giảm giá hoặc sau giảm giá, luôn gồm tiền thuế), để hoa hồng chia cho doanh thu ra đúng mức % |  |
 | ↳ Hoa hồng thực nhận | Number | Tổng hoa hồng của nhân viên trong kỳ, đã gồm các khoản điều chỉnh do trả hàng, hủy, hoàn | Căn phải, in đậm. Các khoản điều chỉnh chỉ hiển thị dưới dạng lịch sử trong màn Chi tiết hoa hồng của nhân viên |  |
 | Dòng Tổng số | Grid row | Tổng các cột số | Nằm ngay dưới tiêu đề cột, nền xanh, chữ trắng, in đậm, gộp bốn cột đầu (STT, Số điện thoại, Tên nhân viên, Bảng hoa hồng) |  |
 

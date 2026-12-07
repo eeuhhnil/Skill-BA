@@ -419,14 +419,15 @@
             </div>
 
             <div class="btn-row">
-              <div class="btn secondary">Xem vận đơn</div>
+              <div class="btn secondary">Xem hành trình</div>
               <div class="btn tertiary">Hủy đơn</div>
             </div>
-            <div class="hint">"Xem vận đơn" mở link webview (<code>express_detail.transport_license</code>) — không
-              có token in riêng như GHN, không trả PDF base64 như VNPost.</div>
-            <div class="note ok">🟢 Không cần nút "Xem hành trình" riêng như Ahamove — link "Xem vận đơn"
-              (<code>express_detail.transport_license</code>) cũng là trang hành trình/trạng thái vận đơn do Green
-              Express host, dùng trực tiếp giống <code>shared_link</code> của Ahamove, không cần tự dựng bản đồ riêng.</div>
+            <div class="hint">"Xem hành trình" mở link webview (<code>express_detail.transport_license</code>) — không
+              có token in riêng như GHN, không trả PDF base64 như VNPost. Giống Ahamove: tách thành FR riêng (FR-04),
+              3 điểm vào, chỉ hiện khi đơn đang "Giao đi".</div>
+            <div class="note ok">🟢 Khác Ahamove: dùng chung 1 link cho cả "xem vận đơn" và "xem hành trình" —
+              Green Express không có API link riêng (<code>shared_link</code>) như Ahamove, link trả thẳng trong
+              chi tiết đơn (<code>transport_license</code>), không cần tự dựng bản đồ riêng.</div>
           </div>
         </div>
         <div class="frame-caption">Gọi lại <code>GET /orders/{id}?extra_components=driver,path</code> mỗi lần mở popup để làm mới dữ liệu.</div>

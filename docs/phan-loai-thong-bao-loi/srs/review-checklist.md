@@ -1,5 +1,10 @@
 # Reviewer Gate — Phân loại và hiển thị thông báo hệ thống (srs.md v1, draft)
 
+## Cập nhật vòng 3 (03/12/2026) — đổi pattern hiển thị Lỗi/Cảnh báo theo component thật
+
+PO cung cấp file `chatbot-widget (4).html` (widget PosBot) chứa sẵn component thật cho use-case "Lỗi + Hỏi trợ lý AI": thẻ thông báo góc trên-phải, không overlay, không chặn thao tác. Đã sửa toàn bộ mục 4.2 (FR-02) và 4.3.1–4.3.3 (FR-03, 3 nhóm popup) để khớp đúng component này, thay cho Confirm dialog chặn màn hình đã chốt ở vòng 2. BR-008 và BR-015 đổi nội dung theo hành vi không-chặn. Việc áp dụng cùng khung cho nhóm "Cần hành động" và "Nhóm khác" (vốn chỉ được PO xác nhận rõ cho Lỗi và nhóm "Bị chặn nghiệp vụ") là suy luận riêng của BA, đã thêm open-questions.md #11 để PO xác nhận lại. Đã rà lại tham chiếu BR sau khi sửa — không phát sinh BR treo.
+
+
 ## Cập nhật vòng 2 (01/12/2026) — bổ sung chi tiết giao diện + FR-05
 
 Đã thêm: mô tả vị trí/cách xuất hiện cho Popup Lỗi, Popup Cảnh báo, Toast Thông báo (kèm quy tắc 1 popup/1 thời điểm và xếp chồng tối đa 3 toast); FR-05 "Chuẩn hoá cấu trúc response thông báo giữa các domain" (Actor: Dev) + US-05 + BR-017/018; sửa 2 lỗi tham chiếu BR sai sẵn có trong bảng Cảnh báo (cột "Nút hành động"/"Nút Hỏi AI" ở 4.3.1 trỏ nhầm mã); đổi "Popup/Toast" thành "Popup" cho 3 nhóm Cảnh báo không phải nhập liệu, đúng với quyết định gốc "popup vàng" đã chốt trong hội thoại đầu. Đã rà lại: mọi US/FR/BR đều có tham chiếu chéo (US 5, FR 5, mục 4.x 5, BR 001–018 mỗi mã ≥2 lần xuất hiện). Vẫn giữ `status: draft` — FR-05 phụ thuộc khảo sát thực tế của Dev (open-questions.md #10), chưa thể viết cụ thể hơn vì BA không có quyền truy cập source code 3 domain trong phạm vi repo này.
