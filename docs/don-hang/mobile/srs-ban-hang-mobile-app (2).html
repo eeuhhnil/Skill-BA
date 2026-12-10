@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SRS Nghiệp vụ Bán hàng — EasyPOS Mobile App (Flutter)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --success-border: #bbf7d0;
+      --info: #0284c7;
+      --info-soft: #f0f9ff;
+      --info-border: #bae6fd;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --sidebar-w: 280px;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 14.5px;
+    }
+
+    /* Layout */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 16px 32px;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.25;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .toc-group {
+      margin-bottom: 10px;
+    }
+    .toc-link {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+    }
+    .toc-link:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .toc-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .toc-sub {
+      padding-left: 14px;
+      margin-top: 2px;
+      border-left: 1px solid var(--border);
+      margin-left: 10px;
+    }
+    .toc-sub .toc-link {
+      font-size: 12.5px;
+      padding: 4px 8px;
+      font-weight: 400;
+    }
+
+    /* Main */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Sticky Top Search Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+      max-width: 520px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+    }
+    .search-wrap input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .content {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 32px 80px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 14px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .hero-tag {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* Cards & Sections */
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+    h2 {
+      margin: 0 0 16px;
+      font-size: 19px;
+      color: var(--text);
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--primary-soft);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 16px;
+      color: #1e293b;
+    }
+    h4 {
+      margin: 16px 0 8px;
+      font-size: 14.5px;
+      color: #334155;
+    }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px; padding-left: 20px; }
+    li { margin-bottom: 4px; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 12px 0 16px;
+      border-left: 4px solid;
+      font-size: 13.5px;
+    }
+    .callout-info { background: var(--info-soft); border-color: var(--info); }
+    .callout-warn { background: var(--warn-soft); border-color: var(--warn); }
+    .callout-danger { background: var(--danger-soft); border-color: var(--danger); }
+    .callout-success { background: var(--success-soft); border-color: var(--success); }
+    .callout strong { display: inline-block; margin-bottom: 2px; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 10px 0 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.2px;
+      background: var(--surface);
+    }
+    thead th {
+      background: var(--surface-alt);
+      color: #1e293b;
+      font-weight: 600;
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+    tr.search-hidden { display: none; }
+
+    /* Code */
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1.5px 5px;
+      border-radius: 4px;
+      border: 1px solid #e2e8f0;
+      word-break: break-word;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .b-err { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+    .b-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-border); }
+    .b-ok { background: var(--success-soft); color: var(--success); border: 1px solid var(--success-border); }
+    .b-confirm { background: var(--info-soft); color: var(--info); border: 1px solid var(--info-border); }
+    .b-ui { background: var(--purple-soft); color: var(--purple); border: 1px solid #ddd6fe; }
+    .b-p1 { background: #fee2e2; color: #b91c1c; }
+    .b-p2 { background: #e0f2fe; color: #0369a1; }
+    .b-perm { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-family: monospace; }
+
+    /* KPI Summary Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 14px 0 20px;
+    }
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .kpi-num { font-size: 20px; font-weight: 700; color: var(--primary); }
+    .kpi-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Diagram */
+    .diagram-box {
+      background: #fafcff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      overflow-x: auto;
+      margin: 12px 0;
+      text-align: center;
+    }
+
+    .msg-quote {
+      font-weight: 500;
+      color: #0f172a;
+    }
+
+    .search-status {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 960px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .content { padding: 18px 16px 60px; }
+      .topbar { padding: 10px 16px; }
+    }
+
+    @media print {
+      .sidebar, .topbar { display: none !important; }
+      .main { margin-left: 0 !important; }
+      section { box-shadow: none; break-inside: avoid-page; }
+      .hero { background: #1e3a8a !important; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">EP</div>
+      <div>
+        <div class="brand-title">EasyPOS Mobile SRS</div>
+        <div class="brand-sub">Nghiệp vụ Bán hàng (Flutter)</div>
+      </div>
+    </div>
+
+    <nav id="toc">
+      <div class="toc-group">
+        <a class="toc-link" href="#lich-su">Lịch sử &amp; Nguồn mã</a>
+        <a class="toc-link" href="#tong-quan">1. Tổng quan</a>
+        <div class="toc-sub">
+          <a class="toc-link" href="#so-do-luong">1.4 Sơ đồ luồng nghiệp vụ</a>
+          <a class="toc-link" href="#doi-chieu-web">1.5 Đối chiếu Mobile vs Web/BE</a>
+        </div>
+      </div>
+      <div class="toc-group">
+        <a class="toc-link" href="#yeu-cau-nguoi-dung">2. Yêu cầu người dùng</a>
+        <a class="toc-link" href="#danh-sach-chuc-nang">3. Danh sách chức năng</a>
+      </div>
+      <div class="toc-group">
+        <a class="toc-link" href="#chi-tiet-chuc-nang">4. Chi tiết các chức năng</a>
+        <div class="toc-sub">
+          <a class="toc-link" href="#fr-01">4.1 FR-01: Tạo đơn, Giỏ hàng, CTKM, Bếp, TT &amp; Offline</a>
+          <a class="toc-link" href="#fr-01-cart">↳ Giỏ hàng, Lô, Topping, Combo</a>
+          <a class="toc-link" href="#fr-01-voucher">↳ CTKM / Voucher &amp; Cài đặt nhanh</a>
+          <a class="toc-link" href="#fr-01-kitchen">↳ Báo bếp, Huỷ món &amp; Màn KDS</a>
+          <a class="toc-link" href="#fr-01-payment">↳ Thanh toán, QR &amp; Công nợ</a>
+          <a class="toc-link" href="#fr-01-offline">↳ Offline Mode &amp; Đồng bộ 2 pha</a>
+          <a class="toc-link" href="#fr-02">4.2 FR-02: Full 36 loại hình &amp; 7 Strategy</a>
+          <a class="toc-link" href="#fr-03">4.3 FR-03: Đơn giao hàng</a>
+          <a class="toc-link" href="#fr-04">4.4 FR-04: Thay thế đơn hàng</a>
+          <a class="toc-link" href="#fr-05">4.5 FR-05: Huỷ đơn hàng</a>
+          <a class="toc-link" href="#fr-06">4.6 FR-06: Xoá đơn hàng</a>
+          <a class="toc-link" href="#fr-07">4.7 FR-07: Gộp / Tách đơn</a>
+          <a class="toc-link" href="#fr-08">4.8 FR-08: Trả hàng &amp; Đổi hàng</a>
+          <a class="toc-link" href="#fr-09">4.9 FR-09: Khu vực, Bàn / Phòng &amp; Đặt chỗ</a>
+          <a class="toc-link" href="#fr-10">4.10 FR-10: Danh sách &amp; Chi tiết đơn hàng</a>
+        </div>
+      </div>
+      <div class="toc-group">
+        <a class="toc-link" href="#luong-anh-huong">5. Luồng ảnh hưởng</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="search-wrap">
+        <span>🔍</span>
+        <input id="searchInput" type="text" placeholder="Tra cứu nhanh toast, nguyên văn tiếng Việt, mã quyền, BR, API..." />
+      </div>
+      <div class="filter-pills">
+        <span class="search-status" id="searchStatus"></span>
+        <button class="pill-btn active" data-filter="all">Tất cả Toast</button>
+        <button class="pill-btn" data-filter="err">Lỗi</button>
+        <button class="pill-btn" data-filter="warn">Cảnh báo</button>
+        <button class="pill-btn" data-filter="confirm">Xác nhận</button>
+        <button class="pill-btn" data-filter="ok">Thông báo</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="hero">
+        <h1>Nghiệp vụ Bán hàng &amp; Quản lý Bàn — EasyPOS Mobile App (Flutter)</h1>
+        <p>Tạo đơn, Thanh toán, Bán hàng Offline, Loại hình đặc thù, Giao hàng, Thay thế, Huỷ, Xoá, Gộp/Tách, Trả/Đổi hàng và Quản lý Khu vực/Bàn/Phòng, Gọi món QR, Đặt bàn/Đặt phòng — trích xuất trực tiếp từ mã nguồn dự án <code>easy_pos/app</code>.</p>
+        <div class="hero-meta">
+          <span class="hero-tag">Nền tảng: Mobile &amp; Tablet (Flutter)</span>
+          <span class="hero-tag">Phạm vi: FR-01 → FR-10</span>
+          <span class="hero-tag">Nguyên văn Toast: assets/lib/locales/vi_VN.json</span>
+          <span class="hero-tag">Cập nhật: 07/12/2026</span>
+        </div>
+      </div>
+
+      <!-- LỊCH SỬ & NGUỒN -->
+      <section id="lich-su">
+        <h2>Lịch sử thay đổi &amp; Phạm vi mã nguồn khảo sát</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Ngày</th><th>Vị trí</th><th>Người lập</th><th>Mô tả</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>07/12/2026</td>
+                <td>Toàn bộ</td>
+                <td>Phân tích mã nguồn</td>
+                <td>Tạo mới SRS cho ứng dụng EasyPOS Mobile/Tablet (Flutter) theo đúng cấu trúc SRS Web/Backend (FR-01 → FR-08), trọng tâm: quy tắc kiểm tra phía Client, chế độ Offline, phân quyền App, khác biệt với Web/Backend và danh mục đầy đủ Toast/Dialog/Popup kèm nguyên văn tiếng Việt từ <code>vi_VN.json</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Module / Thư mục mã nguồn</th><th>Vai trò nghiệp vụ</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>features/bill/lib/</code></td><td>Tạo/Sửa đơn hàng (CORE), 7 Strategy theo loại hình, Tách đơn, Trả hàng, Thay thế, Voucher/CTKM, Lô, IMEI, Báo bếp, Voice Order, Barcode, Offline Order.</td></tr>
+              <tr><td><code>features/area/lib/</code></td><td>Sơ đồ Khu vực &amp; Bàn / Phòng / Trụ-vòi bơm / Bãi xe, CRUD Khu vực/Bàn/Hạng phòng &amp; Bảng giá 4 loại, Gọi món QR tại bàn, Đặt bàn F&amp;B và Đặt phòng Lưu trú.</td></tr>
+              <tr><td><code>features/order_view/lib/</code></td><td>Danh sách đơn, Chi tiết đơn, Menu thao tác (Sửa, Thay thế, Trả hàng, Huỷ đơn, Huỷ phiếu trả, Xoá đơn, Gộp/Tách, Huỷ gộp/tách, Thông báo sai sót), Màn Đồng bộ đơn offline.</td></tr>
+              <tr><td><code>features/payment/lib/</code></td><td>Màn Thanh toán, Nguồn tiền (TM/CK/VietQR/Cổng thanh toán/Xăng dầu), Điểm/Thẻ/Ghi nợ, QR Payment + Socket lắng nghe thanh toán.</td></tr>
+              <tr><td><code>features/shipping_unit/lib/</code></td><td>Khung module Đơn vị vận chuyển (hiện mới là placeholder rỗng).</td></tr>
+              <tr><td><code>sds_share_component/lib/order/invoice/</code></td><td>Cổng kiểm tra cấu hình HĐĐT &amp; Mã CQT (EPM-4569).</td></tr>
+              <tr><td><code>lib/utils/offline_bill_service*.dart</code> &amp; <code>offline_sync_coordinator.dart</code></td><td>Lưu đơn offline vào SQLite, đồng bộ khách hàng/đơn hàng, đối soát đơn chưa hoàn tất, hàng đợi xoá đơn offline.</td></tr>
+              <tr><td><code>assets/lib/locales/vi_VN.json</code></td><td>Nguồn nguyên văn 100% các câu Toast, Dialog, Popup hiển thị cho người dùng tiếng Việt.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-num">10</div><div class="kpi-label">Nhóm chức năng (FR-01 → FR-10)</div></div>
+          <div class="kpi"><div class="kpi-num">36 → 7</div><div class="kpi-label">Full 36 loại hình KD · 7 Strategy · 2 Modifier</div></div>
+          <div class="kpi"><div class="kpi-num">11</div><div class="kpi-label">Luồng Thanh toán (<code>PaymentFlowEnum</code>)</div></div>
+          <div class="kpi"><div class="kpi-num">180+</div><div class="kpi-label">Toast / Popup / Dialog nguyên văn <code>vi_VN.json</code></div></div>
+        </div>
+      </section>
+
+      <!-- 1. TỔNG QUAN -->
+      <section id="tong-quan">
+        <h2>1. Tổng Quan</h2>
+        <h3>1.1 Mục đích</h3>
+        <p>Tài liệu đặc tả toàn bộ nghiệp vụ xử lý đơn hàng thực tế đang chạy trên <strong>EasyPOS Mobile &amp; Tablet App (Flutter)</strong>: từ tạo đơn, thanh toán, bán hàng offline, hỗ trợ đa loại hình kinh doanh, đến các thao tác hậu bán hàng (thay thế, huỷ, xoá, gộp/tách, trả hàng/đổi hàng). Tài liệu dùng để QA/CSKH/BA/Dev tra cứu chính xác điều kiện kiểm tra phía Client, phân quyền trên App và nguyên văn mọi Toast/Popup hiển thị cho người dùng.</p>
+
+        <h3>1.2 Đối tượng sử dụng</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Vai trò</th><th>Mục đích sử dụng</th></tr></thead>
+            <tbody>
+              <tr><td>Thu ngân / Nhân viên bán hàng</td><td>Thao tác trực tiếp trên điện thoại/máy POS cầm tay/máy tính bảng (kể cả khi mất mạng với chế độ Offline).</td></tr>
+              <tr><td>Quản lý cửa hàng</td><td>Phân quyền nhân viên (<code>0704</code>, <code>0707</code>, <code>0708</code>, <code>0709</code>, <code>0714</code>, <code>0715</code>), giám sát huỷ/xoá/trả/thay thế đơn và đồng bộ offline.</td></tr>
+              <tr><td>QA / Tester / CSKH</td><td>Tra cứu nhanh nguyên văn thông báo lỗi/cảnh báo tiếng Việt và điều kiện kích hoạt phía Client so với Backend.</td></tr>
+              <tr><td>Dev Mobile / Backend</td><td>Đối chiếu logic client-side validation, payload API và các khoảng trống tính năng giữa App và Web/Backend.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>1.3 Phạm vi áp dụng</h3>
+        <ul>
+          <li><strong>Nền tảng:</strong> Ứng dụng Flutter chạy trên Mobile (chuyển màn Chọn SP ↔ Giỏ hàng) và Tablet (hiển thị song song 2 khung + hỗ trợ Màn hình phụ Dual Screen).</li>
+          <li><strong>Chế độ mạng:</strong> Hỗ trợ cả <strong>Online</strong> và <strong>Offline</strong> (cho các loại hình được phép, có kiểm tra dung lượng bộ nhớ máy và đồng bộ nền qua <code>OfflineSyncCoordinator</code>).</li>
+          <li><strong>Tiện ích mở rộng Mobile:</strong> Quét mã vạch (Barcode), Đặt hàng bằng giọng nói (Voice Order), Thanh toán nhanh (Quick Pay), In trực tiếp / In tạm tính / Báo bếp (Print Agent).</li>
+        </ul>
+
+        <h3 id="so-do-luong">1.4 Tổng quan luồng nghiệp vụ trên Mobile App</h3>
+        <div class="diagram-box">
+          <svg viewBox="0 0 960 360" width="100%" style="max-width:920px;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+              </marker>
+            </defs>
+            <!-- Nodes -->
+            <rect x="20" y="24" width="175" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="107" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3a8a">Mở màn Bán hàng</text>
+            <text x="107" y="64" text-anchor="middle" font-size="11" fill="#475569">Check HĐĐT (EPM-4569)</text>
+
+            <rect x="240" y="24" width="215" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="347" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3a8a">FR-01 / FR-02: Tạo đơn</text>
+            <text x="347" y="64" text-anchor="middle" font-size="11" fill="#475569">7 Strategy · Barcode · Voice · Offline</text>
+
+            <rect x="505" y="24" width="190" height="52" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+            <text x="600" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="#166534">Thanh toán / Lưu tạm</text>
+            <text x="600" y="64" text-anchor="middle" font-size="11" fill="#475569">TM · CK · VietQR · Thẻ · Điểm · Nợ</text>
+
+            <rect x="745" y="24" width="195" height="52" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+            <text x="842" y="46" text-anchor="middle" font-size="12.5" font-weight="600" fill="#5b21b6">Hậu xử lý (Post-Submit)</text>
+            <text x="842" y="64" text-anchor="middle" font-size="11" fill="#475569">Trừ kho local · Báo bếp · In · Dual</text>
+
+            <!-- Row 2: Order states -->
+            <rect x="240" y="128" width="185" height="48" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="332" y="149" text-anchor="middle" font-size="12" font-weight="600" fill="#92400e">Đơn Offline (SQLite)</text>
+            <text x="332" y="165" text-anchor="middle" font-size="10.5" fill="#78350f">Sync nền / Xoá local (FR-06)</text>
+
+            <rect x="465" y="128" width="200" height="48" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+            <text x="565" y="149" text-anchor="middle" font-size="12" font-weight="600" fill="#075985">Đơn Chưa hoàn thành (0)</text>
+            <text x="565" y="165" text-anchor="middle" font-size="10.5" fill="#0369a1">Sửa · Huỷ · Gộp · Tách (F&amp;B)</text>
+
+            <rect x="710" y="128" width="230" height="48" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+            <text x="825" y="149" text-anchor="middle" font-size="12" font-weight="600" fill="#166534">Đơn Đã hoàn thành (1) / Thay thế (6)</text>
+            <text x="825" y="165" text-anchor="middle" font-size="10.5" fill="#15803d">Chi tiết đơn → Menu thao tác</text>
+
+            <!-- Row 3: Post operations -->
+            <rect x="20" y="250" width="165" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="102" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">FR-07: Gộp / Tách</text>
+            <text x="102" y="289" text-anchor="middle" font-size="10.5" fill="#475569">Gộp (0714) · Tách (0715)</text>
+            <text x="102" y="305" text-anchor="middle" font-size="10.5" fill="#475569">Huỷ gộp · Huỷ tách</text>
+
+            <rect x="205" y="250" width="175" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="292" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">FR-05: Huỷ đơn (0704)</text>
+            <text x="292" y="289" text-anchor="middle" font-size="10.5" fill="#475569">Chưa HT · Đã HT · Hoàn tiền</text>
+            <text x="292" y="305" text-anchor="middle" font-size="10.5" fill="#475569">TB Sai sót (khi HĐ khoá)</text>
+
+            <rect x="400" y="250" width="165" height="68" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+            <text x="482" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">FR-06: Xoá đơn (0709)</text>
+            <text x="482" y="289" text-anchor="middle" font-size="10.5" fill="#7f1d1d">Xoá đơn Đã huỷ (đơn lẻ)</text>
+            <text x="482" y="305" text-anchor="middle" font-size="10.5" fill="#7f1d1d">Xoá đơn Offline (SQLite)</text>
+
+            <rect x="585" y="250" width="170" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="670" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">FR-04: Thay thế (0708)</text>
+            <text x="670" y="289" text-anchor="middle" font-size="10.5" fill="#475569">HĐ hợp lệ · Lý do thay thế</text>
+            <text x="670" y="305" text-anchor="middle" font-size="10.5" fill="#475569">Hỗ trợ "Thay thế về 0"</text>
+
+            <rect x="775" y="250" width="170" height="68" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="860" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">FR-08: Trả hàng (0707)</text>
+            <text x="860" y="289" text-anchor="middle" font-size="10.5" fill="#475569">Trả thường · Huỷ &amp; Tạo lại</text>
+            <text x="860" y="305" text-anchor="middle" font-size="10.5" fill="#475569">Huỷ phiếu trả (0704)</text>
+
+            <!-- Arrows -->
+            <line x1="195" y1="50" x2="238" y2="50" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <line x1="455" y1="50" x2="503" y2="50" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <line x1="695" y1="50" x2="743" y2="50" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+            <path d="M 347 76 L 347 102 L 332 102 L 332 126" fill="none" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+            <path d="M 565 76 L 565 126" fill="none" stroke="#0284c7" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <path d="M 825 76 L 825 126" fill="none" stroke="#16a34a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+            <!-- From Unfinished -->
+            <path d="M 515 176 L 515 210 L 102 210 L 102 248" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)"/>
+            <path d="M 565 176 L 565 210 L 292 210 L 292 248" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)"/>
+
+            <!-- From Completed -->
+            <path d="M 760 176 L 760 220 L 292 220 L 292 248" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)"/>
+            <path d="M 825 176 L 825 220 L 670 220 L 670 248" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)"/>
+            <path d="M 860 176 L 860 248" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)"/>
+
+            <!-- Cancel -> Delete -->
+            <line x1="380" y1="284" x2="398" y2="284" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <!-- Offline -> Delete -->
+            <path d="M 332 176 L 332 232 L 482 232 L 482 248" fill="none" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+          </svg>
+        </div>
+
+        <h3 id="doi-chieu-web">1.5 Đối chiếu nhanh: Mobile App (Flutter) vs Web/Backend SRS</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Khía cạnh</th><th>Web / Backend SRS</th><th>Thực tế trên Mobile App (Flutter)</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Bán hàng Offline</strong></td>
+                <td>Không đề cập (chỉ Web online)</td>
+                <td><strong>Có đầy đủ:</strong> Lưu đơn SQLite, kiểm tra dung lượng máy (low/critical), khoá ĐVVC/Bảng giá/Kho, đồng bộ tự động qua <code>OfflineSyncCoordinator</code>, xoá đơn offline &amp; sửa khách đơn offline lỗi.</td>
+              </tr>
+              <tr>
+                <td><strong>Phân quyền thao tác</strong></td>
+                <td>Ghi nhận 6 API Huỷ &amp; Gộp chưa chặn quyền ở BE</td>
+                <td><strong>App chặn chặt bằng <code>PermissionGuard</code> &amp; route guard:</strong> Huỷ (<code>0704</code>), Trả hàng (<code>0707</code>), Thay thế (<code>0708</code>), Xoá đơn đã huỷ (<code>0709</code>), Gộp/Huỷ gộp (<code>0714</code>), Tách/Huỷ tách (<code>0715</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>Giao hàng / ĐVVC (GoShip)</strong></td>
+                <td>Có vòng đời vận đơn GoShip ở tạo/huỷ/thay thế/trả</td>
+                <td><strong>Chưa triển khai ở Client:</strong> Chỉ có chọn <code>DeliveryType.typeDelivery</code> (3). Module <code>features/shipping_unit/</code> hiện mới là khung placeholder rỗng.</td>
+              </tr>
+              <tr>
+                <td><strong>Loại hình Spa / Liệu trình</strong></td>
+                <td>Sinh buổi liệu trình, chặn huỷ/trả/thay thế khi đã dùng buổi</td>
+                <td><strong>Chưa có Strategy/UI riêng:</strong> <code>beautySpa</code>, <code>hairSalon</code>, <code>clinic</code>, <code>fitness</code> chạy <code>DefaultFnbStrategy</code>. Chỉ giữ field tương thích trên model API.</td>
+              </tr>
+              <tr>
+                <td><strong>Ghép phòng lưu trú</strong></td>
+                <td>Có API <code>POST /bill/merge</code> chuyển phòng + tiền cọc</td>
+                <td><strong>Chưa hỗ trợ:</strong> Không có API/code gọi <code>/bill/merge</code>; chỉ có locale key chưa dùng trong <code>vi_VN.json</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Huỷ / Xoá hàng loạt</strong></td>
+                <td>Huỷ hàng loạt (tối đa 50 đơn), Xoá hàng loạt (không giới hạn)</td>
+                <td><strong>Chỉ hỗ trợ đơn lẻ:</strong> Cả Huỷ đơn và Xoá đơn đã huỷ đều thao tác từng đơn một.</td>
+              </tr>
+              <tr>
+                <td><strong>Thông báo sai sót HĐĐT</strong></td>
+                <td>Chặn huỷ khi HĐ đã phát hành hợp lệ, bắt xử lý bên HĐĐT</td>
+                <td><strong>Có màn Thông báo sai sót ngay trên App</strong> (<code>ErrorNotiPage</code> → <code>POST urlSendErrorNoti</code>) khi <code>CancelOrderUseCase.isInvoiceLocked</code> = true.</td>
+              </tr>
+              <tr>
+                <td><strong>Tiện ích riêng Mobile</strong></td>
+                <td>Không có</td>
+                <td>Quét Barcode (kèm gợi ý SP chưa có trong cửa hàng), Voice Order (giọng nói), Quick Pay, Màn hình phụ (Dual Screen + VietQR live), In tạm tính thông minh (<code>ChangeTracker</code>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. YÊU CẦU NGƯỜI DÙNG -->
+      <section id="yeu-cau-nguoi-dung">
+        <h2>2. Yêu cầu người dùng</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>US-ID</th><th>Vai trò</th><th>Mong muốn</th><th>Mục đích</th></tr></thead>
+            <tbody>
+              <tr><td>US-01</td><td>Thu ngân</td><td>Tạo đơn nhanh trên điện thoại/tablet (chạm, barcode, giọng nói, thanh toán nhanh) đúng luật của loại hình kinh doanh.</td><td>Phục vụ khách nhanh tại quầy/bàn, giảm thao tác lặp.</td></tr>
+              <tr><td>US-02</td><td>Thu ngân</td><td>Bán hàng liên tục ngay cả khi mất kết nối mạng, hệ thống cảnh báo khi dung lượng máy thấp và tự đồng bộ khi có mạng lại.</td><td>Không gián đoạn bán hàng tại điểm bán.</td></tr>
+              <tr><td>US-03</td><td>Thu ngân</td><td>Nhận thông báo tiếng Việt rõ ràng ngay trên App (tồn kho, lô, IMEI, cấu hình HĐĐT, hạn mức QR, chênh lệch VAT) trước khi gọi server.</td><td>Tự sửa ngay lỗi nhập liệu mà không mất dữ liệu giỏ hàng.</td></tr>
+              <tr><td>US-04</td><td>Thu ngân / Quản lý</td><td>Thực hiện Thay thế đơn (kể cả "Thay thế về 0"), Huỷ đơn (kèm hoàn tiền, phân bổ lô, Thông báo sai sót HĐĐT) và Xoá đơn đã huỷ/offline đúng phân quyền.</td><td>Xử lý sai sót đúng quy định thuế và giữ sạch dữ liệu đơn.</td></tr>
+              <tr><td>US-05</td><td>Thu ngân F&amp;B</td><td>Gộp nhiều đơn bàn, tách đơn thành nhiều đơn con theo SL/lô/IMEI và huỷ gộp/huỷ tách khi khách đổi ý.</td><td>Đáp ứng nhu cầu thanh toán linh hoạt tại nhà hàng/cafe.</td></tr>
+              <tr><td>US-06</td><td>Thu ngân</td><td>Trả một phần hoặc toàn bộ hàng (tự động xử lý hàng tặng/CTKM, lô, IMEI, hoàn tiền theo thứ tự Điểm → Thẻ → Tiền) hoặc huỷ phiếu trả nhập sai.</td><td>Đảm bảo chính xác tiền hoàn, CTKM và tồn kho.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. DANH SÁCH CHỨC NĂNG -->
+      <section id="danh-sach-chuc-nang">
+        <h2>3. Danh sách các chức năng</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>FR-ID</th><th>Tên chức năng</th><th>Mức độ trên Mobile</th><th>Mã quyền App</th><th>Ưu tiên</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>FR-01</strong></td>
+                <td>Tạo đơn hàng (CORE), Thanh toán &amp; Bán hàng Offline</td>
+                <td><span class="badge b-ok">Hỗ trợ đầy đủ</span></td>
+                <td><code>AppRoutesOrder.createOrder</code></td>
+                <td><span class="badge b-p1">P1</span></td>
+              </tr>
+              <tr>
+                <td><strong>FR-02</strong></td>
+                <td>Tạo đơn theo loại hình kinh doanh đặc thù (7 Strategy)</td>
+                <td><span class="badge b-warn">Đầy đủ trừ Spa UI</span></td>
+                <td>Theo cấu hình công ty</td>
+                <td><span class="badge b-p1">P1</span></td>
+              </tr>
+              <tr>
+                <td><strong>FR-03</strong></td>
+                <td>Đơn giao hàng (Delivery / Shipping Unit)</td>
+                <td><span class="badge b-warn">Chỉ chọn DeliveryType</span></td>
+                <td><code>DisplayConfigCode.kgBh</code></td>
+                <td><span class="badge b-p2">P2</span></td>
+              </tr>
+              <tr>
+                <td><strong>FR-04</strong></td>
+                <td>Thay thế đơn hàng (Replace Order &amp; Thay thế về 0)</td>
+                <td><span class="badge b-ok">Hỗ trợ đầy đủ</span></td>
+                <td><span class="badge b-perm">0708</span> <code>replaceOrder</code></td>
+                <td><span class="badge b-p2">P2</span></td>
+              </tr>
+              <tr>
+                <td><strong>FR-05</strong></td>
+                <td>Huỷ đơn hàng &amp; Thông báo sai sót HĐĐT</td>
+                <td><span class="badge b-warn">Đơn lẻ (chưa hàng loạt)</span></td>
+                <td><span class="badge b-perm">0704</span> <code>cancelOrder</code></td>
+                <td><span class="badge b-p1">P1</span></td>
+              </tr>
+              <tr>
+                <td><strong>FR-06</strong></td>
+                <td>Xoá đơn hàng (Đơn đã huỷ &amp; Đơn Offline)</td>
+                <td><span class="badge b-warn">Đơn lẻ (chưa hàng loạt)</span></td>
+                <td><span class="badge b-perm">0709</span> <code>deleteCancelledOrder</code></td>
+                <td><span class="badge b-p2">P2</span></td>
+              </tr>
+              <tr>
+                <td><strong>FR-07</strong></td>
+                <td>Gộp / Tách đơn, Huỷ gộp / Huỷ tách (F&amp;B)</td>
+                <td><span class="badge b-warn">4/5 (chưa có Ghép phòng)</span></td>
+                <td><span class="badge b-perm">0714</span> <code>mergeOrder</code> · <span class="badge b-perm">0715</span> <code>splitOrder</code></td>
+                <td><span class="badge b-p2">P2</span></td>
+              </tr>
+              <tr>
+                <td><strong>FR-08</strong></td>
+                <td>Trả hàng, Huỷ phiếu trả &amp; Huỷ &amp; Tạo lại</td>
+                <td><span class="badge b-ok">Hỗ trợ đầy đủ</span></td>
+                <td><span class="badge b-perm">0707</span> <code>returnOrder</code> · <span class="badge b-perm">0704</span></td>
+                <td><span class="badge b-p1">P1</span></td>
+              </tr>
+              <tr>
+                <td><strong>FR-09</strong></td>
+                <td>Quản lý Khu vực, Bàn / Phòng, Gọi món QR &amp; Đặt bàn / Đặt phòng</td>
+                <td><span class="badge b-ok">Hỗ trợ đầy đủ</span></td>
+                <td><code>viewArea</code> · <code>add/edit/deleteArea</code> · <code>add/edit/deleteTable</code> · <code>*OrderTable</code></td>
+                <td><span class="badge b-p1">P1</span></td>
+              </tr>
+              <tr>
+                <td><strong>FR-10</strong></td>
+                <td>Danh sách đơn hàng, Bộ lọc, Chi tiết đơn, Sao chép, Trả nợ &amp; In lại</td>
+                <td><span class="badge b-ok">Hỗ trợ đầy đủ</span></td>
+                <td><span class="badge b-perm">0702</span> <code>viewOrder</code> · <span class="badge b-perm">0705</span> · <span class="badge b-perm">0706</span> · <span class="badge b-perm">0710</span></td>
+                <td><span class="badge b-p1">P1</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. CHI TIẾT CÁC CHỨC NĂNG -->
+      <div id="chi-tiet-chuc-nang"></div>
+
+      <!-- ================= FR-01 ================= -->
+      <section id="fr-01">
+        <h2>4.1. FR-01 – Tạo đơn hàng (CORE), Thanh toán &amp; Bán hàng Offline</h2>
+
+        <h4>4.1.1. Màn hình chức năng</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>STT</th><th>Màn hình / Khu vực</th><th>Thành phần / Nút</th><th>Hành vi thực tế trong mã nguồn</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Màn Bán hàng (<code>CreateOrderPage</code>)</td><td>Body động theo Strategy</td><td>Mobile chuyển qua lại giữa màn Chọn SP và Giỏ hàng (<code>isSelectProductPage</code>); Tablet hiển thị 2 khung song song. Dispatch qua <code>CreateOrderBodyDispatcher</code>.</td></tr>
+              <tr><td>2</td><td>Header màn bán hàng</td><td>Tiêu đề, Tìm kiếm, Barcode, Voice, Lọc</td><td>Tiêu đề động theo chế độ (Tạo/Sửa/Thay thế/Trả/Gộp/Phòng); nút quét mã vạch (<code>ScanBarcodeButton</code>); nút mic Voice Order; lọc nhóm SP, kho, bảng giá, chọn KH, ngày đơn, lý do thay thế HĐ.</td></tr>
+              <tr><td>3</td><td>Khối hình thức bán</td><td><code>SelectDelivery</code></td><td>Hiển thị khi bật <code>DisplayConfigCode.kgBh</code>: Tại chỗ (chọn bàn), Mang về/Trực tiếp, Giao hàng.</td></tr>
+              <tr><td>4</td><td>Giỏ hàng</td><td>Danh sách dòng SP (<code>filteredListProduct</code>)</td><td>SP chính, topping, combo, lô (<code>batchOnHands</code>), IMEI/Serial, thuế VAT, chiết khấu dòng/đơn, CTKM/Voucher (100/102/300), phụ thu, thuế TTĐB, ghi chú.</td></tr>
+              <tr><td>5</td><td>Thanh nút chính</td><td><code>PrimaryButton</code></td><td>Cấu hình động từ <code>OrderBusinessTypeStrategy</code>: Mặc định <strong>[Lưu đơn | Thanh toán]</strong>; Bật bếp <strong>[Thanh toán | Thông báo]</strong>; Gộp đơn <strong>[Quay lại | Gộp đơn]</strong>; Thay thế <strong>Checkbox "Thay thế về 0" + [Quay lại | Thay thế]</strong>; Trả hàng <strong>[Quay lại | Thanh toán]</strong>; Offline lỗi khách <strong>[Quay lại | Cập nhật khách hàng]</strong>; Khách sạn <strong>[Nhận phòng/Lưu đơn | Trả phòng/Thanh toán]</strong>.</td></tr>
+              <tr><td>6</td><td>Màn Thanh toán (<code>PaymentPage</code>)</td><td>Tiền khách đưa, Thẻ, Điểm, Nợ, Nguồn tiền</td><td>Hỗ trợ tự điền tiền khách đưa (<code>PaymentAutoFillAmountLocalDataSource</code>), thanh toán bằng Thẻ KH, Điểm thưởng, Ghi nợ (tự tắt thu nợ/điểm/thẻ), Thu nợ/Trả nợ, chọn nguồn tiền (TM, CK, VietQR, Cổng thanh toán/Bảo Kim, TM/CK, Khác).</td></tr>
+              <tr><td>7</td><td>Màn QR Thanh toán (<code>QrPaymentPage</code>)</td><td>Mã QR &amp; Lắng nghe Socket</td><td>Tạo đơn ở trạng thái <code>billUnfinished</code> → mở QR → lắng nghe socket <code>${comId}${keyPaymentBill}/${billId}</code> → thành công gọi <code>doneById</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.1.2. Luồng xử lý</h4>
+        <p><strong>Main flow (Tạo đơn &amp; Thanh toán):</strong></p>
+        <ol>
+          <li>Mở màn Bán hàng → <code>CheckHasTaxCode.warnMissingInvoiceConfig()</code> kiểm tra cấu hình HĐĐT (nếu đang cấu hình dở mà thiếu trường bắt buộc → popup "Cấu hình ngay" / "Quay lại").</li>
+          <li>Chọn SP (chạm, quét barcode, voice), chọn lô/IMEI/topping/combo, chọn KH, áp CTKM/phụ thu/thuế.</li>
+          <li>Bấm <strong>Thanh toán</strong> (<code>PrimaryButton.runCheckOrder(save: false)</code>) → chạy chuỗi kiểm tra Client (BR-app-01-001 → 015): điều kiện Offline, Hotel gate, bàn trống, giỏ rỗng, bán xe, lô, IMEI, xác nhận đơn 0đ, gỡ voucher hết hạn, kiểm tra cấu hình HĐĐT &amp; mã CQT, kiểm tra chênh lệch thuế VAT.</li>
+          <li>Mở <code>PaymentPage</code> → chọn PTTT/nguồn tiền, nhập tiền/thẻ/điểm/nợ → bấm Xác nhận → kiểm tra PTTT, ghi nợ, hạn mức QR → gọi API <code>POST /api/client/page/bill/create</code> (hoặc <code>update</code>).</li>
+          <li>Hậu xử lý (<code>OrderPostSubmitAction</code>): cập nhật cache &amp; trừ tồn kho local (<code>OrderCacheSync.apply</code>), gửi thông báo thanh toán thành công sang màn hình phụ (<code>DualScreenNotifier</code>), gọi <code>doneById</code> nếu cần, in hóa đơn/tem/phiếu bếp (<code>OrderImmediatePrintAction</code>).</li>
+        </ol>
+
+        <p><strong>Alternative flows (Luồng rẽ nhánh chính):</strong></p>
+        <ul>
+          <li><strong>Lưu tạm (<code>save: true</code>):</strong> Không mở <code>PaymentPage</code>, không bị chặn bởi <code>CheckHasTaxCode</code> (gán <code>taxAuthorityCode = '00-00-00000-00000000000'</code> nếu thiếu cấu hình), lưu trạng thái <code>billUnfinished</code>.</li>
+          <li><strong>In tạm tính (<code>printTempOrder</code>):</strong> Khoá double-tap <code>isPrintTempLoading</code>; nếu đơn đã lưu &amp; chưa thay đổi (<code>ChangeTracker</code>) thì in lại luôn không gọi API; ngược lại lưu tạm rồi promote <code>isUpdateOrder = true</code> và in.</li>
+          <li><strong>Thanh toán nhanh (<code>QuickPayAction</code>):</strong> Bật theo <code>AppKey.keyQuickPay</code> — thanh toán trực tiếp ngay tại màn Chọn SP.</li>
+          <li><strong>Báo bếp &amp; Huỷ món (<code>KitchenTicketDiff</code>):</strong> Tính chênh lệch theo <code>productProductUnitId</code> (món thêm → <code>TypeTemplateEnum.processing</code>, món bớt → <code>TypeTemplateEnum.cancel</code>); chặn huỷ món đã cung ứng.</li>
+          <li><strong>Quét Barcode &amp; Voice Order:</strong> Barcode khớp chính xác tự tăng SL/chia lô/mở topping khác; không có trong cửa hàng gọi gợi ý SP chèn thẻ "Chưa có trong cửa hàng". Voice xin quyền mic/bluetooth/speech → <code>SpeechToText</code> → <code>/product/voiceOrder/v3</code> → <code>PreviewVoiceOrderPage</code>.</li>
+          <li><strong>Bán hàng Offline &amp; Đồng bộ:</strong> Tự chuyển Giao hàng → Mang về; khoá bảng giá, kho; hạn chế CTKM; lưu SQLite local; <code>OfflineSyncCoordinator</code> tự đẩy KH → map ID → đẩy đơn → backup → đối soát đơn chưa hoàn tất.</li>
+        </ul>
+
+        <h4>4.1.3. Quy tắc nghiệp vụ Client (BR)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>BR-ID</th><th>Quy tắc nghiệp vụ phía Mobile App</th></tr></thead>
+            <tbody>
+              <tr><td><code>BR-app-01-001</code></td><td>Khi đang Offline: chặn tạo đơn nếu loại hình không được phép bán offline (<code>!isAllowOfflineBusinessType</code>) hoặc bộ nhớ thiết bị ở mức nguy kịch (<code>StorageStatus.critical</code>); mức thấp (<code>low</code>) hiện toast cảnh báo.</td></tr>
+              <tr><td><code>BR-app-01-002</code></td><td>Khi sửa đơn và bấm Thanh toán (<code>!save &amp;&amp; isUpdateOrder</code>): phải rà hiệu lực CTKM hiện tại (<code>validateCurrentOrderVouchers</code>); nếu có CTKM không hợp lệ sẽ tự gỡ và dừng để thu ngân kiểm tra lại.</td></tr>
+              <tr><td><code>BR-app-01-003</code></td><td>Hình thức bán Tại chỗ (<code>typeInPlace = 1</code>) bắt buộc phải chọn bàn; giỏ hàng không được rỗng.</td></tr>
+              <tr><td><code>BR-app-01-004</code></td><td>Sản phẩm quản lý lô (công ty bật <code>batchManger</code> &amp; SP bật <code>hasBatch</code>) bắt buộc chọn ít nhất 1 lô; SP quản lý IMEI/Serial bắt buộc chọn mã IMEI/Serial trước khi submit.</td></tr>
+              <tr><td><code>BR-app-01-005</code></td><td>Đơn có <code>totalAmount == 0</code> (và không có phòng hotel) phải mở popup xác nhận trước khi tiếp tục.</td></tr>
+              <tr><td><code>BR-app-01-006</code></td><td>Trước khi mở thanh toán, tự động rà &amp; gỡ mọi voucher đã hết hạn thời gian (<code>isVoucherTimeInvalid</code>), tính lại tiền và cảnh báo thu ngân.</td></tr>
+              <tr><td><code>BR-app-01-007</code></td><td><strong>Cổng HĐĐT (EPM-4569):</strong> Nếu đã cấu hình HĐĐT nhưng thiếu trường kết nối/thông tin hoá đơn, hoặc ký hiệu máy tính tiền (ký tự thứ 4 = <code>M</code>, khác VTE) thiếu tiền tố mã CQT → chặn Thanh toán (không chặn Lưu tạm).</td></tr>
+              <tr><td><code>BR-app-01-008</code></td><td>Chênh lệch tiền thuế VAT đơn hàng và tổng thuế các dòng SP (khi khác loại hoá đơn bán hàng): lệch = 1đ hỏi xác nhận tự điều chỉnh vào dòng cuối; lệch &gt; 1đ chặn và yêu cầu thu ngân tự sửa.</td></tr>
+              <tr><td><code>BR-app-01-009</code></td><td>Kiểm tồn kho client (<code>CheckOverStock</code>): khi SP theo dõi tồn và không cho bán âm, vượt tồn kho/tồn lô bị ép về tối đa và báo lỗi (tồn lẻ <code>0 &lt; tồn &lt; 1</code> vẫn cho bán nốt phần lẻ).</td></tr>
+              <tr><td><code>BR-app-01-010</code></td><td>Thanh toán: Bắt buộc chọn PTTT hợp lệ; Khách lẻ / NCC mặc định không được ghi nợ (<code>debtAmount &gt; 0</code> bị chặn).</td></tr>
+              <tr><td><code>BR-app-01-011</code></td><td>Hạn mức thanh toán QR (Cổng thanh toán &amp; VietQR): <strong>tối thiểu 2.000đ – tối đa 500.000.000đ</strong>. Với VietQR ngoài hạn mức, app ưu tiên fallback sang Chuyển khoản thường nếu có, không thì chặn.</td></tr>
+              <tr><td><code>BR-app-01-012</code></td><td>Khi API trả lỗi mã <code>300</code> (thiếu thông tin người mua): nếu khách lẻ → yêu cầu chọn khách hàng; nếu đã có KH → hiện popup "Bổ sung thông tin người mua", điều hướng sửa KH xong tự động tải lại và gọi lại <code>importOrder</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="fr-01-cart">4.1.A. Chi tiết Full Case: Giỏ hàng, Sửa dòng SP, Lô, Kho, Topping, Combo, Phụ thu &amp; VAT</h3>
+        <ul>
+          <li><strong>Sửa tiền / Giảm giá đơn (<code>UpdateMoneyController</code>):</strong> Hỗ trợ 3 kiểu <code>VNĐ</code>, <code>%</code> (tối đa 100%), và <code>Giảm giá sau thuế</code> (chỉ hiện khi hoá đơn nhiều thuế <code>typeInvProd</code> — tự tính ngược <code>discount = inputData - |vatAmount|</code>, cho chọn thuế suất giảm giá và sửa nội dung KM khi bật <code>invDynamicDiscountName</code>).</li>
+          <li><strong>Mở Chi tiết SP (<code>ProductDetailAction</code>):</strong> Đang ở chế độ Gộp đơn → chỉ mở <code>ImeiSearchableList</code> (chỉ đọc); dòng Thuế TTĐB → chặn mở; dòng Phụ thu → mở <code>SurchargePage</code>.</li>
+          <li><strong>Khoá sửa số lượng trực tiếp (<code>isBlockTap</code>):</strong> SP khách sạn không cho sửa checkout (<code>!canEditCheckout</code>), SP quản lý IMEI/Serial, SP bán xe. Text rỗng tự gán <code>1</code>; SP có lô SL = tổng các lô đã chọn; giảm SL khi bếp active &amp; dưới SL đã báo → ném <code>KitchenBlockedMinusException</code> mở sheet Huỷ món.</li>
+          <li><strong>SP Dịch vụ tính giá theo thời gian (<code>ProductDetailServicePricingDelegate</code>):</strong> 4 kiểu ưu tiên <code>usageTime → block → timeFrame → day</code>; chặn checkout ≤ checkin và checkin ≥ checkout; chọn giờ bắt đầu trước hôm nay tự điền giờ kết thúc = <code>DateTime.now()</code>; chặn xoá dòng tách nếu chỉ còn 1 dòng; khi xác nhận sinh <code>groupBatch</code> ngẫu nhiên để gom nhóm.</li>
+          <li><strong>Chọn Lô (<code>SetupBatchController</code>):</strong> Trả hàng chặn vượt <code>returnQuantity</code>; Thay thế cho phép tối đa <code>onHand + replaceQuantity</code>; vượt <code>maxQuantity</code> tự clamp; xác nhận khi tổng &lt; <code>minQuantity</code> bị chặn. <em>Lưu ý edge case trong code:</em> <code>validateAndConfirm()</code> cộng tổng trên <code>visibleBatches</code> (đang lọc tìm kiếm).</li>
+          <li><strong>Topping (<code>PickToppingController</code>) &amp; Combo (<code>PickComboController</code>):</strong> Nhóm topping bắt buộc chưa chọn → chặn; đồng bộ topping trùng ID giữa các nhóm; topping hỗ trợ chọn kho &amp; lô đơn; sửa topping về SL 0 tự xoá khỏi giỏ. Combo phân biệt nhóm cố định (<code>viewOnly</code>/<code>require</code>) và tuỳ chọn (<code>extraPrice</code>), validate <code>minimum/maximum</code> từng nhóm &amp; lô của nhóm cố định.</li>
+          <li><strong>Phụ thu (<code>SurchargeService</code>) &amp; Sửa Tổng VAT (<code>UpdateTotalVatAction</code>):</strong> Phụ thu user chủ động bỏ chọn được ghi nhớ trong <code>userDeselectedSurcharges</code> (không tự chọn lại); giỏ chỉ còn phụ thu → tự bỏ hết; trả 100% SP chính tự chọn full phụ thu. Sửa tay Tổng VAT chênh <code>≤ 1đ</code> hỏi xác nhận tự điều chỉnh vào dòng SP cuối; chênh <code>&gt; 1đ</code> cảnh báo yêu cầu tự sửa.</li>
+        </ul>
+
+        <h3 id="fr-01-voucher">4.1.B. Chi tiết Full Case: CTKM / Voucher &amp; Cài đặt nhanh (<code>quick_setting</code>)</h3>
+        <ul>
+          <li><strong>Phân loại đầy đủ:</strong>
+            <ul>
+              <li><em>CTKM Cấp đơn:</em> <code>1101</code> (Giảm giá đơn theo mốc, có <code>autoApplyVoucher</code>), <code>1102</code> (Mua đơn tặng SP — <code>isTypeSelectProd</code>), <code>1103</code> (Mua đơn giảm giá SP có <code>hasGetProducts</code>).</li>
+              <li><em>CTKM Cấp SP (<code>type200</code>):</em> <code>1201</code> (Mua SP giảm giá SP), <code>1202</code> (Mua SP tặng SP).</li>
+              <li><em>Voucher:</em> <code>VoucherType.voucher (1)</code> và Voucher V1 (<code>isVoucherV1Record</code> / <code>type 300</code> không có <code>hasGetProducts</code>).</li>
+            </ul>
+          </li>
+          <li><strong>6 trục kiểm tra hiệu lực thời gian (<code>IsVoucherInEffectUseCase</code>):</strong> <code>startTime..endTime</code> (hết ngày), <code>ignore_days</code> (phủ quyết tuyệt đối), <code>days_of_the_week</code>, <code>months/days</code>, <code>time_slots</code> (hỗ trợ khung <strong>qua đêm</strong> vd <code>22:00–02:00</code>), và <code>apply_birthday</code> (bỏ qua nếu khách lẻ/chưa có ngày sinh).</li>
+          <li><strong>Gộp KM &amp; Xung đột:</strong> <code>combineVoucherApply = true</code> cho chọn nhiều mã (nút "Chọn tất cả" bỏ qua mã cần chọn quà); <code>false</code> chỉ chọn 1 mã — đổi giữa Cấp đơn ↔ Cấp SP hiện dialog xác nhận huỷ loại cũ. Bỏ tích mã 1101 đang đủ điều kiện sẽ lưu vào <code>autoApplyDeclinedVoucherIds</code> để không tự tích lại.</li>
+          <li><strong>Chọn quà (<code>PickProductController</code>):</strong> Trần SL quà tính theo đúng SP mua (tôn trọng <code>isFixedQuantity</code>); bắt buộc chọn kho trước nếu SP nhiều kho; kiểm tồn kho (nếu cấm bán âm và <code>0 &lt; tồn &lt; 1</code> tự fill phần lẻ); SP quà là Combo mở <code>PickComboPage</code> theo trần quà còn lại; SP quà có topping bắt buộc chưa chọn → chặn.</li>
+          <li><strong>Tự động gỡ CTKM (<code>RemoveVoucherService</code>):</strong> Tụt tổng đơn (1102) → thu hồi quà + cảnh báo (chống lặp 1s); giảm SL SP mua tụt mốc (1201/1202) → gỡ toàn bộ quà tương ứng; đổi khách hàng → xoá sạch toàn bộ CTKM/Voucher; rà soát trước thanh toán (<code>validateCurrentOrderVouchers</code>) nếu phát hiện KM hết hạn/thay đổi → tự gỡ, trả giá gốc và <strong>DỪNG thanh toán</strong> (lỗi mạng không gỡ oan).</li>
+          <li><strong>Cài đặt nhanh màn Bán hàng (<code>QuickSettingController</code> — cơ chế bản nháp):</strong> 6 nhóm: (1) Bố cục (Lưới/Danh sách, hiển thị nhóm, chọn 1/nhiều nhóm, đảo 2 pane Tablet); (2) <strong>Thanh toán nhanh tại màn chọn SP</strong> (chỉ Mobile); (3) Rung khi quét Barcode; (4) Chế độ máy in; (5) Màn hình phụ (Bố cục, Logo, Màn chờ); (6) PTTT mặc định (lưu session + SQLite + sync ngầm).</li>
+        </ul>
+
+        <h3 id="fr-01-kitchen">4.1.C. Chi tiết Full Case: Báo bếp, Huỷ món &amp; Màn hình Bếp (KDS)</h3>
+        <ul>
+          <li><strong>Bảo toàn dòng đã lưu (<code>SavedOrderLines</code>):</strong> Khi sửa đơn, lọc bỏ ID lạ (<code>dropForeignIds</code>), phục hồi ID dòng KM để không in lại thành món mới; món đã báo bếp bị xoá hết vẫn phải gửi về BE với <code>quantity = 0, canceledQuantity = initial</code> (riêng <strong>Combo</strong> bắt buộc gửi đủ các dòng thành phần về <code>0</code> để tránh lỗi <code>PRODUCT_IN_VALID</code>).</li>
+          <li><strong>Huỷ món (<code>CancelDishAction</code> &amp; <code>CancelKitchenController</code>):</strong> Chụp <code>CancelDishBackup</code> trước khi mở sheet (lỗi tự rollback); chặn huỷ nếu SL còn lại &lt; <code>deliveredQuantity</code> (đã cung ứng); tính lại CTKM 1201/1202; nếu trong giỏ còn món khác chưa báo bếp đủ thì in cả phiếu Huỷ + phiếu Chế biến. <strong>Edge case đặc biệt:</strong> Huỷ món thường cuối cùng về 0 → mở popup xác nhận <strong>Huỷ cả đơn</strong> (<code>order_showPopupCancelBill</code>) → gọi <code>updateBillCancel</code> + in phiếu huỷ toàn đơn.</li>
+          <li><strong>Màn hình Bếp (<code>features/kitchen</code>):</strong> 2 trạng thái theo cấu hình hiển thị: <strong>Chờ chế biến</strong> (<code>DisplayConfigCode.ccb</code> — quyền <code>prepareKitchen</code>, 3 tab: Ưu tiên / Theo món / Theo phòng-bàn) và <strong>Đã xong/Chờ cung ứng</strong> (<code>DisplayConfigCode.ccu</code> — quyền <code>doneKitchen</code>). 3 mức thao tác: Xong/Cung ứng 1 (SL lẻ &lt; 1 lấy đúng phần lẻ), Xong/Cung ứng tất cả, và Xong cả bàn. Trên Tablet tự đồng bộ refresh cột bên phải ngay khi cột trái hoàn thành món.</li>
+        </ul>
+
+        <h3 id="fr-01-payment">4.1.D. Chi tiết Full Case: Thanh toán (11 <code>PaymentFlowEnum</code>), QR &amp; Công nợ</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th><code>PaymentFlowEnum</code></th><th>Cổng TT / VietQR</th><th>PTTT Hoá đơn</th><th>Đặc thù UI &amp; Quy tắc tính tiền</th></tr></thead>
+            <tbody>
+              <tr><td><code>sale</code> (Bán hàng)</td><td><strong>Có</strong></td><td><strong>Có</strong> (trừ Gas)</td><td>Hỗ trợ tự điền tiền khách trả (<code>PaymentAutoFillAmountLocalDataSource</code>), tính cọc phòng (<code>deposit</code>), gọi API ngay trên màn thanh toán.</td></tr>
+              <tr><td><code>debtPayment</code> (TT đơn nợ)</td><td><strong>Có</strong></td><td>Không</td><td>Ô "Khách trả" chặn tối đa <code>customMaxValue = totalAmount</code> (không trả thừa).</td></tr>
+              <tr><td><code>returnOrder</code> / <code>returnAndCancelOrder</code></td><td>Không</td><td><code>returnOrder</code>: Có</td><td>Ẩn Ghi nợ &amp; Điểm TT; hiện <strong>Hoàn điểm</strong> (khoá read-only Điểm/Thẻ); ưu tiên hoàn <strong>Điểm → Thẻ → Tiền mặt</strong>; nếu tiền mặt hoàn = 0 khoá chọn PTTT.</td></tr>
+              <tr><td><code>replaceOrder</code> (Thay thế)</td><td>Không</td><td><strong>Có</strong></td><td>Tiêu đề "Xác nhận thanh toán"; ẩn toàn bộ Ghi nợ, Điểm, Thẻ.</td></tr>
+              <tr><td><code>invoice</code> (Hoá đơn)</td><td>Không</td><td>Không</td><td>Ẩn khối Ghi nợ/Tiền nhận; dùng danh sách phẳng (Tiền mặt → Chuyển khoản gộp → TM/CK → Khác).</td></tr>
+              <tr><td><code>warehouse</code> (Kho)</td><td>Không</td><td>Không</td><td>Nhập/sửa nhập kho hiện tiền trước thuế &amp; thuế; sửa nhập kho hiện popup cảnh báo mất lịch sử TT cũ; xuất kho ẩn toàn bộ Điểm/Thẻ/Nợ.</td></tr>
+              <tr><td><code>customer</code> (Trả nợ KH)</td><td>Không</td><td>Không</td><td>Luồng duy nhất hiện chọn <strong>Ngày thanh toán</strong> (<code>maxDate: DateTime.now()</code>).</td></tr>
+              <tr><td><code>cancelOrder</code> / <code>receipt</code> / <code>other</code></td><td>Không</td><td>Không</td><td>Chọn nguồn hoàn tiền / nguồn thu chi.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>Công thức công nợ &amp; tiền thừa (<code>CalculatePaymentDebtUseCase</code>):</strong> <code>totalCustomerCash = totalAmount &gt; deposit ? (receiveMoney + deposit) : receiveMoney</code>; <code>debtAmount = roundAmount(totalAmount + remainingDebt - paymentByCard - totalCustomerCash - pointAmount)</code>. Dương = Ghi nợ, Âm = Tiền thừa trả khách; <code>receiveMoney == 0</code> tự khoá PTTT &amp; xoá Trả nợ.</li>
+          <li><strong>Quy tắc bật/tắt chéo 5 khối:</strong> Bật <strong>Ghi nợ</strong> tự tắt Trả nợ + Điểm + Thẻ (và `debtAmount &gt; 0` tự tắt Thu nợ); Bật <strong>Thẻ</strong> hoặc <strong>Điểm</strong> tự tắt Ghi nợ và phân bổ ưu tiên <strong>Điểm → Thẻ → Tiền mặt</strong>; Bật <strong>Thu nợ / Trả nợ</strong> mở <code>SelectDebtView</code> (tự động tick các khoản nợ tăng dần theo số tiền nhập, sai số <code>0.01</code>).</li>
+          <li><strong>Quy tắc PTTT Hoá đơn (<code>ResolvePointCardInvoiceUseCase</code>):</strong> Trả 100% chỉ bằng Điểm hoặc chỉ bằng Thẻ (không nợ) → tự đẩy `"Điểm"` / `"Thẻ khách hàng"`; kết hợp cả Điểm + Thẻ hoặc kèm Ghi nợ → bắt buộc hiện ô nhập tay PTTT hoá đơn; nguồn `"Khác"` bắt buộc nhập tay; CK/VietQR/Cổng TT mặc định `"Chuyển khoản"`.</li>
+          <li><strong>Hạn mức QR (2.000đ – 500.000.000đ) &amp; Socket (<code>QrPaymentPage</code>):</strong> VietQR tạo mã EMVCo local &amp; đồng bộ màn hình phụ (debounce 300ms); ngoài hạn mức tự fallback sang Chuyển khoản thường nếu có (không thì chặn). Cổng thanh toán gọi <code>createQrCodeUseCase</code> (VCB/BIDV dùng <code>QrCodeImageCard</code>, ngân hàng khác dùng <code>QrBodyTcb</code>), lắng nghe socket <code>${comId}${keyPaymentBill}/${billId}</code>, có nút Reload QR + 3 nút đáy (Thanh toán luôn / In mã QR / In đơn). Khi Offline dùng <code>OfflinePaymentDialog</code> (EMVCo offline → fallback ảnh VietQR → fallback chuyển khoản thủ công).</li>
+        </ul>
+
+        <h3 id="fr-01-offline">4.1.E. Chi tiết Full Case: Offline Mode, Circuit Breaker &amp; Đồng bộ 2 pha</h3>
+        <ul>
+          <li><strong>Điều kiện bật &amp; Circuit Breaker (<code>CircuitBreakerManager</code>):</strong> Chỉ bật khi <code>isRemoteOfflineEnabled &amp;&amp; isBusinessTypeOfflineAllowed</code> (chỉ nhóm Retail + Gas + Other; <strong>F&amp;B / Hotel / Taxi / Spa không hỗ trợ Offline</strong>). 3 trạng thái:
+            <ul>
+              <li><code>CLOSED → OPEN (Offline)</code>: Mất mạng vật lý + health probe &amp; DNS socket (8.8.8.8/1.1.1.1:53) fail → <code>clientNetwork</code>; hoặc health probe fail ≥ 2 lần trong 20s → <code>serverDown</code> + backoff <code>[30, 60, 90, 120, 300]s</code> (±30% jitter). Ngoại lệ <em>Hold</em> khi chuyển Wi-Fi máy in.</li>
+              <li><code>OPEN → HALF_OPEN</code>: Hết backoff hoặc có mạng lại (warmup 3s), ping mỗi 10s; cần <strong>3 lần UP liên tiếp</strong> (hoặc 1 API nghiệp vụ thành công) để về <code>CLOSED</code>.</li>
+            </ul>
+          </li>
+          <li><strong>Dung lượng máy &amp; Quota SQLite:</strong> <code>&lt; 20 MB</code> (<strong>Critical</strong>) → chặn hoàn toàn tạo đơn offline (<code>OfflineModeStorageDialog.showCritical</code>); <code>&lt; 100 MB</code> (<strong>Low</strong>) → cảnh báo toast (debounce 15 phút). SQLite giữ đơn đã sync tối đa <strong>72 giờ / 500 đơn</strong>, giữ tối đa 3 công ty (trần 25.000 dòng / 60 MB), luôn bảo vệ 100% đơn pending.</li>
+          <li><strong>8 Trạng thái đơn Offline (<code>SyncStatus</code>) &amp; Khoá sửa:</strong> <code>draft (-2)</code>, <code>failed (-1)</code>, <code>pending (0)</code>, <code>synced (1)</code>, <code>modified (2)</code>, <code>SENT_TO_SERVER (3)</code>, <code>PROCESSING (4)</code>, <code>DUPLICATED (5)</code>. Màn <code>OfflineSyncPage</code> chia 3 tab: <em>Chưa đồng bộ / Đang đồng bộ / Đồng bộ lỗi</em>. Khi đang mở sửa đơn offline, <code>OfflineBillEditLock</code> khoá trên RAM để worker không đẩy trùng; thoát sửa tự mở khoá và đẩy ngay. Riêng đơn offline lỗi khách (<code>isEditCustomerOnly</code>) khoá toàn bộ giỏ hàng &amp; barcode, chỉ cho đổi KH và tự đẩy lại ngay khi online.</li>
+          <li><strong>Đồng bộ 2 pha (<code>OfflineSyncCoordinator</code> + <code>ActivePollingManager</code> + <code>ReconcileIncompleteBillsUseCase</code>):</strong>
+            (1) Flush hàng đợi xoá (batch 50 <code>mongoId</code>) →
+            (2) <strong>Pha 1:</strong> Đẩy KH offline trước, map <code>localId → serverId</code> cập nhật thẳng giỏ đang mở →
+            (3) <strong>Pha 2:</strong> Đẩy Bill theo chunk tối đa <strong>50 đơn/lần</strong> (global mutex, dừng ngay nếu Circuit Breaker mở) →
+            (4) <strong>Active Polling:</strong> Poll đơn <code>SENT_TO_SERVER/PROCESSING</code> mỗi <strong>5s</strong> (60s đầu) rồi <strong>30s</strong>, quá <strong>5 phút</strong> đánh dấu <code>failed (OFFLINE_PROCESSING_FAILED)</code> →
+            (5) <strong>Đối soát &amp; Retry:</strong> Gọi <code>getOfflineBillsStatus</code> &amp; <code>searchOfflineBills(FAILED)</code> đối chiếu 2 chiều; dịch 60+ mã lỗi SNAKE_CASE sang tiếng Việt và lọc bỏ chuỗi kỹ thuật qua <code>OfflineErrorCodeMapper</code>.
+          </li>
+        </ul>
+
+        <h4>4.1.4. Danh mục đầy đủ Toast / Dialog / Popup — FR-01</h4>
+        <div class="table-wrap">
+          <table class="toast-table">
+            <thead><tr><th>STT</th><th>Loại</th><th>Điều kiện kích hoạt</th><th>Nguyên văn tiếng Việt (<code>vi_VN.json</code>)</th><th>LocaleKey / Tham chiếu</th></tr></thead>
+            <tbody>
+              <tr data-type="err"><td>1</td><td><span class="badge b-err">Lỗi</span></td><td>Bán tại chỗ chưa chọn bàn</td><td class="msg-quote">"Không có bàn được chọn"</td><td><code>order_tableEmpty</code></td></tr>
+              <tr data-type="err"><td>2</td><td><span class="badge b-err">Lỗi</span></td><td>Giỏ hàng rỗng</td><td class="msg-quote">"Danh sách sản phẩm không được để trống"</td><td><code>order_noteListProd</code></td></tr>
+              <tr data-type="err"><td>3</td><td><span class="badge b-err">Lỗi</span></td><td>SP quản lý lô chưa chọn lô</td><td class="msg-quote">"Sản phẩm &quot;@productName&quot; chưa chọn lô"</td><td><code>bills_productNotSelectedBatch</code></td></tr>
+              <tr data-type="err"><td>4</td><td><span class="badge b-err">Lỗi</span></td><td>SP quản lý IMEI chưa chọn mã</td><td class="msg-quote">"Vui lòng chọn mã số Serial/IMEI cho sản phẩm &quot;@productName&quot;"</td><td><code>bills_selectImeiForProduct</code></td></tr>
+              <tr data-type="warn"><td>5</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Màn chọn IMEI bấm xác nhận khi rỗng</td><td class="msg-quote">"Vui lòng chọn IMEI/Serial"</td><td><code>bills_enterImei</code></td></tr>
+              <tr data-type="confirm"><td>6</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Tổng tiền đơn = 0đ</td><td class="msg-quote">"Đơn hàng chưa có giá trị [Tổng tiền hàng]. Bạn có muốn tiếp tục @save không?"</td><td><code>order_messageOrderNoValue</code></td></tr>
+              <tr data-type="warn"><td>7</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Voucher hết hạn trước khi thanh toán</td><td class="msg-quote">"Khuyến mại &lt;names&gt; đã hết hạn và đã được gỡ khỏi đơn hàng."</td><td>Hardcoded <code>check_order_action.dart:133</code></td></tr>
+              <tr data-type="warn"><td>8</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Chênh lệch VAT &gt; 1đ</td><td class="msg-quote">"Chênh lệch tiền thuế đơn hàng và tổng thuế sản phẩm là @differenceđ. Qúy khách vui lòng chỉnh sửa lại tiền thuế của sản phẩm để khớp với thuế đơn hàng."</td><td><code>bills_warningUpdateVatAmountGreater1</code></td></tr>
+              <tr data-type="confirm"><td>9</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Chênh lệch VAT = 1đ</td><td class="msg-quote">"Chênh lệch tiền thuế đơn hàng và tổng thuế sản phẩm là @differenceđ. Hệ thống sẽ tự động điều chỉnh tiền chênh lệch vào tiền thuế của sản phẩm cuối cùng."</td><td><code>bills_warningUpdateVatAmountEqual1</code></td></tr>
+              <tr data-type="confirm"><td>10</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Thiếu trường cấu hình HĐĐT (EPM-4569)</td><td class="msg-quote">"Không thể tạo đơn hàng vì thiếu @fields. Vui lòng vào Cấu hình hóa đơn điện tử để bổ sung."</td><td><code>bills_invoiceConfigMissing</code></td></tr>
+              <tr data-type="confirm"><td>11</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Ký hiệu máy tính tiền thiếu mã CQT</td><td class="msg-quote">"Không thể tạo đơn hàng vì chưa có @fields. Vui lòng vào Cấu hình hóa đơn điện tử để bổ sung."</td><td><code>bills_invoiceMissingTaxAuthCode</code></td></tr>
+              <tr data-type="confirm"><td>12</td><td><span class="badge b-confirm">Xác nhận</span></td><td>BE trả mã lỗi <code>300</code> thiếu thông tin người mua</td><td class="msg-quote">Tiêu đề: "Bổ sung thông tin người mua" · Nội dung: <code>response.reason</code> · Nút: "Bổ sung"</td><td><code>bills_supplementBuyerInfo</code></td></tr>
+              <tr data-type="confirm"><td>13</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Bấm thoát khi đang tạo đơn dở</td><td class="msg-quote">"Xác nhận dừng tạo đơn hàng? Thông tin đơn hàng sẽ không được lưu khi dừng tạo đơn hàng. Bạn có chắc chắn rằng muốn thực hiện?"</td><td><code>order_notificationCreateOrder</code> / <code>order_messageCreateOrder</code></td></tr>
+              <tr data-type="ok"><td>14</td><td><span class="badge b-ok">Thông báo</span></td><td>Tạo / Lưu / Cập nhật đơn thành công</td><td class="msg-quote">"Tạo đơn hàng thành công" · "Lưu đơn hàng thành công" · "Cập nhật đơn hàng thành công!"</td><td><code>order_createOrderSuccess</code> / <code>order_saveOrderSuccess</code> / <code>bills_updateOrderSuccess</code></td></tr>
+              <tr data-type="err"><td>15</td><td><span class="badge b-err">Lỗi</span></td><td>Số lô không đủ tồn kho</td><td class="msg-quote">"@productName : Số lô @lotNo không đủ số lượng tồn kho."</td><td><code>bills_LotNoEnough</code></td></tr>
+              <tr data-type="err"><td>16</td><td><span class="badge b-err">Lỗi</span></td><td>Bán vượt tồn kho</td><td class="msg-quote">"Sản phẩm &lt;tên&gt; xuất quá số lượng tồn (&lt;tồn&gt; &lt;đvt&gt;)"</td><td><code>bills_product</code> + <code>bills_overQuantity</code></td></tr>
+              <tr data-type="warn"><td>17</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Tồn kho dưới định mức tối thiểu</td><td class="msg-quote">"Sản phẩm &lt;tên&gt; có hạn mức tồn dưới &lt;min&gt;"</td><td><code>bills_warningMinQuantity</code></td></tr>
+              <tr data-type="warn"><td>18</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Chưa chọn nhóm topping bắt buộc</td><td class="msg-quote">"Bạn chưa chọn nhóm bán kèm bắt buộc!"</td><td><code>order_primaryToppingEmpty</code></td></tr>
+              <tr data-type="err"><td>19</td><td><span class="badge b-err">Lỗi</span></td><td>SP/Combo chưa có lô hàng trong kho</td><td class="msg-quote">"Sản phẩm chưa có lô hàng. Vui lòng nhập kho trước khi bán"</td><td><code>bills_errorHaveNotBatch</code></td></tr>
+              <tr data-type="warn"><td>20</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Combo dưới SL tối thiểu / vượt tối đa</td><td class="msg-quote">"Số lượng sản phẩm của @name tối thiểu là: @quantity" · "...tối đa được chọn là: @quantity"</td><td><code>login_minimumQuantity</code> / <code>login_maximumQuantity</code></td></tr>
+              <tr data-type="warn"><td>21</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Chưa chọn kho / SP vượt SL tặng tối đa</td><td class="msg-quote">"Vui lòng chọn kho" · "Sản phẩm '@productName' vượt quá số lượng tặng cho phép!"</td><td><code>wareHouse_notification</code> / <code>order_messageMaxPromotion</code></td></tr>
+              <tr data-type="err"><td>22</td><td><span class="badge b-err">Lỗi</span></td><td>Chưa chọn SP khuyến mại</td><td class="msg-quote">"Bạn chưa chọn sản phẩm khuyến mại"</td><td><code>order_notSelectProduct</code></td></tr>
+              <tr data-type="confirm"><td>23</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Đổi sang loại CTKM khác trên cùng đơn</td><td class="msg-quote">"Mỗi đơn hàng chỉ được áp dụng một chương trình khuyến mại, ấn tiếp tục đơn hàng sẽ tự động huỷ chương trình khuyến mại trước đó. Bạn có muốn tiếp tục?"</td><td><code>order_messageSwitchVoucherType</code></td></tr>
+              <tr data-type="err"><td>24</td><td><span class="badge b-err">Lỗi</span></td><td>CTKM thay đổi khi sửa đơn</td><td class="msg-quote">"Khuyến mại đã thay đổi, một số ưu đãi không còn hợp lệ"</td><td><code>bills_promotionChangedSomeInvalid</code></td></tr>
+              <tr data-type="confirm"><td>25</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Quy đổi điểm khi thẻ chưa có chính sách</td><td class="msg-quote">"Thẻ [ @cardName ] không tồn tại chính sách. Bạn có chắc chắn muốn quy đổi điểm không?"</td><td><code>order_notificationCard</code></td></tr>
+              <tr data-type="err"><td>26</td><td><span class="badge b-err">Lỗi</span></td><td>Tiền quy đổi điểm ≤ 0</td><td class="msg-quote">"Số tiền quy đổi phải lớn hơn 0"</td><td><code>order_validatePoint</code></td></tr>
+              <tr data-type="warn"><td>27</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Huỷ món bếp đã cung ứng</td><td class="msg-quote">"Không thể hủy món đã cung ứng"</td><td><code>order_cannot_cancel_delivered</code></td></tr>
+              <tr data-type="ok"><td>28</td><td><span class="badge b-ok">Thông báo</span></td><td>Huỷ món bếp thành công</td><td class="msg-quote">"Đã huỷ thành công"</td><td><code>configPrint_cancelSuccessMessageSimple</code></td></tr>
+              <tr data-type="err"><td>29</td><td><span class="badge b-err">Lỗi</span></td><td>Chưa chọn PTTT ở màn Thanh toán</td><td class="msg-quote">"Vui lòng chọn phương thức thanh toán"</td><td><code>bills_pleaseChoosePaymentMethod</code></td></tr>
+              <tr data-type="err"><td>30</td><td><span class="badge b-err">Lỗi</span></td><td>Khách lẻ / NCC mặc định ghi nợ</td><td class="msg-quote">"Khách lẻ không được ghi nợ. Vui lòng nhập đủ số tiền thanh toán." · "Nhà cung cấp mặc định không được phép ghi nợ"</td><td><code>bills_retailCustomerNoDebt</code> / <code>rsInoutward_defaultSupplierNoDebt</code></td></tr>
+              <tr data-type="confirm"><td>31</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Ghi đè lịch sử thanh toán cũ</td><td class="msg-quote">"Sau khi xác nhận, tất cả lịch sử thanh toán trước đó sẽ mất, hệ thống sẽ ghi nhận thông tin thanh toán mới."</td><td><code>wareHouse_warehouseNotify</code></td></tr>
+              <tr data-type="err"><td>32</td><td><span class="badge b-err">Lỗi</span></td><td>Hạn mức Cổng thanh toán / VietQR (&lt;2.000đ hoặc &gt;500tr)</td><td class="msg-quote">"Giá trị đơn hàng tối thiểu là 2.000 VND" · "...tối đa là 500.000.000 VND" · "Số tiền dưới 2.000đ / trên 500.000.000đ, vui lòng chuyển khoản thường"</td><td><code>bills_minValueOrder</code> / <code>bills_maxValueOrder</code> / <code>bills_vietQrBelowMinUseTransfer</code></td></tr>
+              <tr data-type="warn"><td>33</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Thao tác không hỗ trợ khi Offline</td><td class="msg-quote">"Chức năng không khả dụng trong chế độ ngoại tuyến" · "Không thể thay đổi bảng giá/kho ở chế độ offline"</td><td><code>connectInternet_featureNotAvailableOffline</code> / <code>gas_cannotChangePriceListOffline</code></td></tr>
+              <tr data-type="err"><td>34</td><td><span class="badge b-err">Lỗi</span></td><td>Bộ nhớ máy ở mức nguy kịch / thấp (Offline)</td><td class="msg-quote">Dialog <code>OfflineModeStorageDialog.showCritical</code> (chặn tạo đơn) · Toast <code>OfflineToast.showLowStorageWarning</code> (cảnh báo)</td><td><code>offline_order_service.dart:52,63</code></td></tr>
+              <tr data-type="confirm"><td>35</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Voice Order thiếu quyền Mic/Bluetooth/Speech</td><td class="msg-quote">"Bạn chưa cấp quyền đầy đủ quyền Microphone, Bluetooth hoặc Nhận dạng Lời nói — Hãy mở cài đặt để cấp quyền cho ứng dụng và chay lại."</td><td><code>bills_permissionDenied</code> / <code>bills_requestPermission</code></td></tr>
+              <tr data-type="warn"><td>36</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Micro chưa sẵn sàng / chưa nói / Barcode không thấy</td><td class="msg-quote">"Micro chưa sẵn sàng lắng nghe" · "Hãy bật micro và nói gì đó" · "Không có sản phẩm nào"</td><td><code>bills_microUnavailable</code> / <code>bills_textFromVoiceEmpty</code> / <code>product_notFoundProduct</code></td></tr>
+              <tr data-type="err"><td>37</td><td><span class="badge b-err">Lỗi</span></td><td>Nhập tiền/giảm giá &lt; <code>minMoney</code></td><td class="msg-quote">"Thuế sản phẩm phải lớn hơn 0"</td><td><code>bills_warningUpdateDetailVat</code></td></tr>
+              <tr data-type="warn"><td>38</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Xoá dòng tách dịch vụ khi chỉ còn 1 dòng / Lô &lt; minQuantity</td><td class="msg-quote">"Phải có ít nhất 1 sản phẩm" · "Số lượng lô tối thiểu của @productName là @quantity"</td><td><code>bills_atLeastOneProductRequired</code> / <code>bills_batchMinQuantityOfProduct</code></td></tr>
+              <tr data-type="warn"><td>39</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Thu hồi CTKM cấp sản phẩm</td><td class="msg-quote">"Đơn hàng không còn đủ điều kiện khuyến mại"</td><td><code>bills_promotionNotEligible</code></td></tr>
+              <tr data-type="ok"><td>40</td><td><span class="badge b-ok">Thông báo</span></td><td>Huỷ món có tên SP / Thông báo bếp thành công / Hoàn thành KDS</td><td class="msg-quote">"Đã huỷ số lượng @quantity sản phẩm @productName" · "Thông báo bếp thành công" · "Đã chế biến xong 1 / tất cả các món @dish" · "Cung ứng một / tất cả"</td><td><code>configPrint_cancelSuccessMessage</code> / <code>bills_notifyKitchenSuccess</code> / <code>processing_*</code></td></tr>
+              <tr data-type="warn"><td>41</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Mất mạng trong màn Bán hàng / Bộ nhớ thấp (&lt;100MB)</td><td class="msg-quote">"Hệ thống tạm thời mất kết nối. Bạn vẫn có thể bán hàng" · "Bộ nhớ thiết bị sắp đầy (còn @mb MB / dưới 100 MB). Vui lòng dọn dẹp để đảm bảo lưu trữ đơn hàng ngoại tuyến."</td><td><code>toastNetworkLostInSale</code> / <code>storageWarning*</code></td></tr>
+              <tr data-type="err"><td>42</td><td><span class="badge b-err">Lỗi</span></td><td>Bộ nhớ thiết bị nguy kịch (&lt;20MB — chặn lưu đơn Offline)</td><td class="msg-quote">"Bộ nhớ thiết bị không đủ — Bộ nhớ trống của máy hiện còn [@mb MB / dưới 20 MB]. Để bảo vệ dữ liệu và tránh lỗi ghi đơn hàng ngoại tuyến, hệ thống tạm ngừng lưu thêm đơn mới."</td><td><code>storageTitle</code> / <code>storageBody*</code></td></tr>
+              <tr data-type="confirm"><td>43</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Popup mất mạng / Lỗi server (OfflineModeConfirmDialog)</td><td class="msg-quote">"Mất kết nối mạng" / "Hệ thống đang gặp sự cố!" — "...Bạn vẫn có thể tiếp tục bán hàng; đơn hàng sẽ tự động đồng bộ khi có mạng/hệ thống hoạt động trở lại." (Nút: "Đóng" / "Bán hàng")</td><td><code>reasonClientNetwork</code> / <code>dialogTitleServerDown</code></td></tr>
+              <tr data-type="ok"><td>44</td><td><span class="badge b-ok">Thông báo</span></td><td>Banner &amp; Kết quả đồng bộ Offline</td><td class="msg-quote">"Chế độ ngoại tuyến - @count đơn cần đồng bộ" · "Đang đồng bộ - @count đơn" · "Đã đồng bộ - @count đơn" · "Đã đồng bộ: @success thành công, @failed thất bại" · "Đồng bộ thành công"</td><td><code>banner*</code> / <code>syncSingleSuccess</code></td></tr>
+              <tr data-type="err"><td>45</td><td><span class="badge b-err">Lỗi</span></td><td>Bấm đồng bộ khi Offline / Đồng bộ thất bại / Mã lỗi đồng bộ</td><td class="msg-quote">"Vui lòng kiểm tra kết nối mạng" · "Đồng bộ thất bại: @error" · "Sản phẩm không đủ tồn kho" · "Đơn hàng xử lý thất bại trên hệ thống" · "Đơn hàng đã vượt quá số lần đồng bộ lại"</td><td><code>error_messageOffline</code> / <code>offlineErrorCode.*</code></td></tr>
+              <tr data-type="ui"><td>46</td><td><span class="badge b-ui">UI / Hint</span></td><td>Ghi chú QR Offline &amp; Fallback mất mạng tải ảnh QR</td><td class="msg-quote">"Vui lòng quét mã QR bên dưới để thanh toán (Mã tạm tính Offline)" · "Không có kết nối mạng. Vui lòng chuyển khoản thủ công theo thông tin trên."</td><td><code>paymentOfflineQrCodeNote</code> / <code>offlineManualTransferHint</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= FR-02 ================= -->
+      <section id="fr-02">
+        <h2>4.2. FR-02 – Tạo đơn theo loại hình kinh doanh đặc thù (Full 36 loại hình &amp; 7 Strategy)</h2>
+
+        <p>App định nghĩa đầy đủ <strong>36 mã loại hình</strong> (<code>BusinessTypeEnum</code>), gom thành 4 <code>BusinessGroup</code> trên UI và ánh xạ qua <code>OrderBusinessTypeStrategyResolver</code> thành <strong>7 Strategy</strong> + 2 Modifier độc lập theo cấu hình công ty (<strong>Bán xe/Vận chuyển đặc biệt</strong> và <strong>Thuế TTĐB</strong>).</p>
+
+        <h4>4.2.1. Bảng đầy đủ toàn bộ 36 loại hình kinh doanh &amp; Ma trận tính năng</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Mã</th><th>Tên tiếng Việt (<code>vi_VN.json</code>)</th><th>Enum</th><th>Nhóm UI</th><th>Strategy Tạo đơn</th><th>Offline</th><th>QR Order</th><th>Gộp/Tách</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>1</code></td><td>Khách sạn &amp; Nhà nghỉ</td><td><code>hotel</code></td><td>Lưu trú, Làm đẹp</td><td><code>HotelOrderStrategy</code></td><td>Không</td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>2</code></td><td>Karaoke</td><td><code>karaoke</code></td><td>Ăn uống, giải trí</td><td><code>HotelOrderStrategy</code></td><td>Không</td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>3</code></td><td>Khác</td><td><code>other</code></td><td>Khác</td><td><code>DefaultFnbStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>4</code></td><td>Xăng dầu</td><td><code>gas</code></td><td>Khác</td><td><code>GasOrderStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>5</code></td><td>Vàng bạc</td><td><code>gold</code></td><td>Bán buôn, bán lẻ</td><td><code>GoldOrderStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>6</code></td><td>Bi-a</td><td><code>bia</code></td><td>Ăn uống, giải trí</td><td><code>HotelOrderStrategy</code></td><td>Không</td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>7</code></td><td>Vé &amp; thẻ dịch vụ</td><td><code>ticket</code></td><td>Bán buôn, bán lẻ</td><td><code>TicketOrderStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>8</code></td><td>Beauty Spa &amp; Massage</td><td><code>beautySpa</code></td><td>Lưu trú, Làm đẹp</td><td><code>DefaultFnbStrategy</code></td><td>Không</td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>9</code></td><td>Dịch vụ vận chuyển (Taxi)</td><td><code>taxi</code></td><td>Khác</td><td><code>TaxiOrderStrategy</code></td><td>Không</td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>10</code></td><td>Nhà thuốc</td><td><code>medicine</code></td><td>Bán buôn, bán lẻ</td><td><code>MedicineOrderStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>11</code></td><td>Tạp hoá, siêu thị, minimart</td><td><code>minimart</code></td><td>Bán buôn, bán lẻ</td><td><code>DefaultFnbStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>12</code></td><td>Thời trang</td><td><code>fashion</code></td><td>Bán buôn, bán lẻ</td><td><code>DefaultFnbStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>13</code></td><td>Nhà hàng / Buffet</td><td><code>restaurant</code></td><td>Ăn uống, giải trí</td><td><code>DefaultFnbStrategy</code></td><td>Không</td><td><strong>Có</strong></td><td><strong>Có</strong></td></tr>
+              <tr><td><code>14</code></td><td>Cafe &amp; Trà sữa</td><td><code>cafe</code></td><td>Ăn uống, giải trí</td><td><code>DefaultFnbStrategy</code></td><td>Không</td><td><strong>Có</strong></td><td><strong>Có</strong></td></tr>
+              <tr><td><code>15</code></td><td>Hair Salon &amp; Nail</td><td><code>hairSalon</code></td><td>Lưu trú, Làm đẹp</td><td><code>DefaultFnbStrategy</code></td><td>Không</td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>16</code></td><td>Xe, Máy móc</td><td><code>vehicle</code></td><td>Bán buôn, bán lẻ</td><td><code>DefaultFnbStrategy</code>*</td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>17</code></td><td>Điện thoại &amp; điện máy</td><td><code>electronics</code></td><td>Bán buôn, bán lẻ</td><td><code>DefaultFnbStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>18</code></td><td>Vật liệu xây dựng</td><td><code>construction</code></td><td>Bán buôn, bán lẻ</td><td><code>DefaultFnbStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>19</code></td><td>Mẹ &amp; bé</td><td><code>motherBaby</code></td><td>Bán buôn, bán lẻ</td><td><code>DefaultFnbStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>20</code></td><td>Sách &amp; Văn phòng phẩm</td><td><code>bookOffice</code></td><td>Bán buôn, bán lẻ</td><td><code>DefaultFnbStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>21</code></td><td>Gia công &amp; sản xuất</td><td><code>manufacturing</code></td><td>Bán buôn, bán lẻ</td><td><code>DefaultFnbStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>22</code></td><td>Mỹ phẩm</td><td><code>cosmetics</code></td><td>Bán buôn, bán lẻ</td><td><code>DefaultFnbStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>23</code></td><td>Nông sản &amp; Thực phẩm</td><td><code>agricultural</code></td><td>Bán buôn, bán lẻ</td><td><code>DefaultFnbStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>24</code></td><td>Nội thất &amp; Gia dụng</td><td><code>furniture</code></td><td>Bán buôn, bán lẻ</td><td><code>DefaultFnbStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>25</code></td><td>Hoa – Cây cảnh &amp; Vật tư chăm sóc</td><td><code>flower</code></td><td>Bán buôn, bán lẻ</td><td><code>DefaultFnbStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>26</code></td><td>Thú cưng &amp; phụ kiện thú cưng</td><td><code>pet</code></td><td>Bán buôn, bán lẻ</td><td><code>DefaultFnbStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>27</code></td><td>Hoa &amp; Quà tặng</td><td><code>gift</code></td><td>Bán buôn, bán lẻ</td><td><code>DefaultFnbStrategy</code></td><td><strong>Có</strong></td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>28</code></td><td>Quán ăn</td><td><code>eatery</code></td><td>Ăn uống, giải trí</td><td><code>DefaultFnbStrategy</code></td><td>Không</td><td><strong>Có</strong></td><td><strong>Có</strong></td></tr>
+              <tr><td><code>29</code></td><td>Căng tin &amp; Trạm dừng nghỉ</td><td><code>canteen</code></td><td>Ăn uống, giải trí</td><td><code>DefaultFnbStrategy</code></td><td>Không</td><td>Không</td><td><strong>Có</strong></td></tr>
+              <tr><td><code>30</code></td><td>Bar, Pub &amp; Club</td><td><code>bar</code></td><td>Ăn uống, giải trí</td><td><code>DefaultFnbStrategy</code></td><td>Không</td><td>Không</td><td><strong>Có</strong></td></tr>
+              <tr><td><code>31</code></td><td>Quán nhậu / beer club</td><td><code>beerClub</code></td><td>Ăn uống, giải trí</td><td><code>DefaultFnbStrategy</code></td><td>Không</td><td>Không</td><td><strong>Có</strong></td></tr>
+              <tr><td><code>32</code></td><td>Tiệm bánh / bakery</td><td><code>bakery</code></td><td>Ăn uống, giải trí</td><td><code>DefaultFnbStrategy</code></td><td>Không</td><td>Không</td><td><strong>Có</strong></td></tr>
+              <tr><td><code>33</code></td><td>Fast food / chuỗi đồ ăn nhanh</td><td><code>fastFood</code></td><td>Ăn uống, giải trí</td><td><code>DefaultFnbStrategy</code></td><td>Không</td><td>Không</td><td><strong>Có</strong></td></tr>
+              <tr><td><code>34</code></td><td>Homestay, Villa, Resort</td><td><code>homestay</code></td><td>Lưu trú, Làm đẹp</td><td><code>HotelOrderStrategy</code></td><td>Không</td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>35</code></td><td>Phòng khám</td><td><code>clinic</code></td><td>Lưu trú, Làm đẹp</td><td><code>DefaultFnbStrategy</code></td><td>Không</td><td>Không</td><td>Không</td></tr>
+              <tr><td><code>36</code></td><td>Fitness &amp; Yoga</td><td><code>fitness</code></td><td>Lưu trú, Làm đẹp</td><td><code>DefaultFnbStrategy</code></td><td>Không</td><td>Không</td><td>Không</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.2.2. Chi tiết Full Case từng Strategy &amp; Modifier</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Strategy / Modifier</th><th>Toàn bộ Case nghiệp vụ, Công thức &amp; Rẽ nhánh trong mã nguồn</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>1. <code>HotelOrderStrategy</code></strong><br/>(Mã 1, 2, 6, 34)<br/>Body: <code>HotelBody</code></td>
+                <td>
+                  • <strong>Nút chính:</strong> Trái = <code>Nhận phòng</code> (khi có phòng chưa <code>occupied</code>) hoặc <code>Lưu tạm</code>; Phải = <code>Trả phòng</code> (khi có phòng) hoặc <code>Thanh toán</code>.<br/>
+                  • <strong>Chọn phòng &amp; Trạng thái:</strong> Phòng <code>available/checkoutSoon</code> thêm thẳng vào giỏ (gán <code>typeInPlace</code>, suy kiểu giá mặc định ưu tiên <code>block → day → timeFrame → timeUse</code>); phòng <code>inComing</code> gọi <code>getRoomInComing</code> nạp KH đặt phòng &amp; <code>priceType</code>; phòng <code>occupied</code> gọi <code>getOrderDetail</code> nạp đơn hiện tại.<br/>
+                  • <strong>Tách ngày giá đặc biệt (<code>splitProductByDay</code>):</strong> Khi phòng có nhiều <code>extSalePrice</code> (ngày lễ/cuối tuần), tự động tách thành nhiều dòng theo mốc <code>00:00</code> (hoặc giờ checkout ngày); dòng đầu <code>canEditCheckIn = true</code>, dòng cuối <code>canEditCheckout = true</code>.<br/>
+                  • <strong>4 Công thức tính giá:</strong> (1) <em>Block:</em> <code>ceil(minutes / blockMinutes)</code> (tối thiểu 1); (2) <em>Ngày:</em> không làm tròn = <code>minutes/1440</code>, có làm tròn cộng thêm +1 ngày nếu nhận sớm/trả muộn vượt <code>roundupTime</code> theo <code>oneSide</code> hoặc cộng gộp 2 đầu; (3) <em>Khung giờ:</em> cắt giao thoa từng ngày/khung giờ, làm tròn giờ nếu <code>remain &gt; roundupTime</code>; (4) <em>Thời gian sử dụng bậc thang:</em> chia từng bậc <code>from..to</code>.<br/>
+                  • <strong><code>HotelSubmitGate</code>:</strong> Nhận phòng mở <code>TimeConfirm</code> giờ vào (clear giờ ra); Trả phòng chặn nếu phòng <code>available</code> (<code>pleaseCheckIn</code>), mở <code>TimeConfirm</code> giờ ra và chặn nếu <code>checkOut ≤ checkIn</code>.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>2. <code>GasOrderStrategy</code></strong><br/>(Mã 4 — Xăng dầu)<br/>Body: <code>GasBody</code></td>
+                <td>
+                  • <strong>2 Kiểu bán:</strong> Theo <strong>Tiền</strong> (mặc định 50.000đ, 0 số lẻ) hoặc <strong>Lít</strong> (mặc định 5L, làm tròn <code>roundScaleQuantity</code>), gợi ý từ <code>petrolimexPriceModel</code>, hỗ trợ công tắc cộng dồn <code>isAllowsAccumulation</code>.<br/>
+                  • <strong>Nhật ký bơm (<code>isFromDiaryPage</code>):</strong> Tự tính giá trước thuế/thành tiền theo <code>gasConfig.unitPrice / amount / quantity</code> (POS vs Log); khoá tương tác card nhập tiền (<code>opacity 0.6</code>) khi từ Nhật ký hoặc Thay thế đơn có <code>gasLogIds</code>.<br/>
+                  • <strong>Công thức:</strong> Bán theo tiền: <code>amount = money / (1 + vat)</code>, <code>vatAmount = money - amount</code>, <code>qty = totalAmountMax / price</code>; Bán theo lít: <code>amount = price * liter</code>, <code>vatAmount = amount * vat</code>.<br/>
+                  • <strong>Thanh toán trực tiếp:</strong> Không mở <code>PaymentPage</code>; mặc định 2 lựa chọn (nguồn mặc định + "Khác" nhập tay) + hỗ trợ ghi nợ; chặn nếu <code>paymentMethod</code> rỗng.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>3. <code>TaxiOrderStrategy</code></strong><br/>(Mã 9 — Vận chuyển)<br/>Body: <code>TaxiBody</code> / <code>FnbBody</code></td>
+                <td>
+                  • <strong>Taxi kiểu cũ (<code>saleTypeOldTaxi</code>):</strong> Compose <code>GasOrderStrategy(isOldTaxi: true)</code> (ẩn Tiền/Lít, <code>quantity = 1</code>, <code>unitPrice = amount</code>), hiện <code>DepartureList</code> nhập biển số + điểm đón/điểm đến (<code>AddressSearchField</code> phân trang), chọn nguồn tiền trực tiếp (hiện ô PTTT hoá đơn khi chọn nguồn "Khác"), không mở <code>PaymentPage</code>. Chặn khi <code>!save</code> mà thiếu <code>paymentSourceId</code> hoặc nguồn "Khác" trống PTTT hoá đơn.<br/>
+                  • <strong>Taxi đặc biệt (<code>saleTypeNormal</code>):</strong> Dùng chung <code>FnbBody</code>; xoá dòng SP tự gọi <code>resetTaxi</code>.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>4. <code>MedicineOrderStrategy</code></strong><br/>(Mã 10 — Nhà thuốc)<br/>Body: <code>MedicineBody</code></td>
+                <td>
+                  • Chỉ hiện 2 kiểu giao hàng (Trực tiếp / Giao hàng).<br/>
+                  • <strong>Switch "Bán thuốc theo đơn":</strong> Tắt hiện cảnh báo không gửi CSDL Dược quốc gia; Bật mở <code>PrescriptionPage</code> tra cứu đơn thuốc → thay toàn bộ giỏ bằng thuốc trong đơn (thuốc chưa map kho làm mờ <code>opacity 0.5</code> + chữ đỏ <code>"Chưa có sản phẩm trong danh sách"</code>; thuốc có lô tự phân bổ lô).<br/>
+                  • <strong>Chọn lại thuốc thay thế (<code>ReselectMedicine</code>):</strong> Đổi thuốc trong đơn sang SP thực tế trong kho (nếu trùng SP trong giỏ gọi <code>actionCopy</code>). Xoá dòng thuốc cuối thuộc đơn khi switch đang bật → popup <code>"Bạn có muốn bán thuốc theo đơn nữa không?"</code>.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>5. <code>GoldOrderStrategy</code></strong><br/>(Mã 5 — Vàng bạc)<br/>Body: <code>FnbBody</code></td>
+                <td>
+                  • Chỉ hiện 2 kiểu giao hàng (giống Nhà thuốc). Tải công thức từ <code>getConfigGoldSliver(comId)</code> → nạp <code>operatorList</code> (<code>+ - * /</code>, chia 0 fallback chia 1).<br/>
+                  • Tự tính <code>goldWages</code> từ trái sang phải theo <code>valueProdList</code>; tính <code>amount = operatorMath(qty * salePrice, goldWages, operatorList[0])</code>; chuẩn hoá chuỗi số trước khi gửi BE; truyền <code>isGoldBusiness: true</code> + <code>goldWages</code> khi tính VAT dòng hàng.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>6. <code>TicketOrderStrategy</code></strong><br/>(Mã 7 — Vé &amp; Thẻ DV)<br/>Body: <code>FnbBody</code></td>
+                <td>
+                  • Đúng 4 nhánh rẽ: (1) Sắp xếp SP A–Z (<code>SortEnum.nameAsc</code>); (2) Ghi đè PTTT mặc định của công ty trước submit; (3) <code>usesCustomSubmitFlow = true</code>: bỏ qua validate xe/lô/IMEI, bỏ qua cảnh báo đơn 0đ &amp; bỏ qua <code>PaymentPage</code>, gọi thẳng <code>importOrder</code>; (4) Luồng in riêng <code>_handleTicketFlow</code> gọi <code>printMultiTicket</code> (hoặc web print) kèm mở ngăn kéo tiền; nếu bật in nhanh thì in nền và hoàn tất đơn ngay.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>7. <code>DefaultFnbStrategy</code></strong><br/>(27 loại còn lại)<br/>Body: <code>FnbBody</code></td>
+                <td>
+                  • Dùng cho 8 loại F&amp;B (có Bàn, Báo bếp, Gộp/Tách; riêng mã 0, 13, 14, 28 có QR Order), 14 loại Bán lẻ (có Offline), 4 loại Spa/Salon/Clinic/Fitness (chưa có UI liệu trình riêng, chỉ giữ field API) và Khác (3).
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Modifier A: <code>ChassisEngine</code></strong><br/>(<code>specialItemConfig</code> + <code>featureSpecial</code>)</td>
+                <td>
+                  • <strong>Bán xe (<code>isCarSale</code>):</strong> Mỗi xe là 1 dòng riêng; tăng SL mở <code>VehicleInfoPage</code> nhập Số khung, Số máy, thông tin chung (Loại tài sản, Xuất xứ, Số phiếu CL/GCN, Tình trạng); nếu <em>Xe đã qua sử dụng</em> bắt buộc thêm Nước SX (API), Năm SX (<code>1900..năm nay</code>), Nhãn hiệu, Kiểu loại, Trọng tải (max 9 số nguyên, 2 số lẻ), Số chỗ, Biển số. Trước submit bắt buộc có KH thật (khác khách lẻ), đủ số khung/máy &amp; <code>vehicleInfo.isComplete</code>.<br/>
+                  • <strong>Vận chuyển đặc biệt (<code>isTransportService</code>):</strong> Khi thêm SP chưa chọn &amp; có <code>taxiConfig</code> → mở dialog <code>DepartureAndSave</code> nhập biển số, điểm đón/trả.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Modifier B: <code>ExciseTax</code></strong><br/>(<code>isExciseTaxOn</code>)</td>
+                <td>
+                  • Nhập tên, % thuế TTĐB và checkbox <code>isSelected</code> (cộng thêm vào đơn vs đã bao gồm): <code>isSelected = true</code> → <code>tax = taxable * rate / 100</code> và tự chèn 1 dòng SP ẩn mã <code>productCodeExciseTax</code> đẩy lên BE (tính kèm VAT đơn); <code>false</code> → <code>tax = taxable - taxable / (1 + rate/100)</code>.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.2.3. Danh mục Toast / Popup riêng theo loại hình — FR-02</h4>
+        <div class="table-wrap">
+          <table class="toast-table">
+            <thead><tr><th>STT</th><th>Loại hình</th><th>Loại</th><th>Điều kiện kích hoạt</th><th>Nguyên văn tiếng Việt</th><th>LocaleKey</th></tr></thead>
+            <tbody>
+              <tr data-type="warn"><td>1</td><td>Lưu trú</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Trả phòng khi phòng đang trống (chưa nhận)</td><td class="msg-quote">"Vui lòng nhận phòng trước khi trả"</td><td><code>bills_pleaseCheckIn</code></td></tr>
+              <tr data-type="warn"><td>2</td><td>Lưu trú / DV giờ</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Giờ trả ≤ giờ nhận / Giờ bắt đầu ≥ kết thúc</td><td class="msg-quote">"Thời gian kết thúc phải lớn hơn thời gian bắt đầu" · "Thời gian bắt đầu phải nhỏ hơn thời gian kết thúc"</td><td><code>bills_checkoutMustAfterCheckin</code> / <code>bills_checkinMustBeforeCheckout</code></td></tr>
+              <tr data-type="warn"><td>3</td><td>Dịch vụ giờ</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Chưa chọn thời gian sử dụng để tính giá</td><td class="msg-quote">"Vui lòng chọn thời gian sử dụng để tính giá"</td><td><code>bills_pleaseSelectUsageTimeToCalcPrice</code></td></tr>
+              <tr data-type="ok"><td>4</td><td>Lưu trú</td><td><span class="badge b-ok">Thông báo</span></td><td>Nhận phòng thành công</td><td class="msg-quote">"Nhận phòng thành công"</td><td><code>bills_checkOutSuccess</code></td></tr>
+              <tr data-type="confirm"><td>5</td><td>Lưu trú</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Chuyển sang đơn phòng khác trên sơ đồ</td><td class="msg-quote">"Xác nhận chuyển đến đơn hàng @area - @product"</td><td><code>bills_confirmMoveOrder</code></td></tr>
+              <tr data-type="warn"><td>6</td><td>Xăng dầu / Taxi</td><td><span class="badge b-warn">Cảnh báo</span></td><td>PTTT rỗng (Gas/Taxi cũ chọn "Khác") / chưa chọn PTTT Taxi</td><td class="msg-quote">"Hình thức thanh toán không được để trống!" · "Vui lòng chọn phương thức thanh toán"</td><td><code>bills_messagePaymentMethodEmpty</code> / <code>bills_pleaseChoosePaymentMethod</code></td></tr>
+              <tr data-type="err"><td>7</td><td>Bán xe</td><td><span class="badge b-err">Lỗi</span></td><td>Bán xe nhưng chưa chọn khách hàng (đang là khách lẻ)</td><td class="msg-quote">"Vui lòng chọn khách hàng"</td><td><code>bills_carSaleCustomerRequired</code></td></tr>
+              <tr data-type="err"><td>8</td><td>Bán xe</td><td><span class="badge b-err">Lỗi</span></td><td>Thiếu số khung/số máy hoặc chưa đủ thông tin xe</td><td class="msg-quote">"Sản phẩm @productName yêu cầu nhập số khung xe" · "Sản phẩm @productName chưa nhập đủ thông tin xe"</td><td><code>bills_validateListProdChassisNumber</code> / <code>bills_validateListProdVehicleInfo</code></td></tr>
+              <tr data-type="err"><td>9</td><td>Bán xe</td><td><span class="badge b-err">Lỗi</span></td><td>Sai định dạng form thông tin xe (năm SX, chữ số)</td><td class="msg-quote">"Vui lòng chọn @field" · "Năm sản xuất từ @min đến @max" · "Tối đa @digits chữ số phần nguyên/thập phân"</td><td><code>vehicle_info_validators.dart</code></td></tr>
+              <tr data-type="warn"><td>10</td><td>Nhà thuốc</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Tắt công tắc "Bán thuốc theo đơn"</td><td class="msg-quote">"Nếu bạn không bật bán thuốc theo đơn, thì đơn thuốc bạn đang tạo sẽ không gửi lên CSDL Dược quốc gia"</td><td><code>bills_warningSellMedicine</code></td></tr>
+              <tr data-type="confirm"><td>11</td><td>Nhà thuốc</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Thay thế đơn thuốc hiện tại bằng đơn thuốc khác</td><td class="msg-quote">"Xác nhận thay thế đơn thuốc hiện tại bằng đơn thuốc trước đó?"</td><td><code>bills_confirmDeletePrescriptionDrugs</code></td></tr>
+              <tr data-type="confirm"><td>12</td><td>Nhà thuốc</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Xóa dòng thuốc cuối thuộc đơn thuốc</td><td class="msg-quote">"Bạn có muốn bán thuốc theo đơn nữa không?"</td><td><code>bills_warningHasPrescriptions</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= FR-03 ================= -->
+      <section id="fr-03">
+        <h2>4.3. FR-03 – Đơn giao hàng (Delivery / Shipping)</h2>
+
+        <div class="callout callout-warn">
+          <strong>Thực trạng triển khai trên Mobile App:</strong> App hiện <strong>chỉ hỗ trợ chọn hình thức giao hàng</strong> (<code>DeliveryType.typeDelivery = 3</code>) trên màn Tạo đơn &amp; Tách đơn. Toàn bộ module <code>features/shipping_unit/</code> (controller, enum, calculator, exception, usecases, datasources) hiện là <strong>file placeholder rỗng</strong> — App <strong>chưa tích hợp</strong> chọn ĐVVC (GoShip, GHN, GHTK...), tính phí ship hay theo dõi/huỷ vận đơn ở phía Client (ngoài module riêng <code>features/shopee_food_order</code> cho ShopeeFood).
+        </div>
+
+        <h4>4.3.1. Quy tắc nghiệp vụ Client (BR)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>BR-ID</th><th>Quy tắc nghiệp vụ</th></tr></thead>
+            <tbody>
+              <tr><td><code>BR-app-03-001</code></td><td>Hệ thống quản lý 4 kiểu giao hàng (<code>DeliveryType</code>): <code>0</code> Mặc định, <code>1</code> Tại chỗ (bắt buộc chọn bàn), <code>2</code> Mang về/Trực tiếp, <code>3</code> Giao hàng. Chỉ hiển thị thanh chọn khi <code>DisplayConfigCode.kgBh</code> đang bật (riêng Nhà thuốc và Vàng bạc chỉ hiện Trực tiếp / Giao hàng).</td></tr>
+              <tr><td><code>BR-app-03-002</code></td><td><strong>Khoá khi Offline:</strong> Nút "Giao hàng" được bọc <code>BaseTap(allowOffline: false)</code>. Khi chuyển sang chế độ Offline (<code>OfflineOrderService.onOfflineModeChanged</code>), nếu đơn đang chọn <code>typeDelivery</code> sẽ tự động chuyển về <code>typeBringBack</code> (Mang về).</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.3.2. Danh mục Toast / Popup — FR-03</h4>
+        <div class="table-wrap">
+          <table class="toast-table">
+            <thead><tr><th>STT</th><th>Loại</th><th>Điều kiện kích hoạt</th><th>Nguyên văn tiếng Việt</th><th>LocaleKey</th></tr></thead>
+            <tbody>
+              <tr data-type="warn"><td>1</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Chạm chọn "Giao hàng" khi thiết bị đang ở chế độ Offline</td><td class="msg-quote">"Chức năng không khả dụng trong chế độ ngoại tuyến"</td><td><code>connectInternet_featureNotAvailableOffline</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= FR-04 ================= -->
+      <section id="fr-04">
+        <h2>4.4. FR-04 – Thay thế đơn hàng (Replace Order)</h2>
+
+        <h4>4.4.1. Màn hình &amp; Điều kiện hiển thị</h4>
+        <ul>
+          <li><strong>Vị trí:</strong> Duy nhất trong Menu Chi tiết đơn hàng (<code>OrderDetailMenuSheet</code>) — không có ở màn Danh sách đơn.</li>
+          <li><strong>API:</strong> <code>PUT /api/client/page/bill/complete/replace-by-id</code> (<code>OrderApiUrl.urlReplaceOrder</code>).</li>
+          <li><strong>Phân quyền:</strong> <span class="badge b-perm">0708</span> <code>AppPermission.replaceOrder</code> (kiểm tra qua <code>AppNavigator.ensureCanOpen</code> + <code>create_order_permissions.dart</code>).</li>
+          <li><strong>Điều kiện hiển thị nút "Thay thế" (<code>isReplaceAble</code>):</strong>
+            (1) Trạng thái đơn là <code>billComplete</code> (1) hoặc <code>billReplace</code> (6);
+            (2) <code>invoiceTaxCheckStatus == dataValid</code> (HĐĐT đã hợp lệ);
+            (3) <code>invoiceTypeOrder</code> là HĐ bán hàng hoặc HĐ GTGT;
+            (4) Không đang ở trạng thái xử lý đồng bộ (<code>!isOrderProcessing</code>).
+          </li>
+        </ul>
+
+        <h4>4.4.2. Luồng xử lý &amp; "Thay thế về 0"</h4>
+        <ol>
+          <li>Bấm "Thay thế" → Deep-copy đơn gốc (giữ SP/lô/voucher gốc với <code>isSelectVoucher = true</code>) → mở <code>CreateOrderPage</code> với <code>isReplaceOrder = true</code>, hiển thị thêm checkbox <strong>"Thay thế về 0"</strong> và chọn <strong>Lý do thay thế</strong> (nếu nhà cung cấp HĐĐT hỗ trợ).</li>
+          <li><strong>Nhánh bình thường (<code>isReplaceToZero == false</code>):</strong> Bấm "Thay thế" → popup xác nhận <code>bills_messageReplaceOrder</code> → chạy validate (offline, hotel, bàn, giỏ, bán xe, lô, IMEI, voucher hết hạn, mã CQT, VAT) → mở <code>PaymentPage</code> (<code>PaymentFlowEnum.replaceOrder</code> — <strong>ẩn Ghi nợ, Thẻ KH, Điểm thưởng</strong>) → gọi <code>PUT .../replace-by-id</code>.</li>
+          <li><strong>Nhánh "Thay thế về 0" (<code>isReplaceToZero == true</code>):</strong>
+            <ul>
+              <li>Khi tick: backup 5 trạng thái (SP, giảm giá đơn, voucher, phụ thu, thanh toán); xoá sạch giỏ, gỡ voucher/phụ thu/thuế TTĐB; tự chèn 1 dòng ghi chú <code>"Thay thế cho đơn hàng &lt;mã đơn&gt;"</code> (SL=0, giá=0, VAT=0); khoá chọn ngày HĐ, ẩn giảm giá/CTKM/phụ thu/giảm trừ VAT. Bỏ tick sẽ khôi phục toàn bộ từ backup.</li>
+              <li>Khi bấm "Thay thế": bỏ qua Hotel gate &amp; <code>validateBeforeSubmit</code>, mở thanh toán với tổng tiền = 0 → gửi payload kèm <code>"isReplaceToZero": true</code>.</li>
+            </ul>
+          </li>
+          <li><strong>Hậu xử lý:</strong> Không tự động in bill ngay (<code>CheckShouldPrintBillImmediatelyUseCase = false</code>), không gọi <code>doneById</code>, đồng bộ cache tồn kho local, thông báo <code>RevenueStatsCoordinator</code> và quay về Chi tiết đơn để reload.</li>
+        </ol>
+
+        <h4>4.4.3. Quy tắc nghiệp vụ Client (BR)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>BR-ID</th><th>Quy tắc nghiệp vụ phía Mobile App</th></tr></thead>
+            <tbody>
+              <tr><td><code>BR-app-04-001</code></td><td>Đơn Thay thế có thể tiếp tục Thay thế (cho phép cả <code>billComplete</code> và <code>billReplace</code> khi HĐĐT hợp lệ).</td></tr>
+              <tr><td><code>BR-app-04-002</code></td><td>Màn Thanh toán thay thế <strong>ẩn hoàn toàn</strong> Ghi nợ, Thẻ khách hàng và Điểm thưởng (chỉ chọn nguồn tiền thanh toán).</td></tr>
+              <tr><td><code>BR-app-04-003</code></td><td>CTKM/Voucher: Đơn thay thế <strong>chỉ được giữ lại CTKM thuộc đơn gốc (<code>originVoucherIds</code>)</strong>, không được áp CTKM mới (<code>FilterByOriginVoucherUseCase</code>).</td></tr>
+              <tr><td><code>BR-app-04-004</code></td><td>Tồn kho/Lô/Combo: SP có lô tính tồn hiệu dụng = <code>batchOnHand + batchReplaceQuantity</code>; SP không có lô <strong>không bị chặn vượt tồn</strong> ở client; Combo khoá SL lô ẩn nút copy dòng. IMEI/Serial vẫn validate đầy đủ.</td></tr>
+              <tr><td><code>BR-app-04-005</code></td><td>Payload luôn sinh <code>uniqueKey</code> mới (không dùng lại của đơn gốc), giữ <code>sourceBillId</code>, gửi <code>reasonReplaceAdjust</code> &amp; <code>sendReasonReplaceAdjust = true</code>. Vận đơn/Liệu trình không có chặn riêng ở client, để BE kiểm tra.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.4.4. Danh mục Toast / Dialog / Popup — FR-04</h4>
+        <div class="table-wrap">
+          <table class="toast-table">
+            <thead><tr><th>STT</th><th>Loại</th><th>Điều kiện kích hoạt</th><th>Nguyên văn tiếng Việt</th><th>LocaleKey</th></tr></thead>
+            <tbody>
+              <tr data-type="confirm"><td>1</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Bấm nút "Thay thế" trên màn tạo đơn thay thế</td><td class="msg-quote">"Bạn có muốn tiếp tục Thay thế đơn hàng @idOrder ? Đơn hàng sẽ được thay thế khi hóa đơn thay thế hợp lệ. Lưu ý: Đơn hàng Thay thế có thể tiếp tục Thay thế."</td><td><code>bills_messageReplaceOrder</code></td></tr>
+              <tr data-type="ui"><td>2</td><td><span class="badge b-ui">UI / Auto</span></td><td>Tick checkbox "Thay thế về 0"</td><td class="msg-quote">Checkbox: "Thay thế về 0" · Dòng ghi chú tự sinh: "Thay thế cho đơn hàng &lt;mã đơn&gt;"</td><td><code>bills_replaceToZero</code> / <code>bills_replaceNotePrefix</code></td></tr>
+              <tr data-type="err"><td>3</td><td><span class="badge b-err">Lỗi</span></td><td>Không có quyền <code>0708</code></td><td class="msg-quote">"Bạn không có quyền truy cập chức năng này"</td><td><code>account_userNotAuthorized</code></td></tr>
+              <tr data-type="err"><td>4</td><td><span class="badge b-err">Lỗi</span></td><td>Lỗi kết nối / lỗi nghiệp vụ từ BE (và dùng chung validate FR-01)</td><td class="msg-quote">"Không thể kết nối tới máy chủ / Quý khách vui lòng kiểm tra lại kết nối mạng" hoặc <code>response.reason</code> từ BE</td><td><code>error_errorConnectFailedStr</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= FR-05 ================= -->
+      <section id="fr-05">
+        <h2>4.5. FR-05 – Huỷ đơn hàng (Cancel Bill)</h2>
+
+        <h4>4.5.1. API, Phân quyền &amp; Phạm vi trên Mobile</h4>
+        <ul>
+          <li><strong>Phân quyền:</strong> <span class="badge b-perm">0704</span> <code>AppPermission.cancelOrder</code> (bọc <code>PermissionGuard.run(..., isAllowOffline: false)</code>).</li>
+          <li><strong>Phạm vi:</strong> Chỉ hỗ trợ <strong>huỷ từng đơn lẻ</strong> (KHÔNG có huỷ hàng loạt trên App).</li>
+          <li><strong>3 API huỷ + 1 API Thông báo sai sót:</strong>
+            <ul>
+              <li>Đơn chưa hoàn thành: <code>PUT /api/client/page/bill/cancel-by-id</code></li>
+              <li>Đơn đã hoàn thành / thay thế: <code>PUT /api/client/page/bill/complete/cancel-by-id</code></li>
+              <li>Đơn trả hàng: <code>PUT /api/client/page/bill/return/cancel-by-id</code></li>
+              <li>Thông báo sai sót (khi HĐĐT đã phát hành &amp; hợp lệ): <code>POST urlSendErrorNoti</code></li>
+            </ul>
+          </li>
+        </ul>
+
+        <h4>4.5.2. Luồng xử lý</h4>
+        <ol>
+          <li><strong>Tại Danh sách đơn:</strong> Chỉ hiện "Hủy đơn hàng" cho đơn online đang ở trạng thái <code>billUnfinished</code> (đơn offline hiện "Xoá đơn hàng"). Xác nhận → gọi <code>/cancel-by-id</code> → nếu mô hình nhà hàng tự động in phiếu báo bếp huỷ món (<code>TypeTemplateEnum.cancel</code>).</li>
+          <li><strong>Tại Chi tiết đơn (<code>OrderDetailCancelDelegate.cancelOrder</code>):</strong>
+            <ul>
+              <li>Chặn nếu đang xử lý đồng bộ (<code>bills_processing</code>) hoặc đang offline với đơn server/sync lỗi (<code>connectInternet_deleteOrderUnavailable</code>). Nếu là đơn local chưa sync → tự chuyển sang luồng Xoá đơn (FR-06).</li>
+              <li><strong>Bước 1 — Phân bổ lô:</strong> Nếu có SP quản lý lô (<code>hasBatch</code>) → mở <code>RoutesProduct.batchAllocation</code> yêu cầu chọn lô nhập lại kho.</li>
+              <li><strong>Bước 2A — Đơn chưa hoàn thành:</strong> Xác nhận → gọi <code>/bill/cancel-by-id</code>.</li>
+              <li><strong>Bước 2B — Đơn đã hoàn thành / thay thế:</strong> Mở màn Thanh toán hoàn tiền (<code>PaymentFlowEnum.returnAndCancelOrder</code>, tự tính phân bổ hoàn điểm/thẻ qua <code>CancelOrderUseCase.refundAllocation</code>; riêng Xăng dầu nạp nguồn tiền từ <code>lastCompany.paymentSources</code> + "Khác"). Sau khi chọn nguồn hoàn:
+                <ul>
+                  <li>Nếu <strong>HĐĐT bị khoá</strong> (<code>invoiceTaxCheckStatus == statusValid &amp;&amp; statusInvoice == success</code>): mở bottom sheet <strong>Thông báo sai sót</strong> (<code>ErrorNotiPage</code>: chọn Tỉnh/TP bắt buộc, ngày lập, lý do) → xác nhận → gọi <code>POST urlSendErrorNoti</code>.</li>
+                  <li>Nếu <strong>không bị khoá</strong>: popup xác nhận (nối thêm cảnh báo nếu HĐ đã phát hành) → gọi <code>/complete/cancel-by-id</code>.</li>
+                </ul>
+              </li>
+              <li><strong>Bước 3 — Hậu xử lý:</strong> Nếu đơn vừa huỷ là <code>billComplete</code> → đánh dấu làm mới cache tồn kho &amp; khu vực (<code>OrderCacheKey.product/area.markRefresh()</code>); trên Tablet nếu bật bếp thì in phiếu huỷ món.</li>
+            </ul>
+          </li>
+        </ol>
+
+        <h4>4.5.3. Quy tắc nghiệp vụ Client (BR)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>BR-ID</th><th>Quy tắc nghiệp vụ phía Mobile App</th></tr></thead>
+            <tbody>
+              <tr><td><code>BR-app-05-001</code></td><td>Điều kiện hiện nút Huỷ ở Chi tiết đơn (<code>checkCancelOrder</code>): không thuộc trạng thái <code>[billReturned, billReturn, billMerged, billSplited, billCancel]</code>; <code>invoiceTaxCheckStatus</code> không thuộc <code>[statusValid, statusChecking]</code>; không rơi vào <code>(hasInvoicePattern &amp;&amp; canReturnOrder) || isReplaceAble</code>; và <code>statusInvoice != success</code>.</td></tr>
+              <tr><td><code>BR-app-05-002</code></td><td>Huỷ đơn đã hoàn thành bắt buộc hoàn tất phân bổ lô (nếu có SP theo dõi lô) và chọn nguồn hoàn tiền trước khi gọi API.</td></tr>
+              <tr><td><code>BR-app-05-003</code></td><td>Khi HĐĐT đã phát hành &amp; hợp lệ (<code>isInvoiceLocked</code>), App điều hướng sang lập Thông báo sai sót (bắt buộc nhập Tỉnh/Thành phố) thay vì gọi trực tiếp API huỷ đơn.</td></tr>
+              <tr><td><code>BR-app-05-004</code></td><td>Đơn online bị chặn huỷ khi mất mạng; đơn offline chưa đồng bộ được điều hướng sang chức năng Xoá đơn local.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.5.4. Danh mục Toast / Dialog / Popup — FR-05</h4>
+        <div class="table-wrap">
+          <table class="toast-table">
+            <thead><tr><th>STT</th><th>Loại</th><th>Điều kiện kích hoạt</th><th>Nguyên văn tiếng Việt</th><th>LocaleKey</th></tr></thead>
+            <tbody>
+              <tr data-type="confirm"><td>1</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Xác nhận huỷ đơn (thường / trả hàng)</td><td class="msg-quote">"Bạn có chắc chắn huỷ đơn hàng này?"</td><td><code>order_showPopupCancelBill</code></td></tr>
+              <tr data-type="confirm"><td>2</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Huỷ đơn đã phát hành HĐĐT</td><td class="msg-quote">"Bạn có chắc chắn huỷ đơn hàng này? Hủy đơn hàng đồng thời hủy hóa đơn đã phát hành. Bạn vui lòng làm thông báo sai sót trên trang web Hóa đơn điện tử!"</td><td><code>order_showPopupCancelBill</code> + <code>order_warningCancelInvoice</code></td></tr>
+              <tr data-type="err"><td>3</td><td><span class="badge b-err">Lỗi</span></td><td>Gửi Thông báo sai sót nhưng để trống Tỉnh/TP</td><td class="msg-quote">"Tỉnh thành không được để trống!"</td><td><code>bills_provinceNotEmpty</code></td></tr>
+              <tr data-type="confirm"><td>4</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Xác nhận gửi Thông báo sai sót</td><td class="msg-quote">"Bạn có chắc chắn muốn huỷ đơn hàng này? (Hệ thống sẽ tự động hủy hóa đơn sau khi thông báo sai sót được CQT chấp thuận)"</td><td><code>bills_notiConfirmSaveNotiError</code></td></tr>
+              <tr data-type="warn"><td>5</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Đơn đang đồng bộ / xử lý</td><td class="msg-quote">"Đang xử lý"</td><td><code>bills_processing</code></td></tr>
+              <tr data-type="warn"><td>6</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Chặn huỷ đơn online / sync lỗi khi offline</td><td class="msg-quote">"Chức năng này không khả dụng trong chế độ offline" · "Chức năng không khả dụng trong chế độ ngoại tuyến"</td><td><code>connectInternet_deleteOrderUnavailable</code> / <code>featureNotAvailableOffline</code></td></tr>
+              <tr data-type="err"><td>7</td><td><span class="badge b-err">Lỗi</span></td><td>Không có quyền <code>0704</code></td><td class="msg-quote">"Bạn không có quyền truy cập chức năng này"</td><td><code>account_userNotAuthorized</code></td></tr>
+              <tr data-type="ok"><td>8</td><td><span class="badge b-ok">Thông báo</span></td><td>Kết quả API huỷ / TBSS</td><td class="msg-quote">Hiển thị trực tiếp <code>result.reason</code> / <code>res.message.joinMessages</code> từ Backend</td><td>Dynamic BE response</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= FR-06 ================= -->
+      <section id="fr-06">
+        <h2>4.6. FR-06 – Xoá đơn hàng (Delete Bill)</h2>
+
+        <h4>4.6.1. Phạm vi &amp; 2 cơ chế Xoá trên Mobile App</h4>
+        <p>App hỗ trợ <strong>xoá đơn lẻ</strong> cho cả 2 loại đối tượng (KHÔNG có xoá hàng loạt trên UI):</p>
+        <ol>
+          <li><strong>Xoá đơn Đã huỷ trên Server:</strong> Chỉ tại màn <strong>Chi tiết đơn</strong> (<code>status == billCancel</code>). Yêu cầu quyền <span class="badge b-perm">0709</span> <code>AppPermission.deleteCancelledOrder</code> và phải Online. Gọi <code>POST /api/client/page/bill/delete</code> với <code>{ comId, billIds: [orderId], paramCheckAll: false }</code>.</li>
+          <li><strong>Xoá đơn Offline / Chưa đồng bộ:</strong> Hỗ trợ tại <strong>Chi tiết đơn</strong>, <strong>Danh sách đơn</strong> (chỉ đơn offline <code>billUnfinished</code>), và <strong>Màn Đồng bộ đơn offline</strong>. Không yêu cầu quyền <code>0709</code>.
+            <ul>
+              <li>Chưa có <code>mongoId</code> (<code>pending</code>): xoá thẳng trong SQLite qua <code>OfflineDeleteQueueManager.deleteLocalBill</code>.</li>
+              <li>Đã có <code>mongoId</code> (đồng bộ lỗi): online gọi xoá trên server rồi xoá local; nếu mất mạng/lỗi mạng đưa vào hàng đợi <code>OfflineDeleteQueueManager.addToPendingQueue</code> (riêng đơn sync lỗi bị chặn xoá khi đang offline).</li>
+            </ul>
+          </li>
+        </ol>
+
+        <h4>4.6.2. Quy tắc nghiệp vụ Client (BR)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>BR-ID</th><th>Quy tắc nghiệp vụ phía Mobile App</th></tr></thead>
+            <tbody>
+              <tr><td><code>BR-app-06-001</code></td><td>Nút "Xoá đơn hàng" ở Chi tiết đơn chỉ hiển thị khi <code>status == billCancel</code> hoặc <code>isUnsyncedOffline == true</code>.</td></tr>
+              <tr><td><code>BR-app-06-002</code></td><td>Mọi thao tác xoá đều bắt buộc qua popup xác nhận <code>ShowPopup.confirmDeletePopup</code> hiển thị rõ mã đơn.</td></tr>
+              <tr><td><code>BR-app-06-003</code></td><td>Đơn đã huỷ trên server được coi là xoá thành công khi <code>res.status == true</code> và <code>res.data.dataFalse.isEmpty</code>; nếu có <code>dataFalse</code> sẽ ưu tiên hiển thị <code>dataFalse.first.error</code>.</td></tr>
+              <tr><td><code>BR-app-06-004</code></td><td>Sau khi xoá thành công: thực hiện <code>BackupService.performBackup()</code>, bắn sự kiện <code>CrossAppSyncService.notifyBillCancelled()</code>, cập nhật lại danh sách đơn &amp; màn đồng bộ offline.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.6.3. Danh mục Toast / Dialog / Popup — FR-06</h4>
+        <div class="table-wrap">
+          <table class="toast-table">
+            <thead><tr><th>STT</th><th>Loại</th><th>Điều kiện kích hoạt</th><th>Nguyên văn tiếng Việt</th><th>LocaleKey</th></tr></thead>
+            <tbody>
+              <tr data-type="confirm"><td>1</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Bấm nút "Xoá đơn hàng"</td><td class="msg-quote">"Bạn có chắc muốn xoá đơn hàng @code này không?"</td><td><code>bills_confirmRemoveOrder</code></td></tr>
+              <tr data-type="ok"><td>2</td><td><span class="badge b-ok">Thông báo</span></td><td>Xoá đơn thành công (online / chi tiết / sync)</td><td class="msg-quote">"Xóa đơn hàng thành công"</td><td><code>connectInternet_deleteOrderSuccess</code></td></tr>
+              <tr data-type="ok"><td>3</td><td><span class="badge b-ok">Thông báo</span></td><td>Xoá đơn offline tại danh sách khi đang mất mạng</td><td class="msg-quote">"Đã xoá đơn. Sẽ đồng bộ lên server khi có mạng"</td><td><code>connectInternet_deleteOrderOfflineScheduled</code></td></tr>
+              <tr data-type="err"><td>4</td><td><span class="badge b-err">Lỗi</span></td><td>Xoá đơn offline thất bại (đơn giản / kèm lý do)</td><td class="msg-quote">"Xóa đơn hàng thất bại" · "Xóa đơn hàng thất bại: @error"</td><td><code>deleteOrderFailedSimple</code> / <code>deleteOrderFailed</code></td></tr>
+              <tr data-type="err"><td>5</td><td><span class="badge b-err">Lỗi</span></td><td>Thiếu <code>companyId</code> hoặc <code>orderId</code></td><td class="msg-quote">"Không tìm thấy đơn hàng"</td><td><code>bills_orderNotFound</code></td></tr>
+              <tr data-type="warn"><td>6</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Đơn đang đồng bộ / chặn xoá đơn server hoặc sync lỗi khi offline</td><td class="msg-quote">"Đang xử lý" · "Chức năng này không khả dụng trong chế độ offline"</td><td><code>bills_processing</code> / <code>deleteOrderUnavailable</code></td></tr>
+              <tr data-type="err"><td>7</td><td><span class="badge b-err">Lỗi</span></td><td>Không có quyền <code>0709</code> / Lỗi BE <code>dataFalse</code></td><td class="msg-quote">"Bạn không có quyền truy cập chức năng này" · hoặc <code>dataFalse.first.error</code></td><td><code>account_userNotAuthorized</code> / Dynamic</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= FR-07 ================= -->
+      <section id="fr-07">
+        <h2>4.7. FR-07 – Gộp / Tách đơn, Huỷ gộp / Huỷ tách</h2>
+
+        <h4>4.7.1. Ma trận hỗ trợ 5 thao tác trên Mobile App</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Thao tác</th><th>Trạng thái</th><th>API sử dụng</th><th>Quyền &amp; Điều kiện hiển thị</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Gộp đơn</strong></td><td><span class="badge b-ok">Có</span></td><td><code>POST /bill/by-ids</code> → <code>POST /bill/create</code> (<code>mergeBillIds</code>)</td><td><span class="badge b-perm">0714</span> · Chỉ F&amp;B, đơn <code>billUnfinished</code>, <code>mergeType == null</code></td></tr>
+              <tr><td><strong>Tách đơn</strong></td><td><span class="badge b-ok">Có</span></td><td><code>GET /bill/by-id/{id}</code> → <code>POST /bill/split</code></td><td><span class="badge b-perm">0715</span> · Chỉ F&amp;B, đơn <code>billUnfinished</code>, <code>mergeType == null</code></td></tr>
+              <tr><td><strong>Huỷ gộp</strong></td><td><span class="badge b-ok">Có</span></td><td><code>POST /bill/cancel-merge-split</code> (<code>isCancelMerge: true</code>)</td><td><span class="badge b-perm">0714</span> · Chi tiết đơn: <code>billUnfinished</code> &amp; <code>mergeType == merge</code></td></tr>
+              <tr><td><strong>Huỷ tách</strong></td><td><span class="badge b-ok">Có</span></td><td><code>POST /bill/cancel-merge-split</code> (<code>isCancelMerge: false</code>)</td><td><span class="badge b-perm">0715</span> · Chi tiết đơn: <code>status == billSplited (8)</code></td></tr>
+              <tr><td><strong>Ghép phòng / Gộp bàn</strong></td><td><span class="badge b-err">Chưa có</span></td><td>Không có API <code>/bill/merge</code> trong App</td><td>Chỉ tồn tại locale key chưa dùng trong <code>vi_VN.json</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-info">
+          <strong>Cơ chế chặn sửa đơn nhiều phòng/bàn trên Mobile:</strong> Client không tự đếm số phòng/bàn (<code>BaseOrderModel</code> chỉ giữ 1 cặp <code>areaId/areaUnitId</code>). Khi bấm "Sửa đơn", App gọi <code>GET /api/client/page/bill/check-bill-update</code>; nếu BE trả <code>status == false</code> thì chặn mở màn sửa và hiển thị toast <code>res.message</code> từ BE.
+        </div>
+
+        <h4>4.7.2. Luồng xử lý &amp; Quy tắc nghiệp vụ Client (BR)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>BR-ID</th><th>Quy tắc nghiệp vụ phía Mobile App</th></tr></thead>
+            <tbody>
+              <tr><td><code>BR-app-07-001</code></td><td><strong>Gộp đơn:</strong> Bắt buộc chọn ≥ 2 đơn chưa hoàn thành chưa gộp/tách. Khi gộp, App loại bỏ toàn bộ dòng KM/giảm giá đơn/phụ thu; chỉ giữ Khách hàng chung nếu tất cả đơn cùng <code>customerId != 0</code>; chỉ giữ bàn cụ thể nếu tất cả cùng <code>areaId</code>. Gửi kèm <code>clearInventoryCount: true</code>.</td></tr>
+              <tr><td><code>BR-app-07-002</code></td><td><strong>Tách đơn (<code>SplitOrderPage</code>):</strong> Mặc định tạo 2 đơn con (mỗi đơn có <code>fkey</code> &amp; <code>uniqueKey</code> mới, không kế thừa CTKM/CKĐH/phụ thu). Tách riêng từng dòng theo lô nếu SP có &gt;1 lô; IMEI đã chọn ở đơn con này bị ẩn ở đơn con khác.</td></tr>
+              <tr><td><code>BR-app-07-003</code></td><td><strong>Validate tách đơn (<code>SplitOrderValidator</code>):</strong> (1) Mọi đơn con phải có ít nhất 1 SP; (2) Tổng SL phân bổ của từng SP gốc qua các đơn con phải đạt <strong>đủ 100%</strong> SL ban đầu; (3) Không cho xoá nếu chỉ còn 2 đơn tách; không cho thêm đơn tách mới nếu không còn SP dư.</td></tr>
+              <tr><td><code>BR-app-07-004</code></td><td><strong>Huỷ gộp / Huỷ tách:</strong> Thao tác tại Menu Chi tiết đơn, qua popup xác nhận rồi gọi <code>POST /api/client/page/bill/cancel-merge-split</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.7.3. Danh mục Toast / Dialog / Popup — FR-07</h4>
+        <div class="table-wrap">
+          <table class="toast-table">
+            <thead><tr><th>STT</th><th>Thao tác</th><th>Loại</th><th>Điều kiện kích hoạt</th><th>Nguyên văn tiếng Việt</th><th>LocaleKey</th></tr></thead>
+            <tbody>
+              <tr data-type="err"><td>1</td><td>Gộp</td><td><span class="badge b-err">Lỗi</span></td><td>Chọn &lt; 2 đơn để gộp</td><td class="msg-quote">"Vui lòng chọn ít nhất hai đơn hàng để gộp đơn"</td><td><code>order_warningMergeMinTwoOrders</code></td></tr>
+              <tr data-type="confirm"><td>2</td><td>Gộp</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Bấm "Gộp đơn" sau khi chọn ≥ 2 đơn</td><td class="msg-quote">"Gộp đơn hàng đồng thời sẽ hủy tất cả giảm giá đơn hàng, phụ thu và các chương trình khuyến mại"</td><td><code>order_messageMergeOrder</code></td></tr>
+              <tr data-type="confirm"><td>3</td><td>Tách</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Bấm "Tách đơn" ở danh sách đơn</td><td class="msg-quote">"Tách đơn hàng đồng thời sẽ hủy tất cả giảm giá đơn hàng, phụ thu và các chương trình khuyến mại"</td><td><code>order_messageSplitOrder</code></td></tr>
+              <tr data-type="err"><td>4</td><td>Tách</td><td><span class="badge b-err">Lỗi</span></td><td>Bấm thêm đơn tách khi không còn SP dư</td><td class="msg-quote">"Không còn sản phẩm nào để tách"</td><td><code>bills_noRemainingProduct</code></td></tr>
+              <tr data-type="err"><td>5</td><td>Tách</td><td><span class="badge b-err">Lỗi</span></td><td>Bấm xoá khi chỉ còn 2 đơn tách</td><td class="msg-quote">"Phải có ít nhất 2 đơn hàng"</td><td><code>bills_minimumTwoOrders</code></td></tr>
+              <tr data-type="err"><td>6</td><td>Tách</td><td><span class="badge b-err">Lỗi</span></td><td>Có đơn tách chưa chọn SP nào</td><td class="msg-quote">"Cần chọn ít nhất một sản phẩm để thực hiện tách đơn"</td><td><code>bills_needAtLeastOneProduct</code></td></tr>
+              <tr data-type="err"><td>7</td><td>Tách</td><td><span class="badge b-err">Lỗi</span></td><td>SP gốc chưa được phân bổ đủ 100% SL</td><td class="msg-quote">"Sản phẩm @productName chưa phân bổ đủ số lượng"</td><td><code>bills_notFullyAllocated</code></td></tr>
+              <tr data-type="confirm"><td>8</td><td>Tách</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Xác nhận gửi yêu cầu tách đơn</td><td class="msg-quote">"Bạn muốn tách đơn @code thành @count đơn chứ?"</td><td><code>bills_splitOrderConfirm</code></td></tr>
+              <tr data-type="ok"><td>9</td><td>Tách</td><td><span class="badge b-ok">Thông báo</span></td><td>Tách đơn thành công</td><td class="msg-quote">"Tách đơn hàng @code thành công"</td><td><code>bills_splitOrderSuccess</code></td></tr>
+              <tr data-type="confirm"><td>10</td><td>Huỷ gộp / tách</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Bấm "Hủy gộp đơn" / "Hủy tách đơn"</td><td class="msg-quote">"Bạn có muốn hủy gộp đơn hàng @code ?" · "Bạn có muốn hủy tách đơn hàng @code ?"</td><td><code>bills_cancelMergeConfirm</code> / <code>bills_cancelSplitConfirm</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= FR-08 ================= -->
+      <section id="fr-08">
+        <h2>4.8. FR-08 – Trả hàng, Huỷ phiếu trả &amp; Huỷ &amp; Tạo lại</h2>
+
+        <h4>4.8.1. Phân nhánh 3+1 luồng xử lý trên Mobile App</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nhánh nghiệp vụ</th><th>Điều kiện kích hoạt</th><th>API gọi</th><th>Đặc điểm Payload &amp; Xử lý</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Trả hàng thường</strong></td>
+                <td>Đơn <code>billComplete</code>/<code>billReturned</code>, HĐĐT hợp lệ (<code>dataValid</code>)</td>
+                <td><code>PUT /bill/complete/return-by-id</code></td>
+                <td>Gửi danh sách <strong>SP trả</strong> qua <code>toReturnJson</code>. Sinh phiếu trả trạng thái <code>4</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Trả một phần (Huỷ &amp; Tạo lại)</strong></td>
+                <td><code>isReturnByCreate == true</code> (mã CQT mặc định hoặc HĐ chưa hợp lệ/chưa đẩy/mới tạo) &amp; trả 1 phần</td>
+                <td><code>PUT /bill/cancel-and-create</code></td>
+                <td>Gửi <code>{ billCancel, billCreate, comId }</code> trong đó <code>billCreate</code> chứa <strong>phần hàng CÒN LẠI</strong> (xoá ID cũ, IMEI giữ lại). Lỗi tự <code>rollbackReturnData()</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>2b. Trả hết khi HĐ chưa hợp lệ</strong></td>
+                <td><code>ShouldCancelReturnOrderUseCase == true</code> (trả 100% SP mua + SPKM, HĐ chưa hợp lệ)</td>
+                <td><code>PUT /bill/complete/cancel-by-id</code></td>
+                <td>Chuyển thẳng sang Huỷ đơn đã hoàn thành kèm nguồn hoàn tiền.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Huỷ phiếu trả</strong></td>
+                <td>Chi tiết phiếu trả (<code>status == 4</code>), <code>statusInvoice != success</code>, online</td>
+                <td><code>PUT /bill/return/cancel-by-id</code></td>
+                <td>Quyền <span class="badge b-perm">0704</span>. Xác nhận <code>order_showPopupCancelBill</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.8.2. Quy tắc nghiệp vụ Client (BR)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>BR-ID</th><th>Quy tắc nghiệp vụ phía Mobile App</th></tr></thead>
+            <tbody>
+              <tr><td><code>BR-app-08-001</code></td><td><strong>Điều kiện hiện nút "Trả hàng" (<code>canReturnOrder</code>):</strong> Quyền <span class="badge b-perm">0707</span>; không phải ngành Xăng dầu; đơn <code>billComplete/billReturned</code> có HĐĐT hợp lệ HOẶC <code>billComplete</code> không dùng mẫu HĐĐT. Chặn ngay nếu đã trả hết (<code>isReturnedAll</code>) hoặc còn dư nợ (<code>debt != 0</code>).</td></tr>
+              <tr><td><code>BR-app-08-002</code></td><td><strong>Số lượng &amp; Topping:</strong> Lưu trần <code>returnQuantity</code> từ BE (nếu quản lý lô gọi <code>GET /bill/by-id/{id}?isReturnBill=true</code>). Sửa SL dòng cha tự kéo topping/combo theo tỷ lệ; không được trả topping/quà khi SP cha chưa trả.</td></tr>
+              <tr><td><code>BR-app-08-003</code></td><td><strong>Hàng tặng cấp SP (<code>GiftReturnBoundReason</code>):</strong> (1) <code>parentNotReturned</code>: khoá <code>[0, 0]</code> nếu chưa trả SP chính; (2) <code>groupMinimum</code>: trả SP chính làm tụt mốc CTKM thì tổng SL trả các quà cùng nhóm phải ≥ <code>groupMinRequired</code>; (3) Mất hoàn toàn điều kiện KM → ép thu hồi toàn bộ quà.</td></tr>
+              <tr><td><code>BR-app-08-004</code></td><td><strong>Voucher / Quà cấp đơn:</strong> Nếu tiền đơn còn lại phá vỡ mốc CTKM → ép trả toàn bộ quà cấp đơn và thu hồi/tính lại chiết khấu voucher. Chặn trả nếu tổng voucher type 100 + 300 &gt; 1.</td></tr>
+              <tr><td><code>BR-app-08-005</code></td><td><strong>Lô &amp; IMEI:</strong> Bắt buộc chọn lô cho SP quản lý lô (chạm tăng/giảm SL mở bottom sheet chọn lô); IMEI chọn các mã muốn trả (nhánh Cancel &amp; Create tự tính <code>remainingImeis = original - returned</code> cho đơn mới).</td></tr>
+              <tr><td><code>BR-app-08-006</code></td><td><strong>Thứ tự phân bổ hoàn tiền cố định:</strong> <strong>Điểm → Thẻ → Tiền mặt/CK</strong> (<code>allocateReturnRefund</code>), đã trừ phần điểm/thẻ hoàn ở các lần trả trước. Lịch sử trả hiển thị qua <code>GET /bill/get-all-returns/{id}</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.8.3. Danh mục Toast / Dialog / Popup — FR-08</h4>
+        <div class="table-wrap">
+          <table class="toast-table">
+            <thead><tr><th>STT</th><th>Thao tác</th><th>Loại</th><th>Điều kiện kích hoạt</th><th>Nguyên văn tiếng Việt</th><th>LocaleKey</th></tr></thead>
+            <tbody>
+              <tr data-type="err"><td>1</td><td>Trả hàng</td><td><span class="badge b-err">Lỗi</span></td><td>Đơn đã trả hết hàng trước đó</td><td class="msg-quote">"Không thể trả hàng do sản phẩm của đơn hàng đã được trả hết trước đó!"</td><td><code>bills_allProductReturnedMessage</code></td></tr>
+              <tr data-type="err"><td>2</td><td>Trả hàng</td><td><span class="badge b-err">Lỗi</span></td><td>Đơn còn dư nợ (<code>debt != 0</code>)</td><td class="msg-quote">"Đơn hàng của bạn còn dư nợ, vui lòng thanh toán trước khi trả hàng!"</td><td><code>bills_returnDebtMessage</code></td></tr>
+              <tr data-type="confirm"><td>3</td><td>Trả hàng</td><td><span class="badge b-confirm">Xác nhận</span></td><td>HĐ đã phát hành nhưng trạng thái thuế không hợp lệ/đang kiểm tra</td><td class="msg-quote">"Đơn hàng này có trạng thái thái hóa đơn là không hợp lệ. Trả đơn hàng thì sinh ra đơn hàng mới? Bạn có muốn tiếp tục?"</td><td><code>bills_returnConfirmFirstMessage</code></td></tr>
+              <tr data-type="confirm"><td>4</td><td>Trả hàng</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Đơn chưa đẩy lên HĐĐT</td><td class="msg-quote">"Đơn hàng này chưa được đẩy lên hóa đơn. Nếu bạn trả hàng thì đơn hàng này bị hủy đi. Bạn có muốn tiếp tục không?"</td><td><code>bills_returnConfirmSecondMessage</code></td></tr>
+              <tr data-type="confirm"><td>5</td><td>Trả hàng</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Đơn có HĐ mới tạo lập trên EasyInvoice</td><td class="msg-quote">"Đơn hàng đã tồn tại hóa đơn mới tạo lập trên hệ thống HĐĐT EasyInvoice. Nếu bạn trả hàng thì đơn hàng này bị hủy đi. Bạn có muốn tiếp tục không?"</td><td><code>bills_returnConfirmThirdMessage</code></td></tr>
+              <tr data-type="confirm"><td>6</td><td>Trả hàng</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Xác nhận trả hàng trước khi mở màn hoàn tiền</td><td class="msg-quote">"Bạn chắc chắn muốn trả hàng. Đơn hàng trả hàng sẽ thành công khi hóa đơn điều chỉnh hợp lệ"</td><td><code>bills_returnPaymentConfirmMessage</code></td></tr>
+              <tr data-type="ok"><td>7</td><td>Trả hàng</td><td><span class="badge b-ok">Thông báo</span></td><td>Trả hàng thành công</td><td class="msg-quote">"Trả hàng thành công"</td><td><code>bills_returnOrderSuccess</code></td></tr>
+              <tr data-type="warn"><td>8</td><td>Trả hàng</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Chưa trả đủ SL tối thiểu sản phẩm khuyến mại</td><td class="msg-quote">"Do hàng trả không đủ điều kiện khuyến mại, phải trả tối thiểu @quantity sản phẩm khuyến mại"</td><td><code>bills_returnMinPromotionQuantity</code></td></tr>
+              <tr data-type="warn"><td>9</td><td>Trả hàng</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Trả SP khuyến mại/topping khi chưa trả SP chính</td><td class="msg-quote">"Phải trả sản phẩm &quot;@product&quot; trước khi trả sản phẩm khuyến mại của nó"</td><td><code>bills_returnGiftRequiresMainProduct</code></td></tr>
+              <tr data-type="warn"><td>10</td><td>Trả hàng</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Đơn không còn đủ điều kiện CTKM → thu hồi toàn bộ quà</td><td class="msg-quote">"Đơn hàng không còn đủ điều kiện áp dụng CTKM, toàn bộ sản phẩm khuyến mại sẽ được thu hồi"</td><td><code>bills_promotionCancelledReturnAll</code></td></tr>
+              <tr data-type="err"><td>11</td><td>Trả hàng</td><td><span class="badge b-err">Lỗi</span></td><td>Chưa chọn SP nào để trả</td><td class="msg-quote">"Vui lòng chọn ít nhất một sản phẩm để trả hàng"</td><td><code>bills_listProductCannotEmpty</code></td></tr>
+              <tr data-type="err"><td>12</td><td>Trả hàng</td><td><span class="badge b-err">Lỗi</span></td><td>Voucher trả không hợp lệ (&gt;1 voucher 100+300)</td><td class="msg-quote">"Không thể trả hàng"</td><td><code>bills_cannotReturnProduct</code></td></tr>
+              <tr data-type="err"><td>13</td><td>Trả hàng</td><td><span class="badge b-err">Lỗi</span></td><td>SP quản lý lô chưa chọn lô nhập lại</td><td class="msg-quote">"Sản phẩm &quot;@productName&quot; chưa chọn lô"</td><td><code>bills_productNotSelectedBatch</code></td></tr>
+              <tr data-type="confirm"><td>14</td><td>Huỷ phiếu trả</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Bấm "Hủy đơn hàng" trên phiếu trả</td><td class="msg-quote">"Bạn có chắc chắn huỷ đơn hàng này?"</td><td><code>order_showPopupCancelBill</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= FR-09 ================= -->
+      <section id="fr-09">
+        <h2>4.9. FR-09 – Quản lý Khu vực, Bàn / Phòng, Gọi món QR &amp; Đặt chỗ (<code>features/area</code>)</h2>
+
+        <h4>4.9.1. Danh sách màn hình &amp; Tương tác theo Loại hình kinh doanh</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Loại hình (<code>BusinessTypeEnum</code>)</th><th>Tên gọi hiển thị trên UI</th><th>Màn hình / BottomSheet &amp; Đặc thù nghiệp vụ</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>F&amp;B / Mặc định</strong></td>
+                <td>Quản lý bàn · Khu vực · Bàn</td>
+                <td><code>TablePage</code> / <code>TablePage(isModalPicker: true)</code>, <code>TableAreaBottomSheet</code>, <code>TableBottomSheet</code>, <code>ListOrder</code> (cho phép tạo nhiều đơn song song trên 1 bàn). Hỗ trợ <strong>Gọi món QR</strong> (<code>QrOrderPage</code>) &amp; <strong>Đặt bàn</strong> (<code>ReservationPage</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>Lưu trú / Karaoke / Bi-a / Homestay</strong><br/>(<code>isSameHotel</code>)</td>
+                <td>Danh sách phòng/bàn · Hạng phòng · Phòng</td>
+                <td>Dùng <code>DetailRoomPage</code> &amp; <code>DetailPriceRoomPage</code> (bảng giá 4 loại: Giá ngày, Block, Thời gian sử dụng, Khung giờ qua đêm; thuế VAT &amp; ngày đặc biệt). <code>ListOrder</code> <strong>ẩn</strong> nút Tạo đơn mới. Đặt chỗ dùng <code>BookedRoomListPage</code> / <code>BookNewEditRoom</code> / <code>AddRoomPage</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Xăng dầu</strong> (<code>gas</code>)</td>
+                <td>Quản lý trụ, vòi bơm · Trụ bơm · Vòi bơm</td>
+                <td>Ẩn thanh đếm trống/đang dùng &amp; chip "Còn trống"; thẻ <code>TableItemGasTile</code> hiển thị sản phẩm + ĐVT; form bắt buộc chọn <strong>Sản phẩm</strong> và có ô <strong>Tên thiết bị</strong> (<code>refDeviceId</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>Bãi xe / Vé</strong> (<code>ticket</code>)</td>
+                <td>Quản lý chỗ đỗ xe · Bãi đỗ xe · Chỗ đỗ xe</td>
+                <td>Icon bãi đỗ xe cho vị trí trống; form &amp; luồng thao tác tương tự F&amp;B.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.9.2. Luồng xử lý chính</h4>
+        <ul>
+          <li><strong>Sơ đồ Khu vực &amp; Bàn (<code>TablePage</code>):</strong> TabBar tự chèn tab <code>"Tất cả"</code> ở vị trí đầu; thống kê số bàn <strong>Còn trống</strong> / <strong>Đang sử dụng</strong> theo tab đang chọn (chưa có ô tìm kiếm bàn trực tiếp trên sơ đồ; chưa hiện trạng thái đặt trước lên thẻ bàn F&amp;B). Thẻ bàn có đơn hiển thị số đơn, thời gian từ đơn đầu tiên, tổng tiền cộng dồn và nhãn <code>"OFFLINE (Chưa sync)"</code> nếu có đơn offline.</li>
+          <li><strong>Hành vi khi chạm bàn (<code>TableNavigationDelegate.funcOnTapTable</code>):</strong>
+            <ul>
+              <li><em>Chế độ Sửa (<code>isUpdatePage = true</code>):</em> Nếu bàn đang có đơn (<code>usingBills.isNotEmpty</code>) → chặn sửa; bàn trống → mở <code>TableBottomSheet</code> (chế độ Xem trước, bấm Sửa mới vào Edit) hoặc <code>DetailRoomPage</code> (Lưu trú).</li>
+              <li><em>Chế độ Chọn bàn (<code>isPickTableMode</code>):</em> Trả về bàn đã chọn (<code>ArgumentEntity</code>) cho luồng <strong>Chuyển bàn</strong> (từ <code>SelectDelivery</code> màn Bán hàng) hoặc chọn bàn cho từng đơn con khi <strong>Tách đơn</strong>.</li>
+              <li><em>Chế độ Thường:</em> Bàn trống → mở thẳng màn Tạo đơn (<code>OrderActionEnum.table</code>, tự gắn <code>reservationId</code> nếu đi từ Đặt bàn); Bàn đang có đơn → mở BottomSheet <code>ListOrder</code> để chọn sửa đơn có sẵn hoặc bấm <strong>"Tạo đơn mới"</strong> trên cùng bàn (trừ Lưu trú).</li>
+            </ul>
+          </li>
+          <li><strong>Gọi món QR tại bàn (<code>QrOrderPage</code>):</strong> Khi bật <code>DisplayConfigCode.qrOrder</code>, mỗi thẻ bàn có icon mở popup mã QR + thông tin Wifi (<code>TableQrOrderPopupView</code>); khu vực có đơn QR hiện banner <code>TableQrOrderBanner</code>. Gồm 3 tab (Tất cả / Gọi món / Phục vụ) × 3 trạng thái, lọc theo cây Khu vực → Bàn. Nhận đơn gọi món uỷ quyền <code>CreateOrderController</code> tạo/cập nhật đơn tạm; Từ chối bắt buộc chọn lý do (<code>"Khách không ở quán"</code> / <code>"Khác"</code>).</li>
+          <li><strong>Đặt bàn F&amp;B (<code>ReservationPage</code> &amp; <code>CreateReservationPage</code>):</strong> 5 trạng thái (Tất cả, Chờ xử lý, Khách đã đến, Đã chọn chỗ, Huỷ đặt chỗ). Chỉ phiếu <code>Chờ xử lý</code> được sửa; chọn giờ quá khứ tự chuẩn hoá thành <code>now + 5 phút</code>. Luồng: Chờ xử lý → Xác nhận khách đến → Chọn bàn cho khách (lưu <code>keyReservationId</code> sang <code>TablePage</code>); hoặc Huỷ → Xoá.</li>
+          <li><strong>Đặt phòng Lưu trú (<code>BookedRoomListPage</code>, <code>BookNewEditRoom</code>, <code>AddRoomPage</code>):</strong> Lọc phòng trống theo khoảng <code>checkIn/checkOut</code> (<code>/hotel/area/get-empty-with-paging</code>), tính tiền tự động theo 4 loại giá &amp; <code>hotelConfig</code>; đổi giờ làm trùng lịch phòng đã chọn sẽ tự bỏ chọn và cảnh báo. Bấm Nhận phòng mở <code>CreateOrderPage</code> với <code>RoomStatus.inComing</code>.</li>
+          <li><strong>Đồng bộ &amp; Offline:</strong> Lắng nghe <code>CrossAppSyncService.onTableChanged</code> (debounce 300ms) và tự refresh khi có mạng lại. Cache local bằng <code>OfflineFirstHelper</code> và <strong>tự động merge các đơn offline đang mở</strong> (<code>ObBillDao.findPendingOpenBills</code>) lên sơ đồ bàn. Mọi thao tác CRUD Khu vực/Bàn bị chặn khi Offline (<code>OfflineModeConfirmDialog</code>).</li>
+        </ul>
+
+        <h4>4.9.3. Phân quyền &amp; Quy tắc nghiệp vụ Client (BR)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>BR-ID</th><th>Quy tắc nghiệp vụ &amp; Phân quyền (<code>features/area</code>)</th></tr></thead>
+            <tbody>
+              <tr><td><code>BR-app-09-001</code></td><td><strong>Phân quyền Khu vực &amp; Bàn:</strong> Chạm bàn (<code>viewArea</code>); Bật chế độ Sửa (<code>editArea</code>); Thêm Khu vực/Hạng phòng (<code>addArea</code> — <em>code hiện cũng check <code>addArea</code> cho cập nhật</em>); Xoá Hạng phòng (<code>deleteArea</code> — <em>xoá khu vực F&amp;B hiện không check trực tiếp <code>deleteArea</code></em>); Thêm/Sửa/Xoá Bàn/Phòng (<code>addTable</code> / <code>editTable</code> / <code>deleteTable</code>).</td></tr>
+              <tr><td><code>BR-app-09-002</code></td><td><strong>Phân quyền Đặt bàn / Đặt phòng:</strong> Xem danh sách (<code>viewOrderTable</code>); Tạo/Sửa đặt bàn F&amp;B (<code>addOrderTable</code>); Xác nhận khách đến / Chọn bàn (<code>confirmOrderTable</code>); Huỷ đặt chỗ (<code>cancelOrderTable</code>); Xoá lịch đặt (<code>deleteOrderTable</code>).</td></tr>
+              <tr><td><code>BR-app-09-003</code></td><td>Nút quản trị (<code>+</code>, <code>Sửa</code>) trên AppBar chỉ hiện khi <code>DisplayConfigCode.kv</code> đang bật và không ở chế độ modal picker. Bàn đang có đơn không được phép chỉnh sửa.</td></tr>
+              <tr><td><code>BR-app-09-004</code></td><td>Tên Khu vực và Tên Bàn bắt buộc nhập, tối đa 50 ký tự. Riêng Xăng dầu bắt buộc chọn Sản phẩm cho vòi bơm. Mọi màn hình sửa mở ở chế độ Xem trước; nút Cập nhật chỉ bật khi <code>hasEditChanges</code>; thoát khi có thay đổi phải xác nhận <code>"Bỏ thay đổi?"</code>.</td></tr>
+              <tr><td><code>BR-app-09-005</code></td><td><strong>Thiết lập giá Phòng/Hạng phòng:</strong> Mỗi điều kiện giá phải có ≥1 loại giá hợp lệ; điều kiện ngày đặc biệt phải chọn ≥1 thứ/ngày và không trùng với điều kiện khác; bật <code>isVatIncluded</code> không được để trống giá sau thuế; Block phải đủ thời gian + giá; Thời gian sử dụng phải tăng dần; Khung giờ không được trùng từ/đến và không giao nhau (kể cả qua đêm).</td></tr>
+              <tr><td><code>BR-app-09-006</code></td><td><strong>Chuyển bàn / Gộp bàn:</strong> Trong <code>features/area</code> không có màn Chuyển bàn hay Gộp bàn độc lập; Chuyển bàn được gọi từ màn Bán hàng qua <code>routeTablePicker</code>, còn Gộp/Tách đơn nằm ở <code>features/order_view</code> &amp; <code>features/bill</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.9.4. Danh mục đầy đủ Toast / Dialog / Popup / Field Error — FR-09</h4>
+        <div class="table-wrap">
+          <table class="toast-table">
+            <thead><tr><th>STT</th><th>Nhóm</th><th>Loại</th><th>Điều kiện kích hoạt</th><th>Nguyên văn tiếng Việt (<code>vi_VN.json</code>)</th><th>LocaleKey</th></tr></thead>
+            <tbody>
+              <tr data-type="err"><td>1</td><td>Khu vực/Bàn</td><td><span class="badge b-err">Lỗi</span></td><td>Không có quyền <code>viewArea</code> / <code>addArea</code></td><td class="msg-quote">"Bạn không có quyền truy cập chức năng này"</td><td><code>account_userNotAuthorized</code></td></tr>
+              <tr data-type="confirm"><td>2</td><td>Khu vực/Bàn</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Thao tác CRUD Khu vực/Bàn khi đang Offline</td><td class="msg-quote">"Mất kết nối — Hệ thống tạm thời mất kết nối. Bạn vẫn có thể tiếp tục bán hàng, đơn hàng sẽ tự động đồng bộ ngay khi có kết nối trở lại."</td><td><code>OfflineModeConfirmDialog</code></td></tr>
+              <tr data-type="confirm"><td>3</td><td>Khu vực/Bàn/Đặt</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Thoát / Huỷ khi đã thay đổi dữ liệu chưa lưu</td><td class="msg-quote">"Bỏ thay đổi? Bạn có thay đổi chưa lưu. Bạn có chắc muốn huỷ bỏ các thay đổi này?"</td><td><code>secondaryDisplayConfig_discardChanges*</code></td></tr>
+              <tr data-type="warn"><td>4</td><td>Khu vực/Bàn</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Chạm bàn đang có đơn khi ở chế độ Sửa</td><td class="msg-quote">"@table Đang sử dụng, không thể chỉnh sửa"</td><td><code>table_tableNotChange</code></td></tr>
+              <tr data-type="confirm"><td>5</td><td>Khu vực/Bàn</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Xoá Khu vực, Bàn, Hạng phòng, Phòng</td><td class="msg-quote">"Bạn có chắc muốn xoá @area?" (Nút: "Đồng ý")</td><td><code>table_deleteArea</code></td></tr>
+              <tr data-type="ui"><td>6</td><td>Khu vực/Bàn</td><td><span class="badge b-ui">Badge</span></td><td>Thẻ bàn có đơn offline chưa đồng bộ</td><td class="msg-quote">"OFFLINE (Chưa sync)"</td><td><code>table_offlineNotSynced</code></td></tr>
+              <tr data-type="ok"><td>7</td><td>QR Order</td><td><span class="badge b-ok">Thông báo</span></td><td>Nhận đơn gọi món QR / Xác nhận phục vụ QR</td><td class="msg-quote">"Nhận đơn thành công" · "Xác nhận"</td><td><code>table_qrOrderReceiveSuccess</code> / <code>qrOrderConfirmed</code></td></tr>
+              <tr data-type="confirm"><td>8</td><td>QR Order</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Từ chối / Huỷ đơn gọi món QR</td><td class="msg-quote">Sheet "Lý do hủy": "Khách không ở quán" / "Khác" ("Nhập lý do hủy")</td><td><code>table_reasonCancel</code></td></tr>
+              <tr data-type="err"><td>9</td><td>Giá phòng</td><td><span class="badge b-err">Lỗi</span></td><td>Điều kiện giá chưa chọn thứ/ngày hoặc trùng ngày/thứ</td><td class="msg-quote">"Bắt buộc phải chọn ít nhất 1 thứ hoặc 1 ngày" · "Điều kiện ngày hoặc thứ không được trùng" · "Điều kiện @index1 và @index2 không được trùng ngày hoặc thứ"</td><td><code>table_errorCon1</code> / <code>errorDayonWeekDay</code> / <code>errorConditionDuplicateDay</code></td></tr>
+              <tr data-type="err"><td>10</td><td>Giá phòng</td><td><span class="badge b-err">Lỗi</span></td><td>Điều kiện giá chưa thiết lập giá nào / trống ngày đặc biệt</td><td class="msg-quote">"Điều kiện giá thứ @index chưa có giá nào được thiết lập" · "Không được để trống thiết lập giá với điều kiện ngày đặc biệt thứ @index"</td><td><code>table_errorConditionNoPrice</code> / <code>errorNoPriceSpecialCondition</code></td></tr>
+              <tr data-type="err"><td>11</td><td>Giá phòng</td><td><span class="badge b-err">Lỗi</span></td><td>Bật giá bao gồm VAT nhưng thiếu giá sau thuế</td><td class="msg-quote">"Chưa nhập giá theo ngày / block / thời gian sử dụng / khung giờ sau thuế"</td><td><code>table_errorPrice*AfterTax</code></td></tr>
+              <tr data-type="err"><td>12</td><td>Giá phòng</td><td><span class="badge b-err">Lỗi</span></td><td>Thiếu thời gian hoặc giá Block</td><td class="msg-quote">"Thời gian Block không được để trống" · "Giá theo Block không được để trống"</td><td><code>table_errorNoTimeForBlock</code> / <code>errorNoPriceForBlock</code></td></tr>
+              <tr data-type="err"><td>13</td><td>Giá phòng</td><td><span class="badge b-err">Lỗi</span></td><td>Lỗi giá theo thời gian sử dụng (trống / không tăng dần)</td><td class="msg-quote">"Thời gian hoặc giá theo thời gian sử dụng không được để trống" · "Giá theo thời gian sử dụng, thời gian của dòng sau phải lớn hơn thời gian của dòng trước"</td><td><code>table_errorUsage</code> / <code>errorUsageGreater</code></td></tr>
+              <tr data-type="err"><td>14</td><td>Giá phòng</td><td><span class="badge b-err">Lỗi</span></td><td>Lỗi khung giờ (trống / từ giờ == đến giờ / giao nhau)</td><td class="msg-quote">"Thời gian hoặc giá theo khung giờ không được để trống" · "...thời gian từ giờ không được trùng với thời gian đến đến" · "...khung giờ của các dòng không được có khoảng chung"</td><td><code>table_errorFrame*</code></td></tr>
+              <tr data-type="err"><td>15</td><td>Đặt bàn F&amp;B</td><td><span class="badge b-err">Lỗi</span></td><td>Số lượng người ≤ 0 hoặc để trống</td><td class="msg-quote">"Số lượng người phải lớn hơn 0"</td><td><code>reservation_errorCountPeople</code></td></tr>
+              <tr data-type="confirm"><td>16</td><td>Đặt bàn F&amp;B</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Huỷ / Xoá lịch hẹn đặt bàn</td><td class="msg-quote">"Bạn có chắc muốn huỷ lịch hẹn này?" · "Bạn có chắc muốn xoá lịch hẹn này?"</td><td><code>reservationWarningCancel</code> / <code>Delete</code></td></tr>
+              <tr data-type="confirm"><td>17</td><td>Đặt phòng</td><td><span class="badge b-confirm">Xác nhận</span></td><td>Xoá lịch đặt phòng / Xoá 1 phòng khỏi lịch đặt</td><td class="msg-quote">"Bạn có chắc muốn xóa lịch đặt phòng này không?" · "Bạn có thực sự muốn xóa phòng này không?"</td><td><code>hotel_confirm_remove_booked_room</code> / <code>remove_room</code></td></tr>
+              <tr data-type="warn"><td>18</td><td>Đặt phòng</td><td><span class="badge b-warn">Cảnh báo</span></td><td>Đổi giờ check-in/out làm trùng lịch phòng đã chọn</td><td class="msg-quote">"Phòng bạn chọn đã được đặt trong thời gian này. Vui lòng chọn phòng khác hoặc đổi thời gian."</td><td><code>hotel_roomAlreadyBookedInTime</code></td></tr>
+              <tr data-type="err"><td>19</td><td>Đặt phòng</td><td><span class="badge b-err">Lỗi</span></td><td>Xoá lịch đặt khi <code>bookedRoomId == null</code></td><td class="msg-quote">"Phòng được chọn có reservation id là null!"</td><td><code>hotel_reservation_null_message</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= FR-10 ================= -->
+      <section id="fr-10">
+        <h2>4.10. FR-10 – Danh sách đơn hàng &amp; Chi tiết đơn hàng (<code>features/order_view</code>)</h2>
+
+        <h4>4.10.1. Màn hình Danh sách đơn hàng (<code>OrderPage</code>)</h4>
+        <ul>
+          <li><strong>Bố cục Mobile vs Tablet (<code>AdaptiveMasterDetailScaffold</code>, tỷ lệ 50/50):</strong> Mobile bấm thẻ đơn điều hướng sang <code>OrderDetailPage</code> (pop về có <code>result != null</code> tự invalidate tab cache &amp; reload). Tablet hiển thị danh sách bên trái + chi tiết bên phải (chưa chọn đơn hiện <code>EmptySelectionPlaceholder</code>; bấm lại đúng đơn đang mở bị bỏ qua qua <code>selectIfDifferent</code> để tránh spam API).</li>
+          <li><strong>AppBar &amp; Banner cảnh báo HĐ lỗi:</strong> Tiêu đề <code>"Lịch sử đơn hàng"</code>; nút <code>+</code> tạo đơn mới <strong>ẩn với ngành Xăng dầu</strong> (<code>BusinessTypeEnum.gas</code>). Gọi <code>/invoice/get-error-today</code> lúc <code>onInit</code>: nếu có HĐ lỗi hôm nay/hôm qua hiện banner kèm nút <code>"Xem chi tiết"</code> điều hướng sang danh sách hoá đơn.</li>
+          <li><strong>7 Tab trạng thái cấu hình động (<code>DisplayConfigCode</code>):</strong> <code>Tất cả</code> (luôn đầu tiên), <code>Đang xử lý</code> (<code>dcDh</code>), <code>Hoàn thành</code> (<code>htDh</code>), <code>Huỷ</code> (<code>dhDh</code>), <code>Thay thế</code> (<code>ttDh</code>), <code>Đơn bị gộp</code> (<code>dgDH</code>), <code>Đơn bị tách</code> (<code>dtDH</code>) — sắp xếp theo <code>position</code>, hiển thị <code>totalCount</code> trên tab (không hiện tổng doanh thu). Dùng <code>TabPageCacheMixin</code> cache theo chữ ký <code>area | table | productGroup | product | isOfflineMode</code>.</li>
+          <li><strong>Tìm kiếm, Phân trang &amp; Bộ lọc (<code>OrderAdditionalFilterPanel</code> — hỗ trợ cả Offline):</strong>
+            <ul>
+              <li>Tìm theo <code>keyword</code>, sort mặc định <code>bill_date,DESC</code>, chống race condition bằng <code>_listGeneration</code>; khi Offline truy vấn thẳng SQLite/ObjectBox với đủ bộ lọc.</li>
+              <li><strong>5 tiêu chí lọc:</strong> Khoảng thời gian (mặc định <code>DateQuickType.today</code>), Nhóm SP (đa chọn), Sản phẩm (đa chọn, có "Chọn tất cả"), Khu vực (đổi nhãn theo ngành: <em>Trụ bơm/Vòi bơm</em> cho Gas; <em>Hạng phòng/Phòng</em> cho Hotel/Karaoke/Bi-a; mặc định <em>Khu vực/Bàn</em>) và Bàn/Phòng (chỉ hiện khi đã chọn Khu vực).</li>
+              <li><strong>Cơ chế Snapshot:</strong> Mở sheet lọc lưu <code>snapshotAppliedFilters()</code>; đóng không Áp dụng tự <code>restoreAppliedFilters()</code>; bấm Đặt lại xoá sạch 4 bộ lọc bổ sung.</li>
+            </ul>
+          </li>
+          <li><strong>Thẻ đơn Online (<code>OrderCardContent</code>) &amp; Offline (<code>OfflineOrderCard</code>):</strong>
+            <ul>
+              <li>12 trạng thái Badge: <em>Đơn mới tạo</em>, <em>Chưa thanh toán</em>, <em>Đã thanh toán</em> (<code>debt == 0</code>), <em>Thanh toán ghi nợ</em> (<code>0 &lt; debt &lt; totalAmount</code>), <em>Đã ghi nợ</em> (<code>debt &gt;= totalAmount</code>), <em>Đã hủy</em>, <em>Trả hàng</em>, <em>Bị trả hàng</em>, <em>Đơn bị gộp</em>, <em>Đơn bị tách</em>, <em>Bị Thay thế</em>, <em>Thay thế (&lt;refName&gt;)</em>; riêng thẻ Offline hiện thêm badge <code>Chưa đồng bộ</code> / <code>Đang đồng bộ</code> (kèm spinner, khoá chạm mở chi tiết) / <code>Đồng bộ lỗi</code>.</li>
+              <li><strong>Menu 3 chấm trên thẻ (chỉ hiện khi <code>status == billUnfinished</code>):</strong> Online gồm <code>Thanh toán</code> (<code>0706</code>), <code>Hủy</code> (<code>0704</code>, tự in phiếu huỷ bếp nếu là nhà hàng), <code>Gộp đơn</code> (<code>0714</code>) / <code>Tách đơn</code> (<code>0715</code> — chỉ F&amp;B &amp; <code>mergeType == null</code>), <code>Xem hóa đơn nháp</code> (PDF EasyInvoice, chặn nếu <code>!isEIConnected</code>). Offline đổi <code>Hủy</code> thành <code>Xoá đơn hàng</code> (chặn nếu đang sync hoặc sync lỗi khi offline).</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h4>4.10.2. Màn hình Chi tiết đơn hàng (<code>OrderDetailPage</code>)</h4>
+        <p><strong>A. 3 Khối nội dung hiển thị (<code>OrderDetailBody</code>):</strong></p>
+        <ul>
+          <li><strong>Header Card:</strong> Banner lỗi đồng bộ (nếu có), tên KH + badge trạng thái, mã đơn + ngày tạo + badge hoàn tiền khi huỷ (<code>"Không hoàn tiền"</code> khi <code>payment.amount == 0</code> / <code>"Đã hoàn tiền"</code>), badge gộp/tách, <strong>Mã CQT</strong>, người mua/địa chỉ/SĐT (chạm gọi <code>tel:</code>), hình thức thanh toán (đơn hoàn thành/trả/xăng dầu), bàn/trụ bơm.</li>
+          <li><strong>Danh sách SP (<code>OrderDetailProductList</code>):</strong> Lọc dòng chiết khấu/ghi chú ẩn, gộp lô cùng nhóm, <strong>tự tính lại tiền phòng Khách sạn theo thời gian thực</strong> nếu đơn chưa thanh toán. Hiển thị đầy đủ đặc thù ngành: <em>Nhà thuốc</em> (layout riêng), <em>Lưu trú</em> (khung giờ check-in/out), <em>Vàng bạc</em> (tiền công vàng), <em>Bán xe</em> (Số khung/Số máy), <em>Taxi</em> (Điểm đón/Biển số/Điểm đến), Combo, Lô/HSD, IMEI (chạm mở chỉ xem), NV thực hiện, Quà tặng/Topping (&gt;3 mục có nút "Xem thêm"/"Ẩn").</li>
+          <li><strong>Footer Card:</strong> Tổng tiền hàng + SL, Giảm giá đơn, Khuyến mại, Phụ thu, Thuế TTĐB, Trước thuế, Giảm trừ thuế, Tổng VAT, Tổng tiền, Khách cần trả / Thanh toán / Còn nợ / Tiền thừa (ẩn các dòng không phù hợp với phiếu trả hàng), Ghi chú, <strong>Lịch sử trả hàng</strong> (<code>OrderDetailHistorySection</code>), và <strong>Timeline Lịch sử thanh toán</strong> (<code>MedicinePaymentDetail</code>).</li>
+        </ul>
+
+        <p><strong>B. Nút hành động đáy màn (<code>OrderDetailHandlingActions</code>):</strong></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Trạng thái đơn</th><th>Nút hiển thị đáy màn</th></tr></thead>
+            <tbody>
+              <tr><td>Offline + đang đồng bộ (<code>isOrderProcessing</code>)</td><td>1 nút khoá: <code>"Đang xử lý"</code></td></tr>
+              <tr><td>Offline + chưa TT + đồng bộ lỗi (<code>isSyncFailed</code>)</td><td>1 nút: <code>"Đồng bộ lại"</code> <em>(ẩn nút Thanh toán)</em></td></tr>
+              <tr><td>Offline + chưa TT + chưa có <code>serverId</code></td><td>2 nút: <code>"Đồng bộ đơn hàng"</code> + <code>"Thanh toán"</code></td></tr>
+              <tr><td>Offline + chưa TT + đã có <code>serverId</code></td><td>1 nút: <code>"Thanh toán"</code></td></tr>
+              <tr><td>Offline + đã TT nhưng còn nợ (<code>debt &gt; 0</code>)</td><td>2 nút: <code>"Đồng bộ đơn hàng"</code> / <code>"Đồng bộ lại"</code> + <code>"Thanh toán"</code></td></tr>
+              <tr><td>Offline + đã TT đủ</td><td>1 nút: <code>"Đồng bộ đơn hàng"</code> / <code>"Đồng bộ lại"</code></td></tr>
+              <tr><td>Online + chưa TT (<code>status == 0</code>)</td><td>1 nút: <code>"Thanh toán"</code></td></tr>
+              <tr><td>Online + đã huỷ (<code>status == 2</code>)</td><td>1 nút: <code>"Thêm đơn mới"</code></td></tr>
+              <tr><td>Online + các trạng thái khác</td><td>Ẩn</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p><strong>C. 13 Mục Menu góc trên phải (<code>OrderDetailMenuSheet</code> — ẩn khi đang loading / processing):</strong></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Mục Menu</th><th>Điều kiện hiển thị chính xác</th><th>Quyền App / Ghi chú</th></tr></thead>
+            <tbody>
+              <tr><td>Đồng bộ đơn hàng / Đồng bộ lại</td><td><code>isOrderOffline == true</code></td><td>Chặn khi Offline (<code>allowOffline: false</code>)</td></tr>
+              <tr><td>Sửa đơn hàng / Sửa khách hàng</td><td><code>status == billUnfinished</code> HOẶC <code>isOfflineCustomerError</code></td><td><span class="badge b-perm">0703</span> <code>editOrder</code> (chế độ <code>isEditCustomerOnly</code> nếu lỗi khách)</td></tr>
+              <tr><td>Thay thế</td><td><code>(billComplete || billReplace) &amp;&amp; dataValid &amp;&amp; (typeInvSale || typeInvInv)</code></td><td><span class="badge b-perm">0708</span> <code>replaceOrder</code></td></tr>
+              <tr><td>Thêm đơn mới</td><td><code>status == billCancel</code></td><td><code>addOrder</code></td></tr>
+              <tr><td>Thanh toán (thu nợ / hoàn thành)</td><td><code>payment.debt != 0 &amp;&amp; status != billCancel</code></td><td><span class="badge b-perm">0706</span> <code>completeOrder</code> (gọi <code>done-by-id</code> hoặc <code>pay-off-debt</code>)</td></tr>
+              <tr><td>Trả hàng</td><td><code>!gas &amp;&amp; ((complete||returned) &amp;&amp; dataValid || complete &amp;&amp; noInvoicePattern)</code></td><td><span class="badge b-perm">0707</span> <code>returnOrder</code></td></tr>
+              <tr><td>Sao chép đơn hàng</td><td>Khách sạn: chỉ khi <code>billComplete</code> · Ngành khác: <strong>luôn hiện</strong></td><td><span class="badge b-perm">0710</span> <code>copyOrder</code> (xoá sạch ID đơn/SP/lô/combo/topping — fix EPM-4488)</td></tr>
+              <tr><td>Xoá đơn hàng</td><td><code>status == billCancel</code> HOẶC <code>isOrderOffline == true</code></td><td>Online: <span class="badge b-perm">0709</span> <code>deleteCancelledOrder</code> (chặn offline) · Offline: không cần 0709</td></tr>
+              <tr><td>Xem hoá đơn</td><td><code>status != billCancel</code></td><td><span class="badge b-perm">0705</span> <code>printOrder</code> HOẶC <span class="badge b-perm">0802</span> <code>viewInvoice</code></td></tr>
+              <tr><td>In lại</td><td><code>status != billCancel</code></td><td><span class="badge b-perm">0705</span> <code>printOrder</code> (prebuild ảnh sau 500ms; Vé gọi <code>printMultiTicket</code>)</td></tr>
+              <tr><td>Huỷ đơn hàng (thường / phiếu trả)</td><td><code>checkCancelOrder &amp;&amp; !isOrderOffline</code> · hoặc phiếu trả chưa đẩy HĐĐT</td><td><span class="badge b-perm">0704</span> <code>cancelOrder</code></td></tr>
+              <tr><td>Huỷ gộp / Huỷ tách</td><td><code>(billUnfinished &amp;&amp; mergeType == merge)</code> HOẶC <code>status == billSplited</code></td><td><span class="badge b-perm">0714</span> <code>mergeOrder</code> / <span class="badge b-perm">0715</span> <code>splitOrder</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.10.3. Quy tắc nghiệp vụ Client (BR)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>BR-ID</th><th>Quy tắc nghiệp vụ trên Danh sách &amp; Chi tiết đơn</th></tr></thead>
+            <tbody>
+              <tr><td><code>BR-app-10-001</code></td><td><strong>Phân quyền vào màn:</strong> Mở Danh sách đơn yêu cầu <span class="badge b-perm">0702</span> (<code>viewOrder</code>) HOẶC <span class="badge b-perm">070201</span> (<code>viewOrderDetail</code>). Lưu <code>boundCompanyId</code> chống tái sử dụng cache RAM khi đổi chi nhánh.</td></tr>
+              <tr><td><code>BR-app-10-002</code></td><td><strong>Thanh toán đơn từ Chi tiết:</strong> Kiểm tra <code>CheckHasTaxCode</code>; đơn <code>billUnfinished</code> bắt buộc kiểm tra lại hiệu lực CTKM (<code>RevokeExpiredVouchersUseCase</code>), nếu có KM hết hạn/thay đổi thì chặn thanh toán. Nếu <code>debt &gt; 0</code> &amp; không phải khách lẻ → dùng <code>PaymentFlowEnum.debtPayment</code> gọi <code>/bill/pay-off-debt</code>; ngược lại gọi <code>/bill/done-by-id</code>.</td></tr>
+              <tr><td><code>BR-app-10-003</code></td><td><strong>Prebuild &amp; In ấn (<code>OrderDetailPrintDelegate</code>):</strong> Sau khi tải chi tiết đơn 500ms, tự dựng trước ảnh in &amp; prefetch giao dịch QR cổng thanh toán. In tự động sau thanh toán tuân theo <code>print_mode</code> (<code>noprint</code> / <code>print</code> / <code>preview</code> + <code>isQuickPrint</code>).</td></tr>
+              <tr><td><code>BR-app-10-004</code></td><td><strong>Sao chép đơn (<code>copyOrder</code>):</strong> Deep-copy giỏ hàng, xoá sạch <code>id</code> đơn/SP/combo/topping/voucher và <code>billProductId</code> của lô (vẫn giữ lô đã chọn) để không dính bản ghi đơn cũ (fix <code>EPM-4488</code>).</td></tr>
+              <tr><td><code>BR-app-10-005</code></td><td><strong>Nhận diện lỗi khách hàng Offline &amp; Tự đối soát:</strong> Nếu đơn offline có <code>localCustomerId &gt; 0</code> hoặc message lỗi chứa từ khoá khách hàng/SĐT/MST → hiện mục <code>"Sửa khách hàng"</code> (<code>isEditCustomerOnly</code>), sửa xong khi có mạng tự đẩy <code>PushSingleBillUseCase</code>. Mở chi tiết đơn đang <code>PROCESSING/SENT_TO_SERVER</code> khi có mạng tự gọi <code>autoReconcileProcessingOrder</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.10.4. Danh mục Toast / Banner / Empty State riêng — FR-10</h4>
+        <div class="table-wrap">
+          <table class="toast-table">
+            <thead><tr><th>STT</th><th>Loại</th><th>Điều kiện kích hoạt</th><th>Nguyên văn tiếng Việt (<code>vi_VN.json</code>)</th><th>LocaleKey</th></tr></thead>
+            <tbody>
+              <tr data-type="warn"><td>1</td><td><span class="badge b-warn">Banner</span></td><td>Có hoá đơn lỗi hôm qua / hôm nay trên Danh sách đơn</td><td class="msg-quote">"Ngày @yesterday và ngày @today có @count hóa đơn lỗi Xem chi tiết" · "Ngày @today có @count hóa đơn lỗi Xem chi tiết"</td><td><code>order_page_invoice_warning_banner</code></td></tr>
+              <tr data-type="err"><td>2</td><td><span class="badge b-err">Lỗi</span></td><td>Bấm "Xem hóa đơn nháp" khi chưa kết nối EasyInvoice</td><td class="msg-quote">"Bạn không thể xem trước hóa đơn"</td><td><code>orderView_invoicePreviewNotAvailable</code></td></tr>
+              <tr data-type="err"><td>3</td><td><span class="badge b-err">Lỗi</span></td><td>Thanh toán đơn chưa TT có CTKM hết hạn/thay đổi</td><td class="msg-quote">"Khuyến mại đã thay đổi, một số ưu đãi không còn hợp lệ"</td><td><code>bills_promotionChangedSomeInvalid</code></td></tr>
+              <tr data-type="ok"><td>4</td><td><span class="badge b-ok">Thông báo</span></td><td>Thanh toán / Trả nợ thành công (fallback)</td><td class="msg-quote">"Thanh toán thành công"</td><td><code>bills_paymentSuccess</code></td></tr>
+              <tr data-type="err"><td>5</td><td><span class="badge b-err">Lỗi</span></td><td>Lỗi kết nối máy chủ khi đồng bộ 1 đơn từ chi tiết</td><td class="msg-quote">"Lỗi kết nối máy chủ"</td><td><code>connectInternet_syncFailedServerError</code></td></tr>
+              <tr data-type="ui"><td>6</td><td><span class="badge b-ui">Empty</span></td><td>Danh sách đơn trống / 3 tab Đồng bộ Offline trống</td><td class="msg-quote">"Không có đơn hàng nào" · "Không có đơn hàng chờ đồng bộ" · "Không có đơn hàng đang đồng bộ" · "Không có đơn hàng lỗi đồng bộ"</td><td><code>bills_noOrderYet</code> / <code>noPendingOrders</code> / <code>noProcessingOrders</code> / <code>noFailedOrders</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= MỤC 5 ================= -->
+      <section id="luong-anh-huong">
+        <h2>5. Luồng ảnh hưởng (Mobile App)</h2>
+
+        <h3>5.1. Các phân hệ chịu tác động trực tiếp trên App</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Phân hệ / Module</th><th>Tác động từ FR-01 → FR-10</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Cache Tồn kho &amp; Khu vực</strong></td><td>Sau tạo/thay thế đơn: <code>OrderCacheSync.apply</code> &amp; <code>subtractCatalogInventoryAfterOrder</code> trừ tồn kho local. Sau huỷ đơn hoàn thành: đánh dấu <code>OrderCacheKey.product/area.markRefresh()</code>.</td></tr>
+              <tr><td><strong>Offline DB (SQLite) &amp; Đồng bộ</strong></td><td><code>OfflineSyncCoordinator</code> đồng bộ 2 pha (KH → Bill), hàng đợi xoá <code>OfflineDeleteQueueManager</code>, đối soát đơn chưa hoàn tất và sao lưu <code>BackupService</code>.</td></tr>
+              <tr><td><strong>Bếp (KDS) &amp; In ấn (Print Agent)</strong></td><td><code>KitchenTicketDiff</code> tính chênh lệch món thêm/huỷ; in tạm tính thông minh qua <code>ChangeTracker</code>; in huỷ món khi huỷ đơn F&amp;B.</td></tr>
+              <tr><td><strong>Màn hình phụ (Dual Screen)</strong></td><td>Đồng bộ giỏ hàng, khách hàng, mã VietQR / QR cổng thanh toán (debounce 300ms) và màn hình cảm ơn thanh toán thành công.</td></tr>
+              <tr><td><strong>Thống kê doanh thu &amp; Đồng bộ chéo</strong></td><td><code>RevenueStatsCoordinator.notifyOrderMutated()</code> và <code>CrossAppSyncService.notifyBillCancelled()</code> cập nhật lại báo cáo &amp; màn hình liên quan.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const searchInput = document.getElementById('searchInput');
+    const searchStatus = document.getElementById('searchStatus');
+    const pillBtns = document.querySelectorAll('.pill-btn');
+    const allRows = document.querySelectorAll('tbody tr');
+    let activeType = 'all';
+
+    function applyFilter() {
+      const q = (searchInput.value || '').trim().toLowerCase();
+      let shown = 0;
+      let totalToast = 0;
+
+      allRows.forEach(tr => {
+        const isToast = tr.closest('table')?.classList.contains('toast-table');
+        const rowType = tr.getAttribute('data-type') || '';
+        const text = tr.innerText.toLowerCase();
+
+        let matchText = !q || text.includes(q);
+        let matchType = true;
+        if (activeType !== 'all') {
+          matchType = isToast && rowType === activeType;
+        }
+
+        if (isToast) totalToast++;
+        if (matchText && matchType) {
+          tr.classList.remove('search-hidden');
+          if (isToast) shown++;
+        } else if (q || activeType !== 'all') {
+          // Only hide non-toast rows when searching by keyword
+          if (!isToast && activeType !== 'all' && !q) {
+            tr.classList.remove('search-hidden');
+          } else {
+            tr.classList.add('search-hidden');
+          }
+        } else {
+          tr.classList.remove('search-hidden');
+        }
+      });
+
+      if (q || activeType !== 'all') {
+        searchStatus.textContent = `Khớp ${shown}/${totalToast} dòng Toast`;
+      } else {
+        searchStatus.textContent = '';
+      }
+    }
+
+    searchInput.addEventListener('input', applyFilter);
+    pillBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        pillBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeType = btn.getAttribute('data-filter');
+        applyFilter();
+      });
+    });
+
+    // Active TOC highlight on scroll
+    const tocLinks = document.querySelectorAll('#toc a');
+    const sections = Array.from(tocLinks)
+      .map(a => document.querySelector(a.getAttribute('href')))
+      .filter(Boolean);
+
+    window.addEventListener('scroll', () => {
+      let current = sections[0]?.id;
+      const offset = 120;
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= offset) {
+          current = sec.id;
+        }
+      }
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    }, { passive: true });
+  })();
+</script>
+</body>
+</html>
+

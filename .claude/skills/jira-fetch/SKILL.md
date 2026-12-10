@@ -45,7 +45,9 @@ Dùng `scripts/create-issue.ps1 -BodyFile "<path-file-json-tam>"` để POST t�
 
 Nếu không chắc ticket thuộc project nào, **hỏi lại user** — không tự đoán/mặc định EPM hay EPB.
 
-**3 quy tắc bắt buộc khi tạo ticket:**
+**5 quy tắc bắt buộc khi tạo ticket:**
+- **Bắt buộc có Acceptance Test (field `customfield_11301`) và Deadline (field `duedate`, format `"YYYY-MM-DD"`) trước khi để ticket ở trạng thái To Do bàn giao dev** — theo quy định workflow Jira áp dụng từ 2026-12-10 (xem mục "Quy trình workflow Jira" bên dưới). Mô tả (`description`) phải đủ để dev đọc hiểu và làm được (mô tả + các bước tái hiện nếu là bug + kết quả mong muốn) — không chỉ link tài liệu suông. AT là bộ case kiểm thử chấp nhận dùng để biết issue hoàn thành chưa, viết ngắn gọn dạng danh sách case (vd "1. ... -> kết quả: ...", "2. ..."). Nếu chưa đủ dữ kiện để viết AT cụ thể, hỏi lại user trước khi tạo thay vì để trống hoặc bịa.
+- **Squad gán vào field `customfield_11200` ("Squad EP"), KHÔNG viết "[Squad Tên]" vào tiêu đề** — field này là multicheckbox, giá trị hợp lệ: Squad Thông (id 10700), Squad Lợi (10701), Squad Thoại (10702), Squad Hiếu (10703), Squad Cương (10704). Set bằng `"customfield_11200": [{"id": "10703"}]`. Nếu ticket cũ dùng làm mẫu có "[Squad Tên]" trong tiêu đề (quy ước cũ) — khi tạo ticket mới KHÔNG lặp lại cách đó, chuyển hẳn sang field.
 - **Label luôn luôn là `flow-feature`** (field `labels`) — **KHÔNG BAO GIỜ tự bịa/tạo label mới** (vd theo tên module/tính năng riêng như "luong-in-ket-noi-may-in"), kể cả khi ticket thuộc 1 epic lớn nhiều task con. Áp dụng cho **mọi task con** trong cùng epic — không để lệch label giữa epic và task con, cũng không để mỗi task con 1 label khác nhau.
 - **Luôn luôn gán Sprint** (field `customfield_10005`, nhận sprint id dạng số) — không tạo ticket để trống sprint. Lấy đúng sprint đang active tại thời điểm tạo bằng `GET /rest/agile/1.0/board/436/sprint?state=active,future` (board 436 = board BA) rồi chọn sprint phù hợp (vd "Tháng 11 _ BA") — không hardcode id cũ vì mỗi tháng có sprint mới. Nếu không rõ nên gán sprint nào, hỏi lại user.
 - **Task to (nhiều hạng mục con, ảnh hưởng nhiều module, hoặc tích hợp bên thứ 3...) thì tạo `issuetype: "Epic"`, không tạo "Task".** Epic bắt buộc thêm field `customfield_10003` ("Epic Name" — tên ngắn gọn của epic, khác với `summary`).
@@ -79,6 +81,18 @@ Quy trình:
 2. **In nội dung ra cho user xem trước** (đặc biệt là `project.key`, `issuetype`, `customfield_10005` sprint nào, và `summary`) — không tự động tạo khi chưa xác nhận.
 3. Lưu JSON ra file tạm, chạy `create-issue.ps1 -BodyFile "<path>"`.
 4. Script trả về `{id, key, self}` của issue mới — báo lại cho user kèm link `https://jira-sds.softdreams.vn:8080/browse/<key>`.
+
+## Quy trình workflow Jira (áp dụng từ 2026-12-10, note nội bộ team)
+
+Jira chặn chuyển trạng thái nếu thiếu thông tin bắt buộc dưới đây — không phải việc Claude tự chuyển trạng thái, nhưng cần biết để: (a) tạo ticket đủ field ngay từ đầu, (b) hiểu đúng ý nghĩa trạng thái khi đọc ticket cho user.
+
+- **To Do**: người tạo bắt buộc có mô tả tối thiểu (đủ để dev đọc làm được) + **Acceptance Test** trước khi coi là sẵn sàng bàn giao dev.
+- **To Do → In Progress**: dev bắt buộc nhập estimate time (field `timeoriginalestimate`/time tracking).
+- **Ready to Review** (trạng thái mới, giữa In Progress và In Review): dev tự chạy lại AT đạt hết rồi mới chuyển vào đây.
+- **Ready to Review → In Progress** (trả về): tester bắt buộc comment nêu lý do + case trượt. Mỗi lần trả về tính vào đánh giá chất lượng dev.
+- **In Review**: tester kiểm thử chuyên sâu (edge case, tích hợp, hồi quy) trên issue đã đạt AT, bắt buộc log work.
+- **Reopened / Pending**: bắt buộc comment nêu lý do đổi trạng thái.
+- **Tiến độ (%)**: field `customfield_11300` ("Progress") tự tính theo số issue con **đã xong trong nhóm link "is blocked by"** (không phải "Relates") — nên khi 1 ticket thực sự có các task con cần theo dõi %, dùng link type "is blocked by" (service đã dùng `Relates` cho các cặp BA↔dev/relate ticket ở mục trên vẫn giữ nguyên, không đổi — chỉ đổi sang "is blocked by" khi mục đích là theo dõi % hoàn thành qua issue con thật sự).
 
 ## Bảo mật
 

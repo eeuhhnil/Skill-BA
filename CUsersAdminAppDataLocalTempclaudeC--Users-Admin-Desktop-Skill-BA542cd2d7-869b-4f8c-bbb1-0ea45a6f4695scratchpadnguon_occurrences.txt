@@ -1,0 +1,18 @@
+=== idx 60379 ===
+(don t?o m?i t? log, kh“ng ph?i s?a don, kh“ng ph?i don thay th?)</td><td style="text-align: left;">Ngu?n kh“ng cung c?p nguyˆn van - ch? c¢ ma l?i h? th?ng b o log da g?n don kh c</td><td style="text-align: left;">&quot;Log bom n…y da du?c d—ng cho<span>ÿ</span><strong>m?t don h…ng kh c</strong>. Vui l•ng<span>ÿ</span><strong>ch?n l?i log bom ho?c ki?m tra don da t?o t? log d¢</strong>.&quot;</td
+
+=== idx 60923 ===
+—ng ph•ng v… tr—ng khung gi? (c—ng don ho?c v?i don kh c dang m?)</td><td style="text-align: left;">Ngu?n kh“ng cung c?p nguyˆn van - ghi ch£ n?i b? &quot;nˆu ro ph•ng v… khung gi?&quot;</td><td style="text-align: left;">&quot;Ph•ng {tˆn ph•ng}<span>ÿ</span><strong>da du?c d?t trong khung gi? {khung gi?} ? m?t don kh c</strong>. Vui l•ng<span>ÿ</span><strong>ch?n ph•ng kh c ho?c d?i khung gi?</str
+
+=== idx 61432 ===
+td><td style="text-align: left;">Thi?u gi? nh?n ph•ng khi t?o don</td><td style="text-align: left;">Ngu?n kh“ng cung c?p nguyˆn van - ma l?i h? th?ng b o b?t bu?c c¢ gi? nh?n ph•ng</td><td style="text-align: left;">&quot;Kh“ng th? t?o don do<span>ÿ</span><strong>thi?u gi? nh?n ph•ng</strong>. Vui l•ng<span>ÿ</span><strong>nh?p gi? nh?n ph•ng</strong>.&quot;</td></tr><tr class=""><td style="text-al
+
+=== idx 61915 ===
+tyle="text-align: left;">Gi? tr? kh“ng sau gi? nh?n khi d?t ph•ng</td><td style="text-align: left;">Ngu?n kh“ng cung c?p nguyˆn van - ma l?i h? th?ng b o gi? tr? ph?i sau gi? nh?n</td><td style="text-align: left;">&quot;Gi? tr? ph•ng ph?i<span>ÿ</span><strong>sau gi? nh?n ph•ng</strong>. Vui l•ng<span>ÿ</span><strong>ki?m tra l?i gi? nh?n/tr?</strong>.&quot;</td></tr><tr class=""><td style="text-a
+
+=== idx 62370 ===
+g</td><td style="text-align: left;">Don b n t?i ch? chua ch?n b…n</td><td style="text-align: left;">Ngu?n kh“ng cung c?p nguyˆn van c? d?nh - tˆn g?i trong th“ng b o thay d?i theo c?u hnh hi?n th? c?a c?a h…ng (b…n / ph•ng / khu v?c)</td><td style="text-align: left;">&quot;Vui l•ng<span>ÿ</span><strong>ch?n {tˆn khu v?c theo c?u hnh}</strong><span>ÿ</span>tru?c khi t?o don b n t?i ch?.&quot; (pl
+
+=== idx 65640 ===
+ft;">Hang v?n chuy?n t? ch?i c?p ma v?n don khi t?o don giao h…ng</td><td style="text-align: left;">Ngu?n kh“ng cung c?p nguyˆn van - ch? m“ t? h…nh vi &quot;tr? l?i ngay, don gi? nguyˆn tr?ng th i chua ho…n th…nh&quot;</td><td style="text-align: left;"><strong>Nƒng c?p th…nh Popup c¢ 2 n£t h…nh d?ng</strong><span>ÿ</span>(xem kh?i m?u bˆn du?i) - h? th?ng h? tr? ò2 hang v?n chuy?n (BR-ban-hang-03
+
