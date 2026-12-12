@@ -74,7 +74,7 @@ Với yêu cầu phức tạp hơn, nhiều vai trò liên quan (đã thấy tro
    - Trích đúng phần **"Thông tin khách hàng:"**, **"Nội dung yêu cầu:"**, **"Thông tin bổ sung:"** (nếu có) — đây là **nguồn dữ kiện duy nhất**, không lấy thêm từ đâu khác (comment, title...) trừ khi user chỉ định.
 3. **Soạn 5 mục** theo mẫu ở trên, với nguyên tắc:
    - Mục 1–2: mô tả hiện trạng — ai, bối cảnh, quy trình hiện tại từng bước rõ ràng (`A -> B -> C`).
-   - Mục 3: tách rõ "phần mềm đã hỗ trợ" và "chưa hỗ trợ" — phần "chưa hỗ trợ" phải khớp đúng khoảng trống đang gây ra yêu cầu.
+   - Mục 3: tách rõ "phần mềm đã hỗ trợ" và "chưa hỗ trợ" — phần "chưa hỗ trợ" phải khớp đúng khoảng trống đang gây ra yêu cầu. Đối chiếu với `docs/easypos-tong-quan-he-thong.md` (bản đồ 13 phân hệ + quy tắc quan trọng thật của hệ thống) để không viết sai/ngược quy tắc nghiệp vụ đã biết (vd nhầm chiều "Combo trừ tồn thành phần", "bật quản lý lô thì tắt IMEI", nguồn số liệu từng loại báo cáo...).
    - Mục 4: hệ quả nghiệp vụ **cụ thể** (không viết chung chung "bất tiện", "không tiện lợi").
    - Mục 5: mong muốn theo góc nhìn người dùng, không phải giải pháp kỹ thuật/thiết kế màn hình.
    - **Không tự bịa thêm dữ kiện** (số liệu, lý do, vai trò, ngành nghề...) không có trong "Nội dung yêu cầu"/"Thông tin bổ sung" gốc. Nếu thiếu dữ kiện để viết chắc một mục, để `<!-- cần hỏi lại KD/khách hàng: ... -->` ngay tại mục đó thay vì đoán — không âm thầm lấp đầy bằng suy diễn.
@@ -94,3 +94,4 @@ Với yêu cầu phức tạp hơn, nhiều vai trò liên quan (đã thấy tro
 ## References
 
 - `.claude/skills/jira-fetch/SKILL.md` — nơi fetch nội dung ticket gốc (script `fetch.ps1`, biến `JIRA_PAT`).
+- `docs/easypos-tong-quan-he-thong.md` — bản đồ 13 phân hệ + quy tắc nghiệp vụ quan trọng của EasyPOS (nạp từ slide nội bộ 09/12/2026), dùng để đối chiếu khi viết/review mục 3 "Phần mềm đáp ứng" và mục "Khó khăn", tránh suy diễn sai nghiệp vụ thật.

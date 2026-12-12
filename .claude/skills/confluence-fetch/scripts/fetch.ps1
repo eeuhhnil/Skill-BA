@@ -23,6 +23,7 @@ if ($Url -notmatch '^(?<base>https?://[^/]+)') {
 $base = $Matches['base']
 
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+[Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
 
 $pageId = $null
 if ($Url -match '/pages/(\d+)') {

@@ -12,6 +12,8 @@ argument-hint: "<confluence-url>"
 
 Bất kỳ lúc nào user gửi một link thuộc domain `confluence-sds.softdreams.vn` (space `.../spaces/{KEY}` hoặc page cụ thể `.../spaces/{KEY}/pages/{id}/{title}`) — gọi skill này thay vì `WebFetch` (WebFetch không có session đăng nhập nên chỉ trả về trang login).
 
+**⚠️ Server chạy ở port `8090`, không phải port mặc định 443** — URL đúng dạng `https://confluence-sds.softdreams.vn:8090/...`. Nếu user gửi link thiếu port (hay nếu tự gọi REST API thẳng không qua port này) sẽ gặp lỗi 404 ở mọi endpoint kể cả `/rest/api/user/current` (trông như lỗi auth/network nhưng thực ra chỉ do sai port) — luôn thêm `:8090` vào base URL trước khi gọi `fetch.ps1`/`update-page.ps1`/`create-page.ps1` nếu URL user gửi thiếu port.
+
 ## Điều kiện tiên quyết
 
 Biến môi trường Windows `CONFLUENCE_PAT` (User scope) đã được set 1 lần bằng:
