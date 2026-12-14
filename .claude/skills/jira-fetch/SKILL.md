@@ -12,29 +12,41 @@ argument-hint: "<jira-url>"
 
 Bất kỳ lúc nào user gửi một link thuộc domain `jira-sds.softdreams.vn` (vd `.../browse/EPB-21633`) — gọi skill này thay vì `WebFetch` (WebFetch không có session đăng nhập nên chỉ trả về trang login).
 
+## Chọn script theo hệ điều hành
+
+| Việc | Windows (PowerShell) | macOS / Linux (bash + curl + jq) |
+|---|---|---|
+| Đọc ticket | `powershell -File scripts/fetch.ps1 -Url "<url>"` | `bash scripts/fetch.sh "<url>"` |
+| Tạo ticket | `powershell -File scripts/create-issue.ps1 -BodyFile "<json>"` | `bash scripts/create-issue.sh "<json>"` |
+| Sửa ticket | `powershell -File scripts/update-issue.ps1 -Url "<url>" -BodyFile "<json>"` | `bash scripts/update-issue.sh "<url>" "<json>"` |
+| GET endpoint bất kỳ (vd sprint) | — | `bash scripts/get.sh "/rest/agile/1.0/board/436/sprint?state=active,future"` |
+
+Đường dẫn `scripts/` tính từ `.claude/skills/jira-fetch/`. Xem `Platform` trong môi trường: `darwin`/`linux` → dùng bản `.sh`, `win32` → bản `.ps1`.
+
 ## Điều kiện tiên quyết
 
-Biến môi trường Windows `JIRA_PAT` (User scope) đã được set 1 lần bằng:
+Token tạo tại Jira > Avatar > Profile > Personal Access Tokens. **Không** hỏi lại user xác thực nếu token đã được lưu.
 
-```
-setx JIRA_PAT "<personal-access-token>"
-```
+- **Windows:** biến môi trường `JIRA_PAT` (User scope), set 1 lần bằng `setx JIRA_PAT "<token>"`. Script đọc thẳng từ registry nên không cần mở terminal mới.
+- **macOS:** lưu 1 lần vào Keychain (không nằm dạng text trên đĩa), lệnh sẽ hỏi token ở dạng ẩn:
+  ```
+  security add-generic-password -U -a "$USER" -s JIRA_PAT -w
+  ```
+  Script `.sh` đọc `$JIRA_PAT` trước, nếu trống thì lấy từ Keychain (service `JIRA_PAT`).
 
-Token tạo tại Jira > Avatar > Profile > Personal Access Tokens. **Không** hỏi lại user xác thực nếu biến này đã tồn tại — script tự đọc trực tiếp từ registry mỗi lần chạy nên không cần mở terminal mới.
-
-Nếu script báo lỗi "JIRA_PAT chưa được set" → hướng dẫn user tạo token 1 lần, ưu tiên để user tự set bằng `! setx JIRA_PAT "..."` thay vì paste token vào chat.
+Nếu script báo lỗi "JIRA_PAT chưa được set" → hướng dẫn user tự set 1 lần bằng tiền tố `!` (vd `! security add-generic-password -U -a "$USER" -s JIRA_PAT -w`), không để user paste token vào chat.
 
 ## Processing steps
 
 1. Nhận URL từ user, extract issue key (`{PROJECT}-{NNN}`).
-2. Chạy: `powershell -File .claude/skills/jira-fetch/scripts/fetch.ps1 -Url "<url>"`.
-3. Script trả JSON `{key, summary, status, issuetype, project, file}` — `file` là đường dẫn `.json` (full Jira issue payload: fields, description, comments qua changelog, rendered HTML fields) đã lưu tại `%TEMP%\claude-jira\`.
+2. Chạy script đọc ticket theo hệ điều hành (bảng trên).
+3. Script trả JSON `{key, summary, status, issuetype, project, file}` — `file` là đường dẫn `.json` (full Jira issue payload: fields, description, comments qua changelog, rendered HTML fields) đã lưu tại `%TEMP%\claude-jira\` (Windows) hoặc `$TMPDIR/claude-jira/` (macOS).
 4. Read file đó bằng tool `Read`, trích summary/description/status/comments theo đúng yêu cầu cụ thể của user (làm rõ yêu cầu, tóm tắt, liệt kê AC...).
 5. Nếu ticket dùng cho elicitation/làm rõ yêu cầu mơ hồ → có thể chain sang skill `ba-elicit-requirements`.
 
 ## Tạo ticket Jira mới (cho PO)
 
-Dùng `scripts/create-issue.ps1 -BodyFile "<path-file-json-tam>"` để POST tạo issue mới (`/rest/api/2/issue`), dùng chung `JIRA_PAT`.
+Dùng script tạo ticket (`create-issue.ps1` / `create-issue.sh`, xem bảng ở trên) để POST tạo issue mới (`/rest/api/2/issue`), dùng chung `JIRA_PAT`.
 
 **⚠️ Luôn xác nhận đúng project trước khi tạo — đây là lỗi đã xảy ra thật (tạo nhầm project khiến đồng nghiệp không tìm thấy ticket để assign):**
 
@@ -81,7 +93,7 @@ Quy trình:
    }
    ```
 2. **In nội dung ra cho user xem trước** (đặc biệt là `project.key`, `issuetype`, `customfield_10005` sprint nào, và `summary`) — không tự động tạo khi chưa xác nhận.
-3. Lưu JSON ra file tạm, chạy `create-issue.ps1 -BodyFile "<path>"`.
+3. Lưu JSON ra file tạm, chạy script tạo ticket theo hệ điều hành.
 4. Script trả về `{id, key, self}` của issue mới — báo lại cho user kèm link `https://jira-sds.softdreams.vn:8080/browse/<key>`.
 
 ## Quy trình workflow Jira (áp dụng từ 2026-12-10, note nội bộ team)
@@ -98,10 +110,10 @@ Jira chặn chuyển trạng thái nếu thiếu thông tin bắt buộc dưới
 
 ## Bảo mật
 
-- Token CHỈ tồn tại trong biến môi trường Windows (User scope), không bao giờ ghi vào file trong repo hay bất kỳ file nào khác trên đĩa.
+- Token CHỈ tồn tại trong biến môi trường Windows (User scope) hoặc macOS Keychain, không bao giờ ghi vào file trong repo hay bất kỳ file nào khác trên đĩa.
 - KHÔNG in token ra chat/log dưới bất kỳ hình thức nào.
 - Output của script chỉ chứa nội dung ticket (không chứa token).
-- Tạo ticket là hành động ghi lên hệ thống chung, đồng nghiệp nhìn thấy ngay — luôn xác nhận project + nội dung với user trước khi gọi `create-issue.ps1`.
+- Tạo ticket là hành động ghi lên hệ thống chung, đồng nghiệp nhìn thấy ngay — luôn xác nhận project + nội dung với user trước khi gọi script tạo ticket.
 
 ## References
 
