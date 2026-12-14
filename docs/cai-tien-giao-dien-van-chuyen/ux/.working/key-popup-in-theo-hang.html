@@ -1,0 +1,368 @@
+<style>
+/* Governs: EXPERIENCE.md > State Patterns (4 state theo từng dòng hãng: Chưa in / Đang xử lý /
+   Đã in / Lỗi) + Component Patterns (Popup tổng kết theo hãng — mỗi dòng độc lập, không có nút
+   "In tất cả"); SRS srs.md > 4.4.1 STT 4-8 (tiêu đề + nút đóng, dòng giải thích, bảng tổng kết
+   theo hãng, nút "In" theo dòng, Alternative flow 4a/4b); BR-vanchuyen-007, BR-vanchuyen-008.
+   DESIGN.md > components.popup-dialog, components.table-summary-per-carrier. */
+
+/* ================================================================
+   PLACEHOLDER PALETTE — CHƯA PHẢI MÀU THẬT EASYPOS.
+   DESIGN.md xác nhận tài liệu này không đưa token màu/brand thật (hệ thống thiết kế
+   EasyPOS thật chưa được đưa vào đây). Mock dùng bảng màu trung tính/placeholder:
+   nền trắng, viền xám nhạt #e0e0e0, chữ đen/xám đậm, 1 màu nhấn xanh dương trung tính
+   #2563eb cho nút primary / trạng thái đang chọn (+ xanh lá cho "Đã in", đỏ cho "Lỗi" —
+   quy ước trạng thái chung, không phải token màu thật). Khi dựng màn thật, thay toàn bộ
+   bằng token EasyPOS (xem skill easypos-design).
+   ================================================================ */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #f1f1f1;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #1a1a1a;
+}
+
+.browser-frame {
+  max-width: 1180px;
+  margin: 24px auto;
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  position: relative;
+}
+
+.browser-chrome {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #f5f5f5;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.chrome-dots { display: flex; gap: 6px; flex-shrink: 0; }
+.chrome-dots span {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #d0d0d0;
+  display: inline-block;
+}
+
+.address-bar {
+  flex: 1;
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  color: #555555;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.address-bar .lock { color: #8a8a8a; font-size: 11px; }
+
+/* ---- Background screen (dimmed context behind popup) ---- */
+.page-body {
+  padding: 20px 24px;
+  filter: blur(2px);
+  opacity: 0.55;
+  pointer-events: none;
+  user-select: none;
+}
+
+.breadcrumb { font-size: 12px; color: #8a8a8a; margin-bottom: 2px; }
+.page-title { font-size: 20px; font-weight: 700; margin: 0 0 16px 0; }
+
+.filter-bar { display: flex; gap: 10px; margin-bottom: 16px; }
+.search-input, .filter-select {
+  border: 1px solid #e0e0e0; border-radius: 6px; padding: 8px 12px; font-size: 13.5px; background: #fff;
+}
+.search-input { flex: 1; min-width: 240px; }
+.filter-select { min-width: 190px; color: #555; }
+
+.table-wrap { border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; }
+table.vandon { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.vandon thead th {
+  background: #f9fafb; text-align: left; font-weight: 600; color: #4b5563;
+  padding: 10px 12px; border-bottom: 1px solid #e0e0e0;
+}
+table.vandon tbody td { padding: 10px 12px; border-bottom: 1px solid #ededed; }
+tr.row-checked td { background: #eef4ff; }
+
+.bulk-bar {
+  display: flex; align-items: center; gap: 16px;
+  background: #fff; border-top: 1px solid #e0e0e0; padding: 12px 16px;
+}
+.bulk-count { font-weight: 600; font-size: 13.5px; }
+.bulk-spacer { flex: 1; }
+/* Cùng style nút action khác trong thanh bulk action (DESIGN.md components.bulk-action-bar) */
+.btn-action {
+  border: 1px solid #2563eb; background: #fff; color: #2563eb; padding: 8px 16px;
+  border-radius: 6px; font-size: 13.5px; font-weight: 600;
+}
+
+/* ---- Overlay + Popup ---- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 20, 20, 0.35);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 64px;
+}
+
+.popup {
+  width: 620px;
+  max-width: 92%;
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+  overflow: hidden;
+}
+
+.popup-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 18px 20px 4px 20px;
+}
+
+.popup-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.popup-close {
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  color: #6b7280;
+  cursor: pointer;
+  line-height: 1;
+  padding: 4px;
+}
+
+.popup-explain {
+  padding: 4px 20px 16px 20px;
+  font-size: 13px;
+  color: #6b7280;
+  line-height: 1.5;
+  border-bottom: 1px solid #ededed;
+}
+
+table.carrier-summary {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+table.carrier-summary thead th {
+  background: #f9fafb;
+  text-align: left;
+  font-weight: 600;
+  color: #4b5563;
+  padding: 10px 20px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+table.carrier-summary tbody td {
+  padding: 12px 20px;
+  border-bottom: 1px solid #ededed;
+  vertical-align: middle;
+}
+
+table.carrier-summary tbody tr:last-child td { border-bottom: none; }
+
+.carrier-name { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+
+.check-done {
+  color: #16a34a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Nút "In" theo dòng = nút action phụ (secondary/outline), theo DESIGN.md
+   components.table-summary-per-carrier — không phải nút primary nổi bật. */
+.btn-row-print {
+  border: 1px solid #2563eb;
+  background: #ffffff;
+  color: #2563eb;
+  padding: 7px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-row-reprint {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #4b5563;
+  padding: 7px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-row-loading {
+  border: 1px solid #e0e0e0;
+  background: #f5f5f5;
+  color: #9a9a9a;
+  padding: 7px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: not-allowed;
+  white-space: nowrap;
+}
+
+.btn-row-retry {
+  border: 1px solid #dc2626;
+  background: #ffffff;
+  color: #dc2626;
+  padding: 7px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.error-text {
+  display: block;
+  color: #dc2626;
+  font-size: 11.5px;
+  margin-top: 6px;
+  max-width: 180px;
+  line-height: 1.35;
+}
+
+.action-cell { text-align: right; }
+
+.popup-footer-space { height: 8px; }
+</style>
+
+<div class="browser-frame">
+  <div class="browser-chrome">
+    <div class="chrome-dots"><span></span><span></span><span></span></div>
+    <div class="address-bar"><span class="lock">&#128274;</span> app.easypos.vn/van-don</div>
+  </div>
+
+  <!-- Màn nền (mờ/dim để thấy ngữ cảnh phía sau popup) -->
+  <div class="page-body">
+    <div class="breadcrumb">Vận chuyển &gt; Vận đơn</div>
+    <h1 class="page-title">Quản lý vận đơn</h1>
+
+    <div class="filter-bar">
+      <input class="search-input" type="text" placeholder="Tìm theo mã đơn hàng, mã vận đơn..." disabled />
+      <select class="filter-select" disabled><option>Đơn vị vận chuyển: Tất cả</option></select>
+      <select class="filter-select" disabled><option>Trạng thái in: Tất cả</option></select>
+    </div>
+
+    <div class="table-wrap">
+      <table class="vandon">
+        <thead>
+          <tr>
+            <th style="width:36px;"></th>
+            <th>Mã đơn hàng</th>
+            <th>Đơn vị vận chuyển</th>
+            <th>Mã vận đơn</th>
+            <th>Thông tin nhận hàng</th>
+            <th>Thời gian</th>
+            <th>Trạng thái in</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-checked">
+            <td><input type="checkbox" checked disabled /></td>
+            <td>DH00125</td>
+            <td>Giao Hàng Tiết Kiệm</td>
+            <td>GHTK0098213</td>
+            <td>Nguyễn Văn An &middot; 090 123 4567</td>
+            <td>14/12/2026 09:12</td>
+            <td>Chưa in</td>
+          </tr>
+          <tr class="row-checked">
+            <td><input type="checkbox" checked disabled /></td>
+            <td>DH00126</td>
+            <td>Giao Hàng Nhanh</td>
+            <td>GHN5587231</td>
+            <td>Trần Thị Bích &middot; 091 234 5678</td>
+            <td>14/12/2026 09:20</td>
+            <td>Chưa in</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="bulk-bar">
+        <div class="bulk-count">Đã chọn 7 vận đơn</div>
+        <div class="bulk-spacer"></div>
+        <button class="btn-action">In vận đơn hàng loạt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay + popup "In vận đơn hàng loạt" -->
+  <div class="overlay">
+    <div class="popup">
+      <div class="popup-header">
+        <h2 class="popup-title">In vận đơn hàng loạt</h2>
+        <button class="popup-close" title="Đóng">&#10005;</button>
+      </div>
+      <div class="popup-explain">
+        Mỗi hãng vận chuyển có cách in vận đơn hàng loạt khác nhau nên hệ thống xử lý riêng theo từng hãng.
+      </div>
+      <table class="carrier-summary">
+        <thead>
+          <tr>
+            <th>Đơn vị vận chuyển</th>
+            <th>Số vận đơn đã chọn</th>
+            <th class="action-cell">Hành động</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- State 1: Chưa in -->
+          <tr>
+            <td class="carrier-name">Giao Hàng Nhanh</td>
+            <td>2</td>
+            <td class="action-cell"><button class="btn-row-print">In</button></td>
+          </tr>
+          <!-- State 2: Đang xử lý -->
+          <tr>
+            <td class="carrier-name">Viettel Post</td>
+            <td>1</td>
+            <td class="action-cell"><button class="btn-row-loading" disabled>Đang xử lý...</button></td>
+          </tr>
+          <!-- State 3: Đã in -->
+          <tr>
+            <td class="carrier-name">Giao Hàng Tiết Kiệm <span class="check-done">&#10003;</span></td>
+            <td>3</td>
+            <td class="action-cell"><button class="btn-row-reprint">In lại</button></td>
+          </tr>
+          <!-- State 4: Lỗi -->
+          <tr>
+            <td class="carrier-name">Shopee Express (SPX)</td>
+            <td>1</td>
+            <td class="action-cell">
+              <button class="btn-row-retry">Thử lại</button>
+              <span class="error-text">Không kết nối được tới hãng, vui lòng thử lại</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="popup-footer-space"></div>
+    </div>
+  </div>
+</div>
