@@ -16,8 +16,7 @@ confluence_page_id: 64536655
 
 | Ngày thay đổi | Vị trí thay đổi | Người viết | Mô tả thay đổi |
 | :---- | :---- | :---- | :---- |
-| 10-11/12/2026 | Toàn bộ | BA | Tạo mới trên Confluence (v22) |
-| 14/12/2026 | Mục 1.1, 2 (US-05), 3 (FR-04), 4.4 (toàn bộ) | Thu Hồng (PO) | **Viết lại luồng FR-04 – In vận đơn hàng loạt.** Lý do: in nhiều vận đơn thuộc nhiều hãng qua popup cũ phát sinh 4 vấn đề — (1) chọn nhầm hãng không hỗ trợ in chung với hãng khác; (2) gọi API nhiều hãng cùng lúc gây tải hệ thống; (3) khó gộp 1 file PDF vì mỗi hãng trả kết quả khác nhau (PDF trực tiếp / link tải), gộp bằng server cần cài Chromium; (4) in 20 vận đơn nhiều hãng mất 20–30 giây. Đổi từ "mở popup chọn + lọc theo hãng" sang "chọn ngay trên danh sách bằng checkbox có sẵn → bấm In trong thanh bulk action → popup tổng kết theo từng hãng, in riêng từng hãng". Hãng không hỗ trợ in hàng loạt (Ahamove, Green Express) vẫn cho chọn, báo trong popup. Sửa BR-vanchuyen-004 (chỉ khoá theo trạng thái vận đơn); thêm BR-vanchuyen-006 đến 009; thêm mục 4.4.4 danh mục toast/tooltip. |
+| 14/12/2026 | Mục 1.1, 2 (US-05), 3 (FR-04), 4.4 (toàn bộ) | BA | **Viết lại luồng FR-04 – In vận đơn hàng loạt.** Lý do: in nhiều vận đơn thuộc nhiều hãng qua popup cũ phát sinh 4 vấn đề — (1) chọn nhầm hãng không hỗ trợ in chung với hãng khác; (2) gọi API nhiều hãng cùng lúc gây tải hệ thống; (3) khó gộp 1 file PDF vì mỗi hãng trả kết quả khác nhau (PDF trực tiếp / link tải), gộp bằng server cần cài Chromium; (4) in 20 vận đơn nhiều hãng mất 20–30 giây. Đổi từ "mở popup chọn + lọc theo hãng" sang "chọn ngay trên danh sách bằng checkbox có sẵn → bấm In trong thanh bulk action → popup tổng kết theo từng hãng, in riêng từng hãng". Hãng không hỗ trợ in hàng loạt (Ahamove, Green Express) vẫn cho chọn, báo trong popup. Sửa BR-vanchuyen-004 (chỉ khoá theo trạng thái vận đơn); thêm BR-vanchuyen-006 đến 009; thêm mục 4.4.4 danh mục toast/tooltip. |
 
 ## Tài liệu liên quan
 
