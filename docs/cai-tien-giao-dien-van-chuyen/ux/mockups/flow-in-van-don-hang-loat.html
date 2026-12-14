@@ -161,6 +161,8 @@ tbody tr.off td:not(:first-child){color:var(--text-3)}
 .mtable{border:1px solid var(--border-faint);border-radius:12px;overflow:hidden}
 .mtable table{table-layout:fixed}
 .mtable td{height:68px}
+.mtable tr.unsup{background:var(--subtle)}
+.mtable tr.unsup .logo{opacity:.7}
 .mtable th:first-child,.mtable td:first-child{width:auto;padding-left:16px}
 .mtable th:nth-child(2){width:140px}
 .mtable th:last-child,.mtable td:last-child{text-align:right;padding-right:16px;width:220px}
@@ -338,8 +340,7 @@ const ROWS = [
   ['VD2612140109','DH00973','Đặng Văn Tú','GHN','Chờ lấy hàng',360000],
 ].map(([code,order,cus,car,status,cod])=>{
   let reason=null;
-  if(!CARRIERS[car].out) reason='Ahamove không hỗ trợ in hàng loạt';
-  else if(status==='Đã hủy') reason='Vận đơn đã hủy, không thể in';
+  if(status==='Đã hủy') reason='Vận đơn đã hủy, không thể in';
   return {code,order,cus,car,status,cod,reason,printed:false};
 });
 
@@ -354,9 +355,10 @@ const STEPS = [
 const NOTES = [
   {h:'Tick chọn vận đơn ngay trên danh sách',
    p:'Dùng chung checkbox đã có cho các thao tác hàng loạt khác. Không còn popup chọn vận đơn và 2 bộ lọc như bản cũ.',
-   li:['<span class="br">BR-004</span>Vận đơn Ahamove và vận đơn đã hủy bị khóa checkbox. Rê chuột vào ô mờ để xem lý do.',
+   li:['<span class="br">BR-004</span>Chỉ vận đơn đã hủy bị khóa checkbox. Rê chuột vào ô mờ để xem lý do.',
+       '<span class="br">BR-009</span>Vận đơn Ahamove vẫn chọn được bình thường; hãng không hỗ trợ in hàng loạt sẽ được báo trong popup ở bước 3.',
        '<span class="br">BR-006</span>Mỗi lần chọn tối đa 100 vận đơn. Chọn thêm vận đơn thứ 101 sẽ bị chặn.',
-       'Ô chọn tất cả ở tiêu đề cột chỉ chọn các vận đơn in được.'],
+       'Ô chọn tất cả ở tiêu đề cột bỏ qua các dòng bị khóa.'],
    hint:'Thử: tick vài dòng, hoặc bấm ô chọn tất cả.',
    extra:'<button class="ghost-btn" id="try101">Thử chọn vận đơn thứ 101</button>'},
   {h:'Thanh thao tác hàng loạt hiện ra',
@@ -369,6 +371,7 @@ const NOTES = [
    p:'Vận đơn đã chọn được gom theo hãng. Mỗi hãng có một nút In riêng, không có nút "In tất cả".',
    li:['<span class="br">BR-007</span>Mỗi dòng gồm hãng, số vận đơn đã chọn và nút In.',
        'Câu giải thích ở đầu popup cho biết vì sao phải in theo từng hãng.',
+       '<span class="br">BR-009</span>Hãng không hỗ trợ in hàng loạt (Ahamove) vẫn hiện thành một dòng ở cuối bảng, ghi rõ "Không hỗ trợ in hàng loạt", không có nút In và không tính vào tiến độ.',
        'Hệ thống không tự gọi tất cả hãng cùng lúc, nên người dùng không phải chờ 20–30 giây.'],
    hint:'Bấm In ở dòng Giao Hàng Nhanh (PDF), rồi Viettel Post (link).'},
   {h:'In riêng từng hãng',
@@ -428,9 +431,11 @@ function groups(){
 }
 
 function renderModal(){
-  const g=groups(), keys=Object.keys(g);
+  const g=groups(), keys=Object.keys(g).sort((a,b)=>!CARRIERS[a].out-!CARRIERS[b].out);
   $('#mrows').innerHTML=keys.map(k=>{
     const c=CARRIERS[k], st=state.cs[k]||'idle';
+    if(!c.out) return `<tr class="unsup"><td><div class="carrier">${logo(k)}<b style="font-weight:600">${c.name}</b></div></td>
+      <td class="num" style="text-align:center">${g[k].length}</td><td><div class="rowstate"><span class="tag t-amber">Không hỗ trợ in hàng loạt</span></div></td></tr>`;
     const outTxt=c.out==='pdf'?`${ICON.file}Trả file PDF, in trong phần mềm`:`${ICON.ext}Trả link, mở tab mới`;
     let right;
     if(st==='loading') right=`<span class="rowmsg" style="color:var(--text-2)">Đang lấy vận đơn…</span><button class="btn btn-s btn-sm" disabled>${ICON.spin}Đang in</button>`;
@@ -440,8 +445,9 @@ function renderModal(){
     return `<tr><td><div class="carrier">${logo(k)}<div><b style="font-weight:600">${c.name}</b><div class="out">${outTxt}</div></div></div></td>
       <td class="num" style="text-align:center">${g[k].length}</td><td><div class="rowstate">${right}</div></td></tr>`;
   }).join('');
-  const done=keys.filter(k=>state.cs[k]==='done').length;
-  $('#mProgress').textContent=`Đã in ${done}/${keys.length} hãng`;
+  const printable=keys.filter(k=>CARRIERS[k].out);
+  const done=printable.filter(k=>state.cs[k]==='done').length;
+  $('#mProgress').textContent=printable.length?`Đã in ${done}/${printable.length} hãng`:'';
 }
 
 function computeStep(){
@@ -554,7 +560,7 @@ function reset(){
 $('#resetBtn').onclick=reset;
 
 /* nhảy tới bước */
-const PRESET=[0,1,2,4,5,6,8,9];
+const PRESET=[0,1,2,3,4,5,6,8,9];
 function jump(s){
   reset();
   if(s>=1) PRESET.forEach(i=>state.sel.add(i));
