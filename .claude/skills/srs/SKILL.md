@@ -74,16 +74,22 @@ Giữ đúng template công ty; các quy tắc dưới đây là cách viết t�
 
 **Truy vết là xương sống.** Mỗi US có FR phục vụ; **mỗi FR ở mục 3 có đúng một mục 4.x**; mỗi BR được tham chiếu ít nhất một lần. Kiểm tra lại mỗi khi thêm/bớt.
 
+**1.1 Mục đích.** Viết theo thứ tự **Vấn đề hiện tại → Mục đích**. Vấn đề hiện tại: một câu mô tả cách làm hiện tại, rồi liệt kê nỗi đau của khách hàng theo từng đối tượng, mỗi ý có hậu quả cụ thể. Mục đích: chức năng được xây dựng để giải quyết các vấn đề trên, rồi liệt kê từng đối tượng được giúp gì, theo thứ tự ứng với các vấn đề. Nỗi đau phải lần được về brief / brainstorm / lời người dùng; chỗ tự diễn giải thì báo người dùng.
+
 **1.4 Tổng quan luồng.** Flowchart/BPMN mức nghiệp vụ, không field/button. Trong markdown dùng khối ```mermaid```.
+
+**4.x.1 Luồng màn hình trên Figma.** Khi đã có Figma, trước bảng UI dựng một bảng (frame) luồng màn hình cho FR: clone các màn đã vẽ của FR, xếp theo thứ tự thao tác; trên mỗi màn có ô chú thích (thao tác người dùng hoặc hệ thống hiển thị gì); khoanh vùng bấm và vẽ mũi tên từ vùng bấm sang màn kết quả, kèm nhãn thao tác — để dev/QA đọc được "bấm gì → hiển thị gì". Đặt link frame ở đầu 4.x.1 và tóm tắt các bước dạng "Thao tác → Hiển thị".
 
 **4.x.1 Bảng UI.** Mỗi trường nhập liệu phải có: **max length · format · kiểu dữ liệu · ký tự cho phép**; dropdown có nguồn dữ liệu và giá trị mặc định. Tên trường lấy đúng như trên Figma.
 
 **4.x.2 Luồng xử lý.**
-- Main flow = happy case. **Không** lặp lại validate FE đã có ở bảng UI; **không** liệt kê lại các trường người dùng nhập; BR chỉ **tham chiếu mã** — vd "Người dùng chọn ngày kiểm kê (BR-kiemke-006)".
-- Phản hồi hệ thống ghi rõ **FE:** / **BE:** khi liên quan quyền, dữ liệu, giao dịch.
+- Main flow = happy case. **Không** lặp lại validate đã có ở bảng UI; **không** liệt kê lại các trường người dùng nhập; BR chỉ **tham chiếu mã** — vd "Người dùng chọn ngày kiểm kê (BR-kiemke-006)".
+- Phản hồi hệ thống ghi chung là **"Hệ thống …"**, **không** tách FE / BE (vd "Hệ thống lấy danh sách món chờ trả và hiển thị …").
 - Alternative flow đánh số theo bước gốc (`3a`), là trường hợp hợp lệ. Exception flow (`3b`) có **thông báo nguyên văn** và hành động hệ thống (lưu / không lưu / rollback).
 
-**4.x.3 BR.** Mỗi BR là một quy tắc kiểm chứng được — có điều kiện và kết quả. Quy tắc dùng chung nhiều FR thì định nghĩa một lần ở FR đầu tiên, các FR sau tham chiếu mã.
+**Thông báo toast/popup.** Mọi thông báo hiển thị nguyên văn (Exception flow, phản hồi hệ thống, bảng thông báo) viết theo `assets/toast-popup-guidelines.md`: trả lời "chuyện gì xảy ra · vì sao · làm gì tiếp"; giọng trang trọng, dùng "Vui lòng", không "Hãy/bạn/!/khẩu ngữ/mã thô"; đúng mẫu câu và giới hạn độ dài (toast lỗi ≤ 15 chữ, thành công ≤ 8, popup ≤ 25, nhãn nút ≤ 5); in đậm lý do và hướng dẫn, không in đậm vế báo sự việc; tình huống lặp lại dùng một câu chung; không bịa nguyên nhân — chỗ thiếu gắn `[cần Dev bổ sung …]`; có tính năng khác giải quyết đúng nhu cầu thì nâng thành popup có nút hành động.
+
+**4.0 / 4.x.3 BR.** Viết theo mục "Nguyên tắc viết BR" (10 nguyên tắc) trong `{workflow.srs_template}`: BR trả lời "nghiệp vụ quy định thế nào", không phải "hệ thống làm gì" (cái đó thuộc luồng); cấu trúc điều kiện → quy tắc → kết quả, có xét ngoại lệ; một BR một ý nghĩa nghiệp vụ; không từ mơ hồ; mô tả nghiệp vụ chứ không mô tả giao diện hay cách triển khai kỹ thuật (bảng, API, biến); kiểm chứng được; nêu rõ phạm vi áp dụng; nhất quán với các BR khác trên mọi đường thay đổi dữ liệu. BR dùng chung từ 2 FR trở lên định nghĩa một lần ở mục 4.0, các FR tham chiếu mã ở dòng "Áp dụng BR dùng chung".
 
 **5 Luồng ảnh hưởng.** Lấy từ `impact.md` (ma trận B2 + dependency map), viết lại gọn theo từng chức năng bị ảnh hưởng, kèm link. Không tự thêm ảnh hưởng không có nguồn.
 
