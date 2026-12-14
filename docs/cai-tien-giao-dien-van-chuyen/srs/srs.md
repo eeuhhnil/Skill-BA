@@ -26,9 +26,6 @@ confluence_page_id: 64536655
 | SRS gốc trên Confluence (FR-01, FR-02, FR-03 giữ nguyên, chưa đổi) | https://confluence-sds.softdreams.vn:8090/spaces/EP/pages/64536655 |
 | Figma BA | https://www.figma.com/design/hohvLHTDW8bHhdBRcxFWPM/Untitled?node-id=3845-202412 |
 | Figma design (màn Bán hàng, popup kết nối) | https://www.figma.com/design/7yOQ1RJx3slIOkZeT2j7sY/EasyPos---KhanhBui---Design |
-| Wireframe trắng đen FR-04 (luồng mới) | docs/cai-tien-giao-dien-van-chuyen/ux/wireframes/flow-in-van-don-hang-loat.excalidraw |
-| Mock HTML bấm thử được FR-04 (đủ 5 bước, token EasyPOS) | docs/cai-tien-giao-dien-van-chuyen/ux/mockups/flow-in-van-don-hang-loat.html |
-| DESIGN.md / EXPERIENCE.md (chi tiết hành vi UI, state, key flow) | docs/cai-tien-giao-dien-van-chuyen/ux/ |
 
 ## 1. Tổng Quan
 
@@ -106,21 +103,19 @@ flowchart TD
 
 Bỏ popup "In vận đơn hàng loạt" kiểu cũ (mở từ nút riêng, có 2 dropdown lọc hãng + trạng thái in). Thay bằng: chọn vận đơn ngay trên danh sách màn Quản lý vận đơn bằng checkbox đã có sẵn cho các bulk action khác, in theo từng hãng qua popup tổng kết.
 
-*Đã có wireframe trắng đen và mock HTML bấm thử được (`ux/mockups/flow-in-van-don-hang-loat.html`, mục "Tài liệu liên quan") khớp với bảng dưới đây. Nhãn nút, câu chữ popup vẫn là bản nháp [ASSUMPTION] — chưa qua PO/content duyệt từ ngữ cuối, xem open-questions.md #5.*
-
 | STT | Thành phần | Tên trường | Loại control | Giá trị mặc định | Bắt buộc | Mô tả |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
 | 1 | Danh sách vận đơn | Checkbox dòng vận đơn | Checkbox | Không chọn | Có | Dùng chung checkbox đã có sẵn cho các bulk action khác trên màn. Chỉ làm mờ ở vận đơn đang ở trạng thái không cho phép in, vd đã huỷ (BR-vanchuyen-004). Vận đơn thuộc hãng không hỗ trợ in hàng loạt (Ahamove, Green Express) **vẫn chọn được bình thường**, được báo trong popup (BR-vanchuyen-009). Hover vào checkbox bị khoá: hiện tooltip lý do (xem 4.4.4) |
-| 2 | Danh sách vận đơn | Checkbox "Chọn tất cả" (tiêu đề cột) | Checkbox | Không chọn | Không | Bấm: chọn toàn bộ vận đơn trên trang hiện tại, bỏ qua dòng bị khoá (gồm cả vận đơn hãng không hỗ trợ in hàng loạt). Hiện 3 trạng thái: không chọn / chọn một phần (dấu –) / chọn hết. Bấm lần nữa khi đang chọn hết: bỏ chọn tất cả. Vẫn tuân giới hạn 100 (BR-vanchuyen-006) [ASSUMPTION] |
+| 2 | Danh sách vận đơn | Checkbox "Chọn tất cả" (tiêu đề cột) | Checkbox | Không chọn | Không | Bấm: chọn toàn bộ vận đơn trên trang hiện tại, bỏ qua dòng bị khoá (gồm cả vận đơn hãng không hỗ trợ in hàng loạt). Hiện 3 trạng thái: không chọn / chọn một phần (dấu –) / chọn hết. Bấm lần nữa khi đang chọn hết: bỏ chọn tất cả. Vẫn tuân giới hạn 100 (BR-vanchuyen-006) |
 | 3 | Danh sách vận đơn | Giới hạn số lượng chọn | — | — | — | Tối đa 100 vận đơn/lần (BR-vanchuyen-006). Tick thêm vận đơn thứ 101 bị chặn, hiện toast lỗi (xem 4.4.4) |
 | 4 | Danh sách vận đơn | Cột "Trạng thái in" | Tag | "Chưa in" | — | Tag xám "Chưa in" / tag xanh "Đã in". Cập nhật ngay sau khi in xong hãng tương ứng trong popup, không cần tải lại trang (BR-vanchuyen-005) |
 | 5 | Thanh bulk action | Đếm số đã chọn | Chữ | "Đã chọn 0 vận đơn" | — | Thanh bulk action (nền xanh nhạt) thay chỗ bộ lọc khi có ≥1 vận đơn được chọn. Hiện "Đã chọn N vận đơn · tối đa 100", N cập nhật ngay khi tick/bỏ tick |
 | 6 | Thanh bulk action | Nút "Bỏ chọn" | Button (ghost) | — | Không | Bấm: bỏ chọn toàn bộ, ẩn thanh bulk action, hiện lại bộ lọc. Trạng thái in trong popup được làm mới ở lần mở sau |
-| 7 | Thanh bulk action | Nút "In vận đơn hàng loạt" | Button | Ẩn | Không | Thêm vào thanh bulk action sẵn có, cạnh các nút action khác (vd "Cập nhật trạng thái", "Xuất file"), **cùng kiểu nút viền**, không làm nổi bật riêng. Hiện khi có ≥1 vận đơn được chọn. Bấm: mở popup "In vận đơn hàng loạt". *(Nhãn "MỚI" trên mock chỉ để chú thích, không phải yêu cầu)* |
+| 7 | Thanh bulk action | Nút "In vận đơn hàng loạt" | Button | Ẩn | Không | Thêm vào thanh bulk action sẵn có, cạnh các nút action khác (vd "Cập nhật trạng thái", "Xuất file"), **cùng kiểu nút viền**, không làm nổi bật riêng. Hiện khi có ≥1 vận đơn được chọn. Bấm: mở popup "In vận đơn hàng loạt". |
 | 8 | Popup "In vận đơn hàng loạt" | Tiêu đề | Chữ đậm | "In vận đơn hàng loạt" | Không | Có nút đóng ✕ |
 | 9 | Popup | Dòng giải thích | Chữ + icon thông tin | "Mỗi hãng vận chuyển có cách in vận đơn hàng loạt khác nhau nên hệ thống xử lý riêng theo từng hãng." | Không | Nằm dưới tiêu đề, trên bảng tổng kết, nền xanh nhạt |
 | 10 | Popup | Bảng tổng kết theo hãng | Bảng | — | Có | Cột: Đơn vị vận chuyển, Số vận đơn đã chọn, cột thao tác. Mỗi dòng là 1 hãng đang có vận đơn được chọn (BR-vanchuyen-007). Hãng hỗ trợ in xếp trước; hãng không hỗ trợ in hàng loạt xếp cuối bảng, nền xám nhạt (BR-vanchuyen-009) |
-| 11 | Popup | Cột Đơn vị vận chuyển | Logo + chữ | — | — | Logo hãng + tên hãng; dòng phụ nhỏ cho biết cách hãng trả kết quả: "Trả file PDF, in trong phần mềm" hoặc "Trả link, mở tab mới" (BR-vanchuyen-008) [ASSUMPTION] |
+| 11 | Popup | Cột Đơn vị vận chuyển | Logo + chữ | — | — | Logo hãng + tên hãng; dòng phụ nhỏ cho biết cách hãng trả kết quả: "Trả file PDF, in trong phần mềm" hoặc "Trả link, mở tab mới" (BR-vanchuyen-008) |
 | 11a | Popup | Dòng hãng không hỗ trợ in hàng loạt | Logo + chữ + tag | — | — | Áp dụng cho Ahamove và Green Express (GreenSM): tên hãng, số vận đơn đã chọn, cột thao tác hiện tag vàng "Không hỗ trợ in hàng loạt" thay cho nút In. Không tính vào dòng tiến độ (BR-vanchuyen-009) |
 | 12 | Popup | Nút "In" theo từng dòng hãng | Button (viền) | "In" | Không | Bấm: xử lý in vận đơn của riêng hãng đó (BR-vanchuyen-008). Các dòng độc lập: đang chờ hãng này vẫn bấm In được hãng khác. Đổi theo 4 trạng thái dòng ở STT 13 |
 | 13 | Popup | Trạng thái dòng hãng | — | Chưa in | — | **Chưa in**: nút "In". **Đang in**: nút chuyển "Đang in" có vòng xoay + chữ "Đang lấy vận đơn…", khoá tạm nút dòng đó. **Đã in**: chữ xanh "✓ Đã in" + nút "In lại" (BR-vanchuyen-005). **Lỗi**: icon + chữ đỏ báo lỗi (xem 4.4.4) + nút "In lại"; không khoá các dòng khác |
@@ -153,7 +148,7 @@ Bỏ popup "In vận đơn hàng loạt" kiểu cũ (mở từ nút riêng, có 
 | :---- | :---- | :---- |
 | 4a | Hãng xử lý in bị lỗi (hãng trả lỗi hoặc quá thời gian chờ) | Báo lỗi riêng ở dòng hãng đó trong popup (xem 4.4.4), nút đổi thành "In lại" để bấm lại; không ảnh hưởng các hãng khác trong popup |
 | 4b | Đóng popup khi còn hãng chưa bấm "In" | Đóng popup; vận đơn của hãng chưa in giữ "Chưa in"; tick chọn trên danh sách vẫn giữ nguyên, mở lại popup qua thanh bulk action để in tiếp — trạng thái từng dòng (Đã in / Lỗi) được giữ |
-| 3a | Chỉ chọn vận đơn của hãng không hỗ trợ in hàng loạt | Popup chỉ có dòng hãng đó với tag "Không hỗ trợ in hàng loạt", không có nút In; dòng tiến độ ẩn [ASSUMPTION] |
+| 3a | Chỉ chọn vận đơn của hãng không hỗ trợ in hàng loạt | Popup chỉ có dòng hãng đó với tag "Không hỗ trợ in hàng loạt", không có nút In; dòng tiến độ ẩn |
 | 4c | Bấm Hủy trên hộp thoại in (hãng PDF) | Dòng quay về "Chưa in", không đánh dấu "Đã in", không hiện toast |
 | 4d | Bấm "In" hãng khác khi một hãng đang "Đang in" | Cho phép; mỗi dòng xử lý độc lập, không chờ nhau |
 | 4e | Bấm "In lại" ở dòng đã in | Chạy lại bước 4–5 cho hãng đó; vận đơn vẫn giữ "Đã in" (BR-vanchuyen-005) |
@@ -178,7 +173,7 @@ Bỏ popup "In vận đơn hàng loạt" kiểu cũ (mở từ nút riêng, có 
 
 #### 4.4.4. Danh mục Toast / Tooltip / Thông báo
 
-*Câu chữ đánh dấu [ASSUMPTION] là bản nháp theo mock HTML, chờ PO chốt (open-questions.md #5).*
+*Câu chữ đánh dấu [ASSUMPTION] chờ PO chốt.*
 
 | STT | Loại | Điều kiện kích hoạt | Nguyên văn tiếng Việt |
 | :---- | :---- | :---- | :---- |
