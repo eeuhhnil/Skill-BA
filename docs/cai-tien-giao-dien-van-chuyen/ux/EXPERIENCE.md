@@ -59,12 +59,9 @@ Theo từng dòng hãng trong popup:
 
 `wireframes/flow-in-van-don-hang-loat.excalidraw` — 4 khung screen-by-screen (Quản lý vận đơn ban đầu → sau khi tick chọn → popup tổng kết theo hãng → kết quả 2 nhánh PDF/link), nối bằng mũi tên có nhãn hành động. Mở bằng Excalidraw desktop hoặc excalidraw.com.
 
-## Key-screen mocks (HTML)
+## Mock luồng (HTML)
 
-Màu sắc trong 2 file dưới đây là **placeholder trung tính** (chưa phải màu thật của design system EasyPOS — xem `DESIGN.md`). Mở trực tiếp bằng trình duyệt (double-click), không cần mạng.
-
-- `mockups/key-danh-sach-bulk-action.html` — minh hoạ Component Patterns (checkbox 3 state: chọn được / disabled-muted hãng Ahamove / đã chọn) và thanh bulk action với nút "In vận đơn hàng loạt" (SRS 4.4.1 STT 1, 3; BR-vanchuyen-004).
-- `mockups/key-popup-in-theo-hang.html` — minh hoạ đủ 4 State Patterns của một dòng hãng trong popup (Chưa in / Đang xử lý / Đã in / Lỗi) (SRS 4.4.1 STT 4-8; BR-vanchuyen-007, 008).
+`mockups/flow-in-van-don-hang-loat.html` — một file duy nhất, bấm thử được trọn luồng 5 bước (chọn vận đơn → thanh bulk action → popup theo hãng → in từng hãng → đóng và in tiếp), dùng token màu/chữ thật của EasyPOS (`easypos-design/references/tokens.md`). Có nút "Chạy tự động", thanh bước để nhảy tới từng bước, và ghi chú BR tương ứng bên phải. Minh hoạ đủ: checkbox khoá kèm tooltip (BR-004), chặn vận đơn thứ 101 (BR-006), 4 trạng thái của dòng hãng (Chưa in / Đang in / Đã in / Lỗi — J&T được dựng sẵn lỗi lần đầu), nhánh PDF mở hộp thoại in và nhánh link mở tab mới (BR-008), cột "Trạng thái in" trên danh sách cập nhật sau khi in (BR-005). Mở bằng trình duyệt; font tải từ Google Fonts, không có mạng thì dùng font hệ thống.
 
 ## Key Flows
 

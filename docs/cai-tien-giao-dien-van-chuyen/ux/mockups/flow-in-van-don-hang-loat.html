@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In vận đơn hàng loạt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Token EasyPOS — .claude/skills/easypos-design/references/tokens.md */
+:root{
+  --blue-900:#00314F;--blue-800:#004671;--blue-700:#005C96;--blue-600:#0068AA;--blue-500:#0074BD;--blue-400:#3392CB;
+  --blue-200:#B0D4EB;--blue-150:#DCEBF6;--blue-100:#E6F1F8;--blue-50:#F0F7FB;
+  --orange-700:#A15926;--orange-500:#E37E36;--orange-50:#FCF2EB;
+  --ink:#151B33;--gray-200:#918EAD;--gray-100:#B5B3C8;--gray-50:#E7E7ED;
+  --success-700:#1E7D45;--success-500:#2BA45C;--success-50:#E0FFEB;
+  --warning-700:#B7791F;--warning-500:#F0A92A;--warning-50:#FFFAE7;
+  --error-700:#BE211C;--error-500:#EB5146;--error-50:#FEF3F2;
+  --text-2:#455064;--text-3:#545454;--placeholder:#B0B0B0;
+  --surface:#fff;--page:#F4F6F8;--subtle:#F7F7F7;
+  --border:#E6E6E6;--border-strong:#DEE0E2;--border-faint:#EEEEEE;
+  --scrim:rgba(10,18,35,.45);
+  --shadow-lg:0 12px 32px rgba(21,27,51,.16),0 2px 6px rgba(21,27,51,.08);
+  --shadow-sm:0 1px 2px rgba(21,27,51,.08);
+  /* khung trình bày (ngoài màn hình sản phẩm) */
+  --doc-bg:#EEF1F5;--doc-card:#fff;--doc-text:#151B33;--doc-muted:#5E6577;--doc-line:#DFE3EA;
+  --f-head:'Be Vietnam Pro',system-ui,sans-serif;--f-body:'Noto Sans',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--doc-bg:#10141C;--doc-card:#181D27;--doc-text:#E8EAF0;--doc-muted:#9AA2B4;--doc-line:#2A3140}}
+:root[data-theme="dark"]{--doc-bg:#10141C;--doc-card:#181D27;--doc-text:#E8EAF0;--doc-muted:#9AA2B4;--doc-line:#2A3140}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--doc-bg);color:var(--doc-text);font:400 14px/20px var(--f-body);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+svg{display:block;flex:none}
+
+/* ===== Khung trình bày ===== */
+.doc{max-width:1440px;margin:0 auto;padding:28px 24px 48px}
+.doc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:20px}
+.eyebrow{font:600 12px/16px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--blue-500)}
+.doc-head h1{font:700 26px/34px var(--f-head);margin-top:4px}
+.doc-head p{color:var(--doc-muted);margin-top:4px;max-width:720px}
+.doc-actions{display:flex;gap:8px}
+.ghost-btn{height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--doc-line);background:var(--doc-card);font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.ghost-btn:hover{border-color:var(--blue-500);color:var(--blue-500)}
+
+.stepper{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.step{position:relative;text-align:left;padding:12px 14px;border-radius:12px;background:var(--doc-card);border:1px solid var(--doc-line);transition:.15s}
+.step:hover{border-color:var(--blue-200)}
+.step .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:999px;background:var(--gray-50);color:var(--text-2);font:700 12px/1 var(--f-body);margin-bottom:8px}
+.step b{display:block;font:600 14px/20px var(--f-body)}
+.step small{display:block;color:var(--doc-muted);font-size:12px;line-height:16px;margin-top:2px}
+.step.done .n{background:var(--success-500);color:#fff}
+.step.active{border-color:var(--blue-500);box-shadow:0 0 0 3px var(--blue-100)}
+.step.active .n{background:var(--blue-500);color:#fff}
+
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.screen-wrap{border-radius:16px;overflow:auto;border:1px solid var(--doc-line);background:var(--page);box-shadow:var(--shadow-sm)}
+.notes{position:sticky;top:16px;background:var(--doc-card);border:1px solid var(--doc-line);border-radius:16px;padding:20px}
+.notes .eyebrow{margin-bottom:6px}
+.notes h2{font:700 18px/26px var(--f-head)}
+.notes p{color:var(--doc-muted);margin-top:8px}
+.notes ul{list-style:none;margin-top:14px;display:grid;gap:10px}
+.notes li{display:flex;gap:10px;font-size:13px;line-height:19px}
+.notes li::before{content:"";width:6px;height:6px;border-radius:99px;background:var(--blue-500);margin-top:7px;flex:none}
+.br{display:inline-block;font:600 11px/16px var(--f-body);padding:1px 6px;border-radius:4px;background:var(--blue-100);color:var(--blue-700);margin-right:4px;white-space:nowrap}
+.hint{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--orange-50);color:var(--orange-700);font-size:13px;line-height:19px;display:flex;gap:10px}
+.notes-foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--doc-line);display:flex;gap:8px;flex-wrap:wrap}
+.notes-foot .ghost-btn{height:32px;font-size:13px}
+
+/* ===== Màn hình EasyPOS ===== */
+.app{width:100%;min-width:1040px;min-height:760px;position:relative;background:var(--page);color:var(--ink);overflow:hidden}
+.topbar{height:60px;background:var(--blue-500);display:flex;align-items:center;gap:16px;padding:0 20px;color:#fff}
+.brand{display:flex;align-items:center;gap:8px;font:800 20px/28px var(--f-head)}
+.brand i{width:30px;height:30px;border-radius:8px;background:#fff;display:grid;place-items:center;color:var(--blue-500);font-style:normal;font-size:16px}
+.tsearch{width:320px;height:38px;border-radius:8px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--placeholder)}
+.topbar .sp{flex:1}
+.tacc{display:flex;align-items:center;gap:10px;font:600 14px/20px var(--f-body)}
+.tacc i{width:34px;height:34px;border-radius:99px;background:var(--blue-100);color:var(--blue-700);display:grid;place-items:center;font-style:normal;border:2px solid rgba(255,255,255,.5)}
+.body{display:flex;min-height:700px}
+.rail{width:64px;background:#fff;border-right:1px solid var(--border);padding:14px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.rail span{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;color:var(--gray-200)}
+.rail span.on{background:var(--blue-100);color:var(--blue-500)}
+.main{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.ph{display:flex;align-items:center;gap:12px;height:40px}
+.ph h3{font:600 22px/32px var(--f-head);flex:1}
+.ph .crumb{font-size:13px;color:var(--text-2);margin-right:auto}
+.btn{height:36px;padding:0 16px;border-radius:8px;font:700 14px/20px var(--f-body);display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:.12s}
+.btn-p{background:var(--blue-500);color:#fff}.btn-p:hover{background:var(--blue-600)}
+.btn-s{background:#fff;color:var(--blue-500);box-shadow:inset 0 0 0 1.2px var(--blue-500)}.btn-s:hover{background:var(--blue-50)}
+.btn-t{background:var(--blue-100);color:var(--blue-500)}.btn-t:hover{background:var(--blue-150)}
+.btn-g{color:var(--blue-500);padding:0 10px}.btn-g:hover{background:var(--blue-50)}
+.btn-sm{height:30px;padding:0 12px;font-size:13px;border-radius:6px}
+.btn[disabled]{opacity:.55;cursor:default}
+
+.card{background:#fff;border-radius:16px;box-shadow:var(--shadow-sm);overflow:hidden}
+.tabs{display:flex;gap:4px;padding:12px 20px 0;border-bottom:1px solid var(--border-faint)}
+.tabs span{padding:8px 12px 12px;font:500 14px/20px var(--f-body);color:var(--text-2);border-bottom:2px solid transparent;display:flex;gap:6px;align-items:center}
+.tabs span.on{color:var(--blue-500);border-color:var(--blue-500);font-weight:600}
+.tabs em{font-style:normal;font-size:12px;color:var(--placeholder)}
+.tabs span.on em{color:var(--blue-500)}
+
+.barzone{height:64px;border-bottom:1px solid var(--border-faint);position:relative}
+.filter,.bulk{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 20px;transition:opacity .18s,transform .18s}
+.field{height:36px;border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--placeholder);background:#fff}
+.field.sel{color:var(--ink);justify-content:space-between}
+.bulk{background:var(--blue-50);opacity:0;transform:translateY(-6px);pointer-events:none}
+.app.has-sel .bulk{opacity:1;transform:none;pointer-events:auto}
+.app.has-sel .filter{opacity:0;pointer-events:none}
+.bulk .count{font:600 14px/20px var(--f-body);color:var(--blue-700);display:flex;align-items:center;gap:8px}
+.bulk .count b{font-variant-numeric:tabular-nums}
+.bulk .lim{font-weight:400;color:var(--text-2);font-size:13px}
+.bulk .sep{width:1px;height:24px;background:var(--blue-200)}
+.new-wrap{position:relative}
+.new-badge{position:absolute;top:-9px;right:-8px;background:var(--orange-500);color:#fff;font:700 10px/16px var(--f-body);padding:0 6px;border-radius:99px;letter-spacing:.02em}
+.pulse{animation:pulse 1.6s ease-out 2}
+@keyframes pulse{0%{box-shadow:inset 0 0 0 1.2px var(--blue-500),0 0 0 0 rgba(0,116,189,.45)}100%{box-shadow:inset 0 0 0 1.2px var(--blue-500),0 0 0 12px rgba(0,116,189,0)}}
+
+table{width:100%;border-collapse:collapse}
+th{height:44px;padding:0 12px;background:var(--subtle);font:500 13px/18px var(--f-body);color:var(--text-2);text-align:left;border-bottom:1px solid var(--border-faint);white-space:nowrap}
+td{height:52px;padding:0 12px;border-bottom:1px solid var(--border-faint);white-space:nowrap}
+th:first-child,td:first-child{width:48px;padding-left:20px}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:var(--blue-50)}
+tbody tr.sel{background:var(--blue-100)}
+tbody tr.off td:not(:first-child){color:var(--text-3)}
+.code{color:var(--blue-500);font-weight:500}
+.num{text-align:right;font:700 14px/20px var(--f-body);font-variant-numeric:tabular-nums}
+.carrier{display:flex;align-items:center;gap:8px}
+.logo{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font:800 9px/1 var(--f-body);color:#fff;flex:none}
+.tag{display:inline-flex;align-items:center;gap:4px;font:600 12px/16px var(--f-body);padding:2px 8px;border-radius:6px}
+.t-green{background:var(--success-50);color:var(--success-700)}
+.t-amber{background:var(--warning-50);color:var(--warning-700)}
+.t-red{background:var(--error-50);color:var(--error-700)}
+.t-blue{background:var(--blue-100);color:var(--blue-700)}
+.t-gray{background:var(--subtle);color:var(--text-2)}
+
+.cb{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--border-strong);background:#fff;display:grid;place-items:center;color:#fff;position:relative;transition:.12s}
+.cb:hover{border-color:var(--blue-400)}
+.cb.on,.cb.mixed{background:var(--blue-500);border-color:var(--blue-500)}
+.cb svg{opacity:0}.cb.on svg.ck,.cb.mixed svg.mx{opacity:1}
+.cb.dis{background:var(--gray-50);border-color:var(--gray-50);cursor:not-allowed}
+.tip{position:relative}
+.tip[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:30px;top:50%;transform:translateY(-50%);background:var(--ink);color:#fff;font:400 12px/18px var(--f-body);padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:5}
+.pager{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;color:var(--text-2);font-size:13px}
+.pager .pg{display:flex;gap:6px}
+.pager .pg span{min-width:30px;height:30px;border-radius:6px;display:grid;place-items:center;border:1px solid var(--border)}
+.pager .pg span.on{background:var(--blue-500);border-color:var(--blue-500);color:#fff;font-weight:600}
+
+/* Popup */
+.scrim{position:absolute;inset:0;background:var(--scrim);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .18s;z-index:20}
+.app.popup .scrim{opacity:1;pointer-events:auto}
+.modal{width:640px;background:#fff;border-radius:16px;box-shadow:var(--shadow-lg);padding:24px;transform:translateY(8px) scale(.98);transition:transform .2s}
+.app.popup .modal{transform:none}
+.m-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.m-head h4{font:700 22px/32px var(--f-head)}
+.xbtn{width:32px;height:32px;border-radius:8px;background:var(--subtle);display:grid;place-items:center;color:var(--text-2)}
+.xbtn:hover{background:var(--gray-50)}
+.explain{display:flex;gap:10px;padding:12px 14px;background:var(--blue-50);border-radius:8px;color:var(--blue-800);font-size:14px;line-height:20px;margin-bottom:16px}
+.explain svg{color:var(--blue-500);margin-top:1px}
+.mtable{border:1px solid var(--border-faint);border-radius:12px;overflow:hidden}
+.mtable table{table-layout:fixed}
+.mtable td{height:68px}
+.mtable th:first-child,.mtable td:first-child{width:auto;padding-left:16px}
+.mtable th:nth-child(2){width:140px}
+.mtable th:last-child,.mtable td:last-child{text-align:right;padding-right:16px;width:220px}
+.rowstate{display:flex;flex-direction:column-reverse;align-items:flex-end;gap:4px}
+.rowmsg{font-size:12px;line-height:16px}
+.rowmsg.err{color:var(--error-700);display:flex;gap:4px;align-items:center}
+.out{font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:4px;margin-top:2px}
+.spin{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.m-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:var(--text-2);font-size:13px}
+
+/* Hộp in & tab mới (mô phỏng phản hồi hệ thống) */
+.printdlg{position:absolute;inset:0;background:rgba(10,18,35,.55);display:none;place-items:center;z-index:40}
+.printdlg.show{display:grid}
+.pd{width:620px;height:420px;background:#fff;border-radius:12px;display:flex;overflow:hidden;box-shadow:var(--shadow-lg)}
+.pd-prev{flex:1;background:#5f6368;display:grid;place-items:center;gap:10px;padding:20px}
+.label{width:190px;height:270px;background:#fff;border-radius:2px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:10px;line-height:13px;color:#222;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.label .bc{height:44px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px,#111 4px 5px,#fff 5px 8px)}
+.label .ln{height:6px;background:#e3e3e3;border-radius:2px}
+.pd-side{width:230px;padding:20px;display:flex;flex-direction:column;gap:14px;font-size:13px;color:#202124}
+.pd-side h5{font:500 18px/24px var(--f-body)}
+.pd-row{display:flex;justify-content:space-between;color:#5f6368}
+.pd-row b{color:#202124;font-weight:500}
+.pd-side .sp{flex:1}
+.pd-btns{display:flex;justify-content:flex-end;gap:8px}
+.pd-btns button{height:34px;padding:0 16px;border-radius:17px;font-weight:500}
+.pd-btns .ok{background:#1a73e8;color:#fff}
+.pd-btns .no{color:#1a73e8;border:1px solid #dadce0}
+
+.tabsim{position:absolute;right:16px;top:72px;width:330px;background:#fff;border-radius:12px;box-shadow:var(--shadow-lg);overflow:hidden;z-index:30;transform:translateY(-8px);opacity:0;pointer-events:none;transition:.2s}
+.tabsim.show{opacity:1;transform:none;pointer-events:auto}
+.tabsim .chrome{height:34px;background:#dee1e6;display:flex;align-items:flex-end;padding:0 8px}
+.tabsim .chrome span{background:#fff;border-radius:8px 8px 0 0;height:28px;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:12px}
+.tabsim .url{padding:8px 12px;font-size:12px;color:#5f6368;border-bottom:1px solid #eee}
+.tabsim .pg{padding:14px 12px;display:flex;gap:10px;align-items:center}
+
+.toast{position:absolute;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;display:flex;gap:10px;align-items:center;font-size:14px;transition:.2s;z-index:50;box-shadow:var(--shadow-lg);pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err svg{color:#FDA59B}.toast.ok svg{color:#7EE2A8}
+
+@media (max-width:1100px){.stage{grid-template-columns:1fr}.notes{position:static}}
+@media (max-width:760px){.doc{padding:20px 16px 40px}.stepper{grid-template-columns:repeat(5,minmax(120px,1fr));overflow-x:auto}.doc-head h1{font-size:22px;line-height:30px}}
+</style>
+</head>
+<body>
+<div class="doc">
+  <div class="doc-head">
+    <div>
+      <div class="eyebrow">FR-04 · Quản lý vận đơn · Web</div>
+      <h1>In vận đơn hàng loạt</h1>
+      <p>Bản dựng bấm thử được, đi trọn một luồng từ lúc chọn vận đơn tới lúc in xong từng hãng. Bấm trực tiếp trên màn hình, hoặc chọn từng bước ở dưới để nhảy tới.</p>
+    </div>
+    <div class="doc-actions">
+      <button class="ghost-btn" id="autoBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Chạy tự động</button>
+      <button class="ghost-btn" id="resetBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Làm lại</button>
+    </div>
+  </div>
+
+  <div class="stepper" id="stepper"></div>
+
+  <div class="stage">
+    <div class="screen-wrap">
+      <div class="app" id="app">
+        <div class="topbar">
+          <div class="brand"><i>E</i>EasyPOS</div>
+          <div class="tsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Tìm kiếm</div>
+          <div class="sp"></div>
+          <div class="tacc"><i>S</i>Công ty Cổ phần SDS</div>
+        </div>
+        <div class="body">
+          <nav class="rail">
+            <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+            <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/></svg></span>
+            <span class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 17V6a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v11h2"/><path d="M14 9h4l4 4v4h-2"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/><path d="M9 17.5h6"/></svg></span>
+            <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg></span>
+            <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5.6-4.6-6.6"/></svg></span>
+            <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M8 17V11M13 17V7M18 17v-4"/></svg></span>
+          </nav>
+          <main class="main">
+            <div class="ph">
+              <h3>Quản lý vận đơn</h3>
+              <button class="btn btn-s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Xuất file</button>
+              <button class="btn btn-p"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Tạo vận đơn</button>
+            </div>
+            <div class="card">
+              <div class="tabs">
+                <span class="on">Tất cả <em>1.248</em></span><span>Chờ lấy hàng <em>36</em></span><span>Đang giao <em>112</em></span><span>Giao thành công <em>1.065</em></span><span>Đã hủy <em>35</em></span>
+              </div>
+              <div class="barzone">
+                <div class="filter">
+                  <div class="field" style="width:300px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Mã vận đơn, mã đơn, khách hàng</div>
+                  <div class="field sel" style="width:200px">Tất cả đơn vị vận chuyển <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+                  <div class="field sel" style="width:220px">01/12/2026 – 14/12/2026 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+                  <button class="btn btn-g">Xóa lọc</button>
+                </div>
+                <div class="bulk">
+                  <span class="count">Đã chọn <b id="selCount">0</b> vận đơn <span class="lim">· tối đa 100</span></span>
+                  <button class="btn btn-g btn-sm" id="clearSel">Bỏ chọn</button>
+                  <span class="sep"></span>
+                  <button class="btn btn-s btn-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Cập nhật trạng thái</button>
+                  <button class="btn btn-s btn-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Xuất file</button>
+                  <span class="new-wrap"><button class="btn btn-s btn-sm" id="bulkPrint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>In vận đơn hàng loạt</button><span class="new-badge">MỚI</span></span>
+                </div>
+              </div>
+              <table>
+                <thead><tr>
+                  <th><button class="cb" id="cbAll" aria-label="Chọn tất cả"><svg class="ck" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg><svg class="mx" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="position:absolute"><path d="M6 12h12"/></svg></button></th>
+                  <th>Mã vận đơn</th><th>Mã đơn hàng</th><th>Khách hàng</th><th>Đơn vị vận chuyển</th><th>Trạng thái</th><th style="text-align:right">Thu hộ</th><th>Trạng thái in</th>
+                </tr></thead>
+                <tbody id="rows"></tbody>
+              </table>
+              <div class="pager"><span>Hiển thị 1–10 trên 1.248 vận đơn</span><div class="pg"><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span>…</span><span>125</span><span>›</span></div></div>
+            </div>
+          </main>
+        </div>
+
+        <div class="scrim" id="scrim">
+          <div class="modal" role="dialog" aria-labelledby="mTitle">
+            <div class="m-head"><h4 id="mTitle">In vận đơn hàng loạt</h4><button class="xbtn" id="closeModal" aria-label="Đóng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+            <div class="explain"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Mỗi hãng vận chuyển có cách in vận đơn hàng loạt khác nhau nên hệ thống xử lý riêng theo từng hãng.</span></div>
+            <div class="mtable"><table>
+              <thead><tr><th>Đơn vị vận chuyển</th><th style="text-align:center">Số vận đơn đã chọn</th><th></th></tr></thead>
+              <tbody id="mrows"></tbody>
+            </table></div>
+            <div class="m-foot"><span id="mProgress">Đã in 0/0 hãng</span><span>Đóng popup không làm mất vận đơn đã chọn</span></div>
+          </div>
+        </div>
+
+        <div class="tabsim" id="tabsim">
+          <div class="chrome"><span><svg width="12" height="12" viewBox="0 0 24 24" fill="#e30613"><rect width="24" height="24" rx="5"/></svg>Viettel Post – In vận đơn</span></div>
+          <div class="url">https://partner.viettelpost.vn/print?…</div>
+          <div class="pg"><span class="logo" style="background:#e30613">VTP</span><div><b>Tab mới đã mở</b><div style="font-size:12px;color:#5f6368" id="tabsimTxt">3 vận đơn · trang in của hãng</div></div></div>
+        </div>
+
+        <div class="printdlg" id="printdlg">
+          <div class="pd">
+            <div class="pd-prev"><div class="label"><b style="font-size:12px" id="pdCarrier">GHN</b><div class="bc"></div><div class="ln"></div><div class="ln" style="width:70%"></div><div class="ln"></div><div class="ln" style="width:50%"></div><div style="margin-top:auto;display:flex;justify-content:space-between"><span>Thu hộ</span><b id="pdCod">0</b></div></div></div>
+            <div class="pd-side">
+              <h5>In</h5>
+              <div class="pd-row">Máy in <b>Xprinter XP-470B</b></div>
+              <div class="pd-row">Số trang <b id="pdPages">1</b></div>
+              <div class="pd-row">Khổ giấy <b>A6</b></div>
+              <div class="sp"></div>
+              <div class="pd-btns"><button class="no" id="pdCancel">Hủy</button><button class="ok" id="pdOk">In</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+
+    <aside class="notes" id="notes"></aside>
+  </div>
+</div>
+
+<script>
+const CARRIERS = {
+  GHN:  {name:'Giao Hàng Nhanh', short:'GHN', color:'#F26522', out:'pdf'},
+  VTP:  {name:'Viettel Post', short:'VTP', color:'#E30613', out:'link'},
+  JT:   {name:'J&T Express', short:'J&T', color:'#D71920', out:'pdf', failOnce:true},
+  GHTK: {name:'Giao Hàng Tiết Kiệm', short:'GHTK', color:'#00904A', out:'pdf'},
+  AHA:  {name:'Ahamove', short:'AHA', color:'#F7941D', out:null},
+};
+const ROWS = [
+  ['VD2612140118','DH00982','Nguyễn Thị Lan','GHN','Chờ lấy hàng',420000],
+  ['VD2612140117','DH00981','Trần Văn Hùng','GHN','Chờ lấy hàng',185000],
+  ['VD2612140116','DH00980','Phạm Minh Châu','VTP','Chờ lấy hàng',650000],
+  ['VD2612140115','DH00979','Lê Hoàng Nam','AHA','Chờ lấy hàng',95000],
+  ['VD2612140114','DH00978','Đỗ Thu Trang','JT','Chờ lấy hàng',310000],
+  ['VD2612140113','DH00977','Vũ Quốc Bảo','GHN','Chờ lấy hàng',0],
+  ['VD2612140112','DH00976','Hoàng Mai Anh','VTP','Chờ lấy hàng',275000],
+  ['VD2612140111','DH00975','Bùi Đức Long','GHTK','Đã hủy',540000],
+  ['VD2612140110','DH00974','Ngô Thanh Hà','JT','Chờ lấy hàng',129000],
+  ['VD2612140109','DH00973','Đặng Văn Tú','GHN','Chờ lấy hàng',360000],
+].map(([code,order,cus,car,status,cod])=>{
+  let reason=null;
+  if(!CARRIERS[car].out) reason='Ahamove không hỗ trợ in hàng loạt';
+  else if(status==='Đã hủy') reason='Vận đơn đã hủy, không thể in';
+  return {code,order,cus,car,status,cod,reason,printed:false};
+});
+
+const STEPS = [
+  {t:'Chọn vận đơn', s:'Tick trên danh sách'},
+  {t:'Thanh hàng loạt', s:'Hiện nút In'},
+  {t:'Popup theo hãng', s:'Tổng kết từng hãng'},
+  {t:'In từng hãng', s:'PDF hoặc tab mới'},
+  {t:'Đóng và in tiếp', s:'Giữ nguyên lựa chọn'},
+];
+
+const NOTES = [
+  {h:'Tick chọn vận đơn ngay trên danh sách',
+   p:'Dùng chung checkbox đã có cho các thao tác hàng loạt khác. Không còn popup chọn vận đơn và 2 bộ lọc như bản cũ.',
+   li:['<span class="br">BR-004</span>Vận đơn Ahamove và vận đơn đã hủy bị khóa checkbox. Rê chuột vào ô mờ để xem lý do.',
+       '<span class="br">BR-006</span>Mỗi lần chọn tối đa 100 vận đơn. Chọn thêm vận đơn thứ 101 sẽ bị chặn.',
+       'Ô chọn tất cả ở tiêu đề cột chỉ chọn các vận đơn in được.'],
+   hint:'Thử: tick vài dòng, hoặc bấm ô chọn tất cả.',
+   extra:'<button class="ghost-btn" id="try101">Thử chọn vận đơn thứ 101</button>'},
+  {h:'Thanh thao tác hàng loạt hiện ra',
+   p:'Thanh nền xanh nhạt thay chỗ bộ lọc khi có ít nhất 1 vận đơn được chọn. Nút mới nằm cùng hàng, cùng kiểu với các nút có sẵn.',
+   li:['Đếm số vận đơn đã chọn cập nhật ngay khi tick.',
+       'Nút "In vận đơn hàng loạt" dùng kiểu nút viền như các thao tác khác, không làm nổi bật riêng.',
+       '"Bỏ chọn" xóa toàn bộ lựa chọn và trả lại bộ lọc.'],
+   hint:'Bấm "In vận đơn hàng loạt" trên thanh xanh.'},
+  {h:'Popup tổng kết theo từng hãng',
+   p:'Vận đơn đã chọn được gom theo hãng. Mỗi hãng có một nút In riêng, không có nút "In tất cả".',
+   li:['<span class="br">BR-007</span>Mỗi dòng gồm hãng, số vận đơn đã chọn và nút In.',
+       'Câu giải thích ở đầu popup cho biết vì sao phải in theo từng hãng.',
+       'Hệ thống không tự gọi tất cả hãng cùng lúc, nên người dùng không phải chờ 20–30 giây.'],
+   hint:'Bấm In ở dòng Giao Hàng Nhanh (PDF), rồi Viettel Post (link).'},
+  {h:'In riêng từng hãng',
+   p:'Mỗi dòng xử lý độc lập. Đang chờ hãng này vẫn bấm In được hãng khác.',
+   li:['<span class="br">BR-008</span>Hãng trả PDF: mở hộp thoại in ngay trong phần mềm.',
+       '<span class="br">BR-008</span>Hãng trả link: mở tab mới tới trang in của hãng, hệ thống không tải file về để gộp.',
+       '<span class="br">BR-005</span>In xong: dòng hiện "Đã in", nút đổi thành "In lại"; danh sách phía sau cập nhật "Đã in".',
+       '<span class="br">Luồng 4a</span>Hãng lỗi: báo lỗi ngay tại dòng đó, nút "In lại" để thử lần nữa, không ảnh hưởng hãng khác. (J&T Express được dựng sẵn để lỗi ở lần bấm đầu.)'],
+   hint:'Thử bấm In ở dòng J&T Express để xem trạng thái lỗi.'},
+  {h:'Đóng popup, lựa chọn vẫn giữ nguyên',
+   p:'Đóng popup ở bất kỳ lúc nào: các vận đơn vẫn được chọn trên danh sách, trạng thái từng hãng trong popup được giữ lại.',
+   li:['<span class="br">Luồng 4b</span>Hãng chưa bấm In giữ trạng thái "Chưa in".',
+       'Bấm lại "In vận đơn hàng loạt" trên thanh xanh để in tiếp hãng còn lại.',
+       'Cột "Trạng thái in" trên danh sách cho thấy vận đơn nào đã in xong.'],
+   hint:'Bấm lại "In vận đơn hàng loạt" để mở popup và in nốt.'},
+];
+
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const state={sel:new Set(), popup:false, cs:{}, tries:{}, step:0, maxStep:0, everClosed:false};
+
+const fmt=n=>n.toLocaleString('vi-VN');
+const ICON={
+  check:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg>',
+  printer:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>',
+  spin:'<svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-9-9"/></svg>',
+  file:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>',
+  ext:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  alert:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16h.01"/></svg>',
+  ok:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
+};
+const logo=k=>`<span class="logo" style="background:${CARRIERS[k].color}">${CARRIERS[k].short}</span>`;
+const statusTag=s=>s==='Đã hủy'?`<span class="tag t-red">${s}</span>`:`<span class="tag t-amber">${s}</span>`;
+
+function renderRows(){
+  $('#rows').innerHTML=ROWS.map((r,i)=>{
+    const on=state.sel.has(i), off=!!r.reason;
+    const cb=off
+      ? `<span class="tip" data-tip="${r.reason}"><span class="cb dis" aria-disabled="true" aria-label="${r.reason}"></span></span>`
+      : `<button class="cb ${on?'on':''}" data-i="${i}" aria-label="Chọn ${r.code}">${ICON.check.replace('<svg','<svg class="ck"')}</button>`;
+    const printTag=r.printed?'<span class="tag t-green">Đã in</span>':'<span class="tag t-gray">Chưa in</span>';
+    return `<tr class="${on?'sel':''} ${off?'off':''}"><td>${cb}</td><td class="code">${r.code}</td><td>${r.order}</td><td>${r.cus}</td>
+      <td><span class="carrier">${logo(r.car)}${CARRIERS[r.car].name}</span></td><td>${statusTag(r.status)}</td>
+      <td class="num">${fmt(r.cod)}</td><td>${printTag}</td></tr>`;
+  }).join('');
+  const ok=ROWS.map((r,i)=>i).filter(i=>!ROWS[i].reason);
+  const n=ok.filter(i=>state.sel.has(i)).length;
+  $('#cbAll').className='cb'+(n===0?'':n===ok.length?' on':' mixed');
+  $('#selCount').textContent=state.sel.size;
+  app.classList.toggle('has-sel',state.sel.size>0);
+}
+
+function groups(){
+  const g={};
+  [...state.sel].sort((a,b)=>a-b).forEach(i=>{const r=ROWS[i];(g[r.car]=g[r.car]||[]).push(r)});
+  return g;
+}
+
+function renderModal(){
+  const g=groups(), keys=Object.keys(g);
+  $('#mrows').innerHTML=keys.map(k=>{
+    const c=CARRIERS[k], st=state.cs[k]||'idle';
+    const outTxt=c.out==='pdf'?`${ICON.file}Trả file PDF, in trong phần mềm`:`${ICON.ext}Trả link, mở tab mới`;
+    let right;
+    if(st==='loading') right=`<span class="rowmsg" style="color:var(--text-2)">Đang lấy vận đơn…</span><button class="btn btn-s btn-sm" disabled>${ICON.spin}Đang in</button>`;
+    else if(st==='done') right=`<span class="rowmsg" style="color:var(--success-700);display:flex;gap:4px;align-items:center">${ICON.check.replace('width="14" height="14"','width="12" height="12"')}Đã in</span><button class="btn btn-g btn-sm" data-k="${k}">In lại</button>`;
+    else if(st==='error') right=`<span class="rowmsg err">${ICON.alert}Không in được. Vui lòng in lại.</span><button class="btn btn-s btn-sm" data-k="${k}">In lại</button>`;
+    else right=`<button class="btn btn-s btn-sm" data-k="${k}">${ICON.printer}In</button>`;
+    return `<tr><td><div class="carrier">${logo(k)}<div><b style="font-weight:600">${c.name}</b><div class="out">${outTxt}</div></div></div></td>
+      <td class="num" style="text-align:center">${g[k].length}</td><td><div class="rowstate">${right}</div></td></tr>`;
+  }).join('');
+  const done=keys.filter(k=>state.cs[k]==='done').length;
+  $('#mProgress').textContent=`Đã in ${done}/${keys.length} hãng`;
+}
+
+function computeStep(){
+  let s;
+  if(state.sel.size===0) s=0;
+  else if(!state.popup) s=state.everClosed?4:1;
+  else s=Object.keys(state.cs).length?3:2;
+  state.step=s; state.maxStep=Math.max(state.maxStep,s);
+}
+
+function renderSteps(){
+  $('#stepper').innerHTML=STEPS.map((x,i)=>{
+    const cls=i===state.step?'active':(i<state.maxStep||i<state.step?'done':'');
+    return `<button class="step ${cls}" data-step="${i}"><span class="n">${i<state.step||(i<state.maxStep&&i!==state.step)?'✓':i+1}</span><b>${x.t}</b><small>${x.s}</small></button>`;
+  }).join('');
+  const n=NOTES[state.step];
+  $('#notes').innerHTML=`<div class="eyebrow">Bước ${state.step+1}/5</div><h2>${n.h}</h2><p>${n.p}</p><ul>${n.li.map(x=>`<li><span>${x}</span></li>`).join('')}</ul>
+    <div class="hint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-top:2px"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span>${n.hint}</span></div>
+    ${n.extra?`<div class="notes-foot">${n.extra}</div>`:''}`;
+  const t=$('#try101'); if(t) t.onclick=()=>toast('err','Chỉ được chọn tối đa 100 vận đơn mỗi lần in');
+}
+
+function render(){
+  computeStep(); renderRows();
+  app.classList.toggle('popup',state.popup);
+  if(state.popup) renderModal();
+  renderSteps();
+}
+
+let toastT;
+function toast(kind,msg){
+  const el=$('#toast');
+  el.className='toast '+kind;
+  el.innerHTML=(kind==='err'?ICON.alert.replace(/14/g,'18'):ICON.ok)+`<span>${msg}</span>`;
+  requestAnimationFrame(()=>el.classList.add('show'));
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),2600);
+}
+
+function markPrinted(k){
+  [...state.sel].forEach(i=>{if(ROWS[i].car===k) ROWS[i].printed=true});
+}
+
+let pdResolve=null;
+function openPrint(k){
+  const rs=groups()[k];
+  $('#pdCarrier').textContent=CARRIERS[k].name;
+  $('#pdCod').textContent=fmt(rs[0].cod)+'đ';
+  $('#pdPages').textContent=rs.length;
+  $('#printdlg').classList.add('show');
+  return new Promise(r=>pdResolve=r);
+}
+$('#pdOk').onclick=()=>{$('#printdlg').classList.remove('show');pdResolve&&pdResolve(true)};
+$('#pdCancel').onclick=()=>{$('#printdlg').classList.remove('show');pdResolve&&pdResolve(false)};
+
+let tabT;
+function printCarrier(k){
+  const c=CARRIERS[k];
+  state.cs[k]='loading'; render();
+  state.tries[k]=(state.tries[k]||0)+1;
+  setTimeout(async()=>{
+    if(c.failOnce&&state.tries[k]===1){state.cs[k]='error'; render(); return;}
+    if(c.out==='pdf'){
+      const ok=await openPrint(k);
+      state.cs[k]=ok?'done':'idle';
+      if(ok){markPrinted(k); toast('ok',`Đã in ${groups()[k].length} vận đơn ${c.name}`);}
+    }else{
+      $('#tabsimTxt').textContent=`${groups()[k].length} vận đơn · trang in của hãng`;
+      $('#tabsim').classList.add('show');
+      clearTimeout(tabT); tabT=setTimeout(()=>$('#tabsim').classList.remove('show'),2800);
+      state.cs[k]='done'; markPrinted(k);
+    }
+    render();
+  },c.out==='link'?900:1100);
+}
+
+/* sự kiện */
+$('#rows').addEventListener('click',e=>{
+  const b=e.target.closest('button.cb'); if(!b) return;
+  const i=+b.dataset.i;
+  if(state.sel.has(i)) state.sel.delete(i);
+  else if(state.sel.size>=100){toast('err','Chỉ được chọn tối đa 100 vận đơn mỗi lần in');return;}
+  else state.sel.add(i);
+  render(); pulseNew();
+});
+$('#cbAll').onclick=()=>{
+  const ok=ROWS.map((r,i)=>i).filter(i=>!ROWS[i].reason);
+  const all=ok.every(i=>state.sel.has(i));
+  ok.forEach(i=>all?state.sel.delete(i):state.sel.add(i));
+  render(); pulseNew();
+};
+$('#clearSel').onclick=()=>{state.sel.clear();state.cs={};state.tries={};state.everClosed=false;render()};
+$('#bulkPrint').onclick=()=>{state.popup=true;render()};
+$('#closeModal').onclick=()=>{state.popup=false;state.everClosed=Object.keys(state.cs).length>0;render()};
+$('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim') $('#closeModal').click()});
+$('#mrows').addEventListener('click',e=>{const b=e.target.closest('button[data-k]'); if(b&&!b.disabled) printCarrier(b.dataset.k)});
+
+let pulsed=false;
+function pulseNew(){
+  if(pulsed||!state.sel.size) return; pulsed=true;
+  const b=$('#bulkPrint'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
+}
+
+function reset(){
+  stopAuto();
+  state.sel.clear(); state.popup=false; state.cs={}; state.tries={}; state.everClosed=false; state.maxStep=0; pulsed=false;
+  ROWS.forEach(r=>r.printed=false);
+  $('#printdlg').classList.remove('show'); $('#tabsim').classList.remove('show');
+  render();
+}
+$('#resetBtn').onclick=reset;
+
+/* nhảy tới bước */
+const PRESET=[0,1,2,4,5,6,8,9];
+function jump(s){
+  reset();
+  if(s>=1) PRESET.forEach(i=>state.sel.add(i));
+  if(s>=2) state.popup=true;
+  if(s>=3){state.cs={GHN:'done',JT:'error'};state.tries={JT:1};markPrinted('GHN')}
+  if(s>=4){state.cs.VTP='done';markPrinted('VTP');state.popup=false;state.everClosed=true}
+  state.maxStep=s; render();
+}
+$('#stepper').addEventListener('click',e=>{const b=e.target.closest('.step'); if(b) jump(+b.dataset.step)});
+
+/* chạy tự động */
+let autoTimers=[];
+function stopAuto(){autoTimers.forEach(clearTimeout);autoTimers=[]}
+function at(ms,fn){autoTimers.push(setTimeout(fn,ms))}
+$('#autoBtn').onclick=()=>{
+  reset();
+  let t=500;
+  PRESET.forEach(i=>{at(t,()=>{state.sel.add(i);render();pulseNew()}); t+=260});
+  at(t+=700,()=>{state.popup=true;render()});
+  at(t+=1400,()=>printCarrier('GHN'));
+  at(t+=2400,()=>$('#pdOk').click());
+  at(t+=1400,()=>printCarrier('VTP'));
+  at(t+=2600,()=>printCarrier('JT'));
+  at(t+=2400,()=>{$('#closeModal').click()});
+};
+
+render();
+</script>
+</body>
+</html>
