@@ -164,11 +164,11 @@ tbody tr.off td:not(:first-child){color:var(--text-3)}
 .mtable tr.unsup{background:var(--subtle)}
 .mtable tr.unsup .logo{opacity:.7}
 .mtable th:first-child,.mtable td:first-child{width:auto;padding-left:16px}
-.mtable th:nth-child(2){width:140px}
-.mtable th:last-child,.mtable td:last-child{text-align:right;padding-right:16px;width:220px}
+.mtable th:nth-child(2){width:120px}
+.mtable th:last-child,.mtable td:last-child{text-align:right;padding-right:16px;width:290px}
 .rowstate{display:flex;flex-direction:column-reverse;align-items:flex-end;gap:4px}
 .rowmsg{font-size:12px;line-height:16px}
-.rowmsg.err{color:var(--error-700);display:flex;gap:4px;align-items:center}
+.rowmsg.err{color:var(--error-700);display:flex;gap:4px;align-items:flex-start;white-space:normal;text-align:left;max-width:270px}
 .out{font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:4px;margin-top:2px}
 .spin{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -282,7 +282,7 @@ tbody tr.off td:not(:first-child){color:var(--text-3)}
         <div class="scrim" id="scrim">
           <div class="modal" role="dialog" aria-labelledby="mTitle">
             <div class="m-head"><h4 id="mTitle">In vận đơn hàng loạt</h4><button class="xbtn" id="closeModal" aria-label="Đóng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-            <div class="explain"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Mỗi hãng vận chuyển có cách in vận đơn hàng loạt khác nhau nên hệ thống xử lý riêng theo từng hãng.</span></div>
+            <div class="explain"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span id="explainTxt">Mỗi hãng vận chuyển có cách in khác nhau. Vui lòng <b>bấm In ở từng hãng</b>.</span></div>
             <div class="mtable"><table>
               <thead><tr><th>Đơn vị vận chuyển</th><th style="text-align:center">Số vận đơn đã chọn</th><th></th></tr></thead>
               <tbody id="mrows"></tbody>
@@ -341,7 +341,7 @@ const ROWS = [
   ['VD2612140109','DH00973','Đặng Văn Tú','GHN','Chờ lấy hàng',360000],
 ].map(([code,order,cus,car,status,cod])=>{
   let reason=null;
-  if(status==='Đã hủy') reason='Vận đơn đã hủy, không thể in';
+  if(status==='Đã hủy') reason='Không thể in do vận đơn đã hủy.';
   return {code,order,cus,car,status,cod,reason,printed:false};
 });
 
@@ -441,12 +441,13 @@ function renderModal(){
     let right;
     if(st==='loading') right=`<span class="rowmsg" style="color:var(--text-2)">Đang lấy vận đơn…</span><button class="btn btn-s btn-sm" disabled>${ICON.spin}Đang in</button>`;
     else if(st==='done') right=`<span class="rowmsg" style="color:var(--success-700);display:flex;gap:4px;align-items:center">${ICON.check.replace('width="14" height="14"','width="12" height="12"')}Đã in</span><button class="btn btn-g btn-sm" data-k="${k}">In lại</button>`;
-    else if(st==='error') right=`<span class="rowmsg err">${ICON.alert}Không in được. Vui lòng in lại.</span><button class="btn btn-s btn-sm" data-k="${k}">In lại</button>`;
+    else if(st==='error') right=`<span class="rowmsg err">${ICON.alert}<span>Không thể in do <b>hãng vận chuyển báo lỗi</b>. Vui lòng <b>in lại</b>.</span></span><button class="btn btn-s btn-sm" data-k="${k}">In lại</button>`;
     else right=`<button class="btn btn-s btn-sm" data-k="${k}">${ICON.printer}In</button>`;
     return `<tr><td><div class="carrier">${logo(k)}<div><b style="font-weight:600">${c.name}</b><div class="out">${outTxt}</div></div></div></td>
       <td class="num" style="text-align:center">${g[k].length}</td><td><div class="rowstate">${right}</div></td></tr>`;
   }).join('');
   const printable=keys.filter(k=>CARRIERS[k].out);
+  $('#explainTxt').innerHTML=printable.length?'Mỗi hãng vận chuyển có cách in khác nhau. Vui lòng <b>bấm In ở từng hãng</b>.':'Các hãng đã chọn <b>không hỗ trợ in hàng loạt</b>.';
   const done=printable.filter(k=>state.cs[k]==='done').length;
   $('#mProgress').textContent=printable.length?`Đã in ${done}/${printable.length} hãng`:'';
 }
@@ -468,7 +469,7 @@ function renderSteps(){
   $('#notes').innerHTML=`<div class="eyebrow">Bước ${state.step+1}/5</div><h2>${n.h}</h2><p>${n.p}</p><ul>${n.li.map(x=>`<li><span>${x}</span></li>`).join('')}</ul>
     <div class="hint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-top:2px"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span>${n.hint}</span></div>
     ${n.extra?`<div class="notes-foot">${n.extra}</div>`:''}`;
-  const t=$('#try101'); if(t) t.onclick=()=>toast('err','Chỉ được chọn tối đa 100 vận đơn mỗi lần in');
+  const t=$('#try101'); if(t) t.onclick=()=>toast('err','Chỉ được chọn <b>tối đa 100 vận đơn</b> mỗi lần in.');
 }
 
 function render(){
@@ -513,7 +514,7 @@ function printCarrier(k){
     if(c.out==='pdf'){
       const ok=await openPrint(k);
       state.cs[k]=ok?'done':'idle';
-      if(ok){markPrinted(k); toast('ok',`Đã in ${groups()[k].length} vận đơn ${c.name}`);}
+      if(ok){markPrinted(k); toast('ok',`Đã in <b>${groups()[k].length} vận đơn</b> ${c.name}.`);}
     }else{
       $('#tabsimTxt').textContent=`${groups()[k].length} vận đơn · trang in của hãng`;
       $('#tabsim').classList.add('show');
@@ -529,7 +530,7 @@ $('#rows').addEventListener('click',e=>{
   const b=e.target.closest('button.cb'); if(!b) return;
   const i=+b.dataset.i;
   if(state.sel.has(i)) state.sel.delete(i);
-  else if(state.sel.size>=100){toast('err','Chỉ được chọn tối đa 100 vận đơn mỗi lần in');return;}
+  else if(state.sel.size>=100){toast('err','Chỉ được chọn <b>tối đa 100 vận đơn</b> mỗi lần in.');return;}
   else state.sel.add(i);
   render(); pulseNew();
 });

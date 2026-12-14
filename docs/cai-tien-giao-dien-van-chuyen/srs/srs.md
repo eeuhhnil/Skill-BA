@@ -112,7 +112,7 @@ Bỏ popup "In vận đơn hàng loạt" kiểu cũ (mở từ nút riêng, có 
 | 6 | Thanh bulk action | Nút "Bỏ chọn" | Button (ghost) | — | Không | Bấm: bỏ chọn toàn bộ, ẩn thanh bulk action, hiện lại bộ lọc. Trạng thái in trong popup được làm mới ở lần mở sau |
 | 7 | Thanh bulk action | Nút "In vận đơn hàng loạt" | Button | Ẩn | Không | Thêm vào thanh bulk action sẵn có, cạnh các nút action khác (vd "Cập nhật trạng thái", "Xuất file"), **cùng kiểu nút viền**, không làm nổi bật riêng. Hiện khi có ≥1 vận đơn được chọn. Bấm: mở popup "In vận đơn hàng loạt". |
 | 8 | Popup "In vận đơn hàng loạt" | Tiêu đề | Chữ đậm | "In vận đơn hàng loạt" | Không | Có nút đóng ✕ |
-| 9 | Popup | Dòng giải thích | Chữ + icon thông tin | "Mỗi hãng vận chuyển có cách in vận đơn hàng loạt khác nhau nên hệ thống xử lý riêng theo từng hãng." | Không | Nằm dưới tiêu đề, trên bảng tổng kết, nền xanh nhạt |
+| 9 | Popup | Dòng giải thích | Chữ + icon thông tin | Xem 4.4.4 STT 1, 2 | Không | Nằm dưới tiêu đề, trên bảng tổng kết, nền xanh nhạt |
 | 10 | Popup | Bảng tổng kết theo hãng | Bảng | — | Có | Cột: Đơn vị vận chuyển, Số vận đơn đã chọn, cột thao tác. Mỗi dòng là 1 hãng đang có vận đơn được chọn (BR-vanchuyen-007). Hãng hỗ trợ in xếp trước; hãng không hỗ trợ in hàng loạt xếp cuối bảng, nền xám nhạt (BR-vanchuyen-009) |
 | 11 | Popup | Cột Đơn vị vận chuyển | Logo + chữ | — | — | Logo hãng + tên hãng; dòng phụ nhỏ cho biết cách hãng trả kết quả: "Trả file PDF, in trong phần mềm" hoặc "Trả link, mở tab mới" (BR-vanchuyen-008) |
 | 11a | Popup | Dòng hãng không hỗ trợ in hàng loạt | Logo + chữ + tag | — | — | Áp dụng cho Ahamove và Green Express (GreenSM): tên hãng, số vận đơn đã chọn, cột thao tác hiện tag vàng "Không hỗ trợ in hàng loạt" thay cho nút In. Không tính vào dòng tiến độ (BR-vanchuyen-009) |
@@ -157,7 +157,7 @@ Bỏ popup "In vận đơn hàng loạt" kiểu cũ (mở từ nút riêng, có 
 
 | Bước | Điều kiện | Thông báo hiển thị | Phản hồi hệ thống |
 | :---- | :---- | :---- | :---- |
-| 1a | Đã chọn đủ 100 vận đơn mà tick chọn thêm | "Chỉ được chọn tối đa 100 vận đơn mỗi lần in" | Không cho tick thêm, giữ nguyên 100 vận đơn đã chọn |
+| 1a | Đã chọn đủ 100 vận đơn mà tick chọn thêm | "Chỉ được chọn **tối đa 100 vận đơn** mỗi lần in." | Không cho tick thêm, giữ nguyên 100 vận đơn đã chọn |
 
 #### 4.4.3. Quy tắc nghiệp vụ
 
@@ -172,16 +172,17 @@ Bỏ popup "In vận đơn hàng loạt" kiểu cũ (mở từ nút riêng, có 
 
 #### 4.4.4. Danh mục Toast / Tooltip / Thông báo
 
-*Câu chữ đánh dấu [ASSUMPTION] chờ PO chốt.*
-
 | STT | Loại | Điều kiện kích hoạt | Nguyên văn tiếng Việt |
 | :---- | :---- | :---- | :---- |
-| 1 | Tag tại dòng popup | Dòng hãng không hỗ trợ in hàng loạt (BR-vanchuyen-009) | "Không hỗ trợ in hàng loạt" [ASSUMPTION] |
-| 2 | Tooltip | Hover checkbox bị khoá — vận đơn ở trạng thái không cho in | "Vận đơn đã hủy, không thể in" [ASSUMPTION] |
-| 3 | Toast lỗi | Đã chọn đủ 100 vận đơn mà tick thêm | "Chỉ được chọn tối đa 100 vận đơn mỗi lần in" |
-| 4 | Thông báo tại dòng (lỗi) | Hãng trả lỗi hoặc quá thời gian chờ (luồng 4a) | "Không in được. Vui lòng in lại." [ASSUMPTION] |
-| 5 | Chữ tại dòng | Dòng đang ở trạng thái Đang in | "Đang lấy vận đơn…" [ASSUMPTION] |
-| 6 | Toast thành công | Xác nhận in xong vận đơn hãng trả PDF | "Đã in &lt;N&gt; vận đơn &lt;Tên hãng&gt;" [ASSUMPTION] |
+| 1 | Popup – dòng giải thích | Mở popup, có ít nhất 1 hãng hỗ trợ in hàng loạt | "Mỗi hãng vận chuyển có cách in khác nhau. Vui lòng **bấm In ở từng hãng**." |
+| 2 | Popup – dòng giải thích | Chỉ chọn vận đơn của hãng không hỗ trợ in hàng loạt (luồng 3a) | "Các hãng đã chọn **không hỗ trợ in hàng loạt**." |
+| 3 | Tag tại dòng popup | Dòng hãng không hỗ trợ in hàng loạt (BR-vanchuyen-009) | "Không hỗ trợ in hàng loạt" |
+| 4 | Tooltip | Hover checkbox bị khoá — vận đơn đã huỷ (BR-vanchuyen-004) | "Không thể in do **vận đơn đã hủy**." |
+| 5 | Toast lỗi | Đã chọn đủ 100 vận đơn mà tick thêm (luồng 1a) | "Chỉ được chọn **tối đa 100 vận đơn** mỗi lần in." |
+| 6 | Thông báo tại dòng (lỗi) | Hãng trả lỗi (luồng 4a) | "Không thể in do **hãng vận chuyển báo lỗi**. Vui lòng **in lại**." |
+| 7 | Thông báo tại dòng (lỗi) | Hãng quá thời gian chờ (luồng 4a) | "Không thể in do **hãng vận chuyển không phản hồi**. Vui lòng **in lại**." |
+| 8 | Chữ tại dòng | Dòng đang ở trạng thái Đang in | "Đang lấy vận đơn…" |
+| 9 | Toast thành công | Xác nhận in xong vận đơn hãng trả PDF | "Đã in **{N} vận đơn** {Tên hãng}." |
 
 ## 5. Luồng ảnh hưởng
 
