@@ -19,7 +19,7 @@ confluence_page_id: 64536655
 | 10-11/12/2026 | Toàn bộ | BA | Tạo mới trên Confluence (v22) |
 | 14/12/2026 | Mục 3 (FR-04), Mục 4.4 (toàn bộ) | Thu Hồng (PO) | **Viết lại luồng FR-04 – In vận đơn hàng loạt.** Lý do: khi in nhiều vận đơn thuộc nhiều hãng cùng lúc qua popup cũ, phát sinh 4 vấn đề — (1) có thể chọn nhầm hãng không hỗ trợ in chung với hãng khác; (2) phải gọi API nhiều hãng cùng lúc gây tải hệ thống; (3) khó gộp thành 1 file PDF vì mỗi hãng trả kết quả khác nhau (PDF trực tiếp / link tải), gộp bằng server cần cài thêm Chromium; (4) in 20 vận đơn nhiều hãng mất 20-30 giây, người dùng phải đứng chờ. Đổi từ "mở popup chọn + lọc theo hãng" sang "chọn ngay trên danh sách bằng checkbox có sẵn (dùng chung cơ chế bulk action đã có trên màn) → bấm In trong thanh bulk action → mở popup tổng kết theo từng hãng, in riêng từng hãng". Bỏ BR-vanchuyen-004 bản cũ (áp cho popup), thay bằng bản sửa áp cho checkbox trên danh sách; thêm BR-vanchuyen-006, 007, 008. |
 | 14/12/2026 | Mục 4.4.1, 4.4.2, 4.4.4 (mới) | BA | Bổ sung đủ thành phần theo mock HTML luồng in: checkbox "Chọn tất cả", cột "Trạng thái in", đếm số đã chọn, nút "Bỏ chọn", dòng phụ cách trả kết quả, 4 trạng thái dòng hãng, dòng tiến độ, hộp thoại in / tab mới; thêm luồng rẽ nhánh 4c–4e, 1b; thêm danh mục toast/tooltip. |
-| 14/12/2026 | Mục 1.4, 4.4.1, 4.4.2, 4.4.3, 4.4.4 | BA (theo PO) | Ahamove (hãng không hỗ trợ in hàng loạt) **vẫn cho chọn** trên danh sách, báo trong popup thay vì khoá checkbox. Sửa BR-vanchuyen-004 chỉ khoá theo trạng thái vận đơn; thêm BR-vanchuyen-009; thêm dòng 11a, luồng 3a. |
+| 14/12/2026 | Mục 1.4, 4.4.1, 4.4.2, 4.4.3, 4.4.4 | BA (theo PO) | Ahamove và Green Express (GreenSM) — 2 hãng không hỗ trợ in hàng loạt — **vẫn cho chọn** trên danh sách, báo trong popup thay vì khoá checkbox. Sửa BR-vanchuyen-004 chỉ khoá theo trạng thái vận đơn; thêm BR-vanchuyen-009; thêm dòng 11a, luồng 3a. |
 
 ## Tài liệu liên quan
 
@@ -61,7 +61,7 @@ flowchart TD
     C -->|Có, kể cả hãng không hỗ trợ in hàng loạt| E[Hiện thanh bulk action]
     E --> F[Bấm 'In vận đơn hàng loạt']
     F --> G[Mở popup tổng kết theo từng hãng]
-    G -->|Hãng không hỗ trợ in hàng loạt, vd Ahamove| L[Dòng báo 'Không hỗ trợ in hàng loạt', không có nút In]
+    G -->|Hãng không hỗ trợ in hàng loạt: Ahamove, Green Express| L[Dòng báo 'Không hỗ trợ in hàng loạt', không có nút In]
     G -->|Hãng hỗ trợ| H[Bấm 'In' ở 1 hãng]
     H -->|Hãng trả PDF| I[In ngay trong phần mềm]
     H -->|Hãng trả link| J[Mở tab mới]
@@ -112,7 +112,7 @@ Bỏ popup "In vận đơn hàng loạt" kiểu cũ (mở từ nút riêng, có 
 
 | STT | Thành phần | Tên trường | Loại control | Giá trị mặc định | Bắt buộc | Mô tả |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| 1 | Danh sách vận đơn | Checkbox dòng vận đơn | Checkbox | Không chọn | Có | Dùng chung checkbox đã có sẵn cho các bulk action khác trên màn. Chỉ làm mờ ở vận đơn đang ở trạng thái không cho phép in, vd đã huỷ (BR-vanchuyen-004). Vận đơn thuộc hãng không hỗ trợ in hàng loạt (vd Ahamove) **vẫn chọn được bình thường**, được báo trong popup (BR-vanchuyen-009). Hover vào checkbox bị khoá: hiện tooltip lý do (xem 4.4.4) |
+| 1 | Danh sách vận đơn | Checkbox dòng vận đơn | Checkbox | Không chọn | Có | Dùng chung checkbox đã có sẵn cho các bulk action khác trên màn. Chỉ làm mờ ở vận đơn đang ở trạng thái không cho phép in, vd đã huỷ (BR-vanchuyen-004). Vận đơn thuộc hãng không hỗ trợ in hàng loạt (Ahamove, Green Express) **vẫn chọn được bình thường**, được báo trong popup (BR-vanchuyen-009). Hover vào checkbox bị khoá: hiện tooltip lý do (xem 4.4.4) |
 | 2 | Danh sách vận đơn | Checkbox "Chọn tất cả" (tiêu đề cột) | Checkbox | Không chọn | Không | Bấm: chọn toàn bộ vận đơn trên trang hiện tại, bỏ qua dòng bị khoá (gồm cả vận đơn hãng không hỗ trợ in hàng loạt). Hiện 3 trạng thái: không chọn / chọn một phần (dấu –) / chọn hết. Bấm lần nữa khi đang chọn hết: bỏ chọn tất cả. Vẫn tuân giới hạn 100 (BR-vanchuyen-006) [ASSUMPTION] |
 | 3 | Danh sách vận đơn | Giới hạn số lượng chọn | — | — | — | Tối đa 100 vận đơn/lần (BR-vanchuyen-006). Tick thêm vận đơn thứ 101 bị chặn, hiện toast lỗi (xem 4.4.4) |
 | 4 | Danh sách vận đơn | Cột "Trạng thái in" | Tag | "Chưa in" | — | Tag xám "Chưa in" / tag xanh "Đã in". Cập nhật ngay sau khi in xong hãng tương ứng trong popup, không cần tải lại trang (BR-vanchuyen-005) |
@@ -123,7 +123,7 @@ Bỏ popup "In vận đơn hàng loạt" kiểu cũ (mở từ nút riêng, có 
 | 9 | Popup | Dòng giải thích | Chữ + icon thông tin | "Mỗi hãng vận chuyển có cách in vận đơn hàng loạt khác nhau nên hệ thống xử lý riêng theo từng hãng." | Không | Nằm dưới tiêu đề, trên bảng tổng kết, nền xanh nhạt |
 | 10 | Popup | Bảng tổng kết theo hãng | Bảng | — | Có | Cột: Đơn vị vận chuyển, Số vận đơn đã chọn, cột thao tác. Mỗi dòng là 1 hãng đang có vận đơn được chọn (BR-vanchuyen-007). Hãng hỗ trợ in xếp trước; hãng không hỗ trợ in hàng loạt xếp cuối bảng, nền xám nhạt (BR-vanchuyen-009) |
 | 11 | Popup | Cột Đơn vị vận chuyển | Logo + chữ | — | — | Logo hãng + tên hãng; dòng phụ nhỏ cho biết cách hãng trả kết quả: "Trả file PDF, in trong phần mềm" hoặc "Trả link, mở tab mới" (BR-vanchuyen-008) [ASSUMPTION] |
-| 11a | Popup | Dòng hãng không hỗ trợ in hàng loạt | Logo + chữ + tag | — | — | Vd Ahamove: tên hãng, số vận đơn đã chọn, cột thao tác hiện tag vàng "Không hỗ trợ in hàng loạt" thay cho nút In. Không tính vào dòng tiến độ (BR-vanchuyen-009) |
+| 11a | Popup | Dòng hãng không hỗ trợ in hàng loạt | Logo + chữ + tag | — | — | Áp dụng cho Ahamove và Green Express (GreenSM): tên hãng, số vận đơn đã chọn, cột thao tác hiện tag vàng "Không hỗ trợ in hàng loạt" thay cho nút In. Không tính vào dòng tiến độ (BR-vanchuyen-009) |
 | 12 | Popup | Nút "In" theo từng dòng hãng | Button (viền) | "In" | Không | Bấm: xử lý in vận đơn của riêng hãng đó (BR-vanchuyen-008). Các dòng độc lập: đang chờ hãng này vẫn bấm In được hãng khác. Đổi theo 4 trạng thái dòng ở STT 13 |
 | 13 | Popup | Trạng thái dòng hãng | — | Chưa in | — | **Chưa in**: nút "In". **Đang in**: nút chuyển "Đang in" có vòng xoay + chữ "Đang lấy vận đơn…", khoá tạm nút dòng đó. **Đã in**: chữ xanh "✓ Đã in" + nút "In lại" (BR-vanchuyen-005). **Lỗi**: icon + chữ đỏ báo lỗi (xem 4.4.4) + nút "In lại"; không khoá các dòng khác |
 | 14 | Popup | Dòng tiến độ (chân popup) | Chữ | "Đã in 0/N hãng" | — | Trái: "Đã in x/N hãng" — N chỉ đếm hãng hỗ trợ in hàng loạt, x cập nhật theo số dòng ở trạng thái Đã in. Phải: "Đóng popup không làm mất vận đơn đã chọn" |
@@ -175,7 +175,7 @@ Bỏ popup "In vận đơn hàng loạt" kiểu cũ (mở từ nút riêng, có 
 | BR-vanchuyen-005 | Vận đơn in thành công được đánh dấu "Đã in"; in lại vẫn được |
 | BR-vanchuyen-006 | Chọn tối đa 100 vận đơn mỗi lần (quy định chung do mỗi hãng có giới hạn riêng, lấy giới hạn nhỏ nhất làm mốc chung) |
 | BR-vanchuyen-007 | Khi bấm "In vận đơn hàng loạt" từ thanh bulk action, hệ thống mở popup tổng kết liệt kê riêng theo từng hãng đang có vận đơn được chọn (hãng – số lượng – nút "In" riêng); mỗi hãng xử lý in độc lập, không gộp in nhiều hãng trong một lần bấm |
-| BR-vanchuyen-009 | Vận đơn thuộc hãng không hỗ trợ in hàng loạt (vd Ahamove) vẫn được chọn trên danh sách. Trong popup, hãng đó hiện thành một dòng riêng ở cuối bảng với tag "Không hỗ trợ in hàng loạt", không có nút In, không tính vào tiến độ in |
+| BR-vanchuyen-009 | Vận đơn thuộc hãng không hỗ trợ in hàng loạt (hiện có: Ahamove, Green Express/GreenSM) vẫn được chọn trên danh sách. Trong popup, hãng đó hiện thành một dòng riêng ở cuối bảng với tag "Không hỗ trợ in hàng loạt", không có nút In, không tính vào tiến độ in |
 | BR-vanchuyen-008 | Khi bấm "In" ở dòng của một hãng trong popup: hãng trả PDF trực tiếp thì in ngay trong phần mềm; hãng chỉ trả link tải thì mở tab mới tới link đó — hệ thống không tải file từ link về để gộp |
 
 #### 4.4.4. Danh mục Toast / Tooltip / Thông báo

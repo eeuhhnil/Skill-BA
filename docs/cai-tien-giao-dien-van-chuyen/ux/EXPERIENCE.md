@@ -27,7 +27,7 @@ sources:
 
 ## Component Patterns
 
-- **Checkbox dòng vận đơn**: 3 state — chọn được (tick/không tick) · disabled-muted (chỉ khi vận đơn không ở trạng thái cho in, vd đã huỷ, kèm tooltip lý do khi hover; vận đơn hãng không hỗ trợ in hàng loạt như Ahamove vẫn chọn được) · đã tick nhưng vừa chạm giới hạn 100 (các checkbox chưa tick còn lại tạm disable cho tới khi bỏ bớt lựa chọn).
+- **Checkbox dòng vận đơn**: 3 state — chọn được (tick/không tick) · disabled-muted (chỉ khi vận đơn không ở trạng thái cho in, vd đã huỷ, kèm tooltip lý do khi hover; vận đơn hãng không hỗ trợ in hàng loạt như Ahamove, Green Express vẫn chọn được) · đã tick nhưng vừa chạm giới hạn 100 (các checkbox chưa tick còn lại tạm disable cho tới khi bỏ bớt lựa chọn).
 - **Thanh bulk action**: ẩn khi 0 vận đơn được chọn; hiện kèm đếm số lượng + nút "In vận đơn hàng loạt" khi có ≥1 vận đơn được chọn.
 - **Popup tổng kết theo hãng**: mỗi dòng độc lập — có nút "In" riêng, không có nút "In tất cả" gộp (quyết định rõ của PO: mỗi hãng xử lý độc lập, không tự động hoá gộp để giữ đơn giản và tránh quá tải hệ thống).
 
