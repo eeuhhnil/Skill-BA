@@ -179,10 +179,9 @@ Bỏ popup "In vận đơn hàng loạt" kiểu cũ (mở từ nút riêng, có 
 | 3 | Tag tại dòng popup | Dòng hãng không hỗ trợ in hàng loạt (BR-vanchuyen-009) | "Không hỗ trợ in hàng loạt" |
 | 4 | Tooltip | Hover checkbox bị khoá — vận đơn đã huỷ (BR-vanchuyen-004) | "Không thể in do **vận đơn đã hủy**." |
 | 5 | Toast lỗi | Đã chọn đủ 100 vận đơn mà tick thêm (luồng 1a) | "Chỉ được chọn **tối đa 100 vận đơn** mỗi lần in." |
-| 6 | Thông báo tại dòng (lỗi) | Hãng trả lỗi (luồng 4a) | "Không thể in do **hãng vận chuyển báo lỗi**. Vui lòng **in lại**." |
-| 7 | Thông báo tại dòng (lỗi) | Hãng quá thời gian chờ (luồng 4a) | "Không thể in do **hãng vận chuyển không phản hồi**. Vui lòng **in lại**." |
-| 8 | Chữ tại dòng | Dòng đang ở trạng thái Đang in | "Đang lấy vận đơn…" |
-| 9 | Toast thành công | Xác nhận in xong vận đơn hãng trả PDF | "Đã in **{N} vận đơn** {Tên hãng}." |
+| 6 | Thông báo tại dòng (lỗi) | Hãng trả lỗi hoặc quá thời gian chờ (luồng 4a) | "Không thể in do **hệ thống hãng vận chuyển đang quá tải**. Vui lòng **in lại**." |
+| 7 | Chữ tại dòng | Dòng đang ở trạng thái Đang in | "Đang lấy vận đơn…" |
+| 8 | Toast thành công | Xác nhận in xong vận đơn hãng trả PDF | "Đã in **{N} vận đơn** {Tên hãng}." |
 
 ## 5. Luồng ảnh hưởng
 

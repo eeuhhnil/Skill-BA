@@ -441,7 +441,7 @@ function renderModal(){
     let right;
     if(st==='loading') right=`<span class="rowmsg" style="color:var(--text-2)">Đang lấy vận đơn…</span><button class="btn btn-s btn-sm" disabled>${ICON.spin}Đang in</button>`;
     else if(st==='done') right=`<span class="rowmsg" style="color:var(--success-700);display:flex;gap:4px;align-items:center">${ICON.check.replace('width="14" height="14"','width="12" height="12"')}Đã in</span><button class="btn btn-g btn-sm" data-k="${k}">In lại</button>`;
-    else if(st==='error') right=`<span class="rowmsg err">${ICON.alert}<span>Không thể in do <b>hãng vận chuyển báo lỗi</b>. Vui lòng <b>in lại</b>.</span></span><button class="btn btn-s btn-sm" data-k="${k}">In lại</button>`;
+    else if(st==='error') right=`<span class="rowmsg err">${ICON.alert}<span>Không thể in do <b>hệ thống hãng vận chuyển đang quá tải</b>. Vui lòng <b>in lại</b>.</span></span><button class="btn btn-s btn-sm" data-k="${k}">In lại</button>`;
     else right=`<button class="btn btn-s btn-sm" data-k="${k}">${ICON.printer}In</button>`;
     return `<tr><td><div class="carrier">${logo(k)}<div><b style="font-weight:600">${c.name}</b><div class="out">${outTxt}</div></div></div></td>
       <td class="num" style="text-align:center">${g[k].length}</td><td><div class="rowstate">${right}</div></td></tr>`;
