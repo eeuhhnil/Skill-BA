@@ -8,7 +8,7 @@ Dùng cho Validate và cho Reviewer Gate lúc Finalize. Mỗi mục: **Đạt / 
 3. Tài liệu liên quan dẫn tới đầu vào thực tế (giải pháp sơ bộ, phân tích ảnh hưởng, wireframe, Figma) — link mở được.
 
 ## B. Tổng quan
-4. 1.1 nêu đủ ba vế: mục đích · đối tượng · kết quả mong muốn.
+4. 1.1 nêu **Vấn đề hiện tại** (nỗi đau của khách hàng) **trước**, rồi mới đến **Mục đích**; mục đích đủ ba vế: mục đích · đối tượng · kết quả mong muốn, và mỗi vấn đề có ít nhất một dòng mục đích giải quyết nó.
 5. 1.3 nêu rõ loại hình kinh doanh và nền tảng (Web / App / Cả hai).
 6. 1.4 là bức tranh tổng quan — **không** chứa field/button.
 
@@ -28,15 +28,25 @@ Dùng cho Validate và cho Reviewer Gate lúc Finalize. Mỗi mục: **Đạt / 
 ## E. Luồng xử lý (4.x.2)
 16. Có Mục đích UC và Điều kiện kích hoạt.
 17. Main flow là happy case, bước đánh số liên tục.
-18. Main flow **không** lặp lại validate FE đã có trong bảng UI, **không** liệt kê lại các trường người dùng nhập.
+18. Main flow **không** lặp lại validate đã có trong bảng UI, **không** liệt kê lại các trường người dùng nhập.
 19. BR chỉ được **tham chiếu bằng mã** trong luồng (vd "(BR-kiemke-003)"), không chép lại nội dung.
 20. Alternative flow đánh số theo bước gốc (3a, 3b…) và là trường hợp hợp lệ.
 21. Exception flow có thông báo hiển thị nguyên văn và hành động hệ thống (lưu / không lưu / rollback).
-22. Phân biệt FE / BE khi phản hồi hệ thống liên quan đến kiểm tra quyền hoặc dữ liệu.
+22. Phản hồi hệ thống ghi chung là "Hệ thống …", không tách FE / BE.
+22a. Thông báo toast/popup tuân thủ `toast-popup-guidelines.md`: nêu được chuyện gì xảy ra · vì sao · làm gì tiếp; dùng "Vui lòng", không "Hãy/bạn/dấu !/khẩu ngữ/mã thô/thuật ngữ kỹ thuật"; đúng độ dài (toast lỗi ≤ 15 chữ, thành công ≤ 8, popup ≤ 25, nhãn nút ≤ 5); in đậm lý do + hướng dẫn (≤ 2 cụm); câu tình huống lặp lại thống nhất; không bịa nguyên nhân (chỗ thiếu có `[cần …]`).
 
-## F. Quy tắc nghiệp vụ (4.x.3)
+## F. Quy tắc nghiệp vụ (4.0, 4.x.3)
 23. Mỗi BR được tham chiếu ít nhất một lần trong luồng hoặc UI; không có mã BR được tham chiếu mà không định nghĩa.
-24. BR viết thành quy tắc kiểm chứng được (có điều kiện và kết quả), không mơ hồ.
+24. Mỗi BR chỉ thể hiện một ý nghĩa nghiệp vụ; không gộp nhiều quy tắc độc lập.
+24a. Không dùng từ mơ hồ ("hợp lý", "phù hợp", "thông thường", "nhanh chóng", "nếu cần"…) khi không kèm tiêu chí cụ thể.
+24b. BR mô tả quy tắc nghiệp vụ, không mô tả giao diện (ẩn/hiện nút, checkbox…) và không phụ thuộc cách triển khai kỹ thuật (tên bảng, trường DB, biến, endpoint API).
+24c. BR kiểm chứng được: xác định được tình huống tuân thủ/vi phạm; công thức ghi rõ toán hạng.
+24d. BR nêu rõ phạm vi áp dụng (đối tượng, module, trạng thái hoặc loại nghiệp vụ).
+24e. BR không mâu thuẫn với BR khác về trạng thái, dữ liệu, phân quyền, module liên quan; các đường sửa khác (hàng loạt, import, API) cũng tuân thủ, ngoại lệ có BR riêng.
+24f. BR dùng chung từ 2 FR trở lên chỉ định nghĩa một lần ở mục 4.0 và được tham chiếu mã; không có BR trùng hoặc gần giống nhau.
+24g. BR có cấu trúc điều kiện → quy tắc → kết quả; điều kiện cụ thể, đã xét ngoại lệ; mô tả quy tắc chứ không chỉ mô tả chức năng.
+24h. Thuật ngữ nhất quán; BR dựa trên BR khác thì dẫn chiếu mã, không chép lại.
+24i. Không có BR do tự suy diễn — quy tắc chưa được xác nhận phải hỏi lại người dùng.
 
 ## G. Luồng ảnh hưởng (5)
 25. Liệt kê chức năng bị ảnh hưởng và ảnh hưởng thế nào; khớp với tài liệu Phân tích ảnh hưởng nếu có.
