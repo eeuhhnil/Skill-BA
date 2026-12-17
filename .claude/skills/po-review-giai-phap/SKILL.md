@@ -33,8 +33,19 @@ Chia rõ 2 nhóm, không trộn lẫn:
 - Mô tả control mâu thuẫn với mô tả hành vi của chính nó (vd khai "có checkbox chọn tất cả" nhưng dòng mô tả lại ghi "không cho chọn tất cả").
 - Mã BR/FR được luồng xử lý tham chiếu nhưng không có định nghĩa, hoặc ngược lại.
 - Thiếu hẳn bước xử lý cho một tình huống mà chính luồng chính của tài liệu dẫn tới (không phải edge case tự nghĩ ra, mà là lỗ hổng lộ ra ngay trong luồng đang mô tả).
+- Không có mục "Luồng ảnh hưởng" dù tài liệu đụng tới module/màn hình đã tồn tại — kiểm tra mục này có mặt, không chỉ kiểm tra nội dung bên trong nó.
+- Số ID nhảy cóc không giải thích (US-03 nhảy sang US-05, FR-04 bị bỏ qua, BR-xxx-005 không tồn tại...) — không tự quy kết là lỗi nặng, nhưng nêu ra để BA xác nhận có sót mục nào không hay chỉ là đánh số không liên tục.
 
 Đây là chỗ cần **chỉ ra bằng chứng cụ thể** (trích đúng câu/dòng), không phỏng đoán.
+
+**Kiểm tra EC (Exception flow) / AC (Alternative flow) — làm riêng, đừng gộp chung chung vào "đọc lướt luồng xử lý":**
+- Với mỗi bước ở Main flow có thể rẽ nhánh hoặc thất bại (điều kiện kiểm tra, gọi API bên ngoài, thao tác có thể bấm Hủy/Đóng), đối chiếu xem Alternative flow và Exception flow có bước tương ứng không. Main flow hay liệt kê rõ "không đạt thì xem luồng lỗi Xb, Xc" — lần theo đúng các mã đó để xác nhận chúng thực sự tồn tại trong bảng Exception.
+- Luồng phụ (vd "luồng ngắt kết nối", "luồng gỡ nhóm") dễ bị quên hẳn phần Exception dù luồng chính có bước gọi ra hệ thống ngoài (API bên thứ 3) — đây là nơi hay sót nhất, luôn kiểm tra riêng.
+- Nếu tài liệu là 1 phase/1 nền tảng (Mobile/Web) trong một chuỗi nhiều tài liệu liên quan (Phase 0/1a/1b/2, hoặc "giống bản Web") — xem thêm mục "Kiểm tra tham chiếu chéo" bên dưới trước khi kết luận EC/AC đã đủ, vì rule nền thường nằm ở tài liệu khác.
+
+**Kiểm tra tham chiếu chéo giữa các tài liệu liên quan (khi giải pháp này là 1 phần của chuỗi nhiều tài liệu):**
+- Khi tài liệu ghi "giống bản Web", "như Phase 0", hoặc tham chiếu mã BR/FR kèm chú thích thuộc tài liệu khác mà không có link cụ thể — đừng mặc định tin là đúng. Tìm tài liệu gốc đó (nếu là Confluence: dùng ancestors/children của trang qua API, vd `GET /rest/api/content/{id}?expand=ancestors` hoặc `GET /rest/api/content/{parentId}/child/page` để tìm trang cha/trang con cùng cây) rồi mở ra đối chiếu.
+- Xác nhận mã BR/FR được tham chiếu thực sự **được định nghĩa** ở tài liệu gốc đó, không chỉ được nhắc tên suông ở nhiều nơi mà không tài liệu nào thật sự định nghĩa nó — đây là lỗi nặng vì rule nền (vd quy tắc tính khung giờ, hạn mức...) có thể ảnh hưởng toàn bộ nghiệp vụ phụ thuộc vào nó mà chưa từng được viết ra ở đâu.
 
 **b) Đề xuất tối ưu giá trị/trải nghiệm** — đóng khung là **đề xuất hoặc câu hỏi**, không khẳng định như quy tắc đã chốt. Cân nhắc các góc:
 - Control có đúng mức độ thao tác cần thiết không (vd dropdown chỉ có 1 lựa chọn nên là toggle/checkbox; phải mở lại panel mới xem được điều kiện đang áp dụng nên thêm hiển thị ngoài).
