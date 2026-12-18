@@ -27,8 +27,8 @@ sources:
 
 ## Component Patterns
 
-- **Checkbox dòng vận đơn**: 3 state — chọn được (tick/không tick) · disabled-muted (hãng không hỗ trợ in hoặc vận đơn không ở trạng thái cho in, kèm tooltip lý do khi hover) · đã tick nhưng vừa chạm giới hạn 100 (các checkbox chưa tick còn lại tạm disable cho tới khi bỏ bớt lựa chọn).
-- **Thanh bulk action**: ẩn khi 0 vận đơn được chọn; hiện kèm đếm số lượng + nút "In vận đơn hàng loạt" khi có ≥1 vận đơn hợp lệ được chọn; nút này không tự bật nếu tất cả dòng đang chọn đều không đủ điều kiện in (trường hợp lý thuyết — thực tế không xảy ra vì checkbox đã chặn từ đầu).
+- **Checkbox dòng vận đơn**: 3 state — chọn được (tick/không tick) · disabled-muted (chỉ khi vận đơn không ở trạng thái cho in, vd đã huỷ, kèm tooltip lý do khi hover; vận đơn hãng không hỗ trợ in hàng loạt như Ahamove, Green Express vẫn chọn được) · đã tick nhưng vừa chạm giới hạn 100 (các checkbox chưa tick còn lại tạm disable cho tới khi bỏ bớt lựa chọn).
+- **Thanh bulk action**: ẩn khi 0 vận đơn được chọn; hiện kèm đếm số lượng + nút "In vận đơn hàng loạt" khi có ≥1 vận đơn được chọn.
 - **Popup tổng kết theo hãng**: mỗi dòng độc lập — có nút "In" riêng, không có nút "In tất cả" gộp (quyết định rõ của PO: mỗi hãng xử lý độc lập, không tự động hoá gộp để giữ đơn giản và tránh quá tải hệ thống).
 
 ## State Patterns
@@ -59,13 +59,10 @@ Theo từng dòng hãng trong popup:
 
 `wireframes/flow-in-van-don-hang-loat.excalidraw` — 4 khung screen-by-screen (Quản lý vận đơn ban đầu → sau khi tick chọn → popup tổng kết theo hãng → kết quả 2 nhánh PDF/link), nối bằng mũi tên có nhãn hành động. Mở bằng Excalidraw desktop hoặc excalidraw.com.
 
-## Key-screen mocks (HTML)
+## Mock luồng (HTML)
 
-Màu sắc trong 2 file dưới đây là **placeholder trung tính** (chưa phải màu thật của design system EasyPOS — xem `DESIGN.md`). Mở trực tiếp bằng trình duyệt (double-click), không cần mạng.
-
-- `mockups/key-danh-sach-bulk-action.html` — minh hoạ Component Patterns (checkbox 3 state: chọn được / disabled-muted hãng Ahamove / đã chọn) và thanh bulk action với nút "In vận đơn hàng loạt" (SRS 4.4.1 STT 1, 3; BR-vanchuyen-004).
-- `mockups/key-popup-in-theo-hang.html` — minh hoạ đủ 4 State Patterns của một dòng hãng trong popup (Chưa in / Đang xử lý / Đã in / Lỗi) (SRS 4.4.1 STT 4-8; BR-vanchuyen-007, 008).
+`mockups/flow-in-van-don-hang-loat.html` — một file duy nhất, bấm thử được trọn luồng 5 bước (chọn vận đơn → thanh bulk action → popup theo hãng → in từng hãng → đóng và in tiếp), dùng token màu/chữ thật của EasyPOS (`easypos-design/references/tokens.md`). Có nút "Chạy tự động", thanh bước để nhảy tới từng bước, và ghi chú BR tương ứng bên phải. Minh hoạ đủ: checkbox khoá kèm tooltip cho vận đơn đã huỷ (BR-004), dòng Ahamove "Không hỗ trợ in hàng loạt" trong popup (BR-009), chặn vận đơn thứ 101 (BR-006), 4 trạng thái của dòng hãng (Chưa in / Đang in / Đã in / Lỗi — J&T được dựng sẵn lỗi lần đầu), nhánh PDF mở hộp thoại in và nhánh link mở tab mới (BR-008), cột "Trạng thái in" trên danh sách cập nhật sau khi in (BR-005). Mở bằng trình duyệt; font tải từ Google Fonts, không có mạng thì dùng font hệ thống.
 
 ## Key Flows
 
-**Lan đóng gói cuối ca** — Lan là nhân viên bán hàng, cuối ca có 12 đơn cần in vận đơn: 7 đơn Giao Hàng Nhanh, 4 đơn Viettel Post, 1 đơn Ahamove (xe máy nội thành, không hỗ trợ in hàng loạt). Lan mở màn Quản lý vận đơn, tick chọn — ngay khi rê tới dòng Ahamove, checkbox mờ đi kèm tooltip nên Lan hiểu luôn không chọn được, bỏ qua không mất công tick nhầm. Lan tick đủ 11 đơn còn lại, thanh bulk action hiện "Đã chọn 11 vận đơn". Lan bấm "In vận đơn hàng loạt" — popup hiện ra 2 dòng: Giao Hàng Nhanh (7) và Viettel Post (4), kèm câu giải thích vì sao tách riêng. **Climax**: thay vì đứng chờ một vòng quay loading chung cho cả 11 đơn, Lan bấm "In" ở dòng Giao Hàng Nhanh trước — hộp in hiện ra ngay trong phần mềm, Lan in luôn trong lúc dòng Viettel Post vẫn đang chờ cô bấm tiếp; bấm "In" dòng Viettel Post, hãng này chỉ trả link nên mở tab mới, Lan chuyển qua tab đó tải file rồi quay lại đóng popup. Toàn bộ không phải chờ một khối xử lý chung, không lo chọn nhầm hãng không in được.
+**Lan đóng gói cuối ca** — Lan là nhân viên bán hàng, cuối ca có 12 đơn cần in vận đơn: 7 đơn Giao Hàng Nhanh, 4 đơn Viettel Post, 1 đơn Ahamove (xe máy nội thành, không hỗ trợ in hàng loạt). Lan mở màn Quản lý vận đơn, bấm chọn tất cả 12 đơn, thanh bulk action hiện "Đã chọn 12 vận đơn". Lan bấm "In vận đơn hàng loạt" — popup hiện ra 3 dòng: Giao Hàng Nhanh (7), Viettel Post (4), và cuối bảng là Ahamove (1) với nhãn "Không hỗ trợ in hàng loạt", kèm câu giải thích vì sao tách riêng. Lan biết ngay đơn Ahamove phải xử lý riêng. **Climax**: thay vì đứng chờ một vòng quay loading chung cho cả 11 đơn, Lan bấm "In" ở dòng Giao Hàng Nhanh trước — hộp in hiện ra ngay trong phần mềm, Lan in luôn trong lúc dòng Viettel Post vẫn chờ bấm tiếp; bấm "In" dòng Viettel Post, hãng này chỉ trả link nên mở tab mới, Lan chuyển qua tab đó tải file rồi quay lại đóng popup. Toàn bộ không phải chờ một khối xử lý chung, và hãng nào không in hàng loạt được thì thấy ngay trong popup.

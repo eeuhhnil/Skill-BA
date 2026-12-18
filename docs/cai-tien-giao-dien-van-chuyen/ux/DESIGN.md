@@ -5,7 +5,7 @@ status: final
 updated: 2026-12-14
 components:
   checkbox-row-table:
-    note: "Kế thừa component checkbox dòng bảng đã dùng cho các bulk action khác trên màn Quản lý vận đơn — không đổi style, chỉ thêm state 'disabled/muted' khi hãng không hỗ trợ in (BR-vanchuyen-004)."
+    note: "Kế thừa component checkbox dòng bảng đã dùng cho các bulk action khác trên màn Quản lý vận đơn — không đổi style, chỉ thêm state 'disabled/muted' khi vận đơn ở trạng thái không cho in, vd đã huỷ (BR-vanchuyen-004). Hãng không hỗ trợ in hàng loạt vẫn chọn được, báo trong popup (BR-vanchuyen-009)."
   bulk-action-bar:
     note: "Kế thừa thanh bulk action sẵn có — chỉ thêm 1 nút action mới 'In vận đơn hàng loạt' vào cạnh các nút hiện có, cùng style nút action khác trong thanh."
   popup-dialog:
@@ -20,7 +20,7 @@ Không áp dụng — tài liệu này không đưa ra quyết định thương 
 
 ## Components
 
-- **Checkbox dòng bảng**: thêm state "disabled/muted" (hãng không hỗ trợ in hàng loạt hoặc vận đơn ở trạng thái không cho in) — dùng đúng màu/độ mờ disabled chuẩn đã có của hệ thống input EasyPOS, không định nghĩa màu riêng.
+- **Checkbox dòng bảng**: thêm state "disabled/muted" (vận đơn ở trạng thái không cho in, vd đã huỷ) — dùng đúng màu/độ mờ disabled chuẩn đã có của hệ thống input EasyPOS, không định nghĩa màu riêng.
 - **Thanh bulk action**: thêm 1 nút action "In vận đơn hàng loạt", dùng đúng style nút action đã có trong thanh (không phải nút primary nổi bật khác biệt, để nhất quán với các action khác).
 - **Popup tổng kết theo hãng**: dùng khung popup chuẩn; bảng bên trong dùng style bảng chuẩn; nút "In" theo từng dòng là nút action phụ (secondary/outline) theo chuẩn nút trong bảng của hệ thống.
 
