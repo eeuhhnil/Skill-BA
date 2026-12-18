@@ -1,79 +1,77 @@
-# Mô hình 2 PO cho dự án EasyPOS (~100 người)
+# Mô hình 2 PO cho dự án EasyPOS (~70 người)
 
 ## 1. Bối cảnh
 
-Dự án POS quy mô ~70 người, nghiệp vụ trải rộng nhiều mảng (Core bán hàng, Kho, Hóa đơn/Thuế, Vận chuyển, Thanh toán, Báo cáo, Chuỗi/CRM...). 1 PO đơn lẻ dễ thành điểm nghẽn cho ~6 squad. Đề xuất mô hình 2 PO:
+Dự án quy mô ~70 người, ~6 squad, nghiệp vụ trải rộng (bán hàng, kho, hóa đơn/thuế, vận chuyển, thanh toán, báo cáo, chuỗi/CRM...). 1 PO dễ bị quá tải, mọi việc phải chờ 1 người duyệt. Đề xuất 2 PO:
 
-- **Lead PO** — PO có kinh nghiệm, giữ tầm nhìn/roadmap/ưu tiên tổng, là người chốt cuối khi có xung đột.
-- **Domain PO** — BA Lead hiện tại của team lên PO, giữ chiều sâu nghiệp vụ POS và vận hành hàng ngày.
+- **Lead PO** — PO có kinh nghiệm, lo roadmap, ưu tiên tổng thể, chốt khi 2 bên tranh chấp.
+- **Domain PO** — chính là BA Lead hiện tại của team lên làm PO, nắm chắc nghiệp vụ POS và vận hành hàng ngày.
 
-Nguyên tắc: không chia đôi quyền quyết định trên cùng một backlog, mà chia theo **mảng sở hữu** + có **1 quy tắc chốt tranh chấp duy nhất** (Lead PO quyết sau khi nghe phân tích rủi ro từ Domain PO).
+2 người không ngang quyền trên cùng 1 backlog, mà chia theo mảng phụ trách. Khi có tranh chấp (ví dụ giành nguồn lực Dev), Lead PO là người chốt cuối cùng.
 
-Lưu ý: vì Domain PO chính là BA Lead hiện tại, cần tính luôn phương án bàn giao vai trò BA Lead (ai sẽ dẫn dắt đội BA hàng ngày) khi người này chuyển sang làm PO, tránh để trống mảng điều phối BA.
+Lưu ý: Domain PO là BA Lead chuyển lên, nên cần tính ai thay vị trí BA Lead để không bỏ trống việc điều phối đội BA hàng ngày.
 
-## 2. Phân chia mảng sở hữu
+## 2. Ai phụ trách mảng nào
 
 | PO | Mảng phụ trách |
 |---|---|
-| **Lead PO** | Tăng trưởng, mở rộng & tích hợp ngoài: tích hợp thanh toán/ngân hàng, sàn TMĐT, đối tác vận chuyển mới, AI/tự động hóa, báo cáo quản trị cho chuỗi, các MVP thử nghiệm thị trường |
-| **Domain PO** | Lõi vận hành & tính ổn định: Core POS bán hàng tại quầy, kho — kiểm kê — định lượng, công nợ, phân quyền nhân viên, hóa đơn điện tử/máy tính tiền, tuân thủ thuế, đối soát dòng tiền |
+| **Lead PO** | Tăng trưởng, mở rộng: tích hợp thanh toán/ngân hàng, sàn TMĐT, đối tác vận chuyển mới, AI/tự động hóa, báo cáo cho chuỗi, các tính năng thử nghiệm mới |
+| **Domain PO** | Lõi vận hành: bán hàng tại quầy, kho - kiểm kê - định lượng, công nợ, phân quyền nhân viên, hóa đơn điện tử/máy tính tiền, tuân thủ thuế, đối soát tiền |
 
-## 3. RACI theo đầu việc
+## 3. Ai quyết, ai làm (RACI rút gọn)
 
-(R: trực tiếp làm — A: duyệt/chốt cuối — C: tham vấn)
-
-| Hạng mục | Lead PO | Domain PO | Ghi chú |
+| Việc | Lead PO | Domain PO | Ghi chú |
 |---|---|---|---|
-| Định hướng & OKR quý | A/R | C | Lead PO chốt với lãnh đạo; Domain PO phản biện tính khả thi trên hệ thống cũ |
-| Roadmap tổng & ngân sách Dev | A/R | C | Lead PO quyết tỷ lệ nguồn lực: tính năng mới vs. tuân thủ vs. nợ kỹ thuật |
-| Tiếp nhận yêu cầu mới (Intake) | A (chiến lược/đối tác) | R (CSKH, vận hành, nội bộ) | Mọi yêu cầu qua 1 cửa lọc chung, không nhận việc ngang qua chat |
-| Chốt ưu tiên backlog | A (giữa các mảng) | R (trong từng squad) | Khi đụng nguồn lực Dev/QA giữa 2 mảng, Lead PO quyết cuối |
-| Làm rõ nghiệp vụ (Refinement) | C | A/R | Domain PO chủ trì bóc tách luồng POS phức tạp cùng BA/Tech |
-| Release & Go-live | A (rủi ro kinh doanh) | R (chất lượng nghiệp vụ) | Domain PO xác nhận không gãy luồng cũ; Lead PO quyết thời điểm tung |
-| Đo lường sau ra mắt | A/R | C | Cùng xem số liệu; Domain PO tìm nguyên nhân nếu vướng thao tác |
+| Định hướng, mục tiêu quý | Chốt | Góp ý | Lead PO chốt với lãnh đạo, Domain PO check tính khả thi trên hệ thống cũ |
+| Roadmap, phân bổ nguồn lực Dev | Chốt | Góp ý | Lead PO quyết tỷ lệ làm tính năng mới vs. tuân thủ (nợ kỹ thuật đã có SA lên kế hoạch riêng) |
+| Nhận yêu cầu mới | Chốt (từ đối tác, kinh doanh) | Làm (từ CSKH, vận hành, nội bộ) | Yêu cầu phải qua 1 đầu mối lọc, không nhận việc ngang qua chat |
+| Ưu tiên backlog | Chốt (khi 2 mảng đụng nhau) | Làm (trong mảng mình) | |
+| Làm rõ nghiệp vụ | Góp ý | Chốt, chủ trì cùng BA/Dev | |
+| Release, go-live | Chốt (thời điểm tung ra) | Chốt (đảm bảo không gãy luồng cũ) | |
+| Đo hiệu quả sau ra mắt | Chốt | Góp ý | Domain PO tìm nguyên nhân nếu người dùng thao tác vướng |
 
-## 4. Giá trị cụ thể của mỗi người
+## 4. Mỗi người làm gì, giá trị gì
 
-### Lead PO (PO có kinh nghiệm)
-- Giữ **la bàn chiến lược**: roadmap, OKR, phân bổ nguồn lực theo ROI.
-- **Gác cổng tầng chiến lược**: đàm phán với C-level, đối tác, kinh doanh; dám nói "không"/dời lịch yêu cầu chưa đủ giá trị.
-- Cắt scope mạnh tay cho các MVP, tránh ôm đồm tính năng không mang lại tăng trưởng.
-- Chịu trách nhiệm cuối cùng khi 2 mảng tranh chấp nguồn lực.
+**Lead PO:**
+- Giữ hướng đi chung: roadmap, ưu tiên theo cái nào mang lại tiền/khách hàng nhiều nhất.
+- Làm việc với sếp, đối tác, kinh doanh; dám từ chối/dời lịch yêu cầu chưa đủ giá trị.
+- Cắt gọn scope, tránh ôm việc không mang lại tăng trưởng.
+- Chốt cuối khi 2 mảng tranh chấp nguồn lực.
 
-### Domain PO (BA Lead hiện tại lên PO)
-- Giữ **chiều sâu nghiệp vụ**: hiểu luồng dữ liệu lõi (bán hàng → trừ kho → xuất hóa đơn → ghi nhận công nợ) và các "vùng mìn" lịch sử của hệ thống.
-- **Gác cổng tầng nghiệp vụ**: phát hiện yêu cầu tưởng đơn giản nhưng có thể làm gãy luồng dữ liệu, đề xuất phương án thay thế gọn hơn.
-- Đảm bảo tuân thủ (thuế, hóa đơn điện tử) và tính toàn vẹn dữ liệu khi ra quyết định.
-- Là đầu mối hàng ngày với Vận hành, CSKH, Kế toán/Thuế.
+**Domain PO:**
+- Hiểu luồng dữ liệu lõi (bán hàng → trừ kho → xuất hóa đơn → ghi công nợ) và các chỗ dễ sai của hệ thống cũ.
+- Phát hiện yêu cầu tưởng đơn giản nhưng dễ làm gãy luồng dữ liệu, đề xuất cách làm gọn hơn.
+- Đảm bảo đúng quy định (thuế, hóa đơn điện tử), không làm sai lệch dữ liệu.
+- Là đầu mối hàng ngày với vận hành, CSKH, kế toán.
 
-### Giá trị khi ghép cặp (so với 1 PO)
-1. Không đánh đổi giữa tầm nhìn chiến lược và chiều sâu nghiệp vụ — hai góc nhìn phản biện nhau.
-2. Nhân đôi năng lực gác cổng trước áp lực từ nhiều phía (kinh doanh, CSKH, kế toán, lãnh đạo).
-3. Xóa điểm nghẽn cho ~100 nhân sự: 2 mảng ra quyết định song song, không phải xếp hàng chờ 1 người duyệt.
-4. Kèm cặp ngược: Lead PO rút ngắn thời gian học nghiệp vụ POS; Domain PO được nâng tầm tư duy sản phẩm.
+**Lợi ích khi có 2 người thay vì 1:**
+- Không phải đánh đổi giữa nhìn xa (chiến lược) và hiểu sâu (nghiệp vụ) — 2 người tự phản biện nhau.
+- Lọc yêu cầu tốt hơn vì áp lực đến từ nhiều phía (kinh doanh, CSKH, kế toán, sếp) được chia ra.
+- Đỡ nghẽn: 2 mảng ra quyết định song song, không phải xếp hàng chờ 1 người.
+- Kèm nhau: Lead PO học nghiệp vụ POS nhanh hơn nhờ Domain PO; Domain PO được rèn thêm tư duy sản phẩm.
 
-## 5. Nhịp vận hành
+## 5. Họp hành theo tuần
 
-- **Đầu tuần (30')** — PO Sync: rà soát việc có nguy cơ đụng giữa 2 mảng, chốt 3 mục tiêu tuần, xử lý tranh chấp ưu tiên còn tồn.
-- **Giữa tuần (45-60')** — Joint Backlog Refinement cấp cao với Tech Lead/BA Lead: rà Epic sắp làm 1-2 Sprint tới.
-- **Cuối Sprint** — cùng dự Sprint Review; 15' phản hồi riêng cho nhau sau đó.
+- Đầu tuần (30'): 2 PO rà việc có đụng nhau giữa 2 mảng, chốt 3 việc quan trọng nhất tuần này.
+- Giữa tuần (45-60'): cùng Tech Lead/BA rà các việc sắp làm trong 1-2 sprint tới.
+- Cuối sprint: cùng dự Sprint Review, sau đó dành 15' góp ý riêng cho nhau.
 
-## 6. Kịch bản 30 ngày đầu
+## 6. 30 ngày đầu làm gì
 
-- **Tuần 1**: Vẽ bản đồ toàn bộ Epic đang chạy, chia vào 2 rổ sở hữu, công bố cho toàn đội.
-- **Tuần 2**: Dọn backlog, thống nhất Definition of Ready; Domain PO rà nợ nghiệp vụ/kỹ thuật, Lead PO rà yêu cầu không phục vụ mục tiêu quý.
-- **Tuần 3**: Cross-coaching — Domain PO vẽ sơ đồ luồng lõi và vùng mìn hệ thống cho Lead PO; Lead PO đồng hành đàm phán stakeholder khó cùng Domain PO.
-- **Tuần 4**: Vận hành độc lập trọn 1 Sprint, cuối tháng điều chỉnh lại ranh giới nếu khối lượng lệch quá nhiều.
+- Tuần 1: liệt kê hết việc đang chạy, chia vào 2 mảng, thông báo cho cả team biết việc gì hỏi ai.
+- Tuần 2: dọn backlog. Domain PO rà nợ nghiệp vụ tồn đọng (nợ kỹ thuật đã có SA lên kế hoạch, không cần PO quản lý); Lead PO loại bớt yêu cầu không phục vụ mục tiêu quý.
+- Tuần 3: Domain PO vẽ lại luồng lõi và chỉ ra chỗ dễ sai cho Lead PO; Lead PO dẫn Domain PO đi đàm phán với stakeholder khó.
+- Tuần 4: mỗi người tự chạy mảng của mình trọn 1 sprint, cuối tháng ngồi lại chỉnh nếu khối lượng việc lệch quá nhiều.
 
-## 7. Cách đo "giá trị" khi chốt ưu tiên (dùng chung cho cả 2 PO)
+## 7. Cách chấm "việc này đáng làm không"
 
-4 nhóm giá trị để chấm điểm một tính năng/yêu cầu:
-1. **Tăng trưởng & doanh thu** — chốt khách chuỗi lớn, upsell, mở nguồn thu mới.
-2. **Giữ chân & tốc độ thao tác** — giảm sai sót, tăng tốc thao tác, giữ khách không rời sang đối thủ.
-3. **Tuân thủ & giảm rủi ro** — tránh bị phạt/sập hệ thống (hóa đơn điện tử, bảo mật, sửa lỗi tồn kho/công nợ).
-4. **Giảm chi phí vận hành nội bộ** — giảm tải CSKH/triển khai.
+4 kiểu giá trị để xếp ưu tiên:
+1. Tăng trưởng/doanh thu — chốt khách chuỗi lớn, bán thêm gói, có nguồn thu mới.
+2. Giữ khách & tăng tốc thao tác — giảm sai sót, nhanh hơn, khách không bỏ sang đối thủ.
+3. Tuân thủ & giảm rủi ro — tránh bị phạt/sập hệ thống (hóa đơn điện tử, bảo mật, lỗi tồn kho/công nợ).
+4. Giảm chi phí vận hành — giảm tải CSKH, giảm việc triển khai thủ công.
 
 3 câu hỏi nhanh trước khi nhận việc:
 - Ai đang gặp vấn đề này, ảnh hưởng bao nhiêu người?
 - Không làm ngay thì hậu quả gì?
-- Đo thành công bằng con số nào?
+- Làm xong thì đo bằng con số nào?
