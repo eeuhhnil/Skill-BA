@@ -86,6 +86,17 @@ section.sheet { min-width: 0; display: flex; flex-direction: column; gap: 22px; 
 .out p { margin: 0; max-width: 70ch; }
 .legend { font-size: 12.5px; color: var(--muted); }
 .legend a { color: var(--accent); }
+.guide { display: flex; flex-direction: column; gap: 10px; }
+.guide h3 { font-size: 16px; margin: 0; }
+.guide ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 75ch; }
+.guide code, .tbl code { font-family: var(--font-mono); font-size: 12px; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.guide a { color: var(--accent); }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.tbl table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 13.5px; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.tbl th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl td:first-child { font-weight: 600; width: 22%; }
 .syncline { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; font-size: 13px; color: var(--muted); }
 .syncline code { font-family: var(--font-mono); font-size: 12px; background: var(--code-bg); padding: 1px 6px; border-radius: 4px; color: var(--ink); }
 .agroup { display: flex; flex-direction: column; gap: 10px; }
@@ -449,7 +460,7 @@ const allSteps = () => FLOWS.flatMap(f => groupsOf(f).flatMap(g => g.steps));
 // ---------- state ----------
 const ticks = new Set();
 let current = "today";
-try { const h = location.hash.slice(1); if (h === "today" || FLOWS.some(f => f.id === h)) current = h; } catch (e) {}
+try { const h = location.hash.slice(1); if (h === "today" || h === "guide" || FLOWS.some(f => f.id === h)) current = h; } catch (e) {}
 let db = null;
 
 // ---------- nhắc việc (tab Hôm nay) ----------
@@ -563,11 +574,73 @@ function renderRail() {
     const st = groupsOf(f).flatMap(g => g.steps);
     const done = st.filter(s => ticks.has(keyOf(s))).length;
     return `<button type="button" data-id="${f.id}" aria-current="${f.id === current}"><span class="n">${i + 1}</span><span>${esc(f.title)}</span><span class="c">${done}/${st.length}</span></button>`;
-  }).join("");
+  }).join("") + `<button type="button" data-id="guide" aria-current="${current === "guide"}"><span class="n">?</span><span>Hướng dẫn & nguồn</span><span class="c"></span></button>`;
+}
+
+const SRC = {
+  jiraFilter: 'assignee = currentUser() AND status not in ("Done Test", Reject, DONE) AND resolution = Unresolved',
+  weekly: "https://confluence-sds.softdreams.vn:8090/pages/viewpage.action?pageId=55871471",
+  process: "https://confluence-sds.softdreams.vn:8090/pages/viewpage.action?pageId=64537795",
+  daily: "https://docs.google.com/spreadsheets/d/1mWiA_WQ2jGWnnpKZC7fFGfzm4ylmUbC-nXiw-8EBMfg/edit",
+  roadmap: ROADMAP_URL
+};
+const lk = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+function renderGuide() {
+  const row = (a, b, c) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
+  $("#sheet").innerHTML = `
+    <div>
+      <h2>Hướng dẫn & nguồn dữ liệu</h2>
+      <p class="lead">Cách dùng trợ lý, và mỗi thẻ nhắc việc hay mỗi checklist lấy dữ liệu từ đâu, để bạn biết nên tin đến mức nào.</p>
+    </div>
+
+    <section class="guide">
+      <h3>Cách dùng hằng ngày</h3>
+      <ol>
+        <li><b>Cập nhật:</b> mở Claude Code trong thư mục <code>Skill-BA</code>, gõ <code>/po-sync</code>. Mất vài phút; xong máy hiện thông báo góc màn hình và tab <b>Hôm nay</b> tự đổi.</li>
+        <li><b>Xử lý thẻ:</b> mỗi thẻ ghi việc cần làm và với ai. Bấm <b>Đã xử lý</b> khi xong, <b>Nhắc lại mai</b> hoặc <b>Sau 3 ngày</b> nếu chưa làm được. Thẻ đã xử lý tự hiện lại khi lần quét sau có thêm việc mới thuộc thẻ đó.</li>
+        <li><b>Quy trình:</b> các mục 1–7 bên trái là checklist theo chu kỳ (ngày, tuần, tháng). Ô đã tick tự trống lại khi sang kỳ mới.</li>
+        <li><b>Bám kế hoạch năm:</b> chọn tháng để xem hạng mục roadmap 2027; mỗi thứ 6 đối chiếu với kế hoạch tuần.</li>
+        <li><b>Xem ở máy khác:</b> mở link app khi đã đăng nhập claude.ai, dữ liệu giống nhau trên mọi máy.</li>
+        <li><b>Chạy <code>/po-sync</code> ở máy khác:</b> <code>git pull</code> nhánh <code>bthong</code>; máy cần token Jira (Keychain <code>JIRA_PAT</code>), token Confluence (<code>CONFLUENCE_PAT</code> trong <code>~/.zshrc</code>) và kết nối Google Sheets trong claude.ai. Hiện script chỉ chạy trên Mac.</li>
+      </ol>
+    </section>
+
+    <section class="guide">
+      <h3>Tab Hôm nay: thẻ nhắc việc lấy từ đâu</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Nhóm thẻ</th><th>Nguồn</th><th>Cách xác định</th></tr></thead>
+        <tbody>
+          ${row("Cần trao đổi lại với team", `${lk(SRC.weekly, "Báo cáo tuần EasyPos")} (Confluence) · ${lk(SRC.daily, "Report Daily Dự Án EASYPOS")} (Google Sheet) · Jira`,
+            "Việc có hạn đã qua mà chưa xong, việc bị lùi hạn, dev làm lại do đổi nghiệp vụ (báo cáo tuần). Cột Vướng mắc, việc đứng % từ 3 ngày, hai team chờ nhau (daily). Mã Jira có Deadline đã qua.")}
+          ${row("Đang chờ bạn", `Jira bộ lọc tổng <code>${esc(SRC.jiraFilter)}</code> · Confluence space EP · báo cáo tuần · daily`,
+            "Mã Jira chia theo Summary: <code>[KD] …</code> chưa giao BA; câu \"… mong muốn …\" chờ gate; <code>[BA] …</code> đang giữ; Epic; Pending; còn lại là yêu cầu thô từ Dương, Test, Dev. Tài liệu BA tạo trong 30 ngày mà bạn chưa comment, hoặc BA sửa sau góp ý của bạn. Ghi chú \"chờ PO\" trong báo cáo tuần, dev/test chờ BA hoặc design trong daily.")}
+          ${row("Sắp đến hạn", lk(SRC.weekly, "Báo cáo tuần"), "Mốc trong cột Kế hoạch tuần tới, hạn trong 3 ngày.")}
+          ${row("Dọn hàng chờ", "Jira · daily", "Mã ở deliveryPos; mã flow-missBA ở BA không cập nhật quá 5 ngày; label ngoài bộ flow-*; daily chép lại y nguyên nhiều ngày.")}
+        </tbody>
+      </table></div>
+      <p class="legend">Lưu ý: "chưa review" dựa trên việc chưa có comment của bạn trên trang, nên trang bạn đã review qua họp vẫn hiện, khi đó bấm Đã xử lý. Mốc deadline và vướng mắc do Claude đọc từ chữ trong báo cáo, mỗi lần quét có thể khác nhau đôi chút.</p>
+    </section>
+
+    <section class="guide">
+      <h3>Checklist quy trình: dựa trên gì</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Mục</th><th>Nguồn</th><th>Mức chắc chắn</th></tr></thead>
+        <tbody>
+          ${row("1. Tiếp nhận, làm rõ & chốt có làm", `Lịch sử Jira thật (EPB-27392, EPB-21917) · ${lk(SRC.process, "Công việc của BA — quy trình thực tế")} Bước 0 và gate · quy tắc tạo mã trong skill jira-fetch`, "Theo quy trình team. JQL đã chạy thử trên Jira.")}
+          ${row("2. Kế hoạch tuần, tháng, năm", `${lk(SRC.weekly, "Báo cáo tuần EasyPos")} · skill ba-weekly-plan · bảng estimate trong quy trình BA`, "Theo quy trình team; lịch thứ 6 lập, thứ 2 chốt là đề xuất.")}
+          ${row("3. Bám kế hoạch năm 2027", lk(SRC.roadmap, "Roadmap EasyPOS 2027"), "Chép từ roadmap; bước kiểm tuần và tháng là đề xuất.")}
+          ${row("4. Theo dõi tiến độ", `Trạng thái Jira EPB/EPM · quy trình BA Bước 0–6 · ${lk(SRC.daily, "daily")}`, "Theo quy trình team; màu Xanh/Vàng/Đỏ là đề xuất.")}
+          ${row("5. Demo nghiệp vụ mới", "Đề xuất của Claude", "Team chưa có quy định demo, cần bạn chỉnh theo thực tế.")}
+          ${row("6. Review giải pháp BA & tạo mã dev", `${lk(SRC.process, "Quy trình BA")} Bước 4–6 · quy định workflow Jira từ 10/12 (bắt buộc Acceptance Test)`, "Theo quy trình team.")}
+          ${row("7. Theo dõi người dùng", "Đề xuất của Claude · Jira (mã chuyển Done Test 90 ngày)", "Nguồn số liệu sử dụng chưa chốt với Dev/BI.")}
+        </tbody>
+      </table></div>
+    </section>`;
 }
 
 function renderSheet() {
   if (current === "today") return renderToday();
+  if (current === "guide") return renderGuide();
   const f = FLOWS.find(x => x.id === current);
   const li = arr => arr.map(x => `<li>${esc(x)}</li>`).join("");
   const months = f.monthly ? `
@@ -624,7 +697,7 @@ $("#rail").addEventListener("click", e => {
 });
 window.addEventListener("hashchange", () => {
   const h = location.hash.slice(1);
-  if (h === "today" || FLOWS.some(f => f.id === h)) { current = h; renderRail(); renderSheet(); }
+  if (h === "today" || h === "guide" || FLOWS.some(f => f.id === h)) { current = h; renderRail(); renderSheet(); }
 });
 
 const alertWrites = new Map();
