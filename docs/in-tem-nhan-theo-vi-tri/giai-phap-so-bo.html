@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In tem nhãn theo vị trí</title>
+<style>
+  :root { --bg:#fff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --head:#f6f8fa; --accent:#0b62d6; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.6 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width:880px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:24px; margin:0 0 16px; }
+  h2 { font-size:19px; margin:32px 0 8px; padding-bottom:4px; border-bottom:1px solid var(--line); }
+  h3 { font-size:16px; margin:20px 0 8px; }
+  table { width:100%; border-collapse:collapse; margin:8px 0 12px; }
+  th, td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--head); }
+  td:first-child { white-space:nowrap; }
+  a { color:var(--accent); }
+  .note { background:var(--head); border-left:3px solid var(--accent); padding:8px 12px; }
+  ul.todo { list-style:none; padding-left:0; }
+  ul.todo li::before { content:"☐ "; }
+  @media (max-width:600px) { td:first-child { white-space:normal; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Giải pháp sơ bộ – In tem nhãn theo vị trí (Web, Mobile)</h1>
+<table>
+  <tr><th>Jira</th><td><a href="https://jira-sds.softdreams.vn:8080/browse/EPB-28197">EPB-28197</a></td></tr>
+  <tr><th>Tài liệu chi tiết</th><td><a href="https://confluence-sds.softdreams.vn:8090/spaces/EP/pages/64538230">Confluence 64538230</a></td></tr>
+  <tr><th>Ngày</th><td>20/12/2026</td></tr>
+</table>
+
+<h2>1. Vấn đề</h2>
+<ul>
+  <li>Cửa hàng F&amp;B dùng cả in bill và in tem nhãn. Khách ăn tại quán chỉ cần bill, khách mang về cần thêm tem dán ly/bao bì.</li>
+  <li>Hiện công tắc <b>"In tem nhãn khi thanh toán"</b> (Cấu hình cửa hàng › Bán hàng) chỉ bật/tắt cho cả cửa hàng → đã bật thì đơn ăn tại quán cũng in tem, tốn giấy và thao tác.</li>
+</ul>
+
+<h2>2. Giải pháp</h2>
+<p>Ở <b>Cấu hình cửa hàng › Bán hàng</b> (Web và Mobile), bổ sung option <b>"In tem nhãn theo vị trí"</b> để quản lý chọn vị trí (hình thức giao đơn) nào được in tem. Khi bán hàng, hệ thống tự xét vị trí của đơn để quyết định có in tem hay không, nhân viên không thêm thao tác.</p>
+
+<h3>2.1 Cấu hình</h3>
+<table>
+  <tr><th>Thành phần</th><th>Mô tả</th></tr>
+  <tr><td>Công tắc "In tem nhãn khi thanh toán"</td><td>Giữ nguyên như hiện tại. Tắt → không in tem cho mọi đơn, ẩn option bên dưới</td></tr>
+  <tr><td>Option "In tem nhãn theo vị trí"</td><td>Chỉ hiện khi công tắc bật. Ô chọn nhiều, danh sách lấy theo hình thức giao đơn ở màn Bán hàng: Ăn tại bàn, Khách mang về, Vận chuyển, Giao hàng, Ăn tại cửa hàng. Có "Chọn tất cả". Hiển thị "Tất cả" hoặc "Đã chọn N vị trí"</td></tr>
+  <tr><td>Lưu</td><td>Dùng nút "Sửa"/"Cập nhật" chung của màn. Công tắc bật mà chưa chọn vị trí nào → không lưu, báo "Vui lòng chọn ít nhất một vị trí in tem nhãn."</td></tr>
+</table>
+<p class="note"><b>Ví dụ thiết lập:</b> bật công tắc, chọn "Khách mang về", "Giao hàng", "Vận chuyển" → đơn ăn tại bàn/tại cửa hàng chỉ in bill.</p>
+
+<h3>2.2 Luồng in khi bán hàng</h3>
+<ol>
+  <li>Nhân viên chọn hình thức giao đơn cho đơn, bấm <b>"Thông báo"</b> (cửa hàng có bếp) hoặc <b>thanh toán</b>.</li>
+  <li>Hệ thống kiểm tra:
+    <ul>
+      <li>Công tắc bật <b>và</b> vị trí của đơn nằm trong danh sách đã chọn → in tem theo cấu hình hiện tại (mẫu, máy in, số lượng tem giữ nguyên).</li>
+      <li>Ngược lại → không in tem; bill, phiếu bếp và các phiếu khác vẫn in bình thường.</li>
+    </ul>
+  </li>
+  <li>Cửa hàng chưa có mẫu tem mặc định → không in tem như hiện tại.</li>
+</ol>
+
+<h3>2.3 Quy tắc chính</h3>
+<ul>
+  <li>Thiết lập áp dụng cho cả cửa hàng, có hiệu lực từ lần in sau khi lưu; không ảnh hưởng đơn đã in.</li>
+  <li>In bill và in tem độc lập: không in tem không làm thay đổi việc in bill.</li>
+  <li><b>Dữ liệu cũ:</b> cửa hàng đang bật công tắc được chọn sẵn <b>tất cả vị trí</b> → giữ đúng hành vi hiện tại, không ai bị mất tem sau khi lên bản.</li>
+  <li>Bật lại công tắc sau khi tắt → ô chọn để trống, bắt buộc chọn lại.</li>
+  <li>Hình thức giao đơn mới thêm sau này: mặc định <b>không</b> nằm trong danh sách in tem, quản lý tự chọn thêm.</li>
+</ul>
+
+<h2>3. Phạm vi và ảnh hưởng</h2>
+<table>
+  <tr><th>Chức năng</th><th>Ảnh hưởng</th></tr>
+  <tr><td>Web, Mobile: Cấu hình cửa hàng › Bán hàng</td><td>Thêm option "In tem nhãn theo vị trí" dưới công tắc in tem. Mobile bổ sung luôn công tắc nếu chưa có</td></tr>
+  <tr><td>Web, Mobile: Bán hàng › Thông báo, Thanh toán</td><td>Điều kiện in tem xét thêm vị trí của đơn</td></tr>
+  <tr><td>In tem hàng loạt, in lại, đơn từ sàn</td><td>Không đổi, ngoài phạm vi</td></tr>
+</table>
+
+<h2>4. Câu hỏi mở</h2>
+<ul class="todo">
+  <li>Đổi hình thức giao đơn sau khi đã bấm "Thông báo" (đã in tem) rồi mới thanh toán: có in bù tem khi chuyển sang vị trí được in không? Đề xuất: không in bù, dùng in lại thủ công. (PO)</li>
+  <li>Tên hiển thị dùng "vị trí" hay "hình thức giao đơn" cho đồng nhất với màn Bán hàng? Trang Confluence đang dùng "Hình thức giao đơn". (PO)</li>
+  <li>Mobile hiện đã có công tắc "In tem nhãn khi thanh toán" chưa, hay phải làm mới cả công tắc? (Dev Mobile)</li>
+</ul>
+</main>
+</body>
+</html>

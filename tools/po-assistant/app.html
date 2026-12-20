@@ -1,0 +1,715 @@
+<title>Trợ lý PO EasyPOS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky summary bar on top, left rail of 6 workflows, one workflow sheet at a time on the right; stacks on phone. */
+:root {
+  --bg: #f5f6f4;
+  --surface: #ffffff;
+  --ink: #1c2420;
+  --muted: #5d6a63;
+  --line: #dde2de;
+  --accent: #0f6b55;
+  --accent-soft: #e2f0eb;
+  --warn: #9a5b00;
+  --warn-soft: #fbefdc;
+  --done: #0f6b55;
+  --code-bg: #eef1ef;
+  --red: #b3261e;
+  --red-soft: #fbe5e3;
+  --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131815; --surface: #1b211e; --ink: #e6ece8; --muted: #9aa8a0; --line: #2c3530;
+    --accent: #5cc9a7; --accent-soft: #1d3a31; --warn: #f0b45a; --warn-soft: #3a2c16; --done: #5cc9a7; --code-bg: #232a26;
+    --red: #ff8a80; --red-soft: #3d1d1b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131815; --surface: #1b211e; --ink: #e6ece8; --muted: #9aa8a0; --line: #2c3530;
+  --accent: #5cc9a7; --accent-soft: #1d3a31; --warn: #f0b45a; --warn-soft: #3a2c16; --done: #5cc9a7; --code-bg: #232a26;
+  --red: #ff8a80; --red-soft: #3d1d1b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-block: 14px; }
+h1 { font-size: 19px; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+.today { color: var(--muted); font-size: 13px; }
+.meters { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.meter { display: flex; align-items: center; gap: 8px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.meter b { font-weight: 600; }
+.bar { width: 48px; height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.note { font-size: 12.5px; color: var(--warn); background: var(--warn-soft); padding: 6px 10px; border-radius: 6px; width: 100%; }
+
+main .wrap { display: grid; grid-template-columns: 250px 1fr; gap: 28px; padding-block: 24px 64px; }
+nav.rail { display: flex; flex-direction: column; gap: 2px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 80px); align-self: start; }
+nav.rail button { all: unset; cursor: pointer; display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; padding: 9px 10px; border-radius: 8px; font-size: 14px; color: var(--ink); }
+nav.rail button:hover { background: var(--accent-soft); }
+nav.rail button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+nav.rail button[aria-current="true"] { background: var(--accent-soft); font-weight: 600; color: var(--accent); }
+nav.rail .n { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+nav.rail .c { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+section.sheet { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.sheet h2 { font-size: 24px; margin: 0; line-height: 1.25; text-wrap: balance; }
+.sheet .lead { color: var(--muted); margin: 6px 0 0; max-width: 68ch; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.fact { padding: 14px 16px; min-width: 0; }
+.fact + .fact { border-left: 1px solid var(--line); }
+.label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+.fact ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.fact li + li { margin-top: 3px; }
+
+.group h3 { font-size: 15px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.steps { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.step { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 12px 14px; }
+.step + .step { border-top: 1px solid var(--line); }
+.step input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+.step .t { font-weight: 500; }
+.step.done .t { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.step .how { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+.chip { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); vertical-align: 1px; margin-left: 6px; white-space: nowrap; }
+.chip.tool { background: var(--code-bg); color: var(--ink); font-weight: 500; font-family: var(--font-mono); font-size: 11px; }
+
+.code { position: relative; background: var(--code-bg); border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-family: var(--font-mono); font-size: 12.5px; overflow-x: auto; white-space: pre; }
+.code button { position: sticky; float: right; right: 0; font: inherit; font-family: var(--font-body); font-size: 11.5px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 2px 8px; cursor: pointer; margin-left: 12px; }
+.out { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; }
+.out p { margin: 0; max-width: 70ch; }
+.legend { font-size: 12.5px; color: var(--muted); }
+.legend a { color: var(--accent); }
+.syncline { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; font-size: 13px; color: var(--muted); }
+.syncline code { font-family: var(--font-mono); font-size: 12px; background: var(--code-bg); padding: 1px 6px; border-radius: 4px; color: var(--ink); }
+.agroup { display: flex; flex-direction: column; gap: 10px; }
+.agroup h3 { font-size: 15px; margin: 0; display: flex; align-items: center; gap: 8px; }
+.agroup h3 .n { font-size: 12px; font-weight: 600; padding: 0 8px; border-radius: 999px; background: var(--code-bg); color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; position: relative; overflow: hidden; }
+.card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--sev); }
+.card .main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.card .ttl { font-weight: 600; }
+.card .who { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--sev-soft); color: var(--sev-ink); margin-left: 6px; white-space: nowrap; }
+.card .why { font-size: 13.5px; color: var(--muted); }
+.card .act { font-size: 14px; }
+.card .act b { font-weight: 600; }
+.card details { font-size: 13px; margin-top: 2px; }
+.card summary { cursor: pointer; color: var(--accent); }
+.card ul.items { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+.card ul.items a { color: var(--ink); }
+.card ul.items .meta { color: var(--muted); }
+.card .btns { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.card .btns button { font: inherit; font-size: 12.5px; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; white-space: nowrap; }
+.card .btns button.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.card .btns button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sev-trao-doi { --sev: var(--red); --sev-soft: var(--red-soft); --sev-ink: var(--red); }
+.sev-cho-ban { --sev: var(--warn); --sev-soft: var(--warn-soft); --sev-ink: var(--warn); }
+.sev-sap-han { --sev: var(--accent); --sev-soft: var(--accent-soft); --sev-ink: var(--accent); }
+.sev-don-dep { --sev: var(--muted); --sev-soft: var(--code-bg); --sev-ink: var(--muted); }
+.empty { border: 1px dashed var(--line); border-radius: 10px; padding: 18px; color: var(--muted); font-size: 14px; }
+.toggle { font: inherit; font-size: 13px; background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; }
+@media (max-width: 600px) { .card { grid-template-columns: 1fr; } .card .btns { flex-direction: row; flex-wrap: wrap; } }
+.months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+.months button { font: inherit; font-size: 13px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums; }
+.months button small { font-size: 11px; font-weight: 400; color: var(--muted); }
+.months button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.months button[aria-selected="true"] small { color: var(--surface); }
+.months button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 600px) { .months { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+@media (max-width: 820px) {
+  main .wrap { grid-template-columns: 1fr; gap: 16px; }
+  nav.rail { position: static; flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  nav.rail button { grid-template-columns: auto auto; white-space: nowrap; border: 1px solid var(--line); }
+  nav.rail .c { display: none; }
+  .facts { grid-template-columns: 1fr; }
+  .fact + .fact { border-left: 0; border-top: 1px solid var(--line); }
+  .meters { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Trợ lý PO EasyPOS</h1>
+      <div class="today" id="today"></div>
+    </div>
+    <div class="meters" id="meters"></div>
+    <div class="note" id="note" hidden></div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="rail" id="rail" aria-label="Nhóm công việc"></nav>
+    <section class="sheet" id="sheet" aria-live="polite"></section>
+  </div>
+</main>
+
+<script>
+// Chu kỳ của từng bước: tick tự làm mới khi sang ngày/tuần/tháng/quý/năm mới.
+const CADENCE = { d: "Hằng ngày", w: "Hằng tuần", m: "Hằng tháng", q: "Hằng quý", y: "Hằng năm", o: "Hạng mục roadmap" };
+
+// Roadmap EasyPOS 2027 (doc "Roadmap EasyPOS 2027"), mỗi tháng các hạng mục phải xong.
+const ROADMAP_URL = "https://claude.ai/artifact/UYkqRqUz6j8MpHWkgULjac";
+const ROADMAP = {
+  1: { q: "Q1 · Màn chính dùng mượt, chat đủ kênh, khảo sát xong", items: [
+    ["Màn bán hàng: rà từng thao tác thu ngân", "Số chạm, chỗ phải chờ, chỗ dễ bấm nhầm; so với KiotViet, Sapo trên kịch bản bán 1 đơn 10 món."],
+    ["Toast, pop-up: liệt kê toàn bộ, xếp 3 nhóm (viết lại, thêm nút xử lý, bỏ)", "Đã có: EPB-27735, EPB-27736 (xong), EPB-27737, EPB-27943, EPB-27976, EPM-5285, EPM-5286. Còn rà: hóa đơn, khách hàng & công nợ, khuyến mại, thanh toán, in, báo cáo, cài đặt & chi nhánh, F&B, vận chuyển."],
+    ["TMĐT cơ bản hoàn tất trong tháng", "Đơn Shopee, TikTok Shop, Lazada về đủ, đúng trạng thái; ghép mã; trừ tồn 3 sàn; hủy/giao thất bại/hoàn tự cộng tồn; in hàng loạt; lỗi đồng bộ có nút tự xử lý."],
+    ["Hộp tin chat: gom Facebook và Zalo", "Cột bên cạnh hiện thông tin khách, đơn gần nhất, công nợ."],
+    ["Khảo sát và đặc tả cả 5 loại hình", "Siêu thị mini, mỹ phẩm, nhà thuốc, nail spa, thời trang. Mỗi loại 2–3 khách chuẩn, ngồi tại quầy cả ca."],
+    ["Mobile offline-first: thiết kế dữ liệu trong máy, tự đồng bộ khi có mạng"],
+    ["HẠN CỨNG: tờ khai năm gửi TVAN trước 31/01"]
+  ]},
+  2: { q: "Q1 · Màn chính dùng mượt, chat đủ kênh, khảo sát xong", items: [
+    ["Màn bán hàng: đổi ĐVT trên dòng hàng, phím tắt, nhớ lựa chọn, in/xuất HĐ chạy nền"],
+    ["Thanh toán: QR khớp tiền tự hoàn tất đơn và phát hành HĐ; nhiều hình thức trong 1 đơn"],
+    ["Toast, pop-up: viết lại xong luồng bán hàng, hóa đơn, kho, in"],
+    ["Hộp tin chat: thêm TikTok, Shopee, Lazada; tạo đơn, gửi QR trong hội thoại Facebook, Zalo"],
+    ["Thêm sản phẩm: quét mã có sẵn tên, ảnh, ĐVT từ kho mã hàng dùng chung"]
+  ]},
+  3: { q: "Q1 · Màn chính dùng mượt, chat đủ kênh, khảo sát xong", items: [
+    ["Zalo ↔ POS hai chiều", "Đơn tạo trên Zalo về POS; POS gửi lại xác nhận đơn, QR, trạng thái giao, hóa đơn."],
+    ["Chat sàn: xem đơn sàn và hàng hoàn trong khung chat"],
+    ["Chốt ca: một màn đối chiếu tiền, báo cáo ca gửi chủ qua Zalo"],
+    ["Nhập hàng: hóa đơn đầu vào tự thành phiếu nhập, chủ chỉ duyệt"],
+    ["Siêu thị mini: tem cân, nhập thùng bán lẻ, gợi ý đặt hàng"],
+    ["Mỹ phẩm: cảnh báo cận date, 1 chạm tạo KM xả hàng, tích điểm trên Zalo"],
+    ["TMĐT tốt nhất so với đối thủ", "Chống bán vượt tồn; hàng hoàn; đối soát tiền sàn; lãi/lỗ thật theo đơn, mã, sàn; đối soát thuế sàn; HĐĐT tự xuất khi giao thành công."],
+    ["Kho thành module riêng (nền cho Q2)", "Tách service và DB kho; mọi thay đổi tồn qua một cửa API kho."],
+    ["CỔNG Q1: nghiệm thu", "Nhân viên mới tự bán 1 đơn, tự chốt ca, tự xử lý thông báo; chat đủ 5 kênh; Zalo ↔ POS hai chiều; 5 loại hình có đặc tả."]
+  ]},
+  4: { q: "Q2 · Xong 5 loại hình, đa chi nhánh, offline-first", items: [
+    ["Nhà thuốc: FEFO, cảnh báo lô sắp hết hạn, tra lô đã bán khi thu hồi"],
+    ["Nail spa: lịch hẹn theo KTV, nhắc lịch Zalo, gói liệu trình, hoa hồng theo thợ"],
+    ["Chuyển kho: chi nhánh nhận xác nhận, lệch số lượng thì báo"],
+    ["Phân quyền theo chi nhánh"],
+    ["Hóa đơn chuỗi: xem HĐ mọi chi nhánh 1 màn; tạo chi nhánh từng bước có mã địa điểm"],
+    ["Mobile offline-first: thí điểm ở một số khách"]
+  ]},
+  5: { q: "Q2 · Xong 5 loại hình, đa chi nhánh, offline-first", items: [
+    ["Thời trang: tồn theo size × màu, đổi size tại quầy, đối soát COD", "Nằm trong thứ tự cắt: có thể lùi sang tháng 7."],
+    ["Đa chi nhánh: đổi trả, thu nợ ở chi nhánh khác; giá và KM theo nhóm chi nhánh", "Giá/KM theo nhóm chi nhánh nằm trong thứ tự cắt (thứ 3)."],
+    ["Trang chủ tổng quan: doanh thu, hàng sắp hết, cận date, HĐ lỗi, có nút xử lý"],
+    ["HRM: chấm công từ POS, ca và hoa hồng sang HRM"],
+    ["Mobile offline-first chạy thật: mất mạng vẫn bán, in, thu, trả hàng"]
+  ]},
+  6: { q: "Q2 · Xong 5 loại hình, đa chi nhánh, offline-first", items: [
+    ["Báo cáo đa chi nhánh", "Nằm trong thứ tự cắt (thứ 2)."],
+    ["Tờ khai: nháp sẵn, bấm Duyệt & nộp, kết quả báo về POS"],
+    ["HẠN CỨNG: truy xuất nguồn gốc chạy thật trước 1/7"],
+    ["CỔNG Q2: khách chuẩn 5 loại hình vận hành trọn 1 ngày không gọi hỗ trợ"]
+  ]},
+  7: { q: "Q3 · AI ngay trong phần mềm", items: [
+    ["AI hướng dẫn từng bước trên màn đang mở (tô sáng nút cần bấm)"],
+    ["Thông báo lỗi có AI: giải thích nguyên nhân, có nút sửa ngay"],
+    ["Hướng dẫn nhân viên mới theo vai trò ở bán hàng, chốt ca, nhập hàng"]
+  ]},
+  8: { q: "Q3 · AI ngay trong phần mềm", items: [
+    ["Bán hàng: gợi ý mua kèm, nhắc điểm sắp hết hạn, nhắc đơn chưa xuất HĐ"],
+    ["Nhập hàng: gợi ý số lượng nhập, tự ghép mã NCC với mã cửa hàng"],
+    ["Trang chủ: AI xếp việc cần làm hôm nay, mỗi việc có nút làm ngay"],
+    ["Lịch hẹn spa: gợi ý khung giờ trống, KTV phù hợp, khách đến hạn quay lại"]
+  ]},
+  9: { q: "Q3 · AI ngay trong phần mềm", items: [
+    ["Hỏi bằng tiếng Việt, mở đúng màn đã điền sẵn"],
+    ["Hộp tin chat: AI soạn sẵn câu trả lời về giá, tồn, SP tương tự"],
+    ["Tóm tắt cuối ngày cho chủ qua Zalo"],
+    ["Tờ khai: AI giải thích chỉ tiêu, chỉ ra số liệu bất thường"],
+    ["CỔNG Q3: đo chỉ số AI", "Hỗ trợ \"chưa biết dùng\" giảm; tỷ lệ tự hoàn thành sau hướng dẫn; tỷ lệ gợi ý được làm theo; thời gian NV mới tự bán đơn đầu."]
+  ]},
+  10: { q: "Q4 · Mở rộng và chuẩn bị 2028", items: [
+    ["Mở bán rộng theo 5 loại hình, kèm kịch bản tư vấn cho KD"],
+    ["Mở rộng AI cho các màn còn lại theo gợi ý được làm theo nhiều nhất"]
+  ]},
+  11: { q: "Q4 · Mở rộng và chuẩn bị 2028", items: [
+    ["Đo lại số chạm, thời gian hoàn tất 12 màn ưu tiên, so đầu năm và KiotViet, Sapo"]
+  ]},
+  12: { q: "Q4 · Mở rộng và chuẩn bị 2028", items: [
+    ["Tổng kết năm, chọn màn ưu tiên và loại hình cho 2028"],
+    ["CỔNG Q4: tổng kết 4 cổng nghiệm thu"]
+  ]}
+};
+let selMonth = now0().getFullYear() === 2027 ? now0().getMonth() + 1 : 1;
+try { const v = +localStorage.getItem("po-roadmap-month"); if (v >= 1 && v <= 12) selMonth = v; } catch (e) {}
+function now0() { return new Date(); }
+
+function roadmapGroups(m) {
+  const r = ROADMAP[m];
+  const items = r.items.map((it, i) => ({ id: `r27m${m}i${i}`, c: "o", t: it[0], how: it[1] }));
+  return [
+    { name: `Hạng mục tháng ${m} (${r.q})`, steps: items },
+    { name: "Kiểm kế hoạch tuần có bám roadmap không", steps: [
+      { id: "rw1", c: "w", t: "Gắn mỗi việc trên trang kế hoạch tuần vào một hạng mục tháng, hoặc ghi \"ngoài roadmap\"" },
+      { id: "rw2", c: "w", t: "Mỗi hạng mục tháng chưa xong đều có ít nhất 1 việc trong tuần (BA hoặc Dev)", how: "Hạng mục không có việc nào → thêm vào tuần tới hoặc báo rủi ro trễ." },
+      { id: "rw3", c: "w", t: "Việc ngoài roadmap (KD gấp, bug, pháp lý) có ghi lý do", how: "Nếu nhiều tuần liền việc ngoài roadmap chiếm phần lớn thì xem lại năng lực hoặc dời hạng mục." },
+      { id: "rw4", c: "w", t: "Mã Jira của hạng mục tháng đã có trong sprint \"Tháng X _ BA\" hoặc sprint dev" },
+      { id: "rw5", c: "w", t: "Hạn cứng và cổng nghiệm thu của tháng đang có việc chạy" }
+    ]},
+    { name: "Cuối tháng", steps: [
+      { id: "rm1", c: "m", t: "Chấm từng hạng mục: Xong / Dời / Cắt, cập nhật tháng mới vào doc Roadmap 2027" },
+      { id: "rm2", c: "m", t: "Thiếu người: mượn cho squad Sản phẩm – Kho trước, vẫn thiếu thì cắt theo thứ tự", how: "1 Lãi/lỗ theo mã hàng đơn sàn → 2 Báo cáo đa chi nhánh → 3 Giá và KM theo nhóm chi nhánh → 4 Thời trang lùi tháng 7. Màn ưu tiên 1–7 giữ nguyên." },
+      { id: "rm3", c: "m", t: "Đưa hạng mục tháng sau vào backlog: đã có mã Jira, đã qua gate, đã chia BA" }
+    ]}
+  ];
+}
+
+const FLOWS = [
+  {
+    id: "jira", title: "Tiếp nhận, làm rõ & chốt có làm",
+    lead: "Mã KD tạo vào với label flow-missBA, tên dạng \"[KD] Tên KH — nội dung\", nằm ở deliveryPos. Dương chuyển cho bạn → bạn assign BA làm rõ (Bước 0) → BA assign lại → bạn duyệt, đổi Summary sang câu \"… mong muốn …\" → gate PO quyết định có làm → chuyển BA Lead Huệ Linh chia task.",
+    when: ["Mỗi sáng 15 phút quét mã mới về tên mình", "Khi BA assign trả lại", "Thứ 6: dọn mã treo"],
+    inputs: ["Mã KD (người tạo quyennc), CSKH (vintt_pos), Test (tramvt_test_pos), nội bộ", "Project EPB (web/BE) và EPM (Mobile)", "Phần \"BA làm rõ yêu cầu\" BA chèn đầu mô tả"],
+    tools: ["Jira: các bộ lọc JQL bên dưới (đã chạy thử trên Jira thật)", "Skill jira-fetch: đọc nhanh mã", "Skill ba-elicit-requirements: mẫu 5 mục làm rõ", "Confluence: \"Công việc của BA — quy trình thực tế\" (Bước 0 và 2 gate)"],
+    groups: [
+      { name: "Bộ lọc tổng: mọi mã đang ở tên mình", steps: [
+        { id: "j0", c: "d", t: "Mở bộ lọc tổng, phân 6 loại: KD thô · đã làm rõ chờ gate · yêu cầu thô từ Dương/Test/Dev · task [BA] đang giữ · Epic · Pending", how: "Không chỉ flow-missBA: yêu cầu từ Dương, tester, dev mang flow-feature nhưng vẫn là yêu cầu thô cần làm rõ.", code: 'assignee = currentUser() AND status not in ("Done Test", Reject, DONE)\nAND resolution = Unresolved ORDER BY updated DESC' }
+      ]},
+      { name: "Nhận mã mới", steps: [
+        { id: "j1", c: "d", t: "Mở bộ lọc \"Mã KD về mình, chưa giao BA\"", how: "Lưu thành filter, đặt làm gadget trên dashboard.", code: 'project in (EPB, EPM) AND assignee = currentUser() AND labels = flow-missBA\nAND statusCategory != Done AND NOT summary ~ "mong muốn"\nORDER BY created DESC' },
+        { id: "j2", c: "d", t: "Phân loại nhanh từng mã", how: "Trùng mã cũ → link và Reject. Thực chất là lỗi → chuyển luồng bug. Sai project (EPB/EPM) → chuyển đúng project." },
+        { id: "j3", c: "d", t: "Assign BA làm rõ, comment cần làm rõ điểm nào", how: "BA: Quỳnh (quynhpt_ba_pos), Huyền (huyenvk_ba_pos), Dung (dungttt_ba_pos), Linh (linhdth_ba), Giang (gianght_ba_pos). Giữ nguyên label flow-missBA, không tạo label mới. Nhắc BA: reporter quyennc → tìm thông tin KD/KH ngay trong ticket, không hỏi quyennc; reporter Dương → hỏi trực tiếp Dương." }
+      ]},
+      { name: "Duyệt khi BA trả lại", steps: [
+        { id: "j4", c: "d", t: "Mở bộ lọc \"BA đã trả lại cho mình\"", code: 'project in (EPB, EPM) AND assignee = currentUser()\nAND assignee changed FROM (quynhpt_ba_pos, huyenvk_ba_pos, dungttt_ba_pos, linhdth_ba, gianght_ba_pos) AFTER -30d\nAND statusCategory != Done ORDER BY updated DESC' },
+        { id: "j5", c: "d", t: "Kiểm đủ 5 mục làm rõ", how: "Đặc điểm người dùng · Câu chuyện nghiệp vụ · Phần mềm đáp ứng · Khó khăn · Mong muốn. Mục 3: BA đã tự thao tác và confirm với tester/dev chưa. Mục 5: chỉ ghi mong muốn, không lẫn giải pháp hay màn hình, và BA đã confirm với KD/KH chưa." },
+        { id: "j6", c: "d", t: "Thiếu → comment câu hỏi cụ thể, assign lại BA", how: "Mỗi câu hỏi 1 dòng, ghi rõ ai trả lời (BA / KD / khách)." },
+        { id: "j7", c: "d", t: "Đủ → đổi Summary sang câu mong muốn", how: "Bỏ \"[KD] Tên KH —\" (tên KH đã có trong mô tả). Mẫu: [Module] Khách hàng mong muốn … để …  Vd EPB-27392: \"[Phân quyền] KH mong muốn mỗi mục quyền có phần giải thích ý nghĩa…\"." },
+        { id: "j8", c: "d", t: "Mã đã clear nằm ở backlog clear, chờ gate PO", code: 'project in (EPB, EPM) AND labels = flow-missBA AND summary ~ "mong muốn"\nAND statusCategory != Done ORDER BY updated DESC' }
+      ]},
+      { name: "Gate PO: có làm không", steps: [
+        { id: "j11", c: "w", t: "Duyệt backlog clear, quyết định Làm / Chưa làm / Không làm", how: "Xét giá trị, số khách cần, khớp roadmap. BA không được làm giải pháp khi mã chưa qua gate này." },
+        { id: "j12", c: "w", t: "Làm → gán Sprint \"Tháng X _ BA\", ghi quy mô Nhỏ/Vừa/To, assign Huệ Linh (linhdth_ba) chia task", how: "Nhỏ: 1–2 màn, ~0.5–1 ngày BA. Vừa: 3–5 màn hoặc đổi logic/DB, ~3–4 ngày. To: nhiều module/tích hợp, ~7–10 ngày." },
+        { id: "j13", c: "w", t: "Không làm → comment lý do, chuyển Reject và báo người tạo" }
+      ]},
+      { name: "Dọn phễu", steps: [
+        { id: "j9", c: "w", t: "Nhắc BA các mã làm rõ quá 5 ngày chưa trả", code: 'project in (EPB, EPM) AND labels = flow-missBA\nAND assignee in (quynhpt_ba_pos, huyenvk_ba_pos, dungttt_ba_pos, linhdth_ba, gianght_ba_pos)\nAND statusCategory != Done AND updated <= -5d' },
+        { id: "j10", c: "w", t: "Xem hàng chờ deliveryPos, báo PO Dương mã nào cần chuyển", code: 'assignee = deliveryPos AND statusCategory != Done ORDER BY created DESC' }
+      ]}
+    ],
+    out: "Mã đã clear có Summary dạng \"[Module] … mong muốn … để …\" và đủ 5 mục làm rõ. Mã quyết định làm đã có sprint, quy mô và nằm ở Huệ Linh. Mã không làm đã có lý do."
+  },
+  {
+    id: "plan", title: "Kế hoạch tuần, tháng, năm",
+    lead: "Lập kế hoạch từ trên xuống: năm chọn mục tiêu, tháng chọn chủ đề, tuần chọn mã cụ thể. Kế hoạch tuần ghi trên trang báo cáo tuần Confluence.",
+    when: ["Tuần: chiều thứ 6 lập, sáng thứ 2 chốt", "Tháng: tuần cuối tháng", "Năm: tháng 11–12, rà lại mỗi quý"],
+    inputs: ["Backlog clear (flow-missBA + Summary \"mong muốn\")", "Roadmap sản phẩm năm", "Năng lực BA/Dev (người, ngày nghỉ)", "Cam kết với KD, khách lớn, mốc pháp lý (thuế, hoá đơn)", "Kết quả tuần/tháng trước"],
+    tools: ["Confluence: trang báo cáo tuần EasyPOS", "Jira: sprint tháng \"Tháng X _ BA\" trên board 436", "Skill ba-weekly-plan: lập kế hoạch BA, rà trùng với Jira"],
+    groups: [
+      { name: "Tuần", steps: [
+        { id: "p1", c: "w", t: "Chấm kết quả tuần trước: xong / trễ / dời, ghi lý do trễ" },
+        { id: "p2", c: "w", t: "Chọn mã cho tuần tới từ các mã đã qua gate, tính theo quy mô", how: "Mỗi bước 1–6 của BA là một task trong kế hoạch tuần, không làm việc rời ngoài kế hoạch. Bước 3 và 5 tốn thời gian nhất." },
+        { id: "p3", c: "w", t: "Chốt với Huệ Linh phân việc BA, ghi lên trang báo cáo tuần", how: "Chạy skill ba-weekly-plan với link trang tuần, đối chiếu Jira thật để không ghi trùng." },
+        { id: "p4", c: "w", t: "Chốt với team sáng thứ 2, gửi link trang kế hoạch" }
+      ]},
+      { name: "Tháng", steps: [
+        { id: "p5", c: "m", t: "Tổng kết tháng: tính năng đã phát hành, tỷ lệ hoàn thành kế hoạch" },
+        { id: "p6", c: "m", t: "Chọn 2–3 chủ đề trọng tâm tháng tới, gắn với roadmap" },
+        { id: "p6b", c: "m", t: "Chuyển mã chưa xong sang sprint \"Tháng X _ BA\" mới, gán mã mới vào sprint" },
+        { id: "p7", c: "m", t: "Đối chiếu năng lực và cam kết KD, báo rủi ro lên quản lý" }
+      ]},
+      { name: "Năm", steps: [
+        { id: "p8", c: "q", t: "Rà roadmap theo quý: giữ, dời, bỏ hạng mục nào" },
+        { id: "p9", c: "y", t: "Lập roadmap năm: mục tiêu sản phẩm, nhóm tính năng theo quý, chỉ số đo" }
+      ]}
+    ],
+    out: "Trang tuần có danh sách mã, người phụ trách, hạn. Trang tháng có chủ đề và chỉ số. Roadmap năm có mục tiêu đo được theo quý."
+  },
+  {
+    id: "roadmap", title: "Bám kế hoạch năm 2027", monthly: true,
+    lead: "Chọn tháng để xem các hạng mục roadmap phải xong trong tháng đó. Mỗi tuần đối chiếu trang kế hoạch tuần với danh sách này để biết tuần có đi đúng kế hoạch năm không.",
+    when: ["Thứ 6, ngay sau khi lập kế hoạch tuần", "Ngày làm việc cuối tháng", "Cuối quý: kiểm cổng nghiệm thu"],
+    inputs: ["Doc Roadmap EasyPOS 2027 (12 màn ưu tiên, hạng mục theo tháng, thứ tự cắt)", "Trang kế hoạch tuần trên Confluence", "Sprint Jira \"Tháng X _ BA\" và sprint dev"],
+    tools: ["Doc Roadmap EasyPOS 2027", "Skill ba-weekly-plan: đối chiếu kế hoạch tuần với roadmap", "Jira: sprint, mã theo hạng mục"],
+    out: "Mọi hạng mục của tháng đều có việc trong kế hoạch tuần, việc ngoài roadmap có lý do, và cuối tháng mỗi hạng mục được chấm Xong / Dời / Cắt."
+  },
+  {
+    id: "track", title: "Theo dõi tiến độ nghiệp vụ mới",
+    lead: "Mỗi tuần nhìn một lượt các nghiệp vụ đang chạy, tìm cái trễ sớm thay vì đợi đến ngày phát hành.",
+    when: ["Thứ 4 hằng tuần (giữa tuần còn kịp xoay)", "Trước họp giao ban"],
+    inputs: ["Epic và Task flow-feature bạn tạo hoặc đang giữ", "Luồng trạng thái: To do → In Progress → READY TO REVIEW → In Review → Done Test → Waiting For Deploy → Ready For Release (EPM thêm Backlog, ToDo Test)", "Field Tiến độ (%) tự tính theo task con link \"is blocked by\"", "Trang báo cáo tuần"],
+    tools: ["Jira: bộ lọc bên dưới", "Skill jira-fetch: tóm tắt nhanh trạng thái mã", "Confluence: cập nhật cột tiến độ"],
+    groups: [
+      { name: "Hằng tuần", steps: [
+        { id: "t1", c: "w", t: "Mở bộ lọc Epic đang chạy của mình", code: 'project in (EPB, EPM) AND issuetype = Epic AND statusCategory != Done\nAND reporter = currentUser() ORDER BY updated DESC' },
+        { id: "t1b", c: "w", t: "Mở bộ lọc mã có rủi ro: Pending, Reopened hoặc quá Deadline", code: 'project in (EPB, EPM) AND labels = flow-feature AND statusCategory != Done\nAND (status in (Pending, Reopened) OR duedate < now())\nAND (reporter = currentUser() OR assignee = currentUser())' },
+        { id: "t1c", c: "w", t: "Ghi mỗi nghiệp vụ đang ở bước nào (0 → 6) theo cập nhật cuối ngày của BA", how: "0 Làm rõ · 1 Sơ bộ · 2 Chốt phạm vi · 3 Luồng & Figma · 4 Review · 5 SRS · 6 Bàn giao. So với estimate theo quy mô." },
+        { id: "t2", c: "w", t: "Gắn màu từng nghiệp vụ: Xanh đúng hạn / Vàng có rủi ro / Đỏ trễ" },
+        { id: "t2b", c: "w", t: "Duyệt các đề nghị đổi phạm vi BA gửi (cùng Hạnh), ghi kết luận vào Jira", how: "BA không tự mở rộng phạm vi sau khi trao đổi với Dev/QC. Mọi thay đổi phải có xác nhận của Hồng + Hạnh." },
+        { id: "t3", c: "w", t: "Hỏi người phụ trách mục Vàng, Đỏ: vướng gì, cần ai gỡ, ngày mới" },
+        { id: "t4", c: "w", t: "Cập nhật cột tiến độ trên trang báo cáo tuần" },
+        { id: "t5", c: "w", t: "Báo lên quản lý những mục Đỏ cần quyết định" }
+      ]}
+    ],
+    out: "Mỗi nghiệp vụ đang chạy có trạng thái màu, ngày dự kiến mới nhất và người gỡ vướng."
+  },
+  {
+    id: "demo", title: "Demo nghiệp vụ mới",
+    lead: "Demo trước khi phát hành để các bộ phận dùng sản phẩm (KD, CSKH, triển khai) hiểu và góp ý kịp sửa.",
+    when: ["Khi mã sang Done Test, trước phát hành 3–5 ngày"],
+    inputs: ["SRS / user story của tính năng", "Bản build trên môi trường test có dữ liệu mẫu", "Danh sách người tham dự: KD, CSKH, triển khai, Dev, Test"],
+    tools: ["Môi trường test EasyPOS", "Confluence: biên bản demo", "Skill easyteacher:soan-slide / soan-hdsd: slide và hướng dẫn sử dụng"],
+    groups: [
+      { name: "Chuẩn bị", steps: [
+        { id: "d1", c: "w", t: "Viết kịch bản demo theo câu chuyện của người dùng thật, không theo màn hình", how: "Vd: \"Chủ quán mở ca, bán 3 đơn, in tem nhãn theo kệ\"." },
+        { id: "d2", c: "w", t: "Tự chạy thử kịch bản trên môi trường test, chuẩn bị dữ liệu mẫu" },
+        { id: "d3", c: "w", t: "Gửi lịch mời kèm link SRS trước 2 ngày" }
+      ]},
+      { name: "Sau demo", steps: [
+        { id: "d4", c: "w", t: "Ghi biên bản: góp ý, quyết định sửa trước / sau phát hành" },
+        { id: "d5", c: "w", t: "Tạo mã Jira cho góp ý cần sửa, gửi HDSD cho CSKH và triển khai" }
+      ]}
+    ],
+    out: "Biên bản demo trên Confluence, các góp ý đã thành mã Jira, CSKH có HDSD trước ngày phát hành."
+  },
+  {
+    id: "review", title: "Review giải pháp BA & tạo mã dev",
+    lead: "PO tham gia 3 chỗ trong quy trình BA: Bước 4 review giá trị và trải nghiệm của luồng + Figma, review SRS cùng squad-ba sau Bước 5, rồi tạo mã Jira cho dev. Góp ý ngắn, mỗi dòng một việc cần làm.",
+    when: ["Bước 4: khi BA báo luồng + Figma xong", "Sau Bước 5: khi BA báo squad-ba (Huệ Linh, Trần Hạnh, Thu Hồng, Quyền)", "Trong 1 ngày làm việc"],
+    inputs: ["Mã Jira gốc (5 mục làm rõ, kết quả chốt phạm vi Bước 2 ghi trong ticket)", "Tài liệu luồng + link Figma (Bước 3)", "Link SRS trên Confluence (Bước 5)", "Bản đồ nghiệp vụ EasyPOS (base-knowledge)"],
+    tools: ["Skill po-review-giai-phap: đánh giá dưới góc PO", "Skill impact-analysis: rà ảnh hưởng chéo", "Skill srs: kiểm tra SRS theo template", "Skill jira-fetch: tạo mã dev"],
+    groups: [
+      { name: "Bước 4: review luồng & Figma", steps: [
+        { id: "r1", c: "d", t: "Đối chiếu với mục Mong muốn và phạm vi đã chốt ở Bước 2", how: "Có tính năng nào ngoài phạm vi đã chốt không. Thừa thì cắt, thiếu thì bổ sung." },
+        { id: "r2", c: "d", t: "Chạy po-review-giai-phap: giá trị, trải nghiệm, bước thừa" },
+        { id: "r3", c: "d", t: "Nghiệp vụ đụng module khác → yêu cầu chạy impact-analysis ngay ở bước này", how: "Bước 1–4 chưa bàn DB, logic code." },
+        { id: "r4", c: "d", t: "Gửi góp ý dạng \"sai/thiếu → việc cần làm (ai)\", chốt luồng + Figma" }
+      ]},
+      { name: "Sau Bước 5: review SRS cùng squad-ba", steps: [
+        { id: "r5", c: "d", t: "Review SRS bám đúng giải pháp đã chốt ở Bước 4" },
+        { id: "r6", c: "d", t: "Kiểm liên kết 2 chiều: mã Jira có trên trang Confluence, link Confluence có trong ticket Jira" },
+        { id: "r7", c: "d", t: "Duyệt hoặc trả lại, ghi kết luận vào ticket gốc" }
+      ]},
+      { name: "Tạo mã dev (việc của PO)", steps: [
+        { id: "r8", c: "d", t: "Tạo mã dev đúng project: EPB (web/BE) hoặc EPM (Mobile)", how: "Label flow-feature, gán Sprint. EPB có field Squad EP và Acceptance Test. EPM không có 2 field này, ghi AT vào cuối mô tả. Task to → tạo Epic." },
+        { id: "r9", c: "d", t: "Viết đủ Acceptance Test trước khi để To do", how: "Thiếu AT thì chưa bàn giao dev được. BA chuẩn bị nội dung AT." },
+        { id: "r10", c: "d", t: "Link mã dev với mã gốc và trang SRS" },
+        { id: "r11", c: "d", t: "Dự buổi đào tạo & bàn giao Bước 6 cho Dev, QC" }
+      ]}
+    ],
+    out: "Luồng + Figma đã chốt, SRS đã duyệt và link 2 chiều với Jira, mã dev có AT, có sprint và đã bàn giao."
+  },
+  {
+    id: "adopt", title: "Theo dõi người dùng tính năng mới",
+    lead: "Đo xem tính năng đã phát hành có được dùng không. Tính năng ít người dùng thì tìm lý do: khách không biết, khó dùng, hay không cần.",
+    when: ["Mốc D+7, D+30, D+90 sau phát hành", "Tổng hợp đầu mỗi tháng"],
+    inputs: ["Danh sách tính năng đã phát hành 3 tháng gần nhất", "Số liệu sử dụng: số cửa hàng dùng, số lượt dùng (nguồn: cần chốt với Dev/BI)", "Phản hồi CSKH, ticket hỗ trợ liên quan"],
+    tools: ["Google Sheets: bảng theo dõi adoption", "Jira: ticket hỗ trợ theo tính năng", "Dev/BI: truy vấn log hoặc trang quản trị"],
+    groups: [
+      { name: "Thiết lập 1 lần cho mỗi tính năng", steps: [
+        { id: "a1", c: "m", t: "Khi viết SRS, chốt 1 chỉ số đo chính và cách lấy số", how: "Vd: số cửa hàng in tem theo vị trí ≥ 1 lần / tuần. Yêu cầu Dev ghi log sự kiện nếu chưa có." },
+        { id: "a2", c: "m", t: "Thêm tính năng vào bảng theo dõi: ngày phát hành, chỉ số, mục tiêu D+30", how: "Lấy danh sách từ Jira. Team ít khi chuyển sang Released nên lọc theo Done Test.", code: 'project in (EPB, EPM) AND labels = flow-feature\nAND status changed to "Done Test" AFTER -90d\nAND (reporter = currentUser() OR assignee was currentUser())' }
+      ]},
+      { name: "Định kỳ", steps: [
+        { id: "a3", c: "m", t: "Cập nhật số liệu D+7 / D+30 / D+90 cho từng tính năng" },
+        { id: "a4", c: "m", t: "Gắn kết luận: Đạt / Thấp do chưa biết / Thấp do khó dùng / Không cần" },
+        { id: "a5", c: "m", t: "Ra việc: truyền thông lại, cải tiến UX, hoặc dừng đầu tư", how: "Việc cải tiến tạo mã Jira mới và quay lại phễu tiếp nhận." }
+      ]}
+    ],
+    out: "Bảng adoption cập nhật hằng tháng, mỗi tính năng có kết luận và việc tiếp theo."
+  }
+];
+
+// ---------- chu kỳ ----------
+function isoWeek(d) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y = t.getUTCFullYear();
+  const w = Math.ceil(((t - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7);
+  return { y, w };
+}
+const now = new Date();
+const pad = n => String(n).padStart(2, "0");
+const wk = isoWeek(now);
+const PERIOD = {
+  d: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+  w: `${wk.y}-W${pad(wk.w)}`,
+  m: `${now.getFullYear()}-${pad(now.getMonth() + 1)}`,
+  q: `${now.getFullYear()}-Q${Math.floor(now.getMonth() / 3) + 1}`,
+  y: `${now.getFullYear()}`,
+  o: "2027"
+};
+const PERIOD_LABEL = {
+  d: "Hôm nay", w: `Tuần ${wk.w}`, m: `Tháng ${now.getMonth() + 1}`,
+  q: `Quý ${Math.floor(now.getMonth() / 3) + 1}`, y: `Năm ${now.getFullYear()}`
+};
+const keyOf = s => `${s.id}_${PERIOD[s.c]}`;
+const groupsOf = f => f.monthly ? roadmapGroups(selMonth) : f.groups;
+const allSteps = () => FLOWS.flatMap(f => groupsOf(f).flatMap(g => g.steps));
+
+// ---------- state ----------
+const ticks = new Set();
+let current = "today";
+try { const h = location.hash.slice(1); if (h === "today" || FLOWS.some(f => f.id === h)) current = h; } catch (e) {}
+let db = null;
+
+// ---------- nhắc việc (tab Hôm nay) ----------
+// snapshot/current do skill /po-sync ghi; alertState do người dùng bấm trên trang.
+let snapshot = null;
+const alertState = new Map();
+let showHandled = false;
+const AGROUPS = [
+  { id: "trao-doi", name: "Cần trao đổi lại với team" },
+  { id: "cho-ban", name: "Đang chờ bạn" },
+  { id: "sap-han", name: "Sắp đến hạn" },
+  { id: "don-dep", name: "Dọn hàng chờ" }
+];
+function isOpen(a) {
+  const s = alertState.get(a.id);
+  if (!s) return true;
+  if (s.status === "done") return s.hash !== a.hash;
+  if (s.status === "snooze") return !(s.until > PERIOD.d);
+  return true;
+}
+const alerts = () => (snapshot && Array.isArray(snapshot.alerts)) ? snapshot.alerts.filter(a => a && typeof a.id === "string") : [];
+const openAlerts = () => alerts().filter(isOpen);
+const safeUrl = u => (typeof u === "string" && u.startsWith("https://")) ? u : null;
+function addDays(n) {
+  const d = new Date(now); d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+function fmtAt(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? "" : d.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+}
+
+function cardHTML(a, handled) {
+  const items = Array.isArray(a.items) ? a.items : [];
+  const list = items.map(it => {
+    const u = safeUrl(it && it.url);
+    const label = esc((it && it.label) || "");
+    const meta = it && it.meta ? ` <span class="meta">· ${esc(it.meta)}</span>` : "";
+    return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${label}</a>` : label}${meta}</li>`;
+  }).join("");
+  const grp = AGROUPS.some(g => g.id === a.group) ? a.group : "don-dep";
+  const btns = handled
+    ? `<button type="button" data-alert="${esc(a.id)}" data-do="reopen">Mở lại</button>`
+    : `<button type="button" class="primary" data-alert="${esc(a.id)}" data-do="done">Đã xử lý</button>
+       <button type="button" data-alert="${esc(a.id)}" data-do="snooze1">Nhắc lại mai</button>
+       <button type="button" data-alert="${esc(a.id)}" data-do="snooze3">Sau 3 ngày</button>`;
+  return `<article class="card sev-${grp}">
+    <div class="main">
+      <div><span class="ttl">${esc(a.title || "")}</span>${a.who ? `<span class="who">${esc(a.who)}</span>` : ""}</div>
+      ${a.why ? `<div class="why">${esc(a.why)}</div>` : ""}
+      ${a.action ? `<div class="act"><b>Việc cần làm:</b> ${esc(a.action)}</div>` : ""}
+      ${items.length ? `<details${items.length <= 4 ? " open" : ""}><summary>${items.length} mục liên quan</summary><ul class="items">${list}</ul></details>` : ""}
+    </div>
+    <div class="btns">${btns}</div>
+  </article>`;
+}
+
+function renderToday() {
+  const all = alerts();
+  const open = all.filter(isOpen);
+  const handled = all.filter(a => !isOpen(a));
+  const stale = snapshot && snapshot.at && (Date.now() - new Date(snapshot.at)) > 30 * 3600 * 1000;
+  const head = `
+    <div>
+      <h2>Việc cần làm hôm nay</h2>
+      <p class="lead">Trợ lý quét Jira, tài liệu Confluence của BA và báo cáo tuần, rồi nhắc những việc cần bạn xử lý hoặc cần đi trao đổi lại với team.</p>
+    </div>
+    <div class="syncline">
+      ${snapshot && snapshot.at ? `<span>Cập nhật lúc ${esc(fmtAt(snapshot.at))}</span>` : `<span>Chưa có dữ liệu</span>`}
+      ${snapshot && snapshot.weekly && safeUrl(snapshot.weekly.url) ? `<span>Nguồn deadline: <a href="${esc(snapshot.weekly.url)}" target="_blank" rel="noopener">${esc(snapshot.weekly.title || "báo cáo tuần")}</a></span>` : ""}
+      ${snapshot && snapshot.daily && safeUrl(snapshot.daily.url) ? `<span>Tiến độ: <a href="${esc(snapshot.daily.url)}" target="_blank" rel="noopener">${esc(snapshot.daily.title || "report daily")}</a></span>` : ""}
+      <span>Cập nhật mới: chạy <code>/po-sync</code> trong Claude Code</span>
+    </div>
+    ${stale ? `<div class="note">Dữ liệu đã cũ hơn 1 ngày. Chạy /po-sync để cập nhật.</div>` : ""}`;
+  if (!all.length) {
+    $("#sheet").innerHTML = head + `<div class="empty">${dbState === "loading" ? "Đang tải nhắc việc…" : "Chưa có nhắc việc nào. Chạy /po-sync trong Claude Code để trợ lý quét Jira, Confluence và báo cáo tuần."}</div>`;
+    return;
+  }
+  const groups = AGROUPS.map(g => {
+    const list = open.filter(a => (AGROUPS.some(x => x.id === a.group) ? a.group : "don-dep") === g.id);
+    if (!list.length) return "";
+    return `<section class="agroup"><h3>${g.name}<span class="n">${list.length}</span></h3>${list.map(a => cardHTML(a, false)).join("")}</section>`;
+  }).join("");
+  const done = handled.length ? `
+    <div><button type="button" class="toggle" data-toggle-handled>${showHandled ? "Ẩn" : "Hiện"} ${handled.length} việc đã xử lý hoặc hẹn nhắc lại</button></div>
+    ${showHandled ? `<section class="agroup">${handled.map(a => cardHTML(a, true)).join("")}</section>` : ""}` : "";
+  $("#sheet").innerHTML = head + (groups || `<div class="empty">Đã xử lý hết. Không còn việc nào cần nhắc hôm nay.</div>`) + done;
+}
+let dbState = "loading";
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function showNote(t) { const n = $("#note"); n.textContent = t || ""; n.hidden = !t; }
+
+function renderMeters() {
+  const steps = allSteps();
+  const html = ["d", "w", "m"].map(c => {
+    const list = steps.filter(s => s.c === c);
+    const done = list.filter(s => ticks.has(keyOf(s))).length;
+    const pct = list.length ? Math.round(done / list.length * 100) : 0;
+    return `<span class="meter">${PERIOD_LABEL[c]} <b>${done}/${list.length}</b><span class="bar"><i style="width:${pct}%"></i></span></span>`;
+  }).join("");
+  const urgent = openAlerts().filter(a => a.group === "trao-doi").length;
+  $("#meters").innerHTML = `<span class="meter">Cần trao đổi <b>${urgent}</b></span><span class="meter">Nhắc việc <b>${openAlerts().length}</b></span>` + html;
+}
+
+function renderRail() {
+  const nOpen = openAlerts().length;
+  $("#rail").innerHTML = `<button type="button" data-id="today" aria-current="${current === "today"}"><span class="n">●</span><span>Hôm nay</span><span class="c">${nOpen}</span></button>` + FLOWS.map((f, i) => {
+    const st = groupsOf(f).flatMap(g => g.steps);
+    const done = st.filter(s => ticks.has(keyOf(s))).length;
+    return `<button type="button" data-id="${f.id}" aria-current="${f.id === current}"><span class="n">${i + 1}</span><span>${esc(f.title)}</span><span class="c">${done}/${st.length}</span></button>`;
+  }).join("");
+}
+
+function renderSheet() {
+  if (current === "today") return renderToday();
+  const f = FLOWS.find(x => x.id === current);
+  const li = arr => arr.map(x => `<li>${esc(x)}</li>`).join("");
+  const months = f.monthly ? `
+    <div class="months" role="tablist" aria-label="Tháng 2027">
+      ${Object.keys(ROADMAP).map(m => {
+        const st = roadmapGroups(+m)[0].steps;
+        const done = st.filter(s => ticks.has(keyOf(s))).length;
+        return `<button type="button" role="tab" data-month="${m}" aria-selected="${+m === selMonth}">T${m}<small>${done}/${st.length}</small></button>`;
+      }).join("")}
+    </div>
+    <p class="legend">Nguồn: <a href="${ROADMAP_URL}" target="_blank" rel="noopener">Roadmap EasyPOS 2027</a>. Hạng mục tick một lần là giữ; các bước kiểm tuần và tháng tự làm mới theo kỳ.</p>` : "";
+  const groups = groupsOf(f).map(g => `
+    <div class="group">
+      <h3>${esc(g.name)}</h3>
+      <ul class="steps">
+        ${g.steps.map(s => {
+          const k = keyOf(s), on = ticks.has(k);
+          return `<li class="step${on ? " done" : ""}">
+            <input type="checkbox" id="cb-${s.id}" data-key="${k}" ${on ? "checked" : ""}>
+            <label for="cb-${s.id}" style="min-width:0">
+              <span class="t">${esc(s.t)}</span><span class="chip">${CADENCE[s.c]}</span>
+              ${s.how ? `<div class="how">${esc(s.how)}</div>` : ""}
+              ${s.code ? `<div class="code"><button type="button" data-copy="${esc(s.code)}">Chép JQL</button>${esc(s.code)}</div>` : ""}
+            </label>
+          </li>`;
+        }).join("")}
+      </ul>
+    </div>`).join("");
+  $("#sheet").innerHTML = `
+    <div>
+      <h2>${esc(f.title)}</h2>
+      <p class="lead">${esc(f.lead)}</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><div class="label">Khi nào</div><ul>${li(f.when)}</ul></div>
+      <div class="fact"><div class="label">Đầu vào</div><ul>${li(f.inputs)}</ul></div>
+      <div class="fact"><div class="label">Công cụ</div><ul>${li(f.tools)}</ul></div>
+    </div>
+    ${months}
+    ${groups}
+    <div class="out"><div class="label">Xong khi</div><p>${esc(f.out)}</p></div>
+    <p class="legend">Ô đã tick tự làm mới khi sang kỳ mới (ngày, tuần, tháng, quý, năm) theo nhãn của từng bước.</p>`;
+}
+
+function renderAll() { renderMeters(); renderRail(); renderSheet(); }
+
+// ---------- events ----------
+$("#rail").addEventListener("click", e => {
+  const b = e.target.closest("button[data-id]"); if (!b) return;
+  current = b.dataset.id;
+  try { history.replaceState(null, "", "#" + current); } catch (err) {}
+  renderRail(); renderSheet();
+  window.scrollTo({ top: 0 });
+});
+window.addEventListener("hashchange", () => {
+  const h = location.hash.slice(1);
+  if (h === "today" || FLOWS.some(f => f.id === h)) { current = h; renderRail(); renderSheet(); }
+});
+
+const alertWrites = new Map();
+$("#sheet").addEventListener("click", e => {
+  if (e.target.closest("[data-toggle-handled]")) { showHandled = !showHandled; renderToday(); return; }
+  const b = e.target.closest("button[data-alert]"); if (!b) return;
+  const id = b.dataset.alert, op = b.dataset.do;
+  const a = alerts().find(x => x.id === id); if (!a) return;
+  let next = null;
+  if (op === "done") next = { status: "done", hash: a.hash || "", at: new Date().toISOString() };
+  if (op === "snooze1") next = { status: "snooze", until: addDays(1), hash: a.hash || "", at: new Date().toISOString() };
+  if (op === "snooze3") next = { status: "snooze", until: addDays(3), hash: a.hash || "", at: new Date().toISOString() };
+  next ? alertState.set(id, next) : alertState.delete(id);
+  renderAll();
+  if (!db) return;
+  const prev = alertWrites.get(id) || Promise.resolve();
+  const ref = db.collection("alertState").doc(id.replace(/[^A-Za-z0-9_\-]/g, "_"));
+  alertWrites.set(id, prev.then(() => next ? ref.set({ ...next, alertId: id }) : ref.delete())
+    .catch(err => showNote("Chưa lưu được: " + (err && err.message ? err.message : "lỗi kết nối") + ".")));
+});
+
+$("#sheet").addEventListener("click", e => {
+  const mb = e.target.closest("button[data-month]");
+  if (mb) {
+    selMonth = +mb.dataset.month;
+    try { localStorage.setItem("po-roadmap-month", String(selMonth)); } catch (err) {}
+    renderAll();
+    return;
+  }
+  const b = e.target.closest("button[data-copy]"); if (!b) return;
+  e.preventDefault();
+  const text = b.dataset.copy;
+  navigator.clipboard.writeText(text).then(() => {
+    b.textContent = "Đã chép"; setTimeout(() => { b.textContent = "Chép JQL"; }, 1500);
+  }).catch(() => {
+    const r = document.createRange(); r.selectNodeContents(b.parentNode);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  });
+});
+
+const pending = new Map();
+$("#sheet").addEventListener("change", async e => {
+  const cb = e.target.closest("input[data-key]"); if (!cb) return;
+  const key = cb.dataset.key, on = cb.checked;
+  on ? ticks.add(key) : ticks.delete(key);
+  cb.closest(".step").classList.toggle("done", on);
+  renderMeters(); renderRail();
+  if (!db) return;
+  // một lần ghi mỗi document; chờ lần ghi trước xong
+  const prev = pending.get(key) || Promise.resolve();
+  const next = prev.then(() => on
+    ? db.collection("ticks").doc(key).set({ done: true, at: new Date().toISOString() })
+    : db.collection("ticks").doc(key).delete()
+  ).catch(err => showNote("Chưa lưu được thay đổi: " + (err && err.message ? err.message : "lỗi kết nối") + ". Thử tick lại sau."));
+  pending.set(key, next);
+});
+
+// ---------- khởi động ----------
+$("#today").textContent = now.toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }) + ` · Tuần ${wk.w}`;
+renderAll();
+
+(async () => {
+  try { db = await window.claude?.use?.("db"); } catch (e) { db = null; }
+  if (!db) { dbState = "none"; renderAll(); showNote("Đang xem ở chế độ không lưu: mở trang khi đã đăng nhập claude.ai để xem nhắc việc và giữ các ô đã tick."); return; }
+  db.doc("snapshot/current").onSnapshot(snap => {
+    if (!snap.metadata.fromCache) dbState = "ready";
+    snapshot = snap.exists ? snap.data() : null;
+    renderMeters(); renderRail(); if (current === "today") renderToday();
+  }, err => { dbState = "error"; showNote("Không tải được nhắc việc (" + (err.code || "lỗi") + ")."); });
+  db.collection("alertState").onSnapshot(snap => {
+    alertState.clear();
+    snap.docs.forEach(d => { const v = d.data(); if (v && v.alertId) alertState.set(v.alertId, v); });
+    renderMeters(); renderRail(); if (current === "today") renderToday();
+  }, () => {});
+  const timer = setTimeout(() => showNote("Chưa tải được các ô đã tick. Trang vẫn dùng được, kết quả sẽ hiện khi kết nối lại."), 10000);
+  db.collection("ticks").onSnapshot(snap => {
+    if (!snap.metadata.fromCache) { clearTimeout(timer); showNote(""); }
+    ticks.clear();
+    snap.docs.forEach(d => { if (d.exists) ticks.add(d.id); });
+    renderMeters(); renderRail();
+    // cập nhật ô tick tại chỗ, không dựng lại cả trang
+    document.querySelectorAll("#sheet input[data-key]").forEach(cb => {
+      const on = ticks.has(cb.dataset.key);
+      if (cb.checked !== on) { cb.checked = on; cb.closest(".step").classList.toggle("done", on); }
+    });
+  }, err => { clearTimeout(timer); showNote("Mất kết nối lưu trữ (" + (err.code || "lỗi") + "). Tải lại trang để thử lại."); });
+})();
+</script>
