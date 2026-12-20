@@ -1,5 +1,6 @@
 <title>Trợ lý PO EasyPOS</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -86,6 +87,24 @@ section.sheet { min-width: 0; display: flex; flex-direction: column; gap: 22px; 
 .out p { margin: 0; max-width: 70ch; }
 .legend { font-size: 12.5px; color: var(--muted); }
 .legend a { color: var(--accent); }
+.scanbar { display: flex; flex-wrap: wrap; gap: 8px; }
+.scanbtn { font: inherit; font-size: 13.5px; font-weight: 600; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.scanbtn small { font-size: 11.5px; font-weight: 400; color: var(--muted); }
+.scanbtn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.scanbtn.primary small { color: var(--surface); opacity: 0.85; }
+.scanbtn:disabled { opacity: 0.55; cursor: progress; }
+.scanbtn:focus-visible, .linkbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.scanstatus { font-size: 13px; color: var(--muted); background: var(--code-bg); border-radius: 6px; padding: 8px 10px; }
+.scanstatus.ok { color: var(--accent); background: var(--accent-soft); }
+.scanstatus .mono { font-family: var(--font-mono); font-size: 11.5px; }
+.scanhelp { font-size: 13px; color: var(--muted); max-width: 75ch; }
+.scanhelp code { font-family: var(--font-mono); font-size: 12px; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; color: var(--ink); }
+.linkbtn { font: inherit; font-size: 13px; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 0 2px; cursor: pointer; text-decoration: underline; }
+.scanset { font-size: 13px; color: var(--muted); }
+.scanset summary { cursor: pointer; width: fit-content; }
+.scanset label { display: block; margin: 8px 0 4px; }
+.scanset input { font: inherit; font-family: var(--font-mono); font-size: 12.5px; width: 100%; max-width: 420px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.card .src { font-size: 11px; color: var(--muted); margin-left: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; }
 .quick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .quick .label { margin: 0 4px 0 0; }
 .quick a { font-size: 13px; color: var(--accent); text-decoration: none; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
@@ -515,7 +534,7 @@ function cardHTML(a, handled) {
        <button type="button" data-alert="${esc(a.id)}" data-do="snooze3">Sau 3 ngày</button>`;
   return `<article class="card sev-${grp}">
     <div class="main">
-      <div><span class="ttl">${esc(a.title || "")}</span>${a.who ? `<span class="who">${esc(a.who)}</span>` : ""}</div>
+      <div><span class="ttl">${esc(a.title || "")}</span>${a.who ? `<span class="who">${esc(a.who)}</span>` : ""}${a.scope === "daily" ? `<span class="src">daily</span>` : a.scope === "jira" ? `<span class="src">Jira</span>` : ""}</div>
       ${a.why ? `<div class="why">${esc(a.why)}</div>` : ""}
       ${a.action ? `<div class="act"><b>Việc cần làm:</b> ${esc(a.action)}</div>` : ""}
       ${items.length ? `<details${items.length <= 4 ? " open" : ""}><summary>${items.length} mục liên quan</summary><ul class="items">${list}</ul></details>` : ""}
@@ -538,12 +557,14 @@ function renderToday() {
       ${snapshot && snapshot.at ? `<span>Cập nhật lúc ${esc(fmtAt(snapshot.at))}</span>` : `<span>Chưa có dữ liệu</span>`}
       ${snapshot && snapshot.weekly && safeUrl(snapshot.weekly.url) ? `<span>Nguồn deadline: <a href="${esc(snapshot.weekly.url)}" target="_blank" rel="noopener">${esc(snapshot.weekly.title || "báo cáo tuần")}</a></span>` : ""}
       ${snapshot && snapshot.daily && safeUrl(snapshot.daily.url) ? `<span>Tiến độ: <a href="${esc(snapshot.daily.url)}" target="_blank" rel="noopener">${esc(snapshot.daily.title || "report daily")}</a></span>` : ""}
-      <span>Cập nhật mới: chạy <code>/po-sync</code> trong Claude Code</span>
+
     </div>
-    ${stale ? `<div class="note">Dữ liệu đã cũ hơn 1 ngày. Chạy /po-sync để cập nhật.</div>` : ""}
+    ${stale ? `<div class="note">Dữ liệu đã cũ hơn 1 ngày. Bấm quét lại để cập nhật.</div>` : ""}
+    ${scanPanel(["all", "jira", "daily"])}
     ${quickLinks("today")}`;
   if (!all.length) {
-    $("#sheet").innerHTML = head + `<div class="empty">${dbState === "loading" ? "Đang tải nhắc việc…" : "Chưa có nhắc việc nào. Chạy /po-sync trong Claude Code để trợ lý quét Jira, Confluence và báo cáo tuần."}</div>`;
+    $("#sheet").innerHTML = head + `<div class="empty">${dbState === "loading" ? "Đang tải nhắc việc…" : "Chưa có nhắc việc nào. Bấm Quét lại tất cả để trợ lý quét Jira, Confluence, báo cáo tuần và daily."}</div>`;
+    offerInstall();
     return;
   }
   const groups = AGROUPS.map(g => {
@@ -555,6 +576,7 @@ function renderToday() {
     <div><button type="button" class="toggle" data-toggle-handled>${showHandled ? "Ẩn" : "Hiện"} ${handled.length} việc đã xử lý hoặc hẹn nhắc lại</button></div>
     ${showHandled ? `<section class="agroup">${handled.map(a => cardHTML(a, true)).join("")}</section>` : ""}` : "";
   $("#sheet").innerHTML = head + (groups || `<div class="empty">Đã xử lý hết. Không còn việc nào cần nhắc hôm nay.</div>`) + done;
+  offerInstall();
 }
 let dbState = "loading";
 
@@ -592,6 +614,114 @@ const SRC = {
   roadmap: ROADMAP_URL
 };
 const lk = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+
+// ---------- nút quét: chạy /po-sync nền trên máy (chỉ trong app desktop) ----------
+// Bấm → zsh chạy `claude -p "/po-sync <scope> headless"` trong repo Skill-BA → skill ghi
+// tools/po-assistant/.out/snapshot-<scope>.json → trang đọc file, giữ thẻ của phạm vi khác, ghi db.
+let desktop = null;
+const SCOPES = { jira: "mã tồn Jira & tài liệu", daily: "daily & deadline", all: "tất cả" };
+const scan = { running: null, started: 0, line: "", msg: "", err: "" };
+const ALLOWED = "Bash(python3:*) Read Write Edit Glob Grep ToolSearch mcp__claude_ai_Google_Sheets__get_values mcp__claude_ai_Google_Sheets__get_spreadsheet";
+function repoPath() {
+  try { return localStorage.getItem("po-repo") || "~/Desktop/Skill-BA"; } catch (e) { return "~/Desktop/Skill-BA"; }
+}
+const shq = s => "'" + String(s).replace(/'/g, "'\\''") + "'";
+const repoForShell = p => p.startsWith("~/") ? '"$HOME"/' + shq(p.slice(2)) : shq(p);
+function scanAgo(scope) {
+  const t = snapshot && snapshot.scanned && snapshot.scanned[scope];
+  return t ? fmtAt(t) : "chưa quét";
+}
+function scanPanel(scopes) {
+  const can = !!(desktop && desktop.childProcess);
+  const busy = scan.running;
+  const btns = scopes.map(s => `<button type="button" class="scanbtn${s === scopes[0] ? " primary" : ""}" data-scan="${s}" ${busy ? "disabled" : ""}>
+      ${busy === s ? "Đang quét…" : `Quét lại ${SCOPES[s]}`}${s !== "all" ? `<small>lần trước: ${esc(scanAgo(s))}</small>` : ""}</button>`).join("");
+  let status = "";
+  if (busy) {
+    const sec = Math.round((Date.now() - scan.started) / 1000);
+    status = `<div class="scanstatus">Đang quét ${SCOPES[busy]} · ${Math.floor(sec / 60)}:${pad(sec % 60)} · thường mất 2–4 phút${scan.line ? `<br><span class="mono">${esc(scan.line.slice(0, 160))}</span>` : ""}</div>`;
+  } else if (scan.err) {
+    status = `<div class="note">${esc(scan.err)}</div>`;
+  } else if (scan.msg) {
+    status = `<div class="scanstatus ok">${esc(scan.msg)}</div>`;
+  }
+  const help = can ? "" : `<div class="scanhelp" id="scanhelp">
+      Nút quét chạy Claude Code trên máy bạn, nên chỉ bấm được khi mở trang này như <b>app trong Claude desktop</b>.
+      <span id="installslot"></span>
+      Ở đây bạn vẫn có thể gõ <code>/po-sync ${scopes[0]}</code> trong Claude Code.
+    </div>`;
+  return `<div class="scanbar">${btns}</div>${status}${help}
+    <details class="scanset"><summary>Cài đặt quét</summary>
+      <label for="repoPath">Thư mục repo Skill-BA trên máy này</label>
+      <input id="repoPath" type="text" value="${esc(repoPath())}" spellcheck="false">
+    </details>`;
+}
+async function offerInstall() {
+  const slot = document.getElementById("installslot");
+  if (!slot || !desktop || desktop.childProcess || !desktop.install) return;
+  let st = "unavailable";
+  try { st = await desktop.install.state(); } catch (e) {}
+  if (st === "available") slot.innerHTML = `<button type="button" class="linkbtn" data-install="request">Cài làm app</button>`;
+  else if (st === "installed" && desktop.install.open) slot.innerHTML = `<button type="button" class="linkbtn" data-install="open">Mở app đã cài</button>`;
+}
+let scanTick = null;
+function rerenderScan() { if (current === "today" || current === "jira" || current === "track") renderSheet(); }
+async function runScan(scope) {
+  if (scan.running) return;
+  if (!desktop || !desktop.childProcess) { scan.err = ""; rerenderScan(); return; }
+  try {
+    const st = await desktop.permissions.state("full-access");
+    if (st !== "granted") {
+      const r = await desktop.permissions.request(["full-access", "notifications"]);
+      if (r["full-access"] !== "granted") { scan.err = "App chưa được cấp quyền chạy lệnh trên máy. Bấm lại và chọn Cho phép."; rerenderScan(); return; }
+    }
+  } catch (e) { scan.err = "Không xin được quyền chạy lệnh: " + e.message; rerenderScan(); return; }
+  const repo = repoPath();
+  const out = `${repo.replace(/\/$/, "")}/tools/po-assistant/.out/snapshot-${scope}.json`;
+  try { await desktop.fs.rm(out, { force: true }); } catch (e) {}
+  Object.assign(scan, { running: scope, started: Date.now(), line: "", msg: "", err: "" });
+  scanTick = setInterval(rerenderScan, 1000);
+  rerenderScan();
+  const cmd = `cd ${repoForShell(repo)} && claude -p ${shq(`/po-sync ${scope} headless`)} --permission-mode acceptEdits --allowedTools ${shq(ALLOWED)}`;
+  let errText = "";
+  const child = desktop.childProcess.spawn("/bin/zsh", ["-lc", cmd]);
+  child.stdout.on("data", d => { const l = String(d).trim().split("\n").filter(Boolean).pop(); if (l) scan.line = l; });
+  child.stderr.on("data", d => { errText = (errText + d).slice(-600); });
+  let finished = false;
+  const finish = async (code, failMsg) => {
+    if (finished) return;
+    finished = true;
+    clearInterval(scanTick);
+    scan.running = null;
+    if (failMsg || code !== 0) {
+      scan.err = failMsg || `Quét lỗi (mã ${code}). ${errText.trim().split("\n").pop() || "Mở Claude Code chạy /po-sync để xem chi tiết."}`;
+      rerenderScan(); return;
+    }
+    try {
+      const fresh = JSON.parse(await desktop.fs.readFile(out, "utf8"));
+      if (!fresh || !Array.isArray(fresh.alerts)) throw new Error("file kết quả không có danh sách thẻ");
+      const keep = scope === "all" ? [] : alerts().filter(a => a.scope && a.scope !== scope);
+      const scanned = Object.assign({}, snapshot && snapshot.scanned || {});
+      if (scope === "all") { scanned.jira = fresh.at; scanned.daily = fresh.at; } else scanned[scope] = fresh.at;
+      const next = {
+        at: fresh.at, scanned,
+        weekly: fresh.weekly || (snapshot && snapshot.weekly) || null,
+        daily: fresh.daily || (snapshot && snapshot.daily) || null,
+        alerts: keep.concat(fresh.alerts)
+      };
+      if (!db) throw new Error("chưa kết nối được dữ liệu của app");
+      await db.doc("snapshot/current").set(JSON.parse(JSON.stringify(next)));
+      const urgent = next.alerts.filter(a => a.group === "trao-doi").length;
+      scan.msg = `Đã quét xong ${SCOPES[scope]}: ${fresh.alerts.length} thẻ mới.`;
+      desktop.notification?.show({ body: `Trợ lý PO: quét xong ${SCOPES[scope]} · ${urgent} việc cần trao đổi` }).catch(() => {});
+    } catch (e) {
+      scan.err = "Quét xong nhưng không đọc được kết quả: " + e.message;
+    }
+    rerenderScan();
+  };
+  child.on("error", e => finish(null, "Không chạy được Claude Code: " + e.message + ". Kiểm tra lệnh claude và thư mục repo trong Cài đặt quét."));
+  child.on("exit", code => finish(code));
+}
 
 // ---------- link mở nhanh ----------
 const JIRA = "https://jira-sds.softdreams.vn:8080";
@@ -656,7 +786,8 @@ function renderGuide() {
     <section class="guide">
       <h3>Cách dùng hằng ngày</h3>
       <ol>
-        <li><b>Cập nhật:</b> mở Claude Code trong thư mục <code>Skill-BA</code>, gõ <code>/po-sync</code>. Mất vài phút; xong máy hiện thông báo góc màn hình và tab <b>Hôm nay</b> tự đổi.</li>
+        <li><b>Cập nhật bằng nút:</b> bấm <b>Quét lại</b> ở tab Hôm nay (tất cả, mã tồn Jira & tài liệu, hoặc daily & deadline), ở mục 1 (mã tồn Jira) hay mục 4 (daily). Mất 2–4 phút. Nút chỉ chạy khi trang được cài làm <b>app trong Claude desktop</b> (menu của artifact → Install as app, hoặc nút Cài làm app), vì nó chạy Claude Code trên máy bạn.</li>
+        <li><b>Cập nhật bằng lệnh:</b> mở Claude Code trong thư mục <code>Skill-BA</code>, gõ <code>/po-sync</code>, <code>/po-sync jira</code> hoặc <code>/po-sync daily</code>.</li>
         <li><b>Xử lý thẻ:</b> mỗi thẻ ghi việc cần làm và với ai. Bấm <b>Đã xử lý</b> khi xong, <b>Nhắc lại mai</b> hoặc <b>Sau 3 ngày</b> nếu chưa làm được. Thẻ đã xử lý tự hiện lại khi lần quét sau có thêm việc mới thuộc thẻ đó.</li>
         <li><b>Quy trình:</b> các mục 1–7 bên trái là checklist theo chu kỳ (ngày, tuần, tháng). Ô đã tick tự trống lại khi sang kỳ mới.</li>
         <li><b>Bám kế hoạch năm:</b> chọn tháng để xem hạng mục roadmap 2027; mỗi thứ 6 đối chiếu với kế hoạch tuần.</li>
@@ -675,7 +806,7 @@ function renderGuide() {
           ${row("Đang chờ bạn", `Jira bộ lọc tổng <code>${esc(SRC.jiraFilter)}</code> · Confluence space EP · báo cáo tuần · daily`,
             "Mã Jira chia theo Summary: <code>[KD] …</code> chưa giao BA; câu \"… mong muốn …\" chờ gate; <code>[BA] …</code> đang giữ; Epic; Pending; còn lại là yêu cầu thô từ Dương, Test, Dev. Tài liệu BA tạo trong 30 ngày mà bạn chưa comment, hoặc BA sửa sau góp ý của bạn. Ghi chú \"chờ PO\" trong báo cáo tuần, dev/test chờ BA hoặc design trong daily.")}
           ${row("Sắp đến hạn", lk(SRC.weekly, "Báo cáo tuần"), "Mốc trong cột Kế hoạch tuần tới, hạn trong 3 ngày.")}
-          ${row("Dọn hàng chờ", "Jira · daily", "Mã ở deliveryPos; mã flow-missBA ở BA không cập nhật quá 5 ngày; label ngoài bộ flow-*; daily chép lại y nguyên nhiều ngày.")}
+          ${row("Dọn hàng chờ", "Jira · daily · tab Thành viên của sheet daily", "Mã ở deliveryPos; mã flow-missBA ở BA không cập nhật quá 5 ngày; label ngoài bộ flow-*. Ai trong danh sách Thành viên không có dòng daily ngày làm việc gần nhất; ai báo cáo sơ sài (chép lại ngày trước, quá chung chung, % đi lùi).")}
         </tbody>
       </table></div>
       <p class="legend">Lưu ý: "chưa review" dựa trên việc chưa có comment của bạn trên trang, nên trang bạn đã review qua họp vẫn hiện, khi đó bấm Đã xử lý. Mốc deadline và vướng mắc do Claude đọc từ chữ trong báo cáo, mỗi lần quét có thể khác nhau đôi chút.</p>
@@ -740,11 +871,13 @@ function renderSheet() {
       <div class="fact"><div class="label">Đầu vào</div><ul>${li(f.inputs)}</ul></div>
       <div class="fact"><div class="label">Công cụ</div><ul>${li(f.tools)}</ul></div>
     </div>
+    ${f.id === "jira" ? scanPanel(["jira"]) : f.id === "track" ? scanPanel(["daily"]) : ""}
     ${quickLinks(f.id)}
     ${months}
     ${groups}
     <div class="out"><div class="label">Xong khi</div><p>${esc(f.out)}</p></div>
     <p class="legend">Ô đã tick tự làm mới khi sang kỳ mới (ngày, tuần, tháng, quý, năm) theo nhãn của từng bước.</p>`;
+  if (f.id === "jira" || f.id === "track") offerInstall();
 }
 
 function renderAll() { renderMeters(); renderRail(); renderSheet(); }
@@ -760,6 +893,20 @@ $("#rail").addEventListener("click", e => {
 window.addEventListener("hashchange", () => {
   const h = location.hash.slice(1);
   if (h === "today" || h === "guide" || FLOWS.some(f => f.id === h)) { current = h; renderRail(); renderSheet(); }
+});
+
+$("#sheet").addEventListener("click", e => {
+  const sb = e.target.closest("button[data-scan]");
+  if (sb) { runScan(sb.dataset.scan); return; }
+  const ib = e.target.closest("button[data-install]");
+  if (ib && desktop && desktop.install) {
+    const fn = desktop.install[ib.dataset.install];
+    if (fn) fn().then(() => offerInstall()).catch(err => { scan.err = "Không cài được app: " + err.message; rerenderScan(); });
+  }
+});
+$("#sheet").addEventListener("change", e => {
+  if (e.target.id !== "repoPath") return;
+  try { localStorage.setItem("po-repo", e.target.value.trim() || "~/Desktop/Skill-BA"); } catch (err) {}
 });
 
 const alertWrites = new Map();
@@ -820,6 +967,21 @@ $("#sheet").addEventListener("change", async e => {
 // ---------- khởi động ----------
 $("#today").textContent = now.toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }) + ` · Tuần ${wk.w}`;
 renderAll();
+
+(async () => {
+  try { desktop = await window.claude?.use?.("desktop"); } catch (e) { desktop = null; }
+  if (desktop && desktop.app && desktop.app.dock) {
+    try {
+      const c = document.createElement("canvas"); c.width = c.height = 256;
+      const g = c.getContext("2d");
+      g.fillStyle = "#0f6b55"; g.beginPath(); g.roundRect(16, 16, 224, 224, 52); g.fill();
+      g.fillStyle = "#ffffff"; g.font = "700 104px 'Be Vietnam Pro', system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("PO", 128, 136);
+      desktop.app.dock.setIcon(c.toDataURL("image/png")).catch(() => {});
+    } catch (e) {}
+  }
+  rerenderScan();
+})();
 
 (async () => {
   try { db = await window.claude?.use?.("db"); } catch (e) { db = null; }

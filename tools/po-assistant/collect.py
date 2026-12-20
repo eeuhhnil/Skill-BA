@@ -2,7 +2,8 @@
 """Thu thập dữ liệu cho Trợ lý PO EasyPOS: Jira đang ở tên PO, hàng chờ, BA làm rõ lâu,
 tài liệu Confluence của BA chưa review, báo cáo tuần mới nhất.
 
-Chạy: python3 -I tools/po-assistant/collect.py  → in đường dẫn file JSON kết quả.
+Chạy: python3 -I tools/po-assistant/collect.py [all|jira|daily]  → in đường dẫn file JSON kết quả
+(tools/po-assistant/.out/collect-<scope>.json).
 Token: Jira qua .claude/skills/jira-fetch/scripts/get.sh (Keychain JIRA_PAT),
 Confluence qua biến CONFLUENCE_PAT trong ~/.zshrc.
 """
@@ -20,7 +21,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 JIRA_GET = os.path.join(ROOT, ".claude/skills/jira-fetch/scripts/get.sh")
 JIRA_BROWSE = "https://jira-sds.softdreams.vn:8080/browse/"
 CONF_BASE = "https://confluence-sds.softdreams.vn:8090"
-OUT_DIR = os.path.join(os.environ.get("TMPDIR", "/tmp"), "po-assistant")
+# Nằm trong repo (đã .gitignore) để Claude chạy nền ghi được và app desktop đọc được.
+OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".out")
 
 ME = "hongbt_pm_pos"
 BAS = ["quynhpt_ba_pos", "huyenvk_ba_pos", "dungttt_ba_pos", "linhdth_ba", "gianght_ba_pos", "hanhttt"]
@@ -195,11 +197,18 @@ def collect_reports():
 
 def main():
     global TOKEN
+    scope = sys.argv[1] if len(sys.argv) > 1 else "all"
+    if scope not in ("all", "jira", "daily"):
+        sys.exit("scope phải là all | jira | daily")
     os.makedirs(OUT_DIR, exist_ok=True)
     TOKEN = conf_token()
-    data = {"generated": dt.datetime.now().isoformat(timespec="minutes"), "today": TODAY.isoformat(),
-            "jira": collect_jira(), "confluence": collect_confluence(), "reports": collect_reports()}
-    path = os.path.join(OUT_DIR, "collect.json")
+    data = {"generated": dt.datetime.now().isoformat(timespec="minutes"), "today": TODAY.isoformat(), "scope": scope}
+    if scope in ("all", "jira"):
+        data["jira"] = collect_jira()
+        data["confluence"] = collect_confluence()
+    # báo cáo tuần dùng cho cả hai: deadline (daily) và ghi chú "chờ PO" (jira)
+    data["reports"] = collect_reports()
+    path = os.path.join(OUT_DIR, f"collect-{scope}.json")
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, indent=1)
     print(path)
