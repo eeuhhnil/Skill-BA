@@ -86,6 +86,12 @@ section.sheet { min-width: 0; display: flex; flex-direction: column; gap: 22px; 
 .out p { margin: 0; max-width: 70ch; }
 .legend { font-size: 12.5px; color: var(--muted); }
 .legend a { color: var(--accent); }
+.quick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.quick .label { margin: 0 4px 0 0; }
+.quick a { font-size: 13px; color: var(--accent); text-decoration: none; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.quick a:hover { background: var(--accent-soft); }
+.quick a:focus-visible, .openjql:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.openjql { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--accent); }
 .guide { display: flex; flex-direction: column; gap: 10px; }
 .guide h3 { font-size: 16px; margin: 0; }
 .guide ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 75ch; }
@@ -534,7 +540,8 @@ function renderToday() {
       ${snapshot && snapshot.daily && safeUrl(snapshot.daily.url) ? `<span>Tiến độ: <a href="${esc(snapshot.daily.url)}" target="_blank" rel="noopener">${esc(snapshot.daily.title || "report daily")}</a></span>` : ""}
       <span>Cập nhật mới: chạy <code>/po-sync</code> trong Claude Code</span>
     </div>
-    ${stale ? `<div class="note">Dữ liệu đã cũ hơn 1 ngày. Chạy /po-sync để cập nhật.</div>` : ""}`;
+    ${stale ? `<div class="note">Dữ liệu đã cũ hơn 1 ngày. Chạy /po-sync để cập nhật.</div>` : ""}
+    ${quickLinks("today")}`;
   if (!all.length) {
     $("#sheet").innerHTML = head + `<div class="empty">${dbState === "loading" ? "Đang tải nhắc việc…" : "Chưa có nhắc việc nào. Chạy /po-sync trong Claude Code để trợ lý quét Jira, Confluence và báo cáo tuần."}</div>`;
     return;
@@ -585,6 +592,59 @@ const SRC = {
   roadmap: ROADMAP_URL
 };
 const lk = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+
+// ---------- link mở nhanh ----------
+const JIRA = "https://jira-sds.softdreams.vn:8080";
+const CONF = "https://confluence-sds.softdreams.vn:8090";
+const jqlUrl = q => `${JIRA}/issues/?jql=${encodeURIComponent(q.replace(/\s+/g, " ").trim())}`;
+const isJql = c => /\b(project|assignee|labels|issuetype)\b/.test(c);
+const DAILY_TAB = gid => `${SRC.daily}#gid=${gid}`;
+const BA_LIST = "quynhpt_ba_pos, huyenvk_ba_pos, dungttt_ba_pos, linhdth_ba, gianght_ba_pos";
+function weeklyLatest() {
+  return snapshot && snapshot.weekly && safeUrl(snapshot.weekly.url)
+    ? { u: snapshot.weekly.url, t: snapshot.weekly.title || "Báo cáo tuần mới nhất" }
+    : { u: `${CONF}/pages/viewpage.action?pageId=64534070`, t: "Báo cáo tuần 14/12 – 18/12" };
+}
+function quickLinks(id) {
+  const w = weeklyLatest();
+  const common = {
+    filter: [jqlUrl(SRC.jiraFilter + " ORDER BY updated DESC"), "Jira: tất cả mã đang ở tên bạn"],
+    weekly: [w.u, w.t],
+    weeklyRoot: [SRC.weekly, "Báo cáo tuần EasyPos (các tháng)"],
+    daily: [SRC.daily, "Report Daily (Google Sheet)"],
+    process: [SRC.process, "Quy trình BA"],
+    roadmap: [SRC.roadmap, "Roadmap EasyPOS 2027"],
+    board: [`${JIRA}/secure/RapidBoard.jspa?rapidView=436`, "Board BA (sprint Tháng X _ BA)"],
+    docs: [`${CONF}/pages/viewpage.action?pageId=50697857`, "Tài liệu nghiệp vụ EP"]
+  };
+  const L = {
+    today: [common.filter, common.weekly, common.daily,
+      [jqlUrl('assignee = deliveryPos AND statusCategory != Done ORDER BY created ASC'), "Jira: hàng chờ deliveryPos"]],
+    jira: [common.filter,
+      [jqlUrl('project in (EPB, EPM) AND assignee = currentUser() AND summary ~ "KD" AND statusCategory != Done ORDER BY created DESC'), "Jira: mã KD chưa làm rõ"],
+      [jqlUrl(`project in (EPB, EPM) AND assignee = currentUser() AND assignee changed FROM (${BA_LIST}) AFTER -30d AND statusCategory != Done ORDER BY updated DESC`), "Jira: BA trả lại cho bạn"],
+      [jqlUrl('project in (EPB, EPM) AND assignee = currentUser() AND summary ~ "mong muốn" AND statusCategory != Done ORDER BY updated ASC'), "Jira: đã clear, chờ gate"],
+      [jqlUrl(`project in (EPB, EPM) AND labels = flow-missBA AND assignee in (${BA_LIST}) AND statusCategory != Done ORDER BY updated ASC`), "Jira: BA đang làm rõ"],
+      [jqlUrl('assignee = deliveryPos AND statusCategory != Done ORDER BY created ASC'), "Jira: hàng chờ deliveryPos"],
+      common.process],
+    plan: [common.weekly, common.weeklyRoot, common.board, common.roadmap, common.daily],
+    roadmap: [common.roadmap, common.weekly, common.board],
+    track: [common.daily,
+      [DAILY_TAB(677934545), "Daily: Team BA + Designer"], [DAILY_TAB(2016709315), "Daily: Team Thông"], [DAILY_TAB(1476038133), "Daily: Team Lợi"],
+      [DAILY_TAB(2023297681), "Daily: Team Cương"], [DAILY_TAB(1494242875), "Daily: Team Thoại"], [DAILY_TAB(1018674692), "Daily: Team Hiếu"],
+      [DAILY_TAB(1333341475), "Daily: Team Mobile"], common.weekly,
+      [jqlUrl('project in (EPB, EPM) AND issuetype = Epic AND statusCategory != Done AND reporter = currentUser() ORDER BY updated DESC'), "Jira: Epic đang chạy"]],
+    demo: [common.docs, common.weekly,
+      [jqlUrl('project in (EPB, EPM) AND labels = flow-feature AND status = "Done Test" AND (reporter = currentUser() OR assignee was currentUser()) AND updated >= -14d ORDER BY updated DESC'), "Jira: mã vừa Done Test (cần demo)"]],
+    review: [common.process, common.docs,
+      [`${JIRA}/secure/CreateIssue!default.jspa`, "Jira: tạo mã dev"],
+      [jqlUrl(`project in (EPB, EPM) AND assignee = currentUser() AND assignee changed FROM (${BA_LIST}) AFTER -30d AND statusCategory != Done ORDER BY updated DESC`), "Jira: BA gửi lại chờ bạn"]],
+    adopt: [[jqlUrl('project in (EPB, EPM) AND labels = flow-feature AND status changed to "Done Test" AFTER -90d AND (reporter = currentUser() OR assignee was currentUser())'), "Jira: tính năng xong 90 ngày qua"]],
+    guide: []
+  };
+  const list = L[id] || [];
+  return list.length ? `<div class="quick"><span class="label">Mở nhanh</span>${list.map(([u, t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</div>` : "";
+}
 function renderGuide() {
   const row = (a, b, c) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
   $("#sheet").innerHTML = `
@@ -664,6 +724,7 @@ function renderSheet() {
               <span class="t">${esc(s.t)}</span><span class="chip">${CADENCE[s.c]}</span>
               ${s.how ? `<div class="how">${esc(s.how)}</div>` : ""}
               ${s.code ? `<div class="code"><button type="button" data-copy="${esc(s.code)}">Chép JQL</button>${esc(s.code)}</div>` : ""}
+              ${s.code && isJql(s.code) ? `<a class="openjql" href="${esc(jqlUrl(/ORDER BY/i.test(s.code) ? s.code : s.code + " ORDER BY updated DESC"))}" target="_blank" rel="noopener">Mở danh sách trên Jira ↗</a>` : ""}
             </label>
           </li>`;
         }).join("")}
@@ -679,6 +740,7 @@ function renderSheet() {
       <div class="fact"><div class="label">Đầu vào</div><ul>${li(f.inputs)}</ul></div>
       <div class="fact"><div class="label">Công cụ</div><ul>${li(f.tools)}</ul></div>
     </div>
+    ${quickLinks(f.id)}
     ${months}
     ${groups}
     <div class="out"><div class="label">Xong khi</div><p>${esc(f.out)}</p></div>
