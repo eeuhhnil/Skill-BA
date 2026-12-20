@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Thu thập dữ liệu cho Trợ lý PO EasyPOS: Jira đang ở tên PO, hàng chờ, BA làm rõ lâu,
-tài liệu Confluence của BA chưa review, báo cáo tuần/ngày mới nhất.
+tài liệu Confluence của BA chưa review, báo cáo tuần mới nhất.
 
 Chạy: python3 -I tools/po-assistant/collect.py  → in đường dẫn file JSON kết quả.
 Token: Jira qua .claude/skills/jira-fetch/scripts/get.sh (Keychain JIRA_PAT),
@@ -182,18 +182,14 @@ def collect_reports():
         if len(re.sub(r"[\s¦]", "", txt)) > 300:  # bỏ trang tuần mới còn trống
             filled = (p, txt)
             break
-    daily = cql('space=EP and title ~ "Báo cáo ngày" order by created desc', limit=1)
-    out = {"weekly": None, "daily_latest": None}
+    # Daily nằm ở Google Sheet "Report Daily Dự Án EASYPOS", skill /po-sync đọc qua Google Sheets connector.
+    out = {"weekly": None}
     if filled:
         p, txt = filled
         path = os.path.join(OUT_DIR, f"weekly-{p['id']}.txt")
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(txt)
         out["weekly"] = {"id": p["id"], "title": p["title"], "url": page_url(p["id"]), "text_file": path}
-    if daily:
-        d = daily[0]
-        out["daily_latest"] = {"title": d["title"], "url": page_url(d["id"]), "created": d["history"]["createdDate"][:10],
-                               "age_days": (TODAY - dt.date.fromisoformat(d["history"]["createdDate"][:10])).days}
     return out
 
 
