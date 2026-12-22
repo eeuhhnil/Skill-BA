@@ -53,7 +53,7 @@ Dùng script tạo ticket (`create-issue.ps1` / `create-issue.sh`, xem bảng �
 | Project key | Là gì |
 |---|---|
 | `EPB` | **EasyPos-BE** — web/backend chính, hầu hết nghiệp vụ POS/BA (bán hàng, kho, hóa đơn, tích hợp...) nằm ở đây |
-| `EPM` | **EasyPOS-Mobile** — ứng dụng mobile riêng, KHÁC với EPB, không phải project mặc định |
+| `EPM` | **EasyPOS-Mobile** — ứng dụng mobile riêng, KHÁC với EPB, không phải project mặc định. Có field Acceptance Test (`customfield_11301`) như EPB, nhưng KHÔNG có Squad EP (`customfield_11200`) |
 
 Nếu không chắc ticket thuộc project nào, **hỏi lại user** — không tự đoán/mặc định EPM hay EPB.
 
