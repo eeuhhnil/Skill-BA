@@ -63,7 +63,8 @@ Nếu không chắc ticket thuộc project nào, **hỏi lại user** — không
     - **Dữ liệu chung** cụ thể ở đầu (vd gian hàng có mấy kho, kho nào liên kết kho nào, kho nào chưa liên kết, tồn mỗi kho bao nhiêu).
     - Từng case `ATn – <Đúng/Ngoại lệ/Giao diện>: <tên>` gồm thao tác + `Mong đợi:` ghi kết quả cụ thể (con số, tên kho, có/không popup...). KHÔNG trỏ sang tài liệu ("hiển thị đúng theo tài liệu Ver 1") — ghi thẳng nội dung.
     - Chọn dữ liệu sao cho mỗi cách làm sai ra một kết quả khác nhau, ghi luôn `Sai nếu ra X (lý do)`.
-    - Chỗ nghiệp vụ chưa chốt → ghi `[chờ PO chốt: ...]`, không tự bịa kết quả.
+    - Quy tắc, câu thông báo, nhãn phải lấy từ SRS Confluence của ticket (đọc trước khi viết). Chỗ tài liệu chưa nói → BA tự chốt, KHÔNG để "chờ PO chốt": ưu tiên (1) tuyệt đối không lỗi dữ liệu, (2) trải nghiệm khách hàng; câu thông báo tự viết trang trọng, ≤15 chữ.
+    - Không dùng ngoặc vuông `[...]` trong AT (Jira hiểu là link).
     - Ví dụ:
       ```
       Dữ liệu chung: gian hàng Shopee có 3 kho sàn. S1 liên kết POS-A, S2 liên kết POS-B, S3 chưa liên kết.
