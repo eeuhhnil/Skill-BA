@@ -59,6 +59,20 @@ Nếu không chắc ticket thuộc project nào, **hỏi lại user** — không
 
 **5 quy tắc bắt buộc khi tạo ticket:**
 - **Bắt buộc có Acceptance Test (field `customfield_11301`) trước khi để ticket ở trạng thái To Do bàn giao dev** — theo quy định workflow Jira áp dụng từ 2026-12-10 (xem mục "Quy trình workflow Jira" bên dưới). Mô tả (`description`) phải đủ để dev đọc hiểu và làm được (mô tả + các bước tái hiện nếu là bug + kết quả mong muốn) — không chỉ link tài liệu suông. AT là bộ case kiểm thử chấp nhận dùng để biết issue hoàn thành chưa, viết ngắn gọn dạng danh sách case (vd "1. ... -> kết quả: ...", "2. ..."). Nếu chưa đủ dữ kiện để viết AT cụ thể, hỏi lại user trước khi tạo thay vì để trống hoặc bịa.
+  - **AT ≠ tiêu chí nghiệm thu (AC)** — PO chốt 2026-12-23: AT phải đủ để dev/test hình dung, tái hiện và biết ngay pass/fail. Mỗi bộ AT gồm:
+    - **Dữ liệu chung** cụ thể ở đầu (vd gian hàng có mấy kho, kho nào liên kết kho nào, kho nào chưa liên kết, tồn mỗi kho bao nhiêu).
+    - Từng case `ATn – <Đúng/Ngoại lệ/Giao diện>: <tên>` gồm thao tác + `Mong đợi:` ghi kết quả cụ thể (con số, tên kho, có/không popup...). KHÔNG trỏ sang tài liệu ("hiển thị đúng theo tài liệu Ver 1") — ghi thẳng nội dung.
+    - Chọn dữ liệu sao cho mỗi cách làm sai ra một kết quả khác nhau, ghi luôn `Sai nếu ra X (lý do)`.
+    - Chỗ nghiệp vụ chưa chốt → ghi `[chờ PO chốt: ...]`, không tự bịa kết quả.
+    - Ví dụ:
+      ```
+      Dữ liệu chung: gian hàng Shopee có 3 kho sàn. S1 liên kết POS-A, S2 liên kết POS-B, S3 chưa liên kết.
+      Sản phẩm X phát sinh tại S1. Tồn Shopee: S1 = 10 (trong đó 2 giữ chỗ khuyến mãi), S2 = 5, S3 = 3.
+      AT1 – Đúng: tạo đúng kho
+      Ghép cặp "Tạo mới" X. Mong đợi: X tạo tại POS-A; không tạo tại POS-B; không hiện popup chọn kho.
+      AT2 – Đúng: tồn khởi tạo
+      Mong đợi: tồn khởi tạo X tại POS-A = 16 (8 + 5 + 3). Sai nếu ra 10 (chỉ S1), 18 (cộng giữ chỗ).
+      ```
   - **`Deadline` (field `duedate`) KHÔNG phải lúc nào cũng bắt buộc lúc tạo** — đây là ngày PO/business chốt, khác với "estimate" (field `timeoriginalestimate`, dev tự nhập khi chuyển To Do → In Progress theo policy). Nếu hỏi user mà họ nói "không biết, để dev tự estimate" → **để trống `duedate`, không tự bịa ngày** — không nhầm lẫn 2 khái niệm này với nhau.
 - **Tránh dùng dấu `-` đứng một mình làm ký hiệu (vd mô tả icon "hiện dấu `-`") trong `description`/AT khi cùng dòng/đoạn đã có mũi tên `->`** — Jira wiki markup coi `-chữ-` là cú pháp gạch ngang (strikethrough); một dấu `-` lẻ đứng cạnh các dấu `-` khác trong `->` trên cùng dòng dễ bị ghép cặp thành vùng bị gạch ngang ngoài ý muốn khi hiển thị. Dùng ký tự trừ Unicode `−` (U+2212, khác hyphen bàn phím) hoặc viết chữ ("dấu trừ") thay vì gõ `-` trần.
 - **Squad gán vào field `customfield_11200` ("Squad EP"), KHÔNG viết "[Squad Tên]" vào tiêu đề** — field này là multicheckbox, giá trị hợp lệ: Squad Thông (id 10700), Squad Lợi (10701), Squad Thoại (10702), Squad Hiếu (10703), Squad Cương (10704). Set bằng `"customfield_11200": [{"id": "10703"}]`. Nếu ticket cũ dùng làm mẫu có "[Squad Tên]" trong tiêu đề (quy ước cũ) — khi tạo ticket mới KHÔNG lặp lại cách đó, chuyển hẳn sang field.
