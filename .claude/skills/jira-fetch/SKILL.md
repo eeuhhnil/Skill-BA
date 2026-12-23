@@ -59,7 +59,7 @@ Nếu không chắc ticket thuộc project nào, **hỏi lại user** — không
 
 **5 quy tắc bắt buộc khi tạo ticket:**
 - **Bắt buộc có Acceptance Test (field `customfield_11301`) trước khi để ticket ở trạng thái To Do bàn giao dev** — theo quy định workflow Jira áp dụng từ 2026-12-10 (xem mục "Quy trình workflow Jira" bên dưới). Mô tả (`description`) phải đủ để dev đọc hiểu và làm được (mô tả + các bước tái hiện nếu là bug + kết quả mong muốn) — không chỉ link tài liệu suông. AT là bộ case kiểm thử chấp nhận dùng để biết issue hoàn thành chưa, viết ngắn gọn dạng danh sách case (vd "1. ... -> kết quả: ...", "2. ..."). Nếu chưa đủ dữ kiện để viết AT cụ thể, hỏi lại user trước khi tạo thay vì để trống hoặc bịa.
-  - **AT ≠ tiêu chí nghiệm thu (AC)** — PO chốt 2026-12-23: AT phải đủ để dev/test hình dung, tái hiện và biết ngay pass/fail. Mỗi bộ AT gồm:
+  - **AT ≠ tiêu chí nghiệm thu (AC)** — BA Head (hongdt) xác nhận 2026-12-23, áp dụng cho cả team BA: AT phải đủ để dev/test hình dung, tái hiện và biết ngay pass/fail. Mỗi bộ AT gồm:
     - **Dữ liệu chung** cụ thể ở đầu (vd gian hàng có mấy kho, kho nào liên kết kho nào, kho nào chưa liên kết, tồn mỗi kho bao nhiêu).
     - Từng case `ATn – <Đúng/Ngoại lệ/Giao diện>: <tên>` gồm thao tác + `Mong đợi:` ghi kết quả cụ thể (con số, tên kho, có/không popup...). KHÔNG trỏ sang tài liệu ("hiển thị đúng theo tài liệu Ver 1") — ghi thẳng nội dung.
     - Chọn dữ liệu sao cho mỗi cách làm sai ra một kết quả khác nhau, ghi luôn `Sai nếu ra X (lý do)`.
