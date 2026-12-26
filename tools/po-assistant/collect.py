@@ -34,7 +34,8 @@ TODAY = dt.date.today()
 
 # ---------- Jira ----------
 def jira(path):
-    out = subprocess.run(["bash", JIRA_GET, path], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(["bash", JIRA_GET, path], capture_output=True, text=True,
+                          encoding="utf-8", check=True).stdout
     return json.loads(out)
 
 

@@ -45,7 +45,7 @@ Tuy nhiên, phần mềm chưa hỗ trợ <đúng khoảng trống đang gây ra
 
 *5. Mong muốn:*
 
-<Kết quả nghiệp vụ người dùng muốn đạt được, nói theo góc nhìn người dùng — KHÔNG mô tả giải pháp/thiết kế kỹ thuật, đó là việc của bước sau>
+<Kết quả nghiệp vụ người dùng muốn đạt được, nói theo góc nhìn người dùng — KHÔNG mô tả giải pháp/thiết kế kỹ thuật, đó là việc của bước sau. **Luôn viết "Người dùng/Khách hàng mong muốn...", KHÔNG viết "[Tên sếp/CTO/PO] mong muốn..." dù chính người đó là người báo cáo/yêu cầu** — kể cả khi yêu cầu đến từ nội bộ (CTO quan sát thấy, PO tự đề xuất), mục 5 vẫn phải diễn giải lại thành nhu cầu của người dùng cuối cùng thật sự chịu ảnh hưởng. Vai trò người báo cáo (CTO/PO/KD) chỉ nên ghi ở mục Ghi chú riêng, không trộn vào câu Mong muốn.>
 
 ==================================
 
@@ -91,7 +91,45 @@ Với yêu cầu phức tạp hơn, nhiều vai trò liên quan (đã thấy tro
 - Không tự động ghi đè mô tả ticket trên Jira khi chưa có xác nhận rõ ràng của user cho từng ticket cụ thể.
 - Không xoá/ghi đè nội dung gốc ("Thông tin khách hàng"/"Nội dung yêu cầu") — luôn giữ nguyên bên dưới dòng phân cách.
 
+## Quy trình tiếp nhận, kiểm "chưa làm rõ yêu cầu" & gate (trước khi soạn 5 mục)
+
+Trước khi soạn nội dung 5 mục, cần biết ticket đang ở đâu trong phễu tiếp nhận — dùng đúng bộ lọc JQL dưới đây (đã chạy thử trên Jira thật), không tự chế JQL khác khi các câu này đã đủ dùng.
+
+**Roster BA nhận làm rõ (username Jira):** Quỳnh (`quynhpt_ba_pos`), Huyền (`huyenvk_ba_pos`), Dung (`dungttt_ba_pos`), Linh/Huệ Linh — BA Lead (`linhdth_ba`), Giang (`gianght_ba_pos`). Nếu danh sách này khác với đội hình đang nhớ trong kế hoạch tuần — hỏi lại user trước khi assign, không tự suy luận ai đúng.
+
+**Mã KD vào hệ thống** với label `flow-missBA`, summary dạng `"[KD] Tên KH — nội dung"`, do `quyennc` tạo, nằm ở assignee `deliveryPos` trước khi chuyển cho PO. Ngoài `flow-missBA`, còn có yêu cầu thô mang label `flow-feature` nhưng do Dương/tester/dev gửi — vẫn cần làm rõ như thường, không chỉ lọc theo `flow-missBA`.
+
+| Việc | JQL |
+|---|---|
+| **Mã cần check** (chưa giao BA → giao; đã BA làm rõ rồi → check lại chất lượng) | `assignee = currentUser() AND status not in ("Done Test",Reject) AND resolution = Unresolved AND filter != 13548 ORDER BY updated DESC` (bộ lọc chính xác do PO xác nhận 2026-12-21; `filter != 13548` loại trừ 1 saved-filter nội bộ không liên quan) |
+| **Lên kế hoạch** (backlog đã PO duyệt, sẵn sàng xếp vào tuần/tháng) | `assignee = currentUser() AND status not in ("Done Test",Reject) and Approved = "Đã duyệt" AND resolution = Unresolved order by updated DESC` |
+| Mã KD mới về, chưa giao BA | `project in (EPB, EPM) AND assignee = currentUser() AND labels = flow-missBA AND statusCategory != Done AND NOT summary ~ "mong muốn" ORDER BY created DESC` |
+| BA đã làm rõ xong, trả lại cho mình | `project in (EPB, EPM) AND assignee = currentUser() AND assignee changed FROM (quynhpt_ba_pos, huyenvk_ba_pos, dungttt_ba_pos, linhdth_ba, gianght_ba_pos) AFTER -30d AND statusCategory != Done ORDER BY updated DESC` |
+| Nhắc BA: mã làm rõ quá 5 ngày chưa trả | `project in (EPB, EPM) AND labels = flow-missBA AND assignee in (quynhpt_ba_pos, huyenvk_ba_pos, dungttt_ba_pos, linhdth_ba, gianght_ba_pos) AND statusCategory != Done AND updated <= -5d` |
+| Hàng chờ chưa chuyển khỏi deliveryPos | `assignee = deliveryPos AND statusCategory != Done ORDER BY created DESC` |
+
+**Quan trọng — field `Approved` (`customfield_11302`) mới là nguồn sự thật cho gate PO**, KHÔNG phải suy luận qua `summary ~ "mong muốn"`. `summary ~ "mong muốn"` chỉ cho biết BA đã làm rõ xong (đổi Summary), KHÔNG đồng nghĩa PO đã duyệt — 2 việc khác nhau: BA đổi Summary trước, PO set `Approved = "Đã duyệt"` sau khi gate quyết định Làm. Khi lọc backlog cho kế hoạch tuần/tháng, luôn dùng điều kiện `Approved = "Đã duyệt"`, không dùng `summary ~ "mong muốn"` làm proxy nữa (dễ lẫn mã đã làm rõ nhưng chưa qua gate).
+
+**Khi nhận mã mới (trước khi assign BA):** phân loại nhanh — trùng mã cũ → link + Reject; thực chất là lỗi (bug) → chuyển luồng bug, không giữ ở luồng làm rõ yêu cầu; sai project (EPB/EPM) → chuyển đúng project. Assign BA, comment rõ cần làm rõ điểm nào, **giữ nguyên label `flow-missBA`, không tạo label mới**. Nếu reporter là `quyennc` → tìm thông tin KD/KH ngay trong ticket, không hỏi lại `quyennc`; nếu reporter là Dương → hỏi trực tiếp Dương.
+
+**Khi BA trả lại — kiểm đủ 5 mục trước khi duyệt:**
+- Mục 3 (Phần mềm đáp ứng): BA đã tự thao tác thật trên phần mềm và confirm với tester/dev chưa, hay chỉ suy đoán.
+- Mục 5 (Mong muốn): chỉ ghi đúng mong muốn, **không lẫn giải pháp hay thiết kế màn hình** (đây chính là phần hay đánh giá BA mới làm sai), và BA đã confirm lại với KD/khách hàng chưa.
+- Thiếu/sai → comment câu hỏi cụ thể (mỗi câu hỏi 1 dòng, ghi rõ ai trả lời: BA/KD/khách), assign lại cho BA — không tự sửa hộ nếu thiếu dữ kiện gốc.
+- Đủ → **đổi Summary sang câu "mong muốn"**: bỏ tiền tố `"[KD] Tên KH —"` (tên KH đã có sẵn trong mô tả), đổi thành mẫu `"[Module] Khách hàng mong muốn … để …"` (vd EPB-27392: `"[Phân quyền] KH mong muốn mỗi mục quyền có phần giải thích ý nghĩa…"`). Đây chỉ là tín hiệu "BA đã làm rõ xong", CHƯA phải đã qua gate PO (xem field `Approved` bên dưới).
+- **Review chất lượng 5 mục trước khi coi là xong** — lỗi hay gặp dù Summary đã đúng mẫu: (a) ticket có 2 khối 5-mục chồng nhau (bản cũ + bản mới) không dọn, gây rối cho người đọc sau; (b) mục 5 "Mong muốn" lẫn chi tiết giải pháp/luồng thao tác cụ thể (liệt kê từng bước UI) thay vì chỉ nói kết quả nghiệp vụ mong muốn; (c) Summary mô tả 1 hướng giải pháp (vd "theo GPS/Wifi") nhưng nội dung mục 5 mới nhất trong mô tả đã đổi hướng khác — 2 chỗ lệch nhau. Gặp 1 trong 3 lỗi này thì comment cụ thể nhờ BA dọn lại, không tự sửa hộ.
+
+**Gate PO — quyết định có làm hay không (sau khi mã đã clear):**
+- Xét giá trị, số khách cần, có khớp roadmap sản phẩm không.
+- **BA không được tự viết giải pháp/luồng khi ticket chưa qua gate này.**
+- Làm → set field `Approved` (`customfield_11302`) = `"Đã duyệt"`, gán Sprint "Tháng X _ BA", ghi quy mô ngay trong ticket, assign cho Huệ Linh (`linhdth_ba`) chia task:
+  - **Nhỏ**: 1–2 màn, ước ~0.5–1 ngày BA.
+  - **Vừa**: 3–5 màn hoặc đổi logic/DB, ước ~3–4 ngày BA.
+  - **To**: nhiều module/tích hợp bên thứ 3, ước ~7–10 ngày BA.
+- Không làm → comment lý do, chuyển Reject, báo lại người tạo (không im lặng đóng ticket).
+
 ## References
 
-- `.claude/skills/jira-fetch/SKILL.md` — nơi fetch nội dung ticket gốc (script `fetch.ps1`, biến `JIRA_PAT`).
+- `.claude/skills/jira-fetch/SKILL.md` — nơi fetch nội dung ticket gốc (script `fetch.ps1`, biến `JIRA_PAT`), quy tắc tạo mã dev sau khi SRS được duyệt.
 - `docs/easypos-tong-quan-he-thong.md` — bản đồ 13 phân hệ + quy tắc nghiệp vụ quan trọng của EasyPOS (nạp từ slide nội bộ 09/12/2026), dùng để đối chiếu khi viết/review mục 3 "Phần mềm đáp ứng" và mục "Khó khăn", tránh suy diễn sai nghiệp vụ thật.
+- Confluence "Công việc của BA — quy trình thực tế" (pageId 64537795) — quy trình đầy đủ Bước 0 (làm rõ) → Bước 6 (bàn giao), gate PO ở Bước 0 và trước khi tạo mã dev.

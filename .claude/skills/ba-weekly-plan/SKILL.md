@@ -42,6 +42,10 @@ argument-hint: "<tuan/thang can len ke hoach> [link confluence nếu có]"
 - Hạng mục roadmap chưa có ticket nào tương ứng → tạo mới (qua `jira-fetch` skill), gắn rõ nguồn gốc "theo roadmap <năm>, mục <tên>" trong mô tả.
 - Hạng mục roadmap có nói rõ **loại trừ** (vd "F&B đã xong, không nằm trong lịch", "chỉ 5 loại hình: X, Y, Z...") → ticket nào rơi ngoài phạm vi đó thì to tag rõ "không thuộc phạm vi roadmap <năm>" khi để lại trong backlog, tránh nhầm là vẫn ưu tiên.
 
+## Lấy đúng backlog để lên kế hoạch
+
+Dùng JQL: `assignee = currentUser() AND status not in ("Done Test",Reject) and Approved = "Đã duyệt" AND resolution = Unresolved order by updated DESC` — field `Approved` (`customfield_11302` = "Đã duyệt") là nguồn sự thật cho "đã qua gate PO, sẵn sàng lên kế hoạch", **không dùng `summary ~ "mong muốn"` để lọc backlog kế hoạch** (xem chi tiết ở `ba-elicit-requirements/SKILL.md`) — đó chỉ là tín hiệu BA đã làm rõ xong, chưa chắc đã được PO duyệt.
+
 ## References
 
 - `.claude/skills/confluence-fetch/SKILL.md` — fetch/ghi trang Confluence, bao gồm lưu ý port `:8090`.

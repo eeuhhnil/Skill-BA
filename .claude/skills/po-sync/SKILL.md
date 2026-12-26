@@ -56,7 +56,7 @@ Mỗi nhắc việc:
 
 Xét **ngày làm việc gần nhất đã có dữ liệu** (D) và 3 ngày trước đó.
 
-1. **Báo cáo đủ chưa** → `don-dep`, id `daily-thieu-bao-cao`: so `Thành viên` (Đang hoạt động = TRUE, không trong khoảng Nghỉ từ–đến) với tên có dòng ở ngày D của tab team. Ghi người không có dòng, hoặc có dòng mà để trống cả "Hôm trước" lẫn "Hôm nay" (ghi "Nghỉ" thì tính là đã báo). Item: `Team · Tên`, meta `không có dòng ngày D` / `để trống`. action: "Nhắc trưởng nhóm đôn đốc …".
+1. **Báo cáo đủ chưa** → `don-dep`, id `daily-thieu-bao-cao`: so `Thành viên` (Đang hoạt động = TRUE, không trong khoảng Nghỉ từ–đến) với tên có dòng ở ngày D của tab team. Ghi người không có dòng, hoặc có dòng mà để trống cả "Hôm trước" lẫn "Hôm nay" (ghi "Nghỉ" thì tính là đã báo). Item: `Team · Tên`, meta `không có dòng ngày D` / `để trống`. action: "Nhắc trưởng nhóm đôn đốc …". **Loại trừ Huệ Linh (BA Lead) khỏi check này** — PO xác nhận 2026-12-22 BA Lead không cần ghi daily, dù vẫn xuất hiện trong tab Thành viên. Nếu phát hiện người khác giữ vai trò lead/trưởng nhóm tương tự, hỏi lại PO trước khi áp dụng cùng ngoại lệ, không tự suy luận.
 2. **Báo cáo không nghiêm túc** → `don-dep`, id `daily-bao-cao-so-sai`, mỗi người 1 item, meta nêu lý do:
    - "Hôm trước"/"Hôm nay" chép y nguyên từ ngày trước (≥ 2 ngày liền giống ≥ 90%).
    - "Hôm nay" giống hệt "Hôm trước" cùng ngày mà % không đổi.
