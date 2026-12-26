@@ -53,14 +53,30 @@ Dùng script tạo ticket (`create-issue.ps1` / `create-issue.sh`, xem bảng �
 | Project key | Là gì |
 |---|---|
 | `EPB` | **EasyPos-BE** — web/backend chính, hầu hết nghiệp vụ POS/BA (bán hàng, kho, hóa đơn, tích hợp...) nằm ở đây |
-| `EPM` | **EasyPOS-Mobile** — ứng dụng mobile riêng, KHÁC với EPB, không phải project mặc định |
+| `EPM` | **EasyPOS-Mobile** — ứng dụng mobile riêng, KHÁC với EPB, không phải project mặc định. Có field Acceptance Test (`customfield_11301`) như EPB, nhưng KHÔNG có Squad EP (`customfield_11200`) |
 
 Nếu không chắc ticket thuộc project nào, **hỏi lại user** — không tự đoán/mặc định EPM hay EPB.
 
 **5 quy tắc bắt buộc khi tạo ticket:**
-- **Bắt buộc có Acceptance Test (field `customfield_11301`) trước khi để ticket ở trạng thái To Do bàn giao dev** — theo quy định workflow Jira áp dụng từ 2026-12-10 (xem mục "Quy trình workflow Jira" bên dưới). Mô tả (`description`) phải đủ để dev đọc hiểu và làm được (mô tả + các bước tái hiện nếu là bug + kết quả mong muốn) — không chỉ link tài liệu suông. AT là bộ case kiểm thử chấp nhận dùng để biết issue hoàn thành chưa, viết ngắn gọn dạng danh sách case (vd "1. ... -> kết quả: ...", "2. ..."). Nếu chưa đủ dữ kiện để viết AT cụ thể, hỏi lại user trước khi tạo thay vì để trống hoặc bịa.
+- **Task dev bắt buộc có Acceptance Test (field `customfield_11301`) trước khi để ticket ở trạng thái To Do bàn giao dev; task BA không có AT** — theo quy định workflow Jira áp dụng từ 2026-12-10 (xem mục "Quy trình workflow Jira" bên dưới). Mô tả (`description`) phải đủ để dev đọc hiểu và làm được (mô tả + các bước tái hiện nếu là bug + kết quả mong muốn) — không chỉ link tài liệu suông. AT là bộ case kiểm thử chấp nhận dùng để biết issue hoàn thành chưa, viết ngắn gọn dạng danh sách case (vd "1. ... -> kết quả: ...", "2. ..."). Nếu chưa đủ dữ kiện để viết AT cụ thể, hỏi lại user trước khi tạo thay vì để trống hoặc bịa.
   - **`customfield_11301` (Acceptance Test) và `customfield_11200` (Squad EP) chỉ tồn tại ở project `EPB`.** Project `EPM` (Mobile) **không có 2 field này** — với ticket EPM, viết AT thẳng vào cuối `description` (thêm mục `h3. Acceptance Test` ở cuối, không set field rời), và không gán Squad EP.
   - **`customfield_11301` cũng KHÔNG có trên field screen của issuetype `Epic`** (dù cùng project EPB) — set field này lúc tạo hoặc sửa Epic sẽ báo lỗi "Field cannot be set. It is not on the appropriate screen". Với Epic, chỉ viết AC vào `description` (mục `h3. Acceptance Criteria`), không cố set field rời.
+  - **Task BA (mã `[BA] …`, việc BA làm rõ/viết giải pháp) KHÔNG có AT.** Jira EPB bắt buộc trường `customfield_11301` khi tạo Task (lỗi "Acceptance Test is required", kiểm chứng 24/12/2026) → điền đúng một dòng: `Task BA không có AT`. Không viết case, không liệt kê đầu ra. AT đầy đủ theo chuẩn bên dưới chỉ áp dụng cho task giao dev/test (Web, Mobile, design bàn giao dev).
+  - **AT ≠ tiêu chí nghiệm thu (AC)** — BA Head (hongdt) xác nhận 2026-12-23, áp dụng cho cả team BA: AT phải đủ để dev/test hình dung, tái hiện và biết ngay pass/fail. Mỗi bộ AT gồm:
+    - **Dữ liệu chung** cụ thể ở đầu (vd gian hàng có mấy kho, kho nào liên kết kho nào, kho nào chưa liên kết, tồn mỗi kho bao nhiêu).
+    - Từng case `ATn – <Đúng/Ngoại lệ/Giao diện>: <tên>` gồm thao tác + `Mong muốn:` ghi kết quả cụ thể (con số, tên kho, có/không popup...). KHÔNG trỏ sang tài liệu ("hiển thị đúng theo tài liệu Ver 1") — ghi thẳng nội dung.
+    - Chọn dữ liệu sao cho mỗi cách làm sai ra một kết quả khác nhau, ghi luôn `Sai nếu ra X (lý do)`.
+    - Quy tắc, câu thông báo, nhãn phải lấy từ SRS Confluence của ticket (đọc trước khi viết). Chỗ tài liệu chưa nói → BA tự chốt, KHÔNG để "chờ PO chốt": ưu tiên (1) tuyệt đối không lỗi dữ liệu, (2) trải nghiệm khách hàng; câu thông báo tự viết trang trọng, ≤15 chữ.
+    - Không dùng ngoặc vuông `[...]` trong AT (Jira hiểu là link).
+    - Ví dụ:
+      ```
+      Dữ liệu chung: gian hàng Shopee có 3 kho sàn. S1 liên kết POS-A, S2 liên kết POS-B, S3 chưa liên kết.
+      Sản phẩm X phát sinh tại S1. Tồn Shopee: S1 = 10 (trong đó 2 giữ chỗ khuyến mãi), S2 = 5, S3 = 3.
+      AT1 – Đúng: tạo đúng kho
+      Ghép cặp "Tạo mới" X. Mong muốn: X tạo tại POS-A; không tạo tại POS-B; không hiện popup chọn kho.
+      AT2 – Đúng: tồn khởi tạo
+      Mong muốn: tồn khởi tạo X tại POS-A = 16 (8 + 5 + 3). Sai nếu ra 10 (chỉ S1), 18 (cộng giữ chỗ).
+      ```
   - **`Deadline` (field `duedate`) KHÔNG phải lúc nào cũng bắt buộc lúc tạo** — đây là ngày PO/business chốt, khác với "estimate" (field `timeoriginalestimate`, dev tự nhập khi chuyển To Do → In Progress theo policy). Nếu hỏi user mà họ nói "không biết, để dev tự estimate" → **để trống `duedate`, không tự bịa ngày** — không nhầm lẫn 2 khái niệm này với nhau.
 - **Tránh dùng dấu `-` đứng một mình làm ký hiệu (vd mô tả icon "hiện dấu `-`") trong `description`/AT khi cùng dòng/đoạn đã có mũi tên `->`** — Jira wiki markup coi `-chữ-` là cú pháp gạch ngang (strikethrough); một dấu `-` lẻ đứng cạnh các dấu `-` khác trong `->` trên cùng dòng dễ bị ghép cặp thành vùng bị gạch ngang ngoài ý muốn khi hiển thị. Dùng ký tự trừ Unicode `−` (U+2212, khác hyphen bàn phím) hoặc viết chữ ("dấu trừ") thay vì gõ `-` trần.
 - **Squad gán vào field `customfield_11200` ("Squad EP"), KHÔNG viết "[Squad Tên]" vào tiêu đề** — field này là multicheckbox, giá trị hợp lệ: Squad Thông (id 10700), Squad Lợi (10701), Squad Thoại (10702), Squad Hiếu (10703), Squad Cương (10704). Set bằng `"customfield_11200": [{"id": "10703"}]`. Nếu ticket cũ dùng làm mẫu có "[Squad Tên]" trong tiêu đề (quy ước cũ) — khi tạo ticket mới KHÔNG lặp lại cách đó, chuyển hẳn sang field.
