@@ -44,13 +44,45 @@ Mỗi nhắc việc:
 - `hash` = 8 ký tự đầu sha1 của các `items[].label` nối bằng `|` (tính bằng `python3 -c`). Hash đổi → thẻ đã xử lý hiện lại.
 - Chỉ dùng dữ liệu có thật, link https thật lấy từ collect.json hoặc sheet. Viết tiếng Việt ngắn, không thuật ngữ kỹ thuật.
 
+### Gọn: tối đa 9 thẻ, mỗi chủ đề 1 thẻ (PO chốt 2026-12-28)
+
+PO thấy 30 thẻ "tràn lan, rối rắm". Các mục ở dưới (jira/daily) là **nguồn để tìm việc**, KHÔNG phải mỗi mục một thẻ. Sau khi tìm xong, gộp vào đúng các thẻ cố định này (bỏ thẻ không có item), không tách thẻ theo từng BA hay từng team:
+
+| group | id | Gộp từ | Item |
+|---|---|---|---|
+| trao-doi | `tien-do-team` | mọi thẻ `tre-<team>`, `daily-cho-cheo-*`, `sap-han-tuan` | **1 item mỗi team**: label `Team X · tên ngắn các việc`, meta `trễ từ 23/12 · 40%` hoặc `hạn 28–29/12 · nguy cơ`, url tab daily của team. Chờ chéo ghi vào meta của team bị chờ. Mốc sắp hạn gộp thành 1 item cuối. |
+| trao-doi | `daily-vuong-mac` | vướng mắc + `daily-chung-lai` | meta thêm "đứng %" cho việc đứng yên |
+| trao-doi | `jira-qua-deadline` | `overdue_due` | giữ nguyên |
+| cho-ban | `daily-cho-ba` | BA/dev chờ PO trong daily + báo cáo tuần | giữ nguyên |
+| cho-ban | `gate-clear` | `clear_wait_gate` | giữ nguyên |
+| cho-ban | `ma-jira-o-ban` | `ba_task_held`, `raw_other`, `kd_raw`, `pending` | meta mở đầu bằng loại: `task [BA]` / `chưa thành câu mong muốn` / `giao BA` / `Pending` |
+| cho-ban | `tai-lieu-cho-review` | `changed_after_my_comment` (lên đầu) + `unreviewed` của mọi BA | meta `Tên BA · chờ N ngày`, xếp chờ lâu nhất trước |
+| cho-ban | `ho-tro-dan-dau` | `jira.support` (đã là 1 thẻ, chỉ sinh khi đạt ngưỡng — xem mục riêng bên dưới) | phân hệ dẫn đầu, số mã kỳ này/kỳ trước |
+| don-dep | `don-hang-cho` | `delivery_queue`, `ba_clarifying_stale`, `label_typos` | meta mở đầu `deliveryPos` / `BA làm rõ quá 5 ngày` / `label sai` |
+| don-dep | `bao-cao-team` | thiếu daily + sơ sài + báo cáo tuần trống | meta mở đầu `thiếu daily` / `sơ sài` / `báo cáo tuần trống` |
+
+- `action` của thẻ gộp: 1 câu, tách từng vế bằng `;` nếu có nhiều loại.
+- Thêm vào kết quả trường `"top"`: đúng **3 việc gấp nhất** `[{"text": "Động từ + với ai + vì sao, ≤ 20 chữ", "url": "https://…"}]`. Ưu tiên: hạn cứng/pháp lý sắp tới → việc PO phải làm hôm nay → việc trễ ảnh hưởng khách. App hiện ô này trên cùng.
+- Phạm vi `jira`/`daily` riêng lẻ: chỉ sinh các thẻ có cùng scope trong bảng trên (`tien-do-team`, `daily-vuong-mac`, `daily-cho-ba`, `bao-cao-team` là daily; còn lại là jira); `top` chỉ ghi khi chạy `all`.
+
 ### Phạm vi `jira` (scope = "jira")
 
 | group | Lấy từ | action mẫu |
 |---|---|---|
 | `trao-doi` | Jira `overdue_due` (gộp 1 thẻ) | "Hỏi người phụ trách từng mã: còn làm không, ngày mới" |
 | `cho-ban` | Jira `mine.kd_raw` (giao BA), `mine.raw_other` (làm rõ/giao BA), `mine.clear_wait_gate` (gate), `mine.ba_task_held` (giao Huệ Linh/dời sprint), `mine.pending`. Confluence `unreviewed` (gộp theo BA), `changed_after_my_comment`. Báo cáo tuần: "chưa chốt với PO", "PO đang review", "chờ BA/PO xác nhận". | "Duyệt 18 mã đã clear: làm → gán sprint + chuyển Huệ Linh, không làm → Reject" |
+
+JQL chính xác cho từng bucket trên, roster BA (username) và quy tắc gate PO (field `Approved`) không lặp lại ở đây — xem `.claude/skills/ba-elicit-requirements/SKILL.md`, mục "Quy trình tiếp nhận, kiểm 'chưa làm rõ yêu cầu' & gate".
 | `don-dep` | Jira `delivery_queue` (báo Dương), `ba_clarifying_stale` (mỗi BA 1 thẻ), `label_typos` | "Nhắn Dương chuyển hoặc đóng 17 mã ở deliveryPos" |
+
+#### Mã hỗ trợ dẫn đầu theo phân hệ
+
+`collect-jira.json` → `jira.support.tickets`: mã do CSKH tạo (reporter `vintt_pos`, loại khác Epic, không nhãn `auto-test`, 60 ngày gần nhất). Với từng mã:
+
+1. Đọc Summary + mô tả, xếp vào đúng 1 trong 13 phân hệ ở `docs/easypos-tong-quan-he-thong.md` mục "13 phân hệ". KHÔNG dùng field Component — đang trống ở cả EPB và EPM (team chưa khai báo, xác nhận 2026-12-28). Bỏ qua mã mà mô tả ghi rõ do kịch bản tự động/QA tự phát hiện (không phải khách phản ánh) kể cả khi thiếu nhãn `auto-test`.
+2. Chia theo `created`: kỳ này (0–30 ngày) và kỳ trước (30–60 ngày), đếm theo phân hệ mỗi kỳ.
+3. Chỉ sinh **1 thẻ** `cho-ban`, id cố định `ho-tro-dan-dau`, khi có tín hiệu rõ: phân hệ đứng đầu kỳ này có ≥ 5 mã VÀ (chiếm ≥ 40% tổng mã kỳ này HOẶC gấp ≥ 2 lần số mã cùng phân hệ đó ở kỳ trước). Không đạt ngưỡng thì KHÔNG sinh thẻ — giữ app gọn (xem "Trợ lý PO phải gọn" trong memory), không ép ra thẻ mỗi lần quét.
+4. Thẻ: `why` nêu số mã kỳ này/kỳ trước của phân hệ đó, `action` = "Đọc hết mã phân hệ này, tìm nguyên nhân chung, quyết định việc cải tiến hoặc gửi HDSD" (xem luồng "Mã hỗ trợ nhiều → cần cải tiến" trong app), `items` = tối đa 5 mã tiêu biểu (label `KEY · tóm tắt ngắn`).
 
 ### Phạm vi `daily` (scope = "daily")
 
@@ -72,7 +104,7 @@ Xét **ngày làm việc gần nhất đã có dữ liệu** (D) và 3 ngày tr�
 
 ## Bước 3 — Ghi kết quả
 
-Kết quả: `{"at": "<ISO giờ VN, có +07:00>", "scope": "<phạm vi>", "weekly": {"title","url"}, "daily": {"title": "Report Daily Dự Án EASYPOS", "url": "<link sheet>"}, "alerts": [...]}` (bỏ `weekly`/`daily` nếu phạm vi không dùng).
+Kết quả: `{"at": "<ISO giờ VN, có +07:00>", "scope": "<phạm vi>", "weekly": {"title","url"}, "daily": {"title": "Report Daily Dự Án EASYPOS", "url": "<link sheet>"}, "top": [...], "alerts": [...]}` (bỏ `weekly`/`daily` nếu phạm vi không dùng).
 
 **3a — chạy trong phiên Claude Code thường:** dùng tool `ArtifactData` với url app: `get` collection `snapshot` doc `current` lấy `version` và `alerts` cũ. Giữ lại thẻ cũ có `scope` KHÁC phạm vi đang chạy (phạm vi `all` thì thay hết), thêm thẻ mới, ghi file JSON tạm rồi `set` với `file_path` và `if_version`. Sau đó:
 ```

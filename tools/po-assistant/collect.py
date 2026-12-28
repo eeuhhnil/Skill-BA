@@ -107,7 +107,27 @@ def collect_jira():
     typo = [it for it in mine if any(l not in ("flow-feature", "flow-missBA", "flow-bug", "flow-defect",
                                                "flow-debt", "flow-public") for l in it["labels"])]
     return {"mine_total": len(mine), "mine": groups, "delivery_queue": delivery,
-            "ba_clarifying_stale": stale_ba, "overdue_due": overdue, "label_typos": typo}
+            "ba_clarifying_stale": stale_ba, "overdue_due": overdue, "label_typos": typo,
+            "support": collect_support()}
+
+
+def collect_support():
+    # Mã CSKH tạo (reporter vintt_pos), 60 ngày gần nhất, để BA/Claude xếp theo 13 phân hệ
+    # (docs/easypos-tong-quan-he-thong.md) và so kỳ này (0-30d) với kỳ trước (30-60d).
+    # Component trên Jira đang trống ở cả EPB/EPM nên không lọc/đếm được bằng field — phải đọc nội dung.
+    raw = search(
+        'project in (EPB, EPM) AND reporter = vintt_pos AND issuetype != Epic '
+        'AND labels != auto-test AND created >= -60d ORDER BY created DESC',
+        fields="summary,description,issuetype,created")
+    tickets = []
+    for i in raw:
+        f = i["fields"]
+        desc = (f.get("description") or "").strip()
+        if len(desc) > 400:
+            desc = desc[:400] + "…"
+        tickets.append({"key": i["key"], "url": JIRA_BROWSE + i["key"], "summary": f["summary"].strip(),
+                         "type": f["issuetype"]["name"], "created": f["created"][:10], "description": desc})
+    return {"window_days": 60, "tickets": tickets}
 
 
 # ---------- Confluence ----------
