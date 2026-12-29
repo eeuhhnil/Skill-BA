@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock — Thu hộ, chi hộ (EPB-29047)</title>
+<style>
+  /* Minh hoạ cho docs/thu-ho-chi-ho-giao-duc/giai-phap-so-bo.md mục 2.1 + .memlog.md.
+     Màn Thêm sản phẩm bám ảnh gốc imports/them-san-pham-hien-tai.png; token màu theo
+     design system EasyPOS (cùng bộ với docs/phan-loai-thong-bao-loi/ux/mockups).
+     Phần mới có viền xanh lá nét đứt + nhãn "MỚI" để review, không phải giao diện thật. */
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700&family=Noto+Sans:wght@400;500;600;700&display=swap');
+  :root{
+    --blue-700:#005C96; --blue-500:#0074BD; --blue-200:#B0D4EB; --blue-100:#E6F1F8; --blue-50:#F0F7FB;
+    --ink:#151B33; --text-secondary:#455064; --text-placeholder:#9AA0A6;
+    --gray-200:#918EAD; --gray-50:#E7E7ED;
+    --success-700:#1E7D45; --success-500:#2BA45C; --success-50:#E0FFEB;
+    --warning-700:#B7791F; --warning-50:#FFFAE7;
+    --error-700:#BE211C; --error-500:#EB5146; --error-50:#FEF3F2;
+    --surface-page:#F4F6F8; --surface-subtle:#F7F7F7; --surface-disabled:#F1F3F5;
+    --border-default:#E1E4E8; --border-strong:#CED4DA;
+    --r-sm:6px; --r-md:8px; --r-lg:12px;
+    --sh-lg:0 12px 32px rgba(16,24,40,.16);
+    color-scheme: light;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#DADFE6;color:var(--ink);font:400 14px/1.45 'Noto Sans',system-ui,sans-serif}
+  h1,h2,.disp{font-family:'Be Vietnam Pro',system-ui,sans-serif}
+  button{font-family:inherit}
+
+  /* thanh review */
+  .review-bar{position:sticky;top:0;z-index:100;background:var(--ink);color:#fff;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .review-bar .label{font:600 13px 'Noto Sans';color:#B5B3C8}
+  .review-bar button{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font:600 12.5px 'Noto Sans';padding:7px 12px;border-radius:var(--r-sm);cursor:pointer}
+  .review-bar button.active{background:var(--blue-500);border-color:var(--blue-500)}
+  .review-bar .note{width:100%;font-size:12px;color:#B5B3C8}
+  .stage{padding:28px 16px 60px;display:flex;flex-direction:column;align-items:center;gap:20px}
+  .screen{display:none;width:100%;max-width:1040px}
+  .screen.show{display:block}
+  .caption{font:600 13px 'Noto Sans';color:var(--text-secondary);margin:0 0 8px}
+
+  /* modal */
+  .modal{background:#fff;border-radius:var(--r-lg);box-shadow:var(--sh-lg);overflow:hidden}
+  .modal-head{background:var(--blue-500);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:14px 24px}
+  .modal-head h2{margin:0;font-size:20px}
+  .modal-head .x{background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
+  .tabs{display:flex;gap:24px;padding:0 24px;border-bottom:1px solid var(--border-default)}
+  .tabs span{padding:14px 0 10px;color:var(--text-secondary);font-weight:500}
+  .tabs span.on{color:var(--blue-500);border-bottom:2px solid var(--blue-500)}
+  .modal-body{padding:16px 24px 8px;max-height:72vh;overflow:auto}
+  .modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px;border-top:1px solid var(--border-default)}
+  .btn{border:none;border-radius:var(--r-md);font:700 14px 'Noto Sans';height:40px;padding:0 24px;cursor:pointer}
+  .btn-ghost{background:var(--blue-100);color:var(--blue-500)}
+  .btn-primary{background:var(--blue-500);color:#fff}
+  .btn-danger{background:var(--error-500);color:#fff}
+
+  .grid{display:grid;grid-template-columns:1fr 200px;gap:20px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+  .full{grid-column:1/-1}
+  .fld label{display:block;font-weight:600;margin-bottom:6px}
+  .req{color:var(--error-500)}
+  .inp{width:100%;height:40px;border:1px solid var(--border-strong);border-radius:var(--r-md);padding:0 12px;font:400 14px 'Noto Sans';color:var(--ink);background:#fff}
+  .inp::placeholder{color:var(--text-placeholder)}
+  .inp:focus{outline:none;border-color:var(--blue-500);box-shadow:0 0 0 3px var(--blue-100)}
+  .inp.err{border-color:var(--error-500);box-shadow:0 0 0 3px var(--error-50)}
+  select.inp{appearance:auto}
+  .hint{font-size:12.5px;color:var(--blue-500);margin-top:4px}
+  .err-msg{font-size:12.5px;color:var(--error-700);margin-top:4px;display:none}
+  .err-msg.show{display:block}
+  .img-box{border:2px dashed var(--border-strong);border-radius:var(--r-md);background:var(--blue-50);height:200px;display:flex;align-items:center;justify-content:center;color:var(--gray-200)}
+  .chk{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+  .chk input{width:18px;height:18px;accent-color:var(--blue-500)}
+  .chk.disabled{color:var(--gray-200);cursor:not-allowed}
+  .row{display:flex;align-items:center;gap:16px;margin:12px 0}
+  .row .lbl{font-weight:600;min-width:200px}
+
+  /* switch */
+  .sw{position:relative;width:44px;height:24px;flex:none}
+  .sw input{opacity:0;width:0;height:0}
+  .sw span{position:absolute;inset:0;border-radius:999px;background:#fff;border:1.5px solid var(--border-strong);cursor:pointer;transition:.15s}
+  .sw span::after{content:"";position:absolute;width:16px;height:16px;left:3px;top:2.5px;border-radius:50%;background:#ADB5BD;transition:.15s}
+  .sw input:checked + span{background:var(--blue-500);border-color:var(--blue-500)}
+  .sw input:checked + span::after{left:22px;background:#fff}
+  .sw input:disabled + span{background:var(--surface-disabled);cursor:not-allowed;opacity:.7}
+  .sw input:focus-visible + span{box-shadow:0 0 0 3px var(--blue-200)}
+
+  /* phần mới */
+  .new{position:relative;border:2px dashed var(--success-500);border-radius:var(--r-md);padding:12px 14px;margin:14px 0}
+  .new-tag{position:absolute;top:-11px;right:12px;background:var(--success-500);color:#fff;font:700 11px 'Noto Sans';padding:2px 8px;border-radius:999px}
+  .info{display:inline-flex;width:16px;height:16px;border-radius:50%;background:var(--gray-200);color:#fff;font:700 11px 'Noto Sans';align-items:center;justify-content:center;cursor:help;position:relative}
+  .info:hover::after{content:attr(data-tip);position:absolute;left:22px;top:-6px;width:260px;background:var(--ink);color:#fff;font:400 12.5px/1.4 'Noto Sans';padding:8px 10px;border-radius:var(--r-sm);z-index:5}
+  .warn-line{display:flex;gap:8px;align-items:flex-start;background:var(--warning-50);color:var(--warning-700);border-radius:var(--r-sm);padding:8px 10px;font-size:13px;margin:10px 0}
+  .hide{display:none!important}
+
+  /* ô chọn nhà cung cấp (cùng kiểu ô Chọn nhà cung cấp ở Nhập kho) */
+  .combo{position:relative}
+  .combo-row{display:flex;gap:8px}
+  .add-btn{flex:none;width:40px;height:40px;border:none;border-radius:var(--r-md);background:var(--blue-500);color:#fff;font-size:20px;cursor:pointer}
+  .picked{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--blue-500);background:var(--blue-50);border-radius:var(--r-md);padding:8px 12px;margin-right:48px}
+  .picked .sub,.dd .sub{font-size:12.5px;color:var(--text-secondary)}
+  .clr{border:none;background:none;color:var(--text-secondary);font-size:16px;cursor:pointer}
+  .dd{position:absolute;left:0;right:48px;top:44px;background:#fff;border:1px solid var(--border-default);border-radius:var(--r-md);box-shadow:var(--sh-lg);z-index:20;max-height:260px;overflow:auto}
+  .dd .opt{padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--border-default)}
+  .dd .opt:hover,.dd .opt.act{background:var(--blue-50)}
+  .dd .empty{padding:12px;color:var(--text-secondary);font-size:13px}
+  .dd mark{background:none;color:var(--blue-500);font-weight:700}
+  .err-box .inp{border-color:var(--error-500);box-shadow:0 0 0 3px var(--error-50)}
+  .mini{width:520px}
+  .mini .fld{margin-bottom:12px}
+  .mini .lock{background:var(--surface-disabled);color:var(--text-secondary)}
+
+  .stock{border-radius:var(--r-md);overflow:hidden;margin-top:16px;border:1px solid var(--blue-200)}
+  .stock-head{display:flex;justify-content:space-between;align-items:center;background:#C9DEF0;padding:10px 16px;font:600 16px 'Be Vietnam Pro'}
+  .stock.locked .stock-head{background:var(--surface-disabled);color:var(--gray-200)}
+  .stock-body{padding:12px 16px;color:var(--text-secondary);font-size:13px}
+
+  .notes{background:#fff;border-left:4px solid var(--warning-700);border-radius:var(--r-md);padding:12px 16px;font-size:13px;color:var(--text-secondary)}
+  .notes ul{margin:4px 0 0;padding-left:18px}
+  .notes b{color:var(--ink)}
+
+
+  /* bán hàng & bill — bám màn Bán hàng và popup Xác nhận thanh toán hiện tại */
+  .seg{display:inline-flex;background:#fff;border-radius:var(--r-md);padding:4px;gap:4px;margin-bottom:12px}
+  .seg button{border:none;background:none;padding:8px 14px;border-radius:var(--r-sm);font:600 13px 'Noto Sans';cursor:pointer;color:var(--text-secondary)}
+  .seg button.on{background:var(--blue-500);color:#fff}
+  .sale{background:#E9EDF2;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh-lg);min-width:0}
+  .sbar{background:var(--blue-500);display:flex;align-items:center;gap:10px;padding:8px 12px;color:#fff;flex-wrap:wrap}
+  .sbar .logo{width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,.25)}
+  .sbar .srch{background:#fff;border-radius:var(--r-sm);height:34px;flex:0 1 260px;display:flex;align-items:center;padding:0 10px;color:var(--text-placeholder);font-size:13px}
+  .sbar .tab{background:rgba(255,255,255,.15);border-radius:var(--r-sm);padding:6px 10px;font-size:13px}
+  .sbar .tab.on{background:#fff;color:var(--blue-500);font-weight:600}
+  .sbar .sp{flex:1}
+  .sbar .pill{border:1px solid rgba(255,255,255,.5);border-radius:var(--r-sm);padding:6px 10px;font-size:13px}
+  .sbody{display:grid;grid-template-columns:1.8fr 1fr;gap:10px;padding:10px}
+  .spanel{background:#fff;border-radius:var(--r-md);display:flex;flex-direction:column;min-width:0}
+  .stop{display:grid;grid-template-columns:1.3fr 36px 1fr 1fr;gap:8px;padding:10px}
+  .stop .inp{height:34px;font-size:13px}
+  .stop .ic{height:34px;border:1px solid var(--border-strong);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;color:var(--blue-500)}
+  .sth,.str{display:grid;grid-template-columns:2.6fr 0.9fr 1.1fr 0.9fr 0.8fr 1.1fr 48px;gap:6px;align-items:center;padding:0 12px}
+  .sth{background:#EEF4FA;color:var(--blue-700);font-size:12.5px;font-weight:600;height:36px}
+  .str{padding-top:12px;padding-bottom:12px;border-bottom:1px solid var(--border-default);font-size:13px}
+  .str .nm{display:flex;gap:8px}
+  .str .thumb{width:36px;height:36px;border-radius:6px;background:#DCE6F0;flex:none}
+  .str .note{color:var(--text-placeholder);font-size:12px;margin-top:3px}
+  .qty{display:flex;align-items:center;gap:6px;justify-content:center}
+  .qty b{width:24px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .qty .m{border:1px solid var(--border-strong);color:var(--text-secondary)}
+  .qty .p{background:var(--blue-500);color:#fff}
+  .box{border:1px solid var(--border-strong);border-radius:var(--r-sm);height:32px;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;background:#fff}
+  .box.lockd{background:var(--surface-disabled);color:var(--text-placeholder);cursor:not-allowed}
+  .r{text-align:right}
+  .small{font-size:11.5px;color:var(--text-secondary)}
+  .acts{display:flex;gap:10px;justify-content:flex-end;color:var(--text-secondary)}
+  .chip{display:inline-block;font:600 11px 'Noto Sans';padding:1px 7px;border-radius:999px;margin:4px 0 6px}
+  .chip.th{background:var(--success-50);color:var(--success-700);border:1px solid var(--success-500)}
+  .sfoot{margin-top:auto;padding:10px 12px;border-top:1px solid var(--border-default)}
+  .tot{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
+  .tot b{color:var(--blue-500);font-size:20px}
+  .tot.sub{font-size:12.5px;color:var(--text-secondary)}
+  .fbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+  .fbtns .btn{height:44px}
+  .btn-outline{background:#fff;border:1.5px solid var(--blue-500);color:var(--blue-500)}
+  .grid-top{display:flex;gap:6px;padding:10px;flex-wrap:wrap}
+  .grid-top .c{border:1px solid var(--border-strong);border-radius:var(--r-sm);padding:5px 10px;font-size:12.5px}
+  .grid-top .c.on{background:var(--blue-500);border-color:var(--blue-500);color:#fff}
+  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 10px 10px}
+  .pcard{border:1px solid var(--border-default);border-radius:var(--r-md);overflow:hidden;font-size:12px;cursor:pointer}
+  .pcard .img{height:64px;background:#DCE6F0}
+  .pcard .in{padding:6px 8px}
+  .pcard .code{color:var(--text-secondary);font-size:11px}
+  .pcard .pr{color:var(--blue-500);font-weight:700}
+  /* popup Xác nhận thanh toán */
+  .pay-modal{width:560px;max-width:100%;background:#fff;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh-lg)}
+  .pay-modal .hd{background:var(--blue-500);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 18px;font:600 17px 'Be Vietnam Pro'}
+  .pay-modal .hd button{background:none;border:none;color:#fff;font-size:20px;cursor:pointer}
+  .pay-modal .bd{padding:14px 18px;max-height:70vh;overflow:auto}
+  .need{background:var(--surface-page);border-radius:var(--r-md);text-align:center;padding:12px}
+  .need .l{color:var(--text-secondary);font-size:13px}
+  .need .v{color:var(--blue-500);font:700 26px 'Be Vietnam Pro'}
+  .pm{background:var(--surface-page);border-radius:var(--r-md);padding:12px;margin-top:10px}
+  .pm .row1{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+  .pm .opts{display:flex;justify-content:space-between;margin:10px 0;font-size:13px;flex-wrap:wrap;gap:8px}
+  .pm .opts label{display:flex;gap:6px;align-items:center}
+  .pm .lines{background:#fff;border:1px solid var(--border-default);border-radius:var(--r-md);padding:4px 10px}
+  .pm .ln{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px}
+  .pm .ln .sp{flex:1}
+  .pm .ln .box{width:110px}
+  .kv{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;margin-top:10px;font-size:13px}
+  .kv .vnd{display:flex;border:1px solid var(--border-strong);border-radius:var(--r-sm);overflow:hidden;background:#fff}
+  .kv .vnd span{padding:7px 10px}
+  .kv .vnd .u{background:var(--surface-page);margin-left:auto}
+  .detail{background:var(--surface-page);border-radius:var(--r-md);margin-top:10px}
+  .detail summary{padding:10px 12px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+  .detail summary::after{content:"⌄"}
+  .detail .dc{padding:0 12px 12px;font-size:13px}
+  .detail .dl{display:flex;justify-content:space-between;padding:4px 0}
+  .pay-modal .ft{display:flex;justify-content:flex-end;gap:12px;padding:12px 18px;border-top:1px solid var(--border-default)}
+  .newbox{outline:2px dashed var(--success-500);outline-offset:3px;border-radius:var(--r-sm)}
+  /* bill */
+  .bill{background:#fff;width:300px;max-width:100%;border-radius:var(--r-md);padding:16px;font-family:ui-monospace,Menlo,monospace;font-size:12px;box-shadow:var(--sh-lg)}
+  .bill .c{text-align:center}
+  .bill .bt{font-weight:700}
+  .bill .bl{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--border-strong)}
+  .bill .bl.t{font-weight:700;border-bottom:none}
+  .bill .th{color:var(--success-700)}
+  .bill .inv{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:11px}
+  .bill .qr{width:56px;height:56px;flex:none;background:repeating-linear-gradient(45deg,#151B33 0 4px,#fff 4px 8px);border-radius:4px}
+  @media (max-width:900px){.sbody{grid-template-columns:1fr}.sth,.str{grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr 40px;font-size:12px}}
+  /* toast */
+  .toast{position:fixed;top:72px;right:24px;background:#fff;border-left:4px solid var(--success-500);border-radius:var(--r-md);box-shadow:var(--sh-lg);padding:12px 16px;font-weight:600;display:none;z-index:200}
+  .toast.show{display:block}
+
+  /* cấu hình cửa hàng */
+  .page{background:var(--surface-page);border-radius:var(--r-lg);box-shadow:var(--sh-lg);padding:20px 24px}
+  .page h2{margin:0 0 4px;font-size:20px}
+  .crumb{color:var(--text-secondary);font-size:13px;margin-bottom:16px}
+  .card{background:#fff;border-radius:var(--r-lg);padding:4px 20px}
+  .lhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .lhead h2{margin:0;font-size:22px;color:var(--blue-700)}
+  .lacts{display:flex;gap:10px;flex-wrap:wrap}
+  .addwrap{position:relative}
+  .menu{display:none;position:absolute;top:44px;left:0;min-width:220px;background:#fff;border:1px solid var(--border-default);border-radius:var(--r-md);box-shadow:var(--sh-lg);z-index:30;padding:6px 0}
+  .menu.show{display:block}
+  .menu div{padding:9px 16px;cursor:pointer}
+  .menu div:hover{background:var(--blue-50)}
+  .menu .mnew{border-top:1px dashed var(--success-500);color:var(--success-700);font-weight:600;display:flex;align-items:center}
+  .lwrap{display:grid;grid-template-columns:1fr 240px;gap:16px}
+  .ltable .tr{grid-template-columns:110px 1.6fr 1.1fr 90px 110px 60px;gap:8px}
+  .thc{color:var(--success-700);font-weight:600;text-decoration:underline dotted;cursor:help}
+  .fpanel{background:#fff;border-radius:var(--r-lg);padding:14px 16px}
+  .fpanel > b{display:block;margin-bottom:10px;font:600 16px 'Be Vietnam Pro'}
+  .cfg{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--border-default)}
+  .cfg:last-child{border-bottom:none}
+  .cfg .t{font-weight:600}
+  .cfg .d{font-size:12.5px;color:var(--text-secondary)}
+  .muted{color:var(--gray-200)}
+  .overlay{position:fixed;inset:0;background:rgba(21,27,51,.45);display:none;align-items:center;justify-content:center;z-index:150;padding:16px}
+  .overlay.show{display:flex}
+  .dialog{background:#fff;border-radius:var(--r-lg);width:460px;max-width:100%;padding:20px 24px;box-shadow:var(--sh-lg)}
+  .dialog h3{margin:0 0 10px;font:600 18px 'Be Vietnam Pro'}
+  .dialog p{margin:0 0 6px}
+  .dialog .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+
+  /* danh sách */
+  .table{background:#fff;border-radius:var(--r-lg);overflow:hidden}
+  .tr{display:grid;grid-template-columns:90px 1fr 140px 100px;align-items:center;padding:0 20px;height:52px;border-bottom:1px solid var(--border-default)}
+  .tr.h{background:var(--surface-subtle);color:var(--text-secondary);font-weight:500;height:44px}
+  .tr .num{text-align:right}
+  .badge{display:inline-block;margin-left:8px;background:var(--success-50);color:var(--success-700);border:1px solid var(--success-500);font:600 11.5px 'Noto Sans';padding:1px 8px;border-radius:999px;cursor:help;position:relative}
+  .badge:hover::after{content:attr(data-tip);position:absolute;left:0;top:24px;white-space:nowrap;background:var(--ink);color:#fff;font:400 12px 'Noto Sans';padding:6px 8px;border-radius:var(--r-sm);z-index:5}
+  .filters{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .filters .inp{width:auto;min-width:200px}
+
+  @media (max-width:760px){
+    .grid,.cols{grid-template-columns:1fr}
+    .img-box{height:120px}
+    .row .lbl{min-width:0}
+    .lwrap{grid-template-columns:1fr}
+    .ltable{overflow-x:auto}
+    .ltable .tr{min-width:640px;font-size:13px}
+  }
+</style>
+</head>
+<body>
+
+<div class="review-bar">
+  <span class="label">Màn:</span>
+  <button class="active" data-s="s1">1 · Thêm sản phẩm</button>
+  <button data-s="s2">2 · Danh sách sản phẩm</button>
+  <button data-s="s3">3 · Bán hàng &amp; bill</button>
+  <span class="note">EPB-29047 · Màn 2: bấm "Thêm sản phẩm ▾" › "Thu hộ, chi hộ" để mở màn 1; màn 3: bấm Thanh toán (F9). Bấm Lưu khi để trống "Bên nhận tiền". Viền xanh lá nét đứt = phần mới.</span>
+</div>
+
+<div class="stage">
+
+  <!-- ============ 1. THÊM SẢN PHẨM ============ -->
+  <section class="screen show" id="s1">
+    <p class="caption">Danh sách sản phẩm › Thêm sản phẩm ▾ › "Thu hộ, chi hộ" (sửa sản phẩm loại này cũng dùng form này)</p>
+    <div class="modal">
+      <div class="modal-head"><h2>Thêm sản phẩm thu hộ, chi hộ</h2><button class="x" aria-label="Đóng">✕</button></div>
+            <div class="modal-body">
+        <label class="chk" style="margin-bottom:12px"><input type="checkbox" checked> <b>Bán trực tiếp</b></label>
+        <div class="grid">
+          <div class="cols">
+            <div class="fld full"><label>Tên sản phẩm <span class="req">*</span></label><input class="inp" value="Tiền ăn bán trú tháng 1/2027" placeholder="Ví dụ: Thịt lợn"></div>
+            <div class="fld"><label>Mã sản phẩm</label><input class="inp" placeholder="Mã sản phẩm"><div class="hint">Tự động sinh nếu để trống</div></div>
+            <div class="fld"><label>Mã vạch</label><input class="inp" placeholder="Nhập mã vạch">
+              <label class="chk disabled" id="nvlWrap" style="margin-top:10px"><input type="checkbox" id="nvl" disabled> <span style="color:var(--blue-500)">Là nguyên vật liệu</span></label></div>
+            <div class="fld new" style="margin:0;padding:6px 8px"><span class="new-tag">MỚI</span><label for="loai">Loại sản phẩm</label>
+              <input class="inp lock" id="loai" value="Thu hộ, chi hộ" disabled style="background:var(--surface-disabled)"></div>
+            <div class="fld"><label>Nhóm sản phẩm</label><select class="inp"><option>Chọn nhóm sản phẩm</option></select></div>
+            <div class="fld"><label>Giá bán <span class="req">*</span></label><input class="inp" value="600.000"></div>
+          </div>
+          <div class="img-box">Ảnh sản phẩm</div>
+        </div>
+
+        <!-- MỚI -->
+        <div class="new" id="thuhoBlock">
+          <span class="new-tag">MỚI</span>
+          <div>
+            <div class="warn-line">⚠ Khoản thu hộ, chi hộ không xuất hóa đơn, không tính doanh thu.</div>
+            <div class="fld">
+              <label for="payee">Bên nhận tiền <span class="req">*</span></label>
+              <div class="combo" id="combo">
+                <div class="combo-row">
+                  <input class="inp" id="payee" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ncList"
+                         placeholder="Tìm nhà cung cấp theo tên, mã, SĐT, mã số thuế">
+                  <button type="button" class="add-btn" id="addNcc" title="Thêm nhà cung cấp tại Danh bạ" aria-label="Thêm nhà cung cấp tại Danh bạ">+</button>
+                </div>
+                <div class="picked hide" id="picked">
+                  <div><b id="pkName"></b><div class="sub" id="pkSub"></div></div>
+                  <button type="button" class="clr" id="pkClear" aria-label="Bỏ chọn">✕</button>
+                </div>
+                <div class="dd hide" id="ncList" role="listbox"></div>
+              </div>
+              <div class="err-msg" id="payeeErr">Vui lòng chọn bên nhận tiền.</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="taxBlock" class="hide">
+          <div class="row"><span class="lbl">Giá bán đã bao gồm thuế</span><label class="sw"><input type="checkbox"><span></span></label></div>
+          <div class="fld" style="max-width:50%;min-width:260px;margin-bottom:12px"><label>Áp dụng thuế</label><select class="inp"><option>Áp dụng thuế</option></select></div>
+          <div class="fld" style="margin-bottom:12px"><label>Ngành nghề tính thuế</label><select class="inp"><option>Chọn ngành nghề</option></select></div>
+          <div class="row"><span class="lbl">Sử dụng lô hàng</span><label class="sw"><input type="checkbox"><span></span></label></div>
+          <div class="row"><span class="lbl">Quản lý Imei/Serial</span><label class="sw"><input type="checkbox"><span></span></label></div>
+        </div>
+
+        <div class="stock locked" id="stock">
+          <div class="stock-head">Theo dõi hàng tồn kho <label class="sw"><input type="checkbox" id="stockSw" disabled aria-label="Theo dõi hàng tồn kho"><span></span></label></div>
+          <div class="stock-body" id="stockBody">Khoản thu hộ, chi hộ không theo dõi tồn kho.</div>
+        </div>
+      </div>
+      <div class="modal-foot"><button class="btn btn-ghost">Thoát</button><button class="btn btn-primary" id="save">Lưu</button></div>
+    </div>
+
+    <div class="notes" style="margin-top:16px">
+      <b>Quy tắc</b>
+      <ul>
+        <li><b>"Thu hộ, chi hộ" là Loại sản phẩm mới, chọn từ menu "Thêm sản phẩm" ở Danh sách sản phẩm</b> (như Thành phẩm định mức, Combo). Không cần cấu hình cửa hàng.</li>
+        <li>Ô "Loại sản phẩm" khóa ở "Thu hộ, chi hộ", cả khi thêm và sửa; không đổi qua lại với loại khác.</li>
+        <li>Một trang, không có tab "Thông tin bổ sung". Không có Giá nhập, nhóm thuế, lô hàng, Imei/Serial. "Là nguyên vật liệu", "Theo dõi hàng tồn kho" tắt và khóa. Các trường còn lại đáp ứng như sản phẩm thường hiện tại.</li>
+        <li>Giá bán là số tiền chuyển đủ cho bên nhận tiền. Phí dịch vụ, phần chênh lệch cửa hàng được hưởng khai báo thành sản phẩm thường.</li>
+        <li><b>"Bên nhận tiền" chọn từ danh bạ</b>: loại Nhà cung cấp và Khách hàng và Nhà cung cấp, đang hoạt động, không gồm NCC01. Gõ tên, mã, SĐT hoặc MST để thu hẹp. Bấm "+" mở Danh bạ › Khách hàng ở tab mới; quay lại bấm vào ô thì danh sách tải lại.</li>
+        <li>Chưa chọn bên nhận tiền: "Vui lòng chọn bên nhận tiền." Bên nhận tiền bị xóa trong lúc nhập: "Không thể lưu do <b>bên nhận tiền đã bị xóa</b>. Vui lòng <b>chọn lại</b>."</li>
+        <li>Danh bạ: nhà cung cấp đang là bên nhận tiền thì không xóa, không đổi sang loại Khách hàng, không ngừng hoạt động được.</li>
+        <li>Sản phẩm thu hộ, chi hộ không xuất hiện ở: thành phần Combo, Thành phẩm định mức, Liệu trình, Sản xuất; bán kèm; bảng giá; chương trình khuyến mại; kho; sàn TMĐT, app giao đồ ăn, QR Order, Zalo OA, TikTok Shop; đồng bộ EasyBooks.</li>
+        <li>Tạo, đổi bên nhận tiền, ngừng kinh doanh / kích hoạt lại đều ghi nhật ký (người, thời gian, giá trị cũ/mới).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 2. DANH SÁCH SẢN PHẨM ============ -->
+  <section class="screen" id="s2">
+    <p class="caption">Quản lý sản phẩm › Sản phẩm — bám màn Danh sách sản phẩm hiện tại</p>
+    <div class="page">
+      <div class="lhead">
+        <h2>Danh sách sản phẩm</h2>
+        <div class="lacts">
+          <div class="addwrap">
+            <button class="btn btn-primary" id="addMenuBtn">+ Thêm sản phẩm ▾</button>
+            <div class="menu" id="addMenu">
+              <div>Sản phẩm</div><div>Thành phẩm định mức</div><div>Sản xuất</div><div>Combo</div>
+              <div class="mnew" id="addThuho">Thu hộ, chi hộ <span class="new-tag" style="position:static;margin-left:6px">MỚI</span></div>
+            </div>
+          </div>
+          <button class="btn btn-ghost">Nhập Excel</button><button class="btn btn-ghost">Xuất Excel</button>
+        </div>
+      </div>
+      <div class="lwrap">
+        <div class="table ltable">
+          <div class="tr h"><span>Mã sản phẩm</span><span>Tên sản phẩm</span><span>Loại sản phẩm</span><span>Tính chất</span><span class="num">Giá bán</span><span>Thuế</span></div>
+          <div class="tr"><span>SP001</span><span>Học phí tháng 1/2027</span><span>Dịch vụ</span><span>Thường</span><span class="num">1.500.000</span><span>KCT</span></div>
+          <div class="tr"><span>SP002</span><span>Tiền ăn bán trú tháng 1/2027</span><span class="thc" title="Bên nhận tiền: Công ty Suất ăn Minh Châu">Thu hộ, chi hộ</span><span>Thường</span><span class="num">600.000</span><span class="muted">—</span></div>
+          <div class="tr"><span>SP003</span><span>Bảo hiểm y tế 2027</span><span class="thc" title="Bên nhận tiền: Bảo hiểm xã hội quận Cầu Giấy">Thu hộ, chi hộ</span><span>Thường</span><span class="num">800.000</span><span class="muted">—</span></div>
+          <div class="tr"><span>SP004</span><span>Đồng phục</span><span class="thc" title="Bên nhận tiền: Công ty May Hoa Mai">Thu hộ, chi hộ</span><span>Thường</span><span class="num">350.000</span><span class="muted">—</span></div>
+        </div>
+        <div class="fpanel">
+          <b>Bộ lọc</b>
+          <div class="fld"><label>Nhóm sản phẩm</label><select class="inp"><option>Tất cả</option></select></div>
+          <div class="fld new" style="margin:14px 0 0;padding:6px 8px"><span class="new-tag">MỚI</span><label>Loại sản phẩm</label>
+            <select class="inp"><option>Tất cả</option><option>Thường</option><option>Thành phẩm định mức</option><option>Combo</option><option>Liệu trình</option><option>Dịch vụ</option><option>Sản xuất</option><option selected>Thu hộ, chi hộ</option></select></div>
+          <div class="fld" style="margin-top:12px"><label>Tính chất</label><select class="inp"><option>Tất cả</option></select></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes" style="margin-top:16px">
+      <b>Quy tắc</b>
+      <ul>
+        <li>Menu "Thêm sản phẩm" thêm mục "Thu hộ, chi hộ" ở cuối: mở form "Thêm sản phẩm thu hộ, chi hộ" (bấm thử).</li>
+        <li>Cột "Loại sản phẩm" hiện "Thu hộ, chi hộ"; di chuột hiện "Bên nhận tiền: {tên nhà cung cấp}". Cột Thuế để trống.</li>
+        <li>Bộ lọc › Loại sản phẩm thêm giá trị "Thu hộ, chi hộ" ở các màn có sản phẩm thu hộ xuất hiện (Danh sách sản phẩm, Tính hoa hồng nhân viên, báo cáo theo sản phẩm); màn đã loại sản phẩm thu hộ (sàn TMĐT, app giao đồ ăn…) không thêm.</li>
+        <li>Không nhập Excel cho sản phẩm thu hộ, chi hộ (lỗi dòng "Không nhập Excel cho sản phẩm thu hộ, chi hộ"); xuất Excel như sản phẩm thường.</li>
+        <li>Cập nhật hàng loạt thuế, ngành nghề, tính chất, bán kèm, nguyên vật liệu bỏ qua sản phẩm thu hộ, chi hộ: "Đã bỏ qua {n} sản phẩm thu hộ, chi hộ."</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 3. BÁN HÀNG & BILL ============ -->
+  <section class="screen" id="s3">
+    <p class="caption">Bán hàng — bám màn Bán hàng và popup "Xác nhận thanh toán" hiện tại. Chọn loại đơn để xem khác biệt; bấm Thanh toán (F9) mở popup, bấm Thanh toán trong popup xem bill.</p>
+    <div class="seg"><button class="on" data-o="mix">Đơn gộp</button><button data-o="only">Đơn chỉ có khoản thu hộ, chi hộ</button></div>
+    <div class="sale">
+      <div class="sbar">
+        <span class="logo"></span>
+        <span class="srch">🔍 Tìm kiếm hàng hóa (F1)</span>
+        <span class="tab">DH122 ✕</span><span class="tab on">DH123 ✕</span>
+        <span>⊕ Thêm đơn (F4)</span>
+        <span class="sp"></span>
+        <span class="pill">Bán thường ▾</span>
+      </div>
+      <div class="sbody">
+        <div class="spanel">
+          <div class="stop">
+            <select class="inp"><option>Nguyễn Văn Hùng · 0912 345 678</option></select>
+            <span class="ic">👤</span>
+            <input class="inp" placeholder="Tên người mua">
+            <select class="inp"><option>Bảng giá chung</option></select>
+          </div>
+          <div class="sth"><span>Tên sản phẩm</span><span style="text-align:center">Số lượng</span><span class="r">Đơn giá</span><span class="r">Giảm giá</span><span class="r">Tiền thuế</span><span class="r">Thành tiền</span><span></span></div>
+          <div class="str" id="rowHp">
+            <div class="nm"><span class="thumb"></span><div>Học phí tháng 1/2027<div class="note">✎ Nhập ghi chú</div></div></div>
+            <div class="qty"><b class="m">−</b>1<b class="p">+</b></div>
+            <div class="box">1.500.000đ</div>
+            <div class="box">0đ</div>
+            <div class="r">0đ<div class="small">Thuế: KCT</div></div>
+            <div class="r">1.500.000đ</div>
+            <div class="acts">⧉ 🗑</div>
+          </div>
+          <div class="str">
+            <div class="nm"><span class="thumb"></span><div>Tiền ăn bán trú tháng 1/2027<div><span class="chip th newbox">Thu hộ, chi hộ</span></div><div class="small">Bên nhận: Công ty Suất ăn Minh Châu</div><div class="note">✎ Nhập ghi chú</div></div></div>
+            <div class="qty"><b class="m">−</b>1<b class="p">+</b></div>
+            <div class="box">600.000đ</div>
+            <div class="box lockd newbox" title="Khoản thu hộ, chi hộ không áp dụng giảm giá.">0đ</div>
+            <div class="r">—</div>
+            <div class="r">600.000đ</div>
+            <div class="acts">⧉ 🗑</div>
+          </div>
+          <div class="sfoot">
+            <div class="tot"><span>Tổng tiền thanh toán (<span id="cnt">2</span>)</span><b id="sumAll">2.100.000đ</b></div>
+            <div class="tot sub newbox"><span>Trong đó khoản thu hộ, chi hộ</span><span>600.000đ</span></div>
+            <div class="fbtns"><button class="btn btn-outline">Lưu đơn (F8)</button><button class="btn btn-primary" id="openPay">Thanh toán (F9)</button></div>
+          </div>
+        </div>
+        <div class="spanel">
+          <div class="grid-top"><span class="c on">Tất cả</span><span class="c">Học phí</span><span class="c">Bán trú</span><span class="c">Bảo hiểm</span><span class="c">Đồng phục</span></div>
+          <div class="pgrid">
+            <div class="pcard"><div class="img"></div><div class="in"><div class="code">SP001</div>Học phí tháng 1/2027<div class="pr">1.500.000đ</div></div></div>
+            <div class="pcard"><div class="img"></div><div class="in"><div class="code">SP002</div>Tiền ăn bán trú tháng 1/2027<div class="pr">600.000đ</div><span class="chip th">Thu hộ, chi hộ</span></div></div>
+            <div class="pcard"><div class="img"></div><div class="in"><div class="code">SP003</div>Bảo hiểm y tế 2027<div class="pr">800.000đ</div><span class="chip th">Thu hộ, chi hộ</span></div></div>
+            <div class="pcard"><div class="img"></div><div class="in"><div class="code">SP004</div>Đồng phục<div class="pr">350.000đ</div><span class="chip th">Thu hộ, chi hộ</span></div></div>
+            <div class="pcard"><div class="img"></div><div class="in"><div class="code">SP005</div>Phí tổ chức ngoại khóa<div class="pr">200.000đ</div></div></div>
+            <div class="pcard"><div class="img"></div><div class="in"><div class="code">SP006</div>Tiền nước uống<div class="pr">50.000đ</div><span class="chip th">Thu hộ, chi hộ</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes" style="margin-top:16px">
+      <b>Quy tắc</b>
+      <ul>
+        <li>Dòng thu hộ, chi hộ có nhãn "Thu hộ, chi hộ" và bên nhận tiền; ô Giảm giá khóa, di chuột "Khoản thu hộ, chi hộ không áp dụng giảm giá."; Tiền thuế để trống; hoa hồng trên dòng khóa. Chiết khấu tổng đơn, voucher, khuyến mại chỉ áp vào dòng thường.</li>
+        <li>Popup Xác nhận thanh toán như đơn hàng thường hiện tại. Tiền thu mỗi lần (bán, gạch nợ QR, thu nợ) tính cho khoản thu hộ, chi hộ trước; ghi nợ một phần như đơn hàng thường.</li>
+        <li>Không dùng điểm cho khoản thu hộ, chi hộ: tiền trả bằng điểm không vượt tổng dòng thường. Thẻ khách hàng dùng được.</li>
+        <li>Đơn chỉ có khoản thu hộ, chi hộ: ẩn "PTTT hóa đơn", không xuất hóa đơn (trạng thái "Không xuất hóa đơn"), bỏ qua mọi kiểm tra cấu hình hóa đơn, bill không in Mã QR tra cứu, Mã tra cứu, Mã CQT.</li>
+        <li>Bill in thêm "Thu hộ, chi hộ cho {tên bên nhận tiền}" dưới dòng thu hộ, chi hộ. Phiếu thu tách phân loại "Bán hàng" và "Thu hộ, chi hộ".</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="payDlg" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+  <div class="pay-modal">
+    <div class="hd"><span id="payTitle">Xác nhận thanh toán</span><button id="payClose" aria-label="Đóng">✕</button></div>
+    <div class="bd">
+      <div class="need"><div class="l">Tổng tiền cần thanh toán</div><div class="v" id="needV">2.100.000đ</div></div>
+      <div class="pm">
+        <div class="row1"><span>Phương thức TT:</span><span style="display:flex;gap:8px;align-items:center;font-weight:400"><label class="sw"><input type="checkbox" checked><span></span></label>Đa phương thức</span></div>
+        <div class="opts"><label><input type="checkbox" checked> Tiền mặt</label><label><input type="checkbox" checked> Chuyển khoản</label><label><input type="checkbox"> Khác</label><label><input type="checkbox"> Cổng thanh toán</label></div>
+        <div class="lines">
+          <div class="ln">🗑 Tiền mặt<span class="sp"></span><span class="box" id="cashV">100.000</span> đ</div>
+          <div class="ln">🗑 Chuyển khoản ▦<span class="sp"></span><select class="inp" style="width:170px;height:32px"><option>Tiền mặt/Chuyển khoản</option></select><span class="box" id="bankV">2.000.000</span> đ</div>
+        </div>
+        <div class="kv"><b>Khách trả</b><div class="vnd"><span id="paidV">2.100.000</span><span class="u">VND</span></div><label style="display:flex;gap:6px;align-items:center"><input type="checkbox"> Ghi nợ</label></div>
+        <div class="kv" id="ptttRow"><span>PTTT hóa đơn</span><select class="inp" style="grid-column:2/4"><option>Tiền mặt/Chuyển khoản</option></select></div>
+      </div>
+      <details class="detail" open>
+        <summary>Chi tiết thanh toán</summary>
+        <div class="dc">
+          <div class="dl"><span>Khoản thường</span><span id="dReg">1.500.000đ</span></div>
+          <div class="dl newbox"><span>Khoản thu hộ, chi hộ</span><span>600.000đ</span></div>
+          <div class="fld newbox" style="margin-top:10px"><label>Thanh toán bằng điểm</label><input class="inp" id="pointIn" placeholder="Nhập số tiền trả bằng điểm"></div>
+          <div class="err-msg" id="pointErr">Không thể dùng điểm cho <b>khoản thu hộ, chi hộ</b>.</div>
+        </div>
+      </details>
+    </div>
+    <div class="ft"><button class="btn btn-ghost" id="payCancel">Hủy</button><button class="btn btn-primary" id="payOk">Thanh toán</button></div>
+  </div>
+</div>
+<div class="overlay" id="billDlg" role="dialog" aria-modal="true" aria-label="Bill in">
+  <div>
+    <div class="bill">
+      <div class="c bt">TRƯỜNG MẦM NON HOA SEN</div>
+      <div class="c" style="margin-bottom:8px">HÓA ĐƠN BÁN HÀNG · #DH000123</div>
+      <div class="bl" id="billHp"><span>Học phí tháng 1/2027</span><span>1.500.000</span></div>
+      <div class="bl"><span>Tiền ăn bán trú tháng 1/2027<div class="th">Thu hộ, chi hộ cho Công ty Suất ăn Minh Châu</div></span><span>600.000</span></div>
+      <div class="bl t"><span>Tổng thanh toán</span><span id="billSum">2.100.000</span></div>
+      <div class="inv" id="billInv"><div class="qr"></div><div>Mã tra cứu: 8F2K-91QX<br>Mã CQT: M1-26-ABCDE-00000123</div></div>
+      <div class="c small" id="billNoInv" style="margin-top:10px">Trạng thái hóa đơn: Không xuất hóa đơn</div>
+    </div>
+    <div style="text-align:center;margin-top:12px"><button class="btn btn-primary" id="billClose">Đóng</button></div>
+  </div>
+</div>
+<div class="toast" id="toast">Thêm sản phẩm thành công</div>
+
+<script>
+  document.querySelectorAll('.review-bar button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.review-bar button').forEach(x => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('show', s.id === b.dataset.s));
+  });
+
+  const payee = document.getElementById('payee'), payeeErr = document.getElementById('payeeErr');
+
+  function clearErr(){ document.getElementById('combo').classList.remove('err-box'); payeeErr.classList.remove('show'); }
+  // danh bạ mẫu: loại 3 (Nhà cung cấp) và 2 (KH và NCC); NCC01 mặc định bị loại khỏi danh sách
+  const NCC = [
+    {code:'NCC0012', name:'Công ty Suất ăn Minh Châu', tax:'0109283746', phone:'0912345678'},
+    {code:'NCC0015', name:'Công ty Suất ăn Công nghiệp Hà Thành', tax:'0105566778', phone:'0987654321'},
+    {code:'NCC0021', name:'Bảo hiểm xã hội quận Cầu Giấy', tax:'0100112233', phone:'02437654321'},
+    {code:'KHNCC003', name:'Công ty May Hoa Mai', tax:'0108899001', phone:'0904111222'},
+    {code:'NCC0030', name:'Nhà sách Giáo dục Hà Nội', tax:'0101234500', phone:'0243999888'},
+  ];
+  const list = document.getElementById('ncList'), combo = document.getElementById('combo'),
+        picked = document.getElementById('picked'), comboRow = combo.querySelector('.combo-row');
+  let chosen = null;
+  const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+  const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function hl(s, q){ if(!q) return esc(s); const i = norm(s).indexOf(norm(q)); return i < 0 ? esc(s) : esc(s.slice(0,i)) + '<mark>' + esc(s.slice(i,i+q.length)) + '</mark>' + esc(s.slice(i+q.length)); }
+  function render(){
+    const q = payee.value.trim();
+    const rows = NCC.filter(n => !q || [n.name,n.code,n.tax,n.phone].some(v => norm(v).includes(norm(q))));
+    list.innerHTML = rows.length
+      ? rows.map((n,i) => `<div class="opt" role="option" data-i="${NCC.indexOf(n)}"><div>${hl(n.name,q)}</div><div class="sub">${hl(n.code,q)} · MST ${hl(n.tax,q)} · ${hl(n.phone,q)}</div></div>`).join('')
+      : `<div class="empty">Không tìm thấy nhà cung cấp. Bấm "+" để thêm tại Danh bạ.</div>`;
+    list.classList.remove('hide'); payee.setAttribute('aria-expanded','true');
+  }
+  function closeList(){ list.classList.add('hide'); payee.setAttribute('aria-expanded','false'); }
+  function pick(n){
+    chosen = n; clearErr(); closeList();
+    document.getElementById('pkName').textContent = n.name;
+    document.getElementById('pkSub').textContent = `${n.code} · MST ${n.tax}`;
+    picked.classList.remove('hide'); comboRow.classList.add('hide');
+  }
+  function unpick(){ chosen = null; payee.value = ''; picked.classList.add('hide'); comboRow.classList.remove('hide'); }
+  payee.onfocus = render;
+  payee.oninput = () => { clearErr(); render(); };
+  list.onmousedown = e => { const o = e.target.closest('.opt'); if (o) { e.preventDefault(); pick(NCC[+o.dataset.i]); } };
+  payee.onblur = () => setTimeout(closeList, 120);
+  document.getElementById('pkClear').onclick = () => { unpick(); payee.focus(); };
+
+  // "+" mở màn Danh bạ khách hàng ở tab mới để tạo nhà cung cấp, form đang nhập được giữ nguyên
+  document.getElementById('addNcc').onclick = () => window.open('/easy-pos/customer/customer', '_blank', 'noopener'); // đường dẫn tương đối, chạy theo domain hiện tại
+
+  document.getElementById('save').onclick = () => {
+    if (!chosen) {
+      unpick(); combo.classList.add('err-box'); payeeErr.classList.add('show'); payee.focus(); return;
+    }
+    const t = document.getElementById('toast'); t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  };
+
+  const addMenu = document.getElementById('addMenu');
+  document.getElementById('addMenuBtn').onclick = e => { e.stopPropagation(); addMenu.classList.toggle('show'); };
+  document.addEventListener('click', () => addMenu.classList.remove('show'));
+  document.getElementById('addThuho').onclick = () => {
+    document.querySelector('.review-bar button[data-s="s1"]').click();
+  };
+  const fmt = n => n.toLocaleString('vi-VN');
+  let only = false;
+  const $ = id => document.getElementById(id);
+  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
+    only = b.dataset.o === 'only';
+    const total = only ? 600000 : 2100000;
+    $('rowHp').classList.toggle('hide', only); $('billHp').classList.toggle('hide', only);
+    $('cnt').textContent = only ? 1 : 2;
+    $('sumAll').textContent = fmt(total) + 'đ'; $('needV').textContent = fmt(total) + 'đ';
+    $('paidV').textContent = fmt(total); $('billSum').textContent = fmt(total);
+    $('cashV').textContent = only ? '600.000' : '100.000'; $('bankV').textContent = only ? '0' : '2.000.000';
+    $('dReg').textContent = only ? '0đ' : '1.500.000đ';
+    $('ptttRow').classList.toggle('hide', only);
+    $('billInv').classList.toggle('hide', only); $('billNoInv').classList.toggle('hide', !only);
+    $('pointIn').oninput();
+  });
+  const toNum = v => +String(v).replace(/\D/g, '') || 0;
+  $('pointIn').oninput = () => $('pointErr').classList.toggle('show', toNum($('pointIn').value) > (only ? 0 : 1500000));
+  $('openPay').onclick = () => $('payDlg').classList.add('show');
+  ['payClose','payCancel'].forEach(id => $(id).onclick = () => $('payDlg').classList.remove('show'));
+  $('payOk').onclick = () => { if ($('pointErr').classList.contains('show')) return; $('payDlg').classList.remove('show'); $('billDlg').classList.add('show'); };
+  $('billClose').onclick = () => $('billDlg').classList.remove('show');
+  $('billNoInv').classList.add('hide');
+</script>
+</body>
+</html>
