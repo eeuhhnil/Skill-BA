@@ -17,7 +17,7 @@ Dùng cho Validate và cho Reviewer Gate lúc Finalize. Mỗi mục: **Đạt / 
 8. Mỗi US được ít nhất một FR ở mục 3 phục vụ; không có FR "mồ côi" không phục vụ US nào (hoặc có lý do).
 9. **Mỗi FR ở mục 3 có đúng một mục 4.x** cùng mã và tên; không có mục 4.x thiếu FR ở mục 3.
 10. Mã ổn định, không trùng: US-NN, FR-NN, BR-{feature}-NNN.
-11. Độ ưu tiên chỉ dùng P1/P2/P3.
+11. Mục 3 không có cột Độ ưu tiên; mã đã bỏ ghi vào Lịch sử thay đổi, không tái sử dụng.
 
 ## D. Mô tả màn hình (4.x.1)
 12. Mọi trường nhập liệu nêu đủ: **max length · format · kiểu dữ liệu · ký tự cho phép** (hoặc ghi rõ "không giới hạn").
@@ -32,7 +32,7 @@ Dùng cho Validate và cho Reviewer Gate lúc Finalize. Mỗi mục: **Đạt / 
 19. BR chỉ được **tham chiếu bằng mã** trong luồng (vd "(BR-kiemke-003)"), không chép lại nội dung.
 20. Alternative flow đánh số theo bước gốc (3a, 3b…) và là trường hợp hợp lệ.
 21. Exception flow có thông báo hiển thị nguyên văn và hành động hệ thống (lưu / không lưu / rollback).
-22. Phân biệt FE / BE khi phản hồi hệ thống liên quan đến kiểm tra quyền hoặc dữ liệu.
+22. Phản hồi hệ thống viết liền bằng lời nghiệp vụ: không tiền tố FE/BE, không URL/đường dẫn (chỉ ghi "mở màn Danh bạ › Khách hàng"), không tên bảng/cột, không mã enum số, không "job", không "Dev rà theo…".
 
 ## F. Quy tắc nghiệp vụ (4.x.3)
 23. Mỗi BR được tham chiếu ít nhất một lần trong luồng hoặc UI; không có mã BR được tham chiếu mà không định nghĩa.
@@ -40,8 +40,12 @@ Dùng cho Validate và cho Reviewer Gate lúc Finalize. Mỗi mục: **Đạt / 
 
 ## G. Luồng ảnh hưởng (5)
 25. Liệt kê chức năng bị ảnh hưởng và ảnh hưởng thế nào; khớp với tài liệu Phân tích ảnh hưởng nếu có.
+25a. Đã đi hết danh mục điểm chạm (`.claude/skills/impact-analysis/references/diem-cham-easypos.md`): mỗi nhóm có dòng ảnh hưởng hoặc ghi rõ "Không đổi" kèm lý do.
+25b. Chức năng sẵn có gần giống (vd Phụ thu với khoản thu không xuất hóa đơn) được nêu ở mục 5 kèm lý do dùng lại hay không.
 
 ## H. Nhất quán
 26. Tên trường, tên màn hình, thông báo lỗi dùng thống nhất giữa bảng UI, luồng, BR.
 27. Không mâu thuẫn với giải pháp sơ bộ / SRS cũ đã chốt — nếu có khác, ghi rõ trong Lịch sử thay đổi.
-28. Không còn `[ASSUMPTION]` / câu hỏi mở chưa có người chịu trách nhiệm khi `status: final`.
+28. Không còn `[ASSUMPTION]` / câu hỏi mở chưa có người chịu trách nhiệm khi `status: final`. Câu hỏi mở (nếu còn) nằm ngay trong SRS, không tách file; chỉ giữ câu thật sự không tra được.
+29. Trường/luồng giống chức năng sẵn có chỉ ghi "Đáp ứng như sản phẩm thường hiện tại" / "Như đơn hàng thường hiện tại", không chép lại ràng buộc cũ.
+30. Thông báo ≤15 chữ, trang trọng, không bịa nguyên nhân; cùng một khái niệm dùng đúng một cụm từ đầy đủ ở mọi câu.

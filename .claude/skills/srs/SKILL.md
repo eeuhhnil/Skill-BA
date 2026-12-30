@@ -17,7 +17,7 @@ Không tự nghĩ nghiệp vụ thay người dùng. Mọi chi tiết phải l�
 - **Vai trò file.**
   - `srs.md` — tài liệu chính, theo `{workflow.srs_template}`.
   - `.memlog.md` — bộ nhớ và nhật ký của run: mỗi quyết định, thay đổi, giả định là **một dòng append-only** ngay khi phát sinh. Ghi qua `uv run {project-root}/.claude/skills/help/scripts/memlog.py append --workspace {doc_workspace} --type <decision|change|override|assumption|event> --text "<ý chính, kèm lý do>"`; nếu script không có, append thẳng dòng `- {date} | <type> | <text>`. Cái gì không ghi thì mất khi resume.
-  - `open-questions.md` — câu hỏi cần PO/dev/BA khác trả lời, kèm người chịu trách nhiệm. Không nhồi câu hỏi mở vào thân SRS.
+  - Câu hỏi mở — **BA tự chốt trước** (xem `## Tự chốt thay vì hỏi`). Câu nào thật sự không tra được thì để ngay trong SRS (bảng ngắn cuối mục liên quan, kèm người trả lời), không tách file riêng.
 
 ## On Activation
 
@@ -60,7 +60,7 @@ Tài liệu lớn → subagent trích theo mục cần dùng, parent chỉ nhậ
 **Kiểm tra độ sẵn sàng** — nói thẳng nếu thiếu, không viết bù bằng tưởng tượng:
 - Chưa có **Figma** → bảng UI chỉ viết được khung (tên trường, loại control); ràng buộc chi tiết gắn `[ASSUMPTION]`. Đề nghị quay lại bước wireframe màu.
 - Chưa có **phân tích ảnh hưởng** → mục 5 để trống kèm ghi chú; gợi ý chạy `impact-analysis`.
-- Còn **quyết định chưa chốt** ở brief/impact (câu hỏi mở, mâu thuẫn) → liệt kê, hỏi người dùng muốn chốt trước hay ghi vào `open-questions.md`.
+- Còn **quyết định chưa chốt** ở brief/impact (câu hỏi mở, mâu thuẫn) → tự chốt theo `## Tự chốt thay vì hỏi`, ghi quyết định vào memlog; chỉ hỏi người dùng câu thật sự không tra được.
 
 **Chọn cách làm** (hỏi bằng ngôn ngữ người dùng):
 - **Đi nhanh** — gom chỗ thiếu thành 1–2 câu hỏi, viết nháp đủ SRS, gắn `[ASSUMPTION]` chỗ suy luận; người dùng rà và sửa.
@@ -80,14 +80,36 @@ Giữ đúng template công ty; các quy tắc dưới đây là cách viết t�
 
 **4.x.2 Luồng xử lý.**
 - Main flow = happy case. **Không** lặp lại validate FE đã có ở bảng UI; **không** liệt kê lại các trường người dùng nhập; BR chỉ **tham chiếu mã** — vd "Người dùng chọn ngày kiểm kê (BR-kiemke-006)".
-- Phản hồi hệ thống ghi rõ **FE:** / **BE:** khi liên quan quyền, dữ liệu, giao dịch.
+- Phản hồi hệ thống viết liền bằng lời nghiệp vụ — **không** tiền tố FE/BE, không URL, không tên bảng/cột, không mã enum số.
 - Alternative flow đánh số theo bước gốc (`3a`), là trường hợp hợp lệ. Exception flow (`3b`) có **thông báo nguyên văn** và hành động hệ thống (lưu / không lưu / rollback).
 
 **4.x.3 BR.** Mỗi BR là một quy tắc kiểm chứng được — có điều kiện và kết quả. Quy tắc dùng chung nhiều FR thì định nghĩa một lần ở FR đầu tiên, các FR sau tham chiếu mã.
 
-**5 Luồng ảnh hưởng.** Lấy từ `impact.md` (ma trận B2 + dependency map), viết lại gọn theo từng chức năng bị ảnh hưởng, kèm link. Không tự thêm ảnh hưởng không có nguồn.
+**5 Luồng ảnh hưởng.** Lấy từ `impact.md` (ma trận B2 + dependency map), viết lại gọn theo từng chức năng bị ảnh hưởng. Không tự thêm ảnh hưởng không có nguồn. Không có impact.md thì tự đi hết `{project-root}/.claude/skills/impact-analysis/references/diem-cham-easypos.md` — mỗi nhóm điểm chạm hoặc có dòng ảnh hưởng, hoặc ghi "Không đổi" kèm lý do một vế.
+
+**Viết thuần nghiệp vụ.** SRS đọc được bởi PO, CSKH, QA — không chỉ dev.
+- Không cột Độ ưu tiên; không tiền tố FE/BE.
+- Không URL/đường dẫn: "mở màn Danh bạ › Khách hàng ở tab mới", không ghi `app.easypos.vn/...` (khác domain/môi trường là sai).
+- Không tên bảng/cột (`product.type`, `bill_product`), không mã enum số "(3)", không "job", không "Dev rà theo…".
+- Giống chức năng sẵn có → chỉ ghi "Đáp ứng như sản phẩm thường hiện tại" / "Như đơn hàng thường hiện tại". Chỉ viết chi tiết phần **khác**.
+- Thông báo ≤15 chữ, trang trọng, đúng cụm từ đầy đủ ở mọi câu (vd luôn "thu hộ, chi hộ", không lúc "thu hộ" lúc "khoản hộ").
+- Bỏ chức năng không cần (vd nhập Excel cho loại dữ liệu nhạy cảm) thay vì đặc tả cho đủ bộ; chặn thì ghi một BR + một câu thông báo.
+
+**Kiểm tra chức năng sẵn có gần giống — trước khi thiết kế cái mới.** Đọc `{project-root}/docs/easypos-tong-quan-he-thong.md` mục "Chức năng dễ nhầm / dễ dùng lại". Với mỗi chức năng gần giống: so bảng giống/khác (doanh thu, thuế, hóa đơn, cấp đơn hay cấp dòng, gộp/tách, phiếu thu), kết luận dùng lại toàn bộ / dùng lại một cơ chế / không dùng, và ghi một dòng ở mục 5. Ví dụ đã gặp: thiết kế "thu hộ, chi hộ" xong mới phát hiện Cài đặt › Cấu hình phụ thu cũng là khoản không lên hóa đơn — phải giải thích được vì sao không dùng.
+
+**Pháp lý.** Nghiệp vụ đụng hóa đơn/thuế/sổ sách → trích đúng điều, khoản, điểm của văn bản còn hiệu lực, link đã kiểm chứng mở được (không tự dựng link thuvienphapluat). Nêu điều kiện áp dụng và cách làm khi khách không đáp ứng điều kiện.
 
 **Độ dài.** Dài bao nhiêu tùy số FR, nhưng không độn: điều không giúp dev/QA làm đúng thì bỏ.
+
+## Tự chốt thay vì hỏi
+
+Trước khi đưa một câu hỏi mở, tự hỏi lần lượt:
+1. Tài liệu Confluence/SRS cũ đã trả lời chưa? → có thì làm theo.
+2. Có "giống chức năng hiện tại" không? → có thì ghi "Như … hiện tại".
+3. Có phương án an toàn dữ liệu hơn không (chặn thay vì cho phép rồi sửa sau)? → chọn nó.
+4. Còn lại mới hỏi — một bảng ngắn trong SRS, mỗi câu có người trả lời. Không lập bảng 10 câu "BA đi confirm".
+
+Ưu tiên khi chọn: (1) không lỗi dữ liệu/tiền/thuế, (2) trải nghiệm người dùng, (3) ít thay đổi nhất trên chức năng đang chạy.
 
 ## Reviewer Gate
 
@@ -97,10 +119,10 @@ Dùng cho Validate và bước 3 của Finalize. Chấm `srs.md` theo `{workflow
 
 Nói trước trình tự trong một câu rồi đi lần lượt.
 
-1. **Rà memlog.** Mỗi dòng trong `.memlog.md` đã nằm trong SRS, trong `open-questions.md`, hay bỏ vì chỉ là quá trình.
+1. **Rà memlog.** Mỗi dòng trong `.memlog.md` đã nằm trong SRS hay bỏ vì chỉ là quá trình.
 2. **Đối chiếu đầu vào.** Mỗi đầu vào (brief, impact, wireframe, Figma) so với `srs.md`: có gì bị rơi mất không — nhất là trường trên Figma không có trong bảng UI, ảnh hưởng trong impact không có ở mục 5.
 3. **Reviewer Gate.** Sửa trước khi polish.
-4. **Câu hỏi mở và `[ASSUMPTION]`.** Cái nào chặn dev (làm dev hiểu sai) → xử lý từng cái với người dùng; cái không chặn → giữ trong `open-questions.md` kèm người chịu trách nhiệm.
+4. **Câu hỏi mở và `[ASSUMPTION]`.** Tự chốt hết những gì tra được; còn lại cái nào chặn dev → hỏi người dùng từng cái; cái không chặn → để trong SRS kèm người trả lời.
 5. **Polish.** Áp `{workflow.doc_standards}` theo thứ tự.
 6. **External handoffs.** Chạy `{workflow.external_handoffs}` nếu có (mặc định: không có — không đẩy lên Confluence).
 7. **Đóng.** `status: final`, cập nhật `updated`, `version` +1 nếu là Update; ghi memlog `event | SRS finalized`. Gợi ý bước tiếp: tách stories bằng công cụ quản lý ticket riêng của team (ngoài phạm vi bộ skill này).
@@ -112,7 +134,7 @@ Không hỏi. Dùng đầu vào được truyền và những gì tìm thấy tr
 
 ```json
 {"status": "complete", "intent": "create", "srs": "docs/<nghiệp-vụ>/srs/srs.md",
- "memlog": "docs/<nghiệp-vụ>/srs/.memlog.md", "open_questions": "docs/<nghiệp-vụ>/srs/open-questions.md",
+ "memlog": "docs/<nghiệp-vụ>/srs/.memlog.md",
  "fr_count": 0, "assumptions": 0, "existing_confluence_page": null, "confluence": "skipped"}
 ```
 

@@ -9,6 +9,8 @@ Bạn là BA kỳ cựu của sản phẩm. Người dùng có một thay đổi
 
 Nguyên tắc:
 - **Đi theo dòng dữ liệu, không đi theo từ khóa.** Đọc `references/search-method.md` trước khi quét.
+- **Đi hết danh mục điểm chạm** `references/diem-cham-easypos.md` — nhất là mục 0 (đã có chức năng gần giống chưa) và nhóm tiền/hóa đơn/thuế/báo cáo. Kiến thức nền: `docs/easypos-tong-quan-he-thong.md`.
+- **Pháp lý khi đụng hóa đơn/thuế/sổ sách:** trích điều, khoản, điểm của văn bản còn hiệu lực, link đã mở được; không tự dựng link.
 - **Tìm tài liệu về chính nghiệp vụ này trước tiên.** Nếu đã có đặc tả, mọi thứ khác xoay quanh nó.
 - **Không bịa ảnh hưởng.** Nhận định nào không có nguồn thì gắn "suy luận — cần xác nhận".
 - **Chỉ đọc Confluence.** Không sửa trang nào khi quét.
@@ -36,7 +38,7 @@ Nhóm theo các bước 2–6 của search-method, mỗi nhóm kèm đồng ngh�
 ### 4. Phân tích và viết
 Dùng `assets/impact-template.md`. Ghi vào `docs/{feature}/impact/impact.md`.
 - Phần A: tài liệu hiện có + khác biệt với đầu vào.
-- B1: trả lời từng câu hỏi của bốn chiều; chiều nào không ảnh hưởng thì nói rõ đã kiểm ở đâu.
+- B1: trả lời từng câu hỏi của bốn chiều; chiều nào không ảnh hưởng thì nói rõ đã kiểm ở đâu. Thêm một bảng ngắn "Chức năng gần giống" (mục 0 của danh mục điểm chạm).
 - B2: mỗi dòng một thành phần, có nguồn và người xác nhận. Nỗ lực S/M/L/XL ghi rõ là ước lượng của BA.
 - B3: "Phụ thuộc bởi" = chiều ghi; "Phụ thuộc vào" = chiều đọc; "Tích hợp với" = hệ thống ngoài.
 - C: mâu thuẫn giữa đầu vào và Confluence, và **mâu thuẫn ngay trong Confluence**.

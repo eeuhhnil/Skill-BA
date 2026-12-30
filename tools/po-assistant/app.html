@@ -411,12 +411,12 @@ const FLOWS = [
     lead: "PO tham gia 3 chỗ trong quy trình BA: Bước 4 review giá trị và trải nghiệm của luồng + Figma, review SRS cùng squad-ba sau Bước 5, rồi tạo mã Jira cho dev. Góp ý ngắn, mỗi dòng một việc cần làm.",
     when: ["Bước 4: khi BA báo luồng + Figma xong", "Sau Bước 5: khi BA báo squad-ba (Huệ Linh, Trần Hạnh, Thu Hồng, Quyền)", "Trong 1 ngày làm việc"],
     inputs: ["Mã Jira gốc (5 mục làm rõ, kết quả chốt phạm vi Bước 2 ghi trong ticket)", "Tài liệu luồng + link Figma (Bước 3)", "Link SRS trên Confluence (Bước 5)", "Bản đồ nghiệp vụ EasyPOS (base-knowledge)"],
-    tools: ["Skill po-review-giai-phap: đánh giá dưới góc PO", "Skill impact-analysis: rà ảnh hưởng chéo", "Skill srs: kiểm tra SRS theo template", "Skill jira-fetch: tạo mã dev"],
+    tools: ["Skill po-review-giai-phap: đánh giá dưới góc PO", "Skill po-check-pham-vi: soát phạm vi ảnh hưởng còn sót", "Skill srs: kiểm tra SRS theo template", "Skill jira-fetch: tạo mã dev"],
     groups: [
       { name: "Bước 4: review luồng & Figma", steps: [
         { id: "r1", c: "d", t: "Đối chiếu với mục Mong muốn và phạm vi đã chốt ở Bước 2", how: "Có tính năng nào ngoài phạm vi đã chốt không. Thừa thì cắt, thiếu thì bổ sung." },
         { id: "r2", c: "d", t: "Chạy po-review-giai-phap: giá trị, trải nghiệm, bước thừa" },
-        { id: "r3", c: "d", t: "Nghiệp vụ đụng module khác → yêu cầu chạy impact-analysis ngay ở bước này", how: "Bước 1–4 chưa bàn DB, logic code." },
+        { id: "r3", c: "d", t: "Nghiệp vụ đụng module khác → chạy po-check-pham-vi soát ảnh hưởng còn sót", how: "Đi hết danh mục điểm chạm + chức năng sẵn có gần giống. Bước 1–4 chưa bàn DB, logic code." },
         { id: "r4", c: "d", t: "Gửi góp ý dạng \"sai/thiếu → việc cần làm (ai)\", chốt luồng + Figma" }
       ]},
       { name: "Sau Bước 5: review SRS cùng squad-ba", steps: [

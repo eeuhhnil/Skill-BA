@@ -24,6 +24,7 @@ Phần mềm quản lý bán hàng của Softdreams (cùng hệ sinh thái EasyI
 - Nghị định 68/2026, sửa bởi 141/2026 (từ 01/01/2026): doanh thu ≤1 tỷ/năm không phải nộp GTGT, TNCN.
 - Nghị định 254/2026 (từ 01/07/2026, thay 123/2020 và 70/2025): doanh thu >1 tỷ/năm bắt buộc HĐĐT có mã hoặc từ máy tính tiền.
 - Thông tư 152/2025/TT-BTC (từ 01/01/2026): sổ S1a-HKD (hộ không nộp thuế), S2a-HKD (hộ nộp theo % doanh thu). Hộ nộp TNCN trên thu nhập dùng bộ sổ khác (S2b–S2e).
+- **Thu hộ, chi hộ** (bổ sung 30/12/2026, EPB-29047): NĐ 254/2026 Điều 7 khoản 8 điểm c — không phải lập HĐĐT cho khoản thu hộ; NĐ 181/2025 Điều 14 khoản 1 điểm b — khoản thu hộ không tính vào giá tính thuế GTGT; CV 4762/CT-CS (29/10/2025) hướng dẫn thêm. Điều kiện: có bên nhận tiền thật, cửa hàng chỉ thu hộ không hưởng chênh lệch. Nếu là doanh thu của cửa hàng (vd trường tự nấu ăn) thì **không** phải thu hộ → bán như sản phẩm thường; dịch vụ giáo dục thuộc diện không chịu thuế GTGT (NĐ 181/2025 Điều 4 khoản 7) nên khai thuế suất KCT.
 
 ## 13 phân hệ
 **Lõi (11):** 01.Bán hàng · 02.Hậu bán hàng · 03.Sản phẩm · 04.Kho · 05.Khách hàng & NCC · 06.Khuyến mại & Thẻ · 07.Tài chính · 08.Hóa đơn & Thuế · 09.Báo cáo · 12.Quản trị & Cấu hình · 13.Tích hợp & Thiết bị
@@ -36,6 +37,8 @@ Luồng: Tạo đơn (SP, khách, voucher/CTKM) → Hoàn thành đơn (kiểm t
 **Quy tắc quan trọng:**
 - Quản lý ca: thu/chi/chênh lệch ca chỉ tính từ phiếu thu-chi **tiền mặt**. NV chỉ xem ca mình, chủ xem mọi ca. Đóng ca khi còn bàn/đơn chưa thanh toán → cảnh báo.
 - Offline: lưu đơn trên máy, in hóa đơn, tự đồng bộ khi có mạng (trạng thái: chưa đồng bộ/đang đồng bộ/lỗi). Bán bằng giọng nói **không** dùng được khi offline. **2 quầy cùng offline có thể bán vượt tồn** (rủi ro cần biết khi làm rõ yêu cầu liên quan offline).
+- Thanh toán: một đơn trả bằng nhiều phương thức; **mỗi phương thức sinh một phiếu thu riêng**. Khách trả thiếu → ghi nợ, thu nợ sau nhiều lần. Điểm và thẻ trả trước là phương thức thanh toán.
+- **Phụ thu** (Cài đặt › Cấu hình phụ thu: Mã, Tên, Thuế, Giá trị, Mô tả): khoản cộng thêm **cấp đơn**, không chọn từ lưới sản phẩm, đơn vẫn phải có sản phẩm (tổng số lượng khác 0). Là **doanh thu của cửa hàng** — Kết ca: "Tổng doanh thu = tổng tiền sau chiết khấu + phụ thu + tiền vận chuyển − thuế giảm trừ" (Confluence 50698091). Có thuế. Lên hóa đơn hay không tùy cấu hình (50697881); không lên thì hóa đơn bị trừ phần phụ thu (BR-hoadon-012, 60570607). **Bị hủy khi gộp/tách đơn.**
 
 ## 02. Hậu bán hàng
 Tra cứu đơn, trả hàng, thay thế đơn, gộp/tách đơn.
@@ -49,6 +52,7 @@ Tra cứu đơn, trả hàng, thay thế đơn, gộp/tách đơn.
   | Hủy | Bị hủy | Nhập kho hủy hàng | Phiếu chi hoàn | Không tính |
   | Trả hàng | Giữ nguyên + thêm đơn trả | Nhập kho trả hàng | Phiếu chi | Trừ âm đơn trả |
   | Thay thế | Bị thay thế + thêm đơn mới | Nhập lại tồn đơn cũ, đơn mới theo luồng lưu đơn | Phiếu chi cho đơn cũ | Tính đơn mới, bỏ đơn cũ |
+- Trả hàng yêu cầu đơn gốc **có hóa đơn** (BR-ban-hang-08-009) — tính năng nào tạo đơn không xuất hóa đơn phải xử lý riêng nhánh trả hàng. Hủy đơn sinh **phiếu chi hoàn tiền** (05-013).
 
 ## 03. Sản phẩm
 **Loại sản phẩm:** Biến thể (hệ thống tự sinh tổ hợp từ ĐVT/thuộc tính/phân loại) · Combo (nhóm cố định+tùy chọn, **không có tồn riêng, trừ tồn thành phần**) · Dịch vụ (tính tiền theo thời gian: block/thời gian sử dụng/khung giờ/ngày) · Bán kèm-topping (chọn thêm khi gọi SP chính) · Sản phẩm sản xuất (có NVL, phiếu sản xuất).
@@ -69,7 +73,7 @@ Luồng kiểm kê: Lập phiếu (nhập số thực tế, **tồn chưa đổi
 - Không xóa được phiếu sinh từ kiểm kê.
 
 ## 05. Khách hàng & NCC
-Dùng chung 1 danh bạ, phân biệt theo loại.
+Dùng chung 1 danh bạ, phân biệt theo loại: **Khách hàng · Nhà cung cấp · Khách hàng và Nhà cung cấp** (màn Danh bạ › Khách hàng). Có trạng thái hoạt động/ngừng hoạt động. ⚠️ NCC01 là nhà cung cấp mặc định của hệ thống — loại khỏi danh sách chọn khi cần đối tượng thật (suy luận từ EPB-29047, cần dev xác nhận).
 **Quy tắc quan trọng:**
 - Nợ phải thu / nợ phải trả theo dõi riêng, **không bù trừ**.
 - Xóa khách = xóa hẳn; bị chặn khi còn nợ/đơn/hóa đơn chưa phát hành. **Đã kết nối EasyBooks thì có bất kỳ giao dịch nào cũng không xóa được.**
@@ -81,14 +85,19 @@ Voucher (giảm giá trên hóa đơn, tự kết thúc khi hết hạn) · Chư
 - **Chỉ 1 chính sách thẻ còn hiệu lực**, sửa là ghi đè.
 - Lần thanh toán cuối còn nợ thì **không cộng, không trừ điểm**.
 - Hủy/trả đơn → hoàn điểm + tiền thẻ. Không dùng thẻ cho khách mặc định.
+- Tích điểm có nhiều chế độ; chế độ **theo hóa đơn** tính trên tổng đơn, **bỏ qua cờ tích điểm của sản phẩm** → muốn loại một khoản khỏi tích điểm phải xử lý ở mọi chế độ, không chỉ cờ sản phẩm.
 
 ## 07. Tài chính
 Chứng từ phát sinh từ: hoàn thành đơn bán (phiếu thu khi có tiền thực thu; công nợ khi còn nợ) · thu nợ khách (phiếu thu loại Thu nợ) · trả hàng/hủy đơn (phiếu chi) · nhập hàng (phiếu chi; còn nợ → công nợ NCC) · trả nợ NCC (phiếu chi loại Trả nợ).
+- Mỗi phiếu thu/chi có **Phân loại**; phân loại hệ thống tạo sẵn cho mọi cửa hàng. Thiếu phân loại cần dùng thì nghiệp vụ bị chặn (BR-congno-008) → thêm phân loại hệ thống mới phải tạo cho cả cửa hàng cũ.
+- Sổ quỹ, công nợ, tiền mặt kết ca tính theo tiền thực thu/chi — khác với doanh thu. Khoản không phải doanh thu (thu hộ) vẫn phải vào sổ quỹ và công nợ.
 
 ## 08. Hóa đơn & Thuế
 Luồng: Đơn hoàn thành → Tạo hóa đơn (từ dữ liệu đơn) → Hàng đợi phát hành (theo phương thức cấu hình) → NCC hóa đơn (EasyInvoice, NGP, Viettel, Mobifone) → Cơ quan thuế. Phương thức phát hành: Tự động · Thủ công · HSM mới tạo lập · Token mới tạo lập · Tự động theo giờ.
 Rẽ nhánh: trả hàng → hóa đơn điều chỉnh; phát hành lỗi → ghi log, đơn không đổi.
 **Tờ khai thuế:** có kết nối hóa đơn → tính từ hóa đơn; không kết nối → tính từ đơn hàng. Ký gửi: EasyPOS → TVAN → ký số → cơ quan thuế → thông báo trả về.
+- Trạng thái hóa đơn của đơn **"Không xuất hóa đơn"** đã có sẵn — dùng lại khi đơn không có dòng nào lên hóa đơn, không tạo trạng thái mới.
+- Loại khoản khỏi hóa đơn không đủ: tờ khai/sổ đọc từ đơn hàng khi không kết nối hóa đơn → phải loại cả ở nguồn đơn hàng.
 
 ## 09. Báo cáo
 Mỗi báo cáo có **nguồn số liệu riêng** — quan trọng khi làm rõ yêu cầu báo cáo:
@@ -127,6 +136,19 @@ Thông tin cửa hàng · Loại hình kinh doanh (ẩn/hiện, đặt tên ch�
 ## 13. Tích hợp & Thiết bị
 EasyBooks (đồng bộ danh mục, chứng từ kho, lấy hóa đơn đầu vào) · HRM (lấy nhân viên, gửi hoa hồng) · Zalo OA/SMS (chat, gửi tin, OTP) · Chatbot (hỏi đáp, giải thích lỗi, tạo ticket) · Cổng thanh toán (QR theo đơn, nhận kết quả) · Chứng thư số (ký) · CRM (khởi tạo/gia hạn/khóa tài khoản) · Cân điện tử (quét tem cân để nhận SP, số lượng).
 Dữ liệu đi ra ngoài → luôn phải tính trường hợp kết nối lỗi.
+
+## Chức năng dễ nhầm / dễ dùng lại
+
+Trước khi thiết kế cái mới, so với các chức năng sẵn có này (cập nhật dần khi gặp):
+
+| Nhu cầu | Chức năng sẵn có | Dùng lại được không |
+|---|---|---|
+| Khoản thu không xuất hóa đơn, không tính doanh thu (tiền ăn, BHYT, quỹ lớp thu hộ) | Phụ thu | **Không** — phụ thu là doanh thu, có thuế, cấp đơn, không đứng một mình, mất khi gộp/tách, không có bên nhận. Chỉ dùng lại cơ chế "không đẩy lên hóa đơn". Giải pháp: loại sản phẩm "Thu hộ, chi hộ" (EPB-29047, đang thiết kế) |
+| Sản phẩm không theo dõi tồn kho | Tắt "Theo dõi tồn kho" / loại Dịch vụ | Có, nếu chỉ cần không trừ kho |
+| Phí cộng thêm cấp đơn có thuế | Phụ thu, Phí vận chuyển | Có |
+| Đơn không có hóa đơn | Trạng thái "Không xuất hóa đơn" | Có |
+
+Khách thường **lách** bằng chức năng gần giống (vd danh sách phụ thu có "Phụ thu tiền ăn") — khi lên chức năng đúng, ghi việc CSKH hướng dẫn chuyển.
 
 ---
 

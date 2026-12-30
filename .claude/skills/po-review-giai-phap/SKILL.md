@@ -54,7 +54,7 @@ Chia rõ 2 nhóm, không trộn lẫn:
 
 **Không tự ý thêm business rule/edge case mới vượt phạm vi tài liệu đang review** — nếu nghi ngờ thiếu, nêu thành câu hỏi để PO tự quyết, không khẳng định chắc.
 
-Nếu tài liệu có nhắc tới module/nghiệp vụ khác của EasyPOS, đối chiếu nhanh với `docs/easypos-tong-quan-he-thong.md` (nếu tồn tại trong repo) để tránh đánh giá sai hiện trạng.
+Nếu tài liệu có nhắc tới module/nghiệp vụ khác của EasyPOS, đối chiếu nhanh với `docs/easypos-tong-quan-he-thong.md` để tránh đánh giá sai hiện trạng — nhất là mục "Chức năng dễ nhầm / dễ dùng lại" (giải pháp có đang làm lại thứ phần mềm đã có không). Soát sâu phạm vi ảnh hưởng (điểm chạm còn sót) là việc của skill `po-check-pham-vi` — gợi ý chạy khi thấy mục Luồng ảnh hưởng mỏng.
 
 ### 3. Kết luận — tự quyết, không đẩy lên duyệt
 

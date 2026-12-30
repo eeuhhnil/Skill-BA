@@ -51,15 +51,9 @@ Chức năng {Tên chức năng} được xây dựng nhằm {mục đích}, gi�
 
 ## 3. Danh sách các chức năng
 
-| FR-ID | Actor | Màn hình | Tên chức năng | Mô tả chức năng | Độ ưu tiên |
-| :---- | :---- | :---- | :---- | :---- | :---- |
-| FR-01 | {Tác nhân} | {Màn hình} | {Tên chức năng} | {Mô tả ngắn} | {P1/P2/P3} |
-
-| Priority | Ý nghĩa |
-| :---- | :---- |
-| P1 | Bắt buộc, ảnh hưởng trực tiếp đến nghiệp vụ chính |
-| P2 | Quan trọng nhưng có thể triển khai sau P1 |
-| P3 | Có thể thực hiện ở phase sau |
+| FR-ID | Actor | Màn hình | Tên chức năng | Mô tả chức năng |
+| :---- | :---- | :---- | :---- | :---- |
+| FR-01 | {Tác nhân} | {Màn hình} | {Tên chức năng} | {Mô tả ngắn} |
 
 ## 4. Chi tiết các chức năng
 
@@ -86,7 +80,7 @@ Chức năng {Tên chức năng} được xây dựng nhằm {mục đích}, gi�
 
 | Bước | Hành động người dùng | Phản hồi hệ thống |
 | :---- | :---- | :---- |
-| 1 | Truy cập màn hình {X} | FE: Hiển thị màn hình {Tên màn hình} |
+| 1 | Truy cập màn hình {X} | Hiển thị màn hình {Tên màn hình} |
 
 **Alternative flow – Luồng rẽ nhánh**
 

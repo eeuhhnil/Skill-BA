@@ -13,9 +13,11 @@ Ví dụ xuyên suốt: **Kiểm kê kho**.
 
 Mỗi dòng là một hướng tìm.
 
-## Bước 2 — Đã có tài liệu về chính nghiệp vụ này chưa (LÀM TRƯỚC TIÊN)
+## Bước 2 — Đã có tài liệu về chính nghiệp vụ này chưa, hoặc chức năng gần giống (LÀM TRƯỚC TIÊN)
 
 Từ khóa gồm tên gọi + đồng nghĩa + cách gọi của đối thủ: *"kiểm kê", "kiểm kho", "kiểm hàng", "cân bằng kho"*. Có đặc tả sẵn thì đọc nó đầu tiên — mục "Luồng ảnh hưởng" của nó là điểm xuất phát, và mọi khác biệt với tài liệu đầu vào phải nêu ở phần A.
+
+Tìm thêm theo **bản chất** của thay đổi, không chỉ tên: "khoản thu không xuất hóa đơn" phải ra được *Phụ thu* (Cài đặt › Cấu hình phụ thu); "sản phẩm không tồn kho" ra *Dịch vụ*. Tên gọi khác nhau nhưng cơ chế trùng là chỗ hay sót nhất.
 
 ## Bước 3 — Chiều "ghi": ai dùng thứ nghiệp vụ sinh ra (hay bị sót nhất)
 
@@ -39,9 +41,13 @@ Từ khóa gồm tên gọi + đồng nghĩa + cách gọi của đối thủ: *
 
 Với từng loại (*lô, hạn dùng, IMEI, serial, combo, định mức, liệu trình, đơn vị tính, biến thể*): **có dữ liệu riêng không, nghiệp vụ xử lý nó thế nào?** Ví dụ combo/thành phẩm định mức không có tồn riêng → loại khỏi kiểm kê; sản phẩm sản xuất có tồn riêng → phải kiểm được.
 
+## Bước 5b — Nghiệp vụ có tiền: đi theo dòng tiền
+
+Một khoản tiền đi qua: dòng đơn → thanh toán (nhiều phương thức, ghi nợ, thu nợ) → phiếu thu theo phân loại → sổ quỹ / công nợ / ca → hóa đơn → tờ khai, sổ S1a/S2a, TNCN → báo cáo doanh thu, trang chủ, cuối ngày → tích điểm, hoa hồng → EasyBooks. Rồi đi ngược: hủy (phiếu chi hoàn), trả hàng, thay thế, gộp/tách. Mỗi chặng hỏi "khoản mới có được tính/ghi ở đây không" — xem `diem-cham-easypos.md` mục 2–6.
+
 ## Bước 6 — Phần bao quanh
 
-Phân quyền ("phân quyền", "permission", "vai trò") · nền tảng ("mobile", "app", "offline") · mẫu in, cấu hình ("mẫu in", "cấu hình").
+Phân quyền ("phân quyền", "permission", "vai trò") · nền tảng ("mobile", "app", "offline") · mẫu in, cấu hình ("mẫu in", "cấu hình") · nhập/xuất Excel, cập nhật hàng loạt ("nhập excel", "cập nhật hàng loạt") — loại dữ liệu mới hay bị quên ở các luồng hàng loạt này.
 
 ## Bước 7 — Đọc và phân loại
 
