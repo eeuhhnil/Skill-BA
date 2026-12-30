@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lịch hẹn Web</title>
+<style>
+/* Governs: flow.md (FL-01 → FL-07), EXPERIENCE.md, DESIGN.md. Web Desktop, EasyDS.
+   Màu xấp xỉ EasyDS để minh họa — Figma EasyDS thắng khi lệch. */
+:root{
+  --brand:#0074BD;--brand-100:#E6F1F8;--brand-50:#F0F7FB;--brand-200:#B0D4EB;
+  --ink:#151B33;--t2:#455064;--ph:#B0B0B0;
+  --page:#F4F6F8;--subtle:#F7F7F7;--border:#E6E6E6;--faint:#EEEEEE;
+  --ok:#2BA45C;--ok-100:#C8F2D7;--ok-50:#E0FFEB;--warn:#F0A92A;--warn-700:#B7791F;--warn-100:#FDEFC8;--warn-50:#FFFAE7;
+  --err:#EB5146;--err-700:#BE211C;--err-100:#FED9D5;--err-50:#FEF3F2;--neu:#918EAD;
+  --scrim:rgba(10,18,35,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#E9ECF0;color:var(--ink);font:14px/1.45 -apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif}
+.wrap{max-width:1360px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:22px;margin:0 0 4px}
+.lead{color:var(--t2);margin:0 0 16px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:20;background:#E9ECF0;padding:10px 0}
+.toc a{background:#fff;border:1px solid var(--border);border-radius:999px;padding:6px 12px;color:var(--brand);text-decoration:none;font-weight:600;font-size:13px}
+section.fl{margin-top:36px;scroll-margin-top:64px}
+section.fl>h2{font-size:18px;margin:0 0 4px;padding-top:8px}
+section.fl>p.cap{color:var(--t2);margin:0 0 12px}
+h3.sc{font-size:14px;margin:22px 0 8px;display:flex;gap:8px;align-items:center}
+h3.sc .no{background:var(--brand);color:#fff;border-radius:6px;padding:1px 7px;font-size:12px}
+.note{color:var(--t2);font-size:13px;margin:6px 0 0}
+.scroller{overflow-x:auto;padding-bottom:6px}
+.frame{background:var(--page);border:1px solid #CDD3DA;border-radius:10px;overflow:hidden;position:relative;box-shadow:0 6px 24px rgba(16,24,40,.08)}
+.d{width:1320px;height:720px;display:flex;flex-direction:column}
+.d.short{height:560px}
+.crop{display:inline-block;background:var(--page);border:1px solid #CDD3DA;border-radius:10px;padding:16px;position:relative;vertical-align:top}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.num{font-variant-numeric:tabular-nums}
+/* controls */
+.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--ink);font:inherit;font-weight:500;white-space:nowrap}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--brand)}
+.btn.danger{background:var(--err);border-color:var(--err);color:#fff}
+.btn.load{opacity:.75}
+.btn.sm{height:32px;padding:0 10px;font-size:13px}
+.ibtn{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:#fff;display:inline-grid;place-items:center;color:var(--t2);flex:none}
+.ibtn.sm{width:32px;height:32px}
+.field{height:36px;border:1px solid var(--border);border-radius:8px;background:#fff;display:flex;align-items:center;padding:0 10px;gap:8px;color:var(--t2)}
+.field.v{color:var(--ink)}
+.field.err{border-color:var(--err)}
+.field.focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-100)}
+.lbl{font-size:12.5px;color:var(--t2);margin-bottom:4px;font-weight:500}
+.lbl i{color:var(--err);font-style:normal}
+.etext{color:var(--err-700);font-size:12px;margin-top:4px}
+.help{color:var(--t2);font-size:12px;margin-top:4px}
+.seg{display:inline-flex;background:var(--subtle);border:1px solid var(--border);border-radius:8px;padding:2px}
+.seg span{padding:5px 12px;border-radius:6px;font-weight:500;color:var(--t2)}
+.seg span.on{background:#fff;color:var(--brand);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.chip{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:var(--subtle);border:1px solid var(--border);color:var(--t2);font-size:13px;white-space:nowrap}
+.chip.on{background:var(--brand-100);border-color:var(--brand-200);color:var(--brand);font-weight:600}
+.tag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:999px;background:var(--brand-100);color:var(--brand);font-size:12px;font-weight:600}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;white-space:nowrap}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st.booked{color:var(--brand)}.st.soon{color:var(--warn-700)}.st.late{color:var(--err-700)}.st.arrived{color:var(--ok)}.st.wait{color:var(--neu)}.st.done{color:#5E5B88}.st.cancel{color:var(--neu);text-decoration:line-through}
+.badge{min-width:18px;height:18px;border-radius:999px;background:#E37E36;color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center;padding:0 5px}
+.av{width:28px;height:28px;border-radius:50%;background:var(--brand-100);color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.sw{width:36px;height:20px;border-radius:999px;background:var(--brand);position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.off{background:#CBD2D9}.sw.off::after{right:auto;left:2px}
+.cb{width:16px;height:16px;border-radius:4px;border:1.5px solid #C4CAD2;display:inline-grid;place-items:center;flex:none;background:#fff;font-size:11px;color:#fff}
+.cb.on{background:var(--brand);border-color:var(--brand)}
+.cb.on::after{content:"✓"}
+/* shell */
+.topbar{height:52px;background:var(--brand);display:flex;align-items:center;gap:12px;padding:0 16px;color:#fff;flex:none}
+.topbar .logo{font-weight:800}
+.topbar .tabs{display:flex;gap:6px;margin-left:12px}
+.topbar .tab{background:rgba(255,255,255,.16);padding:6px 12px;border-radius:8px;font-size:13px}
+.topbar .tab.on{background:#fff;color:var(--brand);font-weight:600}
+.topbar .srch{background:#fff;border-radius:8px;height:34px;width:300px;color:var(--ph);display:flex;align-items:center;padding:0 10px;font-size:13px}
+.topbar .act{margin-left:auto;display:flex;gap:8px}
+.topbar .ha{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600}
+.topbar .ha.on{background:#fff;color:var(--brand)}
+.mgmt{display:flex;flex:1;min-height:0}
+.side{width:220px;background:#fff;border-right:1px solid var(--border);padding:12px 8px}
+.side .it{padding:9px 12px;border-radius:8px;color:var(--t2);font-weight:500}
+.side .it.on{background:var(--brand-100);color:var(--brand);font-weight:600}
+.side .grp{font-size:11px;text-transform:uppercase;color:var(--ph);padding:12px 12px 4px;font-weight:700}
+.content{flex:1;overflow:hidden;padding:16px}
+.ph{background:#fff;border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:12px;flex:none}
+.ph h3{margin:0;font-size:18px}
+.ph .sub{color:var(--t2);font-size:13px}
+.ph .right{margin-left:auto;display:flex;gap:8px}
+.tb{background:#fff;border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none}
+.body{flex:1;display:flex;min-height:0}
+.panel{width:264px;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;flex:none}
+.panel .hd{padding:12px 14px;display:flex;align-items:center;gap:8px;font-weight:600;border-bottom:1px solid var(--faint)}
+.panel .item{padding:10px 14px;border-bottom:1px solid var(--faint)}
+.panel .item b{display:block}
+.panel .item small{color:var(--t2)}
+.panel .item.sel{background:var(--brand-50);box-shadow:inset 3px 0 0 var(--brand)}
+/* grid */
+.grid{flex:1;overflow:hidden;position:relative;background:#fff;margin:12px;border:1px solid var(--border);border-radius:8px}
+.g-head{display:grid;grid-template-columns:160px repeat(10,1fr);border-bottom:1px solid var(--border);background:var(--subtle);height:34px}
+.g-head div{font-size:12px;color:var(--t2);display:flex;align-items:center;padding-left:8px;border-left:1px solid var(--faint)}
+.g-head div:first-child{border-left:0;font-weight:600}
+.g-row{display:grid;grid-template-columns:160px 1fr;height:92px;border-bottom:1px solid var(--faint)}
+.g-row .who{display:flex;align-items:center;gap:8px;padding:0 10px;border-right:1px solid var(--border);font-weight:600}
+.g-row .who small{display:block;font-weight:400;color:var(--t2);font-size:12px}
+.lane{position:relative;background-image:linear-gradient(to right,var(--faint) 1px,transparent 1px);background-size:10% 100%}
+.blk{position:absolute;top:8px;bottom:8px;border-radius:6px;padding:6px 8px;font-size:12px;overflow:hidden;border:1px solid;border-left-width:3px;background:#fff}
+.blk b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk .t{color:var(--t2)}
+.blk .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t2)}
+.blk.booked{border-color:var(--brand-200);border-left-color:var(--brand);background:var(--brand-50)}
+.blk.soon{border-color:var(--warn-100);border-left-color:var(--warn);background:var(--warn-50)}
+.blk.late{border-color:var(--err-100);border-left-color:var(--err);background:var(--err-50)}
+.blk.arrived{border-color:var(--ok-100);border-left-color:var(--ok);background:var(--ok-50)}
+.blk.done{border-color:var(--border);border-left-color:#5E5B88;background:var(--subtle);color:var(--t2)}
+.blk.sel{outline:2px solid var(--brand);outline-offset:1px}
+.now{position:absolute;top:34px;bottom:0;width:2px;background:var(--brand);z-index:2}
+.now span{position:absolute;top:-2px;left:4px;font-size:11px;font-weight:700;color:var(--brand);background:#fff;padding:0 3px;border-radius:3px}
+.slot{position:absolute;top:8px;bottom:8px;border:1.5px dashed var(--brand);border-radius:6px;background:rgba(0,116,189,.05);display:grid;place-items:center;color:var(--brand);font-size:12px;font-weight:600}
+/* table */
+.tbl{margin:12px;background:#fff;border:1px solid var(--border);border-radius:8px;overflow:hidden;flex:1;display:flex;flex-direction:column}
+.tbl table{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{background:var(--subtle);color:var(--t2);font-weight:600;text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);border-right:1px solid var(--faint);white-space:nowrap}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--faint);border-right:1px solid var(--faint);vertical-align:top}
+.tbl td small{display:block;color:var(--t2)}
+.tbl .acts{width:120px;text-align:center;white-space:nowrap;position:sticky;right:0;background:#fff;box-shadow:-4px 0 6px -4px rgba(0,0,0,.12)}
+.tbl th.acts{background:var(--subtle)}
+.tbl .acts span{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:6px;color:var(--brand);font-weight:700}
+.tbl .acts span.off{visibility:hidden}
+.tbl .foot{margin-top:auto;padding:10px 12px;display:flex;justify-content:space-between;color:var(--t2);font-size:13px;border-top:1px solid var(--border)}
+/* overlay */
+.scrim{position:absolute;inset:0;background:var(--scrim);z-index:5}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:560px;background:#fff;z-index:6;display:flex;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.12)}
+.drawer.static{position:relative;height:640px;box-shadow:none;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.dh{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.dh b{font-size:16px}
+.dh .x{margin-left:auto;color:var(--t2);font-size:18px}
+.db{flex:1;overflow:hidden;padding:14px 18px;display:flex;flex-direction:column;gap:12px;position:relative}
+.df{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.svc{border:1px solid var(--border);border-radius:8px}
+.svc .r{display:grid;grid-template-columns:1.6fr 1fr 64px 20px;gap:8px;padding:8px 10px;border-bottom:1px solid var(--faint);align-items:center;font-size:13px}
+.svc .r:last-child{border-bottom:0}
+.svc .r.h{color:var(--t2);font-size:12px;padding:6px 10px}
+.svc .r .f{height:32px;border:1px solid var(--border);border-radius:6px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;white-space:nowrap;gap:6px}
+.svc .r .f.ph{color:var(--ph)}
+.svc .r .f.warn{border-color:var(--warn)}
+.svc .r .f.focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-100)}
+.svc .r .f small{color:var(--ok);font-weight:600}
+.svc .add{padding:8px 10px;color:var(--brand);font-weight:600;font-size:13px}
+.alert{border:1px solid var(--warn-100);background:var(--warn-50);border-radius:8px;padding:10px 12px;font-size:13px;display:flex;gap:8px;align-items:flex-start}
+.alert::before{content:"!";width:18px;height:18px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:grid;place-items:center;flex:none;font-size:12px}
+.alert.err{border-color:var(--err-100);background:var(--err-50)}
+.alert.err::before{background:var(--err)}
+.menu{position:absolute;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 28px rgba(16,24,40,.16);z-index:8;padding:6px 0;font-size:13px}
+.menu .g{padding:6px 12px;font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase}
+.menu .o{padding:8px 12px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.menu .o.on{background:var(--brand-50)}
+.menu .o small{color:var(--t2)}
+.menu .o .ok{color:var(--ok);font-weight:600}
+.menu .o .wn{color:var(--warn-700);font-weight:600}
+.menu .o.add{color:var(--brand);font-weight:600;border-top:1px solid var(--faint)}
+.menu .o.danger{color:var(--err-700)}
+.pop{position:absolute;z-index:6;width:340px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 28px rgba(16,24,40,.18);padding:14px}
+.pop.static{position:relative}
+.pop .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pop .hd b{font-size:15px}
+.pop .hd .x{margin-left:auto;color:var(--t2)}
+.kv{display:grid;grid-template-columns:88px 1fr;gap:4px 8px;font-size:13px;margin:0 0 12px}
+.kv dt{color:var(--t2)}.kv dd{margin:0}
+.pop .acts{display:flex;gap:8px}
+.pop .acts .btn.primary{flex:1;justify-content:center}
+.confirm{position:absolute;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:420px;background:#fff;border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.2)}
+.confirm.static{position:relative;left:auto;top:auto;transform:none}
+.confirm .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;margin-bottom:10px}
+.confirm .ic.d{background:var(--err-50);color:var(--err)}
+.confirm .ic.w{background:var(--warn-50);color:var(--warn-700)}
+.confirm b{font-size:16px;display:block}
+.confirm p{color:var(--t2);margin:6px 0 16px}
+.confirm .acts{display:flex;gap:8px;justify-content:flex-end}
+.toast{position:absolute;right:16px;top:64px;background:#fff;border:1px solid var(--ok-100);border-left:4px solid var(--ok);border-radius:8px;padding:10px 14px;font-weight:600;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.1);z-index:9;white-space:nowrap}
+.toast.warn{border-color:var(--warn-100);border-left-color:var(--warn)}
+.toast.static{position:relative;right:auto;top:auto;display:inline-block}
+.state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--t2);flex:1;text-align:center}
+.state .ico{width:64px;height:64px;border-radius:50%;background:var(--subtle);display:grid;place-items:center;font-size:26px;color:var(--ph)}
+.state b{color:var(--ink);font-size:15px}
+/* settings */
+.card{background:#fff;border:1px solid var(--border);border-radius:10px}
+.sec-h{padding:12px 16px;background:var(--brand-50);border-bottom:1px solid var(--border);font-weight:700;color:var(--brand);border-radius:10px 10px 0 0}
+.set-row{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:14px 16px;border-bottom:1px solid var(--faint);align-items:start}
+.set-row:last-child{border-bottom:0}
+.set-row .k b{display:block}
+.set-row .k small{color:var(--t2)}
+.unit{display:flex;gap:8px;align-items:flex-start}
+/* sales */
+.sales{display:flex;flex:1;min-height:0}
+.cat{flex:1;padding:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-content:start;background:var(--page)}
+.pc{background:#fff;border:1px solid var(--faint);border-radius:8px;padding:12px;font-size:13px}
+.pc b{display:block}
+.pc span{color:var(--brand);font-weight:700}
+.order{width:540px;background:#fff;border-left:1px solid var(--border);display:flex;flex-direction:column}
+.order .cust{padding:12px 14px;border-bottom:1px solid var(--faint);display:flex;align-items:center;gap:10px}
+.order .ref{margin:10px 14px 0;padding:8px 10px;border-radius:8px;background:var(--brand-50);color:var(--brand);font-size:12.5px;font-weight:600}
+.line{padding:10px 14px;border-bottom:1px solid var(--faint);display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px}
+.line b{font-size:13.5px}
+.line .meta{color:var(--t2);font-size:12px;display:flex;gap:10px;flex-wrap:wrap}
+.line .meta em{font-style:normal;background:var(--subtle);border-radius:4px;padding:0 6px}
+.line .meta em.pk{background:var(--ok-50);color:var(--ok);font-weight:600}
+.line .pr{text-align:right;font-weight:600}
+.sum{margin-top:auto;border-top:1px solid var(--border);padding:12px 14px;font-size:13px}
+.sum div{display:flex;justify-content:space-between;padding:3px 0}
+.sum .tot{font-size:16px;font-weight:800;color:var(--brand)}
+.sum .acts{display:flex;gap:8px;margin-top:10px}
+.sum .acts .btn{flex:1;justify-content:center;height:44px}
+/* timeline FL-07 */
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tl .c{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px}
+.tl .c h4{margin:0 0 4px;font-size:13px}
+.tl .c p{margin:0 0 10px;color:var(--t2);font-size:12.5px}
+.tl .c .blk{position:relative;top:auto;bottom:auto;height:62px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Lịch hẹn theo thợ — Web, đủ luồng FL-01 → FL-07</h1>
+  <p class="lead">Mock minh họa theo <b>EasyDS</b>, Desktop 1920 (vẽ ở 1320 cho dễ xem). Nghiệp vụ: <code>flow.md</code>. Khi lệch, Figma EasyDS và spine thắng. Dữ liệu mẫu: tiệm <b>Thảo Nail</b>, thợ Lan, Hoa, Mai; hôm nay 05/01/2027.</p>
+  <div class="legend"><span class="st wait">Chờ xếp thợ</span><span class="st booked">Đã đặt</span><span class="st soon">Sắp đến</span><span class="st late">Quá giờ</span><span class="st arrived">Đã đến</span><span class="st done">Hoàn tất</span><span class="st cancel">Đã hủy</span></div>
+  <nav class="toc">
+    <a href="#fl01">FL-01 Cấu hình</a><a href="#fl02">FL-02 Xem lịch</a><a href="#fl03">FL-03 Tạo / sửa</a><a href="#fl04">FL-04 Xếp thợ</a><a href="#fl05">FL-05 Khách đến</a><a href="#fl06">FL-06 Hủy / khôi phục</a><a href="#fl07">FL-07 Tự động theo giờ</a>
+  </nav>
+
+  <!-- ================= FL-01 ================= -->
+  <section class="fl" id="fl01">
+    <h2>FL-01 · Cấu hình Lịch hẹn</h2>
+    <p class="cap">Quản lý vào Thiết lập chung › Bán hàng. Nhóm Lịch hẹn chỉ hiện với loại hình Nail &amp; Spa.</p>
+
+    <h3 class="sc"><span class="no">1.1</span>Bật công tắc, nhập thời gian, chọn thợ hiện trên lịch</h3>
+    <div class="scroller"><div class="frame d short">
+      <div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha">Bán hàng</span><span class="ha">Thảo Nail ▾</span></div></div>
+      <div class="mgmt">
+        <div class="side"><div class="grp">Thiết lập chung</div><div class="it">Cửa hàng</div><div class="it on">Bán hàng</div><div class="it">In ấn</div><div class="it">Hóa đơn điện tử</div><div class="it">Phân quyền</div></div>
+        <div class="content">
+          <div style="display:flex;align-items:center;margin-bottom:12px"><h3 style="margin:0;font-size:18px">Bán hàng</h3><div style="margin-left:auto;display:flex;gap:8px"><button class="btn">Hủy bỏ</button><button class="btn primary">Cập nhật</button></div></div>
+          <div class="card">
+            <div class="sec-h">Lịch hẹn</div>
+            <div class="set-row"><div class="k"><b>Lịch hẹn</b><small>Cho phép đặt lịch hẹn theo thợ</small></div><div><span class="sw"></span></div></div>
+            <div class="set-row"><div class="k"><b>Cảnh báo khách sắp đến trước <i style="color:var(--err);font-style:normal">*</i></b><small>Lịch hiện nhãn Sắp đến</small></div><div class="unit"><span class="field v num" style="width:120px">60</span><span class="field v" style="width:110px">Phút ▾</span></div></div>
+            <div class="set-row"><div class="k"><b>Thời gian giữ lịch sau giờ hẹn <i style="color:var(--err);font-style:normal">*</i></b><small>Quá thời gian này lịch hiện nhãn Quá giờ</small></div><div class="unit"><span class="field v num" style="width:120px">15</span><span class="field v" style="width:110px">Phút ▾</span></div></div>
+            <div class="set-row"><div class="k"><b>Thợ hiện trên lịch <i style="color:var(--err);font-style:normal">*</i></b><small>Nhân viên không làm dịch vụ có thể bỏ ra</small></div>
+              <div style="position:relative"><div class="field v focus" style="width:420px;justify-content:space-between"><span style="display:flex;gap:6px"><span class="tag">Lan ×</span><span class="tag">Hoa ×</span><span class="tag">Mai ×</span></span><span>▴</span></div>
+                <div class="menu" style="left:0;top:42px;width:420px">
+                  <div class="o"><span style="display:flex;gap:8px;align-items:center"><span class="cb" style="background:var(--brand);border-color:var(--brand);color:#fff">–</span>Chọn tất cả</span></div>
+                  <div class="o"><span style="display:flex;gap:8px;align-items:center"><span class="cb on"></span>Lan</span><small>Thợ chính</small></div>
+                  <div class="o"><span style="display:flex;gap:8px;align-items:center"><span class="cb on"></span>Hoa</span><small>Thợ chính</small></div>
+                  <div class="o"><span style="display:flex;gap:8px;align-items:center"><span class="cb on"></span>Mai</span><small>Thợ phụ</small></div>
+                  <div class="o"><span style="display:flex;gap:8px;align-items:center"><span class="cb"></span>Thảo</span><small>Thu ngân</small></div>
+                </div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="toast">Cập nhật cấu hình thành công.</div>
+    </div></div>
+    <p class="note">Bấm Cập nhật → lưu, toast thành công. Tắt công tắc → ẩn nút Lịch hẹn ở Bán hàng, lịch cũ giữ nguyên.</p>
+
+    <h3 class="sc"><span class="no">1.2</span>Lỗi: để trống thời gian, không chọn thợ</h3>
+    <div class="crop">
+      <div class="card" style="width:760px">
+        <div class="sec-h">Lịch hẹn</div>
+        <div class="set-row"><div class="k"><b>Cảnh báo khách sắp đến trước *</b></div><div><div class="unit"><span class="field err" style="width:120px"></span><span class="field v" style="width:110px">Phút ▾</span></div><div class="etext">Vui lòng nhập thời gian cảnh báo.</div></div></div>
+        <div class="set-row"><div class="k"><b>Thợ hiện trên lịch *</b></div><div><div class="field err" style="width:420px">Chọn thợ</div><div class="etext">Vui lòng chọn ít nhất một thợ.</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FL-02 ================= -->
+  <section class="fl" id="fl02">
+    <h2>FL-02 · Xem lịch</h2>
+    <p class="cap">Mở từ nút <b>Lịch hẹn</b> trên header Bán hàng (badge = số lịch Sắp đến). Mặc định hôm nay, dạng Lưới, cuộn tới giờ hiện tại.</p>
+
+    <h3 class="sc"><span class="no">2.1</span>Dạng Lưới — thợ × giờ, panel Lịch chờ xếp thợ</h3>
+    <div class="scroller"><div class="frame d">
+      <div class="topbar"><span class="logo">EasyPOS</span><div class="tabs"><span class="tab">Đơn 1</span><span class="tab">+</span></div><span class="srch">Tìm sản phẩm (F3)</span><div class="act"><span class="ha on">Lịch hẹn <span class="badge">2</span></span><span class="ha">Thông báo</span><span class="ha">Thảo Nail ▾</span></div></div>
+      <div class="ph"><h3>Lịch hẹn</h3><span class="sub">Thứ Ba, 05/01/2027 · 9 lịch</span><div class="right"><span class="seg"><span class="on">Lưới</span><span>Danh sách</span></span><button class="btn primary">+ Đặt lịch</button></div></div>
+      <div class="tb">
+        <span class="ibtn">‹</span><span class="field v num" style="width:150px">05/01/2027 ▾</span><span class="ibtn">›</span><button class="btn ghost sm">Hôm nay</button>
+        <span class="field" style="width:260px">⌕ Tìm tên khách, SĐT, mã lịch</span>
+        <span class="field v" style="width:170px">Thợ: Tất cả (3) ▾</span>
+        <span class="chip on">Tất cả</span><span class="chip">Chờ xếp thợ (2)</span><span class="chip">Đã đặt</span><span class="chip">Sắp đến</span><span class="chip">Quá giờ</span><span class="chip">Đã đến</span><span class="chip">Trạng thái khác ▾</span>
+      </div>
+      <div class="body">
+        <div class="panel"><div class="hd">Lịch chờ xếp thợ <span class="badge" style="background:var(--neu)">2</span><span style="margin-left:auto;color:var(--t2)">«</span></div>
+          <div class="item"><b class="num">11:00 · Chị Hằng</b><small>Cắt da, sơn thường · 45 phút</small></div>
+          <div class="item"><b class="num">17:30 · Anh Quân</b><small>Gội dưỡng sinh · 60 phút</small></div></div>
+        <div class="grid">
+          <div class="g-head num"><div>Thợ</div><div>9:00</div><div>10:00</div><div>11:00</div><div>12:00</div><div>13:00</div><div>14:00</div><div>15:00</div><div>16:00</div><div>17:00</div><div>18:00</div></div>
+          <div class="now" style="left:calc(160px + (100% - 160px) * .125)"><span>10:15</span></div>
+          <div class="g-row"><div class="who"><span class="av">L</span><div>Lan<small>Thợ chính</small></div></div><div class="lane">
+            <div class="blk done" style="left:.5%;width:9%"><b>Chị Ngọc</b><span class="t num">9:00–9:45</span></div>
+            <div class="blk soon" style="left:30.5%;width:9.5%"><b>Chị Linh</b><span class="t num">12:00–13:00</span><div class="s">Đắp mặt nạ</div></div>
+            <div class="blk booked" style="left:50.5%;width:7%"><b>Chị Mai</b><span class="t num">14:00–14:45</span><div class="s">Sơn gel</div></div>
+            <div class="blk booked" style="left:60.5%;width:4.5%"><b>Chị Vy</b><span class="t num">15:00</span></div></div></div>
+          <div class="g-row"><div class="who"><span class="av">H</span><div>Hoa<small>Thợ chính</small></div></div><div class="lane">
+            <div class="blk late" style="left:10.5%;width:9.5%"><b>Anh Tuấn</b><span class="t num">10:00–11:00</span><div class="s">Gội dưỡng sinh</div></div>
+            <div class="blk booked" style="left:58%;width:7%"><b>Chị Mai</b><span class="t num">14:45–15:30</span><div class="s">Đắp mặt nạ</div></div>
+            <div class="blk booked" style="left:70.5%;width:14.5%"><b>Chị Phương</b><span class="t num">16:00–17:30</span><div class="s">Nối mi, sơn gel</div></div></div></div>
+          <div class="g-row"><div class="who"><span class="av">M</span><div>Mai<small>Thợ phụ</small></div></div><div class="lane">
+            <div class="blk arrived" style="left:.5%;width:9.5%"><b>Chị Hà</b><span class="t num">9:30–10:30</span><div class="s">Gội đầu</div></div>
+            <div class="blk booked" style="left:20.5%;width:4.5%"><b>Chị Thu</b><span class="t num">11:00</span></div></div></div>
+        </div>
+      </div>
+    </div></div>
+    <p class="note">Lịch nhiều thợ (chị Mai) hiện ở dòng mỗi thợ, cùng mã lịch. Hover chỉ đổi nền; click khối → xem nhanh (2.3). Click ô trống → FL-03 với giờ + thợ điền sẵn.</p>
+
+    <h3 class="sc"><span class="no">2.2</span>Dạng Danh sách — bảng, Thao tác ghim phải (Khách đến · Sửa · ⋮)</h3>
+    <div class="scroller"><div class="frame d short">
+      <div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha on">Lịch hẹn <span class="badge">2</span></span><span class="ha">Thảo Nail ▾</span></div></div>
+      <div class="ph"><h3>Lịch hẹn</h3><span class="sub">05/01/2027 · 9 lịch</span><div class="right"><span class="seg"><span>Lưới</span><span class="on">Danh sách</span></span><button class="btn primary">+ Đặt lịch</button></div></div>
+      <div class="tb"><span class="ibtn">‹</span><span class="field v num" style="width:150px">05/01/2027 ▾</span><span class="ibtn">›</span><span class="field" style="width:260px">⌕ Tìm tên khách, SĐT, mã lịch</span><span class="field v" style="width:170px">Thợ: Tất cả (3) ▾</span><span class="chip on">Tất cả</span><span class="chip">Chờ xếp thợ (2)</span><span class="chip">Sắp đến</span><span class="chip">Quá giờ</span></div>
+      <div class="body"><div class="tbl">
+        <table class="num">
+          <tr><th>Giờ hẹn</th><th>Mã lịch</th><th>Khách hàng</th><th>Dịch vụ – Thợ</th><th>Thời lượng</th><th>Tiền cọc</th><th>Trạng thái</th><th class="acts">Thao tác</th></tr>
+          <tr><td>10:00</td><td>LH000121</td><td>Anh Tuấn<small>0987 111 222</small></td><td>Gội dưỡng sinh – Hoa</td><td>60 phút</td><td>—</td><td><span class="st late">Quá giờ</span></td><td class="acts"><span>✓</span><span>✎</span><span>⋮</span></td></tr>
+          <tr><td>11:00</td><td>LH000124</td><td>Chị Hằng<small>0903 456 789</small></td><td>Cắt da, sơn thường – <i style="color:var(--neu)">chưa xếp</i></td><td>45 phút</td><td>—</td><td><span class="st wait">Chờ xếp thợ</span></td><td class="acts"><span class="off">✓</span><span>✎</span><span>⋮</span></td></tr>
+          <tr><td>12:00</td><td>LH000125</td><td>Chị Linh<small>0912 888 999</small></td><td>Đắp mặt nạ – Lan</td><td>60 phút</td><td>—</td><td><span class="st soon">Sắp đến</span></td><td class="acts"><span>✓</span><span>✎</span><span>⋮</span></td></tr>
+          <tr><td>14:00</td><td>LH000128</td><td>Chị Mai<small>0912 345 678</small></td><td>Sơn gel – Lan<br>Đắp mặt nạ (gói) – Hoa</td><td>90 phút</td><td>100.000</td><td><span class="st booked">Đã đặt</span></td><td class="acts"><span>✓</span><span>✎</span><span>⋮</span></td></tr>
+          <tr><td>9:30</td><td>LH000119</td><td>Chị Hà<small>0977 222 333</small></td><td>Gội đầu – Mai</td><td>60 phút</td><td>—</td><td><span class="st arrived">Đã đến</span></td><td class="acts"><span class="off">✓</span><span class="off">✎</span><span>⋮</span></td></tr>
+        </table>
+        <div class="foot"><span>Hiển thị 1–5 / 9 lịch</span><span>‹ 1 2 ›</span></div>
+      </div></div>
+    </div></div>
+    <p class="note">Ba vị trí cố định: 1 Khách đến · 2 Sửa · 3 ⋮ (In phiếu, Hủy lịch / Khôi phục). Dòng không có thao tác thì để trống vị trí. Đổi Lưới ↔ Danh sách giữ nguyên bộ lọc.</p>
+
+    <h3 class="sc"><span class="no">2.3</span>Xem nhanh — thao tác theo trạng thái</h3>
+    <div class="row">
+      <div class="pop static"><div class="hd"><b>Chị Mai</b><span class="st booked">Đã đặt</span><span class="x">✕</span></div>
+        <dl class="kv num"><dt>Mã lịch</dt><dd>LH000128</dd><dt>SĐT</dt><dd>0912 345 678</dd><dt>Giờ hẹn</dt><dd>14:00 · 90 phút</dd><dt>Dịch vụ</dt><dd>Sơn gel – Lan<br>Đắp mặt nạ (gói, còn 3/10) – Hoa</dd><dt>Tiền cọc</dt><dd>100.000đ · Chuyển khoản</dd><dt>Ghi chú</dt><dd>Màu hồng nude</dd></dl>
+        <div class="acts"><button class="btn primary">Khách đến</button><button class="btn">Sửa</button><span class="ibtn">⋮</span></div></div>
+      <div class="pop static"><div class="hd"><b>Chị Hằng</b><span class="st wait">Chờ xếp thợ</span><span class="x">✕</span></div>
+        <dl class="kv num"><dt>Mã lịch</dt><dd>LH000124</dd><dt>Giờ hẹn</dt><dd>11:00 · 45 phút</dd><dt>Dịch vụ</dt><dd>Cắt da, sơn thường – chưa xếp thợ</dd></dl>
+        <div class="acts"><button class="btn primary">Xếp thợ</button><button class="btn">Sửa</button><span class="ibtn">⋮</span></div></div>
+      <div class="pop static"><div class="hd"><b>Chị Hà</b><span class="st arrived">Đã đến</span><span class="x">✕</span></div>
+        <dl class="kv num"><dt>Mã lịch</dt><dd>LH000119</dd><dt>Đơn hàng</dt><dd>DH000532 · đang mở</dd></dl>
+        <div class="acts"><button class="btn primary">Xem đơn</button></div></div>
+    </div>
+
+    <h3 class="sc"><span class="no">2.4</span>Trạng thái vùng dữ liệu</h3>
+    <div class="row">
+      <div class="crop" style="width:420px;height:220px;display:flex"><div class="state"><div class="ico">▦</div><b>Chưa có lịch hẹn trong ngày.</b><button class="btn primary sm">+ Đặt lịch</button></div></div>
+      <div class="crop" style="width:420px;height:220px;display:flex"><div class="state"><div class="ico">⌕</div><b>Không tìm thấy lịch hẹn phù hợp.</b><button class="btn sm">Đặt lại bộ lọc</button></div></div>
+      <div class="crop" style="width:420px;height:220px;display:flex"><div class="state"><div class="ico">!</div><b>Chưa tải được lịch hẹn.</b><button class="btn sm">Thử lại</button></div></div>
+    </div>
+  </section>
+
+  <!-- ================= FL-03 ================= -->
+  <section class="fl" id="fl03">
+    <h2>FL-03 · Tạo / sửa lịch hẹn</h2>
+    <p class="cap">Mở từ <b>+ Đặt lịch</b>, click ô trống trên lưới (điền sẵn giờ + thợ) hoặc <b>Sửa</b>. Drawer M bên phải, lưới vẫn thấy phía sau.</p>
+
+    <h3 class="sc"><span class="no">3.1</span>Click ô 14:00 dòng Lan → Drawer, chọn khách theo SĐT</h3>
+    <div class="scroller"><div class="frame d">
+      <div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha on">Lịch hẹn <span class="badge">2</span></span><span class="ha">Thảo Nail ▾</span></div></div>
+      <div class="ph"><h3>Lịch hẹn</h3><span class="sub">05/01/2027</span><div class="right"><span class="seg"><span class="on">Lưới</span><span>Danh sách</span></span><button class="btn primary">+ Đặt lịch</button></div></div>
+      <div class="body"><div class="grid">
+        <div class="g-head num"><div>Thợ</div><div>9:00</div><div>10:00</div><div>11:00</div><div>12:00</div><div>13:00</div><div>14:00</div><div>15:00</div><div>16:00</div><div>17:00</div><div>18:00</div></div>
+        <div class="g-row"><div class="who"><span class="av">L</span><div>Lan</div></div><div class="lane"><div class="slot num" style="left:50.5%;width:9.5%">14:00 · Mới</div><div class="blk booked" style="left:60.5%;width:4.5%"><b>Chị Vy</b><span class="t num">15:00</span></div></div></div>
+        <div class="g-row"><div class="who"><span class="av">H</span><div>Hoa</div></div><div class="lane"><div class="blk booked" style="left:70.5%;width:14.5%"><b>Chị Phương</b></div></div></div>
+        <div class="g-row"><div class="who"><span class="av">M</span><div>Mai</div></div><div class="lane"></div></div>
+      </div></div>
+      <div class="scrim"></div>
+      <div class="drawer">
+        <div class="dh"><b>Đặt lịch hẹn</b><span class="x">✕</span></div>
+        <div class="db">
+          <div style="position:relative"><div class="lbl">Khách hàng <i>*</i></div><div class="field v focus">⌕ 0912</div>
+            <div class="menu num" style="left:0;right:0;top:62px">
+              <div class="o on"><span><b>Chị Mai</b> · 0912 345 678</span><small>Gói đắp mặt nạ còn 3/10</small></div>
+              <div class="o"><span><b>Anh Minh</b> · 0912 876 543</span><small></small></div>
+              <div class="o add">+ Thêm khách mới "0912…"</div>
+            </div></div>
+          <div class="r2"><div><div class="lbl">Ngày hẹn <i>*</i></div><div class="field v num">05/01/2027</div></div><div><div class="lbl">Giờ hẹn <i>*</i></div><div class="field v num">14:00</div></div></div>
+          <div><div class="lbl">Dịch vụ đặt trước</div><div class="svc"><div class="r h"><span>Dịch vụ</span><span>Thợ</span><span>Phút</span><span></span></div><div class="r"><span class="f ph">Chọn dịch vụ</span><span class="f">Lan ▾</span><span class="f num ph">—</span><span></span></div><div class="add">+ Thêm dịch vụ</div></div></div>
+          <div class="r2"><div><div class="lbl">Thời lượng (phút) <i>*</i></div><div class="field v num">60</div><div class="help">Tự cộng từ dịch vụ, sửa được</div></div><div><div class="lbl">Tiền cọc</div><div class="field">0</div></div></div>
+          <div><div class="lbl">Ghi chú</div><div class="field" style="height:56px"></div></div>
+        </div>
+        <div class="df"><button class="btn">Hủy bỏ</button><button class="btn">Lưu &amp; In</button><button class="btn primary">Lưu</button></div>
+      </div>
+    </div></div>
+    <p class="note">SĐT trùng khách có sẵn → tự gắn khách. Chưa có → "+ Thêm khách mới" mở 2 ô Tên, SĐT ngay trong form.</p>
+
+    <h3 class="sc"><span class="no">3.2</span>Chọn dịch vụ — gói của khách lên đầu · 3.3 Cảnh báo trùng lịch</h3>
+    <div class="row">
+      <div class="drawer static" style="width:560px">
+        <div class="dh"><b>Đặt lịch hẹn</b><span class="x">✕</span></div>
+        <div class="db">
+          <div><div class="lbl">Khách hàng <i>*</i></div><div class="field v num">Chị Mai · 0912 345 678 <span style="margin-left:auto">✕</span></div></div>
+          <div style="position:relative"><div class="lbl">Dịch vụ đặt trước</div><div class="svc"><div class="r h"><span>Dịch vụ</span><span>Thợ</span><span>Phút</span><span></span></div>
+            <div class="r"><span class="f">Sơn gel</span><span class="f">Lan ▾</span><span class="f num">45</span><span>✕</span></div>
+            <div class="r"><span class="f focus">⌕ mặt nạ</span><span class="f ph">Thợ ▾</span><span class="f ph">—</span><span></span></div></div>
+            <div class="menu num" style="left:0;width:330px;top:130px">
+              <div class="g">Gói của khách</div>
+              <div class="o on"><span>Đắp mặt nạ</span><span class="ok">còn 3/10 lượt</span></div>
+              <div class="g">Dịch vụ</div>
+              <div class="o"><span>Đắp mặt nạ collagen</span><small>45 phút · 250.000</small></div>
+              <div class="o"><span>Đắp mặt nạ thải độc</span><small>30 phút · 180.000</small></div>
+            </div></div>
+        </div>
+        <div class="df"><button class="btn">Hủy bỏ</button><button class="btn">Lưu &amp; In</button><button class="btn primary">Lưu</button></div>
+      </div>
+      <div class="drawer static" style="width:560px">
+        <div class="dh"><b>Đặt lịch hẹn</b><span class="x">✕</span></div>
+        <div class="db">
+          <div><div class="lbl">Khách hàng <i>*</i></div><div class="field v num">Chị Mai · 0912 345 678</div></div>
+          <div class="r2"><div><div class="lbl">Ngày hẹn *</div><div class="field v num">05/01/2027</div></div><div><div class="lbl">Giờ hẹn *</div><div class="field v num">14:00</div></div></div>
+          <div><div class="lbl">Dịch vụ đặt trước</div><div class="svc"><div class="r h"><span>Dịch vụ</span><span>Thợ</span><span>Phút</span><span></span></div>
+            <div class="r"><span class="f">Sơn gel</span><span class="f">Lan ▾</span><span class="f num">45</span><span>✕</span></div>
+            <div class="r"><span class="f">Đắp mặt nạ <small>Gói · 3/10</small></span><span class="f warn">Lan ▾</span><span class="f num">45</span><span>✕</span></div>
+            <div class="add">+ Thêm dịch vụ</div></div></div>
+          <div class="r2"><div><div class="lbl">Thời lượng (phút) *</div><div class="field v num">90</div></div><div><div class="lbl">Tiền cọc</div><div class="field v num">100.000 · Chuyển khoản ▾</div></div></div>
+          <div class="alert"><span>Thợ <b>Lan</b> đã có lịch <span class="num">15:00–15:30</span>. Vẫn có thể lưu.</span></div>
+        </div>
+        <div class="df"><button class="btn">Hủy bỏ</button><button class="btn">Lưu &amp; In</button><button class="btn primary">Lưu</button></div>
+      </div>
+    </div>
+    <p class="note">Thời lượng tự cộng 45 + 45 = 90. Cảnh báo hiện ngay khi đổi giờ, thời lượng hoặc thợ; không chặn Lưu.</p>
+
+    <h3 class="sc"><span class="no">3.4</span>Lỗi nhập · Lưu thành công · Lưu &amp; In lỗi in · Thoát khi chưa lưu</h3>
+    <div class="row">
+      <div class="crop" style="width:420px">
+        <div class="lbl">Khách hàng <i>*</i></div><div class="field v">Chị Lan Anh</div>
+        <div class="lbl" style="margin-top:10px">Số điện thoại <i>*</i></div><div class="field err num">0912 34</div><div class="etext">Số điện thoại chưa đúng định dạng.</div>
+        <div class="lbl" style="margin-top:10px">Giờ hẹn <i>*</i></div><div class="field err"></div><div class="etext">Vui lòng nhập giờ hẹn.</div>
+        <p class="note">Giữ dữ liệu, focus trường lỗi đầu tiên.</p>
+      </div>
+      <div class="crop" style="width:300px">
+        <div class="toast static">Đã lưu lịch hẹn.</div><br><br>
+        <div class="toast static warn">Đã lưu lịch hẹn. Chưa in được phiếu.</div>
+        <p class="note">Đủ thợ → Đã đặt. Còn dịch vụ chưa có thợ → Chờ xếp thợ.</p>
+      </div>
+      <div class="confirm static"><div class="ic w">?</div><b>Thoát mà không lưu thay đổi?</b><p>Thông tin vừa nhập sẽ không được lưu.</p><div class="acts"><button class="btn">Tiếp tục nhập</button><button class="btn primary">Thoát</button></div></div>
+    </div>
+  </section>
+
+  <!-- ================= FL-04 ================= -->
+  <section class="fl" id="fl04">
+    <h2>FL-04 · Xếp thợ / đổi thợ</h2>
+    <p class="cap">Từ panel Lịch chờ xếp thợ bấm <b>Xếp thợ</b> → mở form tại phần dịch vụ. Thợ có lịch chồng giờ vẫn chọn được.</p>
+    <div class="scroller"><div class="frame d">
+      <div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha on">Lịch hẹn <span class="badge">2</span></span><span class="ha">Thảo Nail ▾</span></div></div>
+      <div class="ph"><h3>Lịch hẹn</h3><span class="sub">05/01/2027</span><div class="right"><button class="btn primary">+ Đặt lịch</button></div></div>
+      <div class="body">
+        <div class="panel"><div class="hd">Lịch chờ xếp thợ <span class="badge" style="background:var(--neu)">2</span></div>
+          <div class="item sel"><b class="num">11:00 · Chị Hằng</b><small>Cắt da, sơn thường · 45 phút</small></div>
+          <div class="item"><b class="num">17:30 · Anh Quân</b><small>Gội dưỡng sinh · 60 phút</small></div></div>
+        <div class="grid">
+          <div class="g-head num"><div>Thợ</div><div>9:00</div><div>10:00</div><div>11:00</div><div>12:00</div><div>13:00</div><div>14:00</div><div>15:00</div><div>16:00</div><div>17:00</div><div>18:00</div></div>
+          <div class="g-row"><div class="who"><span class="av">L</span><div>Lan</div></div><div class="lane"><div class="blk soon" style="left:30.5%;width:9.5%"><b>Chị Linh</b></div></div></div>
+          <div class="g-row"><div class="who"><span class="av">H</span><div>Hoa</div></div><div class="lane"><div class="blk late" style="left:10.5%;width:9.5%"><b>Anh Tuấn</b></div></div></div>
+          <div class="g-row"><div class="who"><span class="av">M</span><div>Mai</div></div><div class="lane"><div class="blk booked" style="left:20.5%;width:4.5%"><b>Chị Thu</b></div></div></div>
+        </div>
+      </div>
+      <div class="scrim"></div>
+      <div class="drawer">
+        <div class="dh"><b>Sửa lịch hẹn</b><span class="st wait">Chờ xếp thợ</span><span class="x">✕</span></div>
+        <div class="db">
+          <div><div class="lbl">Khách hàng *</div><div class="field v num">Chị Hằng · 0903 456 789</div></div>
+          <div class="r2"><div><div class="lbl">Ngày hẹn *</div><div class="field v num">05/01/2027</div></div><div><div class="lbl">Giờ hẹn *</div><div class="field v num">11:00</div></div></div>
+          <div style="position:relative"><div class="lbl">Dịch vụ đặt trước</div><div class="svc"><div class="r h"><span>Dịch vụ</span><span>Thợ</span><span>Phút</span><span></span></div>
+            <div class="r"><span class="f">Cắt da, sơn thường</span><span class="f focus">Chọn thợ ▴</span><span class="f num">45</span><span>✕</span></div></div>
+            <div class="menu num" style="left:236px;width:290px;top:92px">
+              <div class="o"><span>Lan</span><span class="ok">Trống</span></div>
+              <div class="o"><span>Hoa</span><span class="wn">Có lịch 10:00–11:00</span></div>
+              <div class="o on"><span>Mai</span><span class="wn">Có lịch 11:00–11:30</span></div>
+            </div></div>
+        </div>
+        <div class="df"><button class="btn">Hủy bỏ</button><button class="btn">Lưu &amp; In</button><button class="btn primary">Lưu</button></div>
+      </div>
+    </div></div>
+    <p class="note">Lưu → mọi dịch vụ có thợ thì chuyển Đã đặt, lịch rời panel và lên dòng thợ. Bỏ hết thợ → về Chờ xếp thợ. Xếp thợ chưa phát sinh đơn.</p>
+  </section>
+
+  <!-- ================= FL-05 ================= -->
+  <section class="fl" id="fl05">
+    <h2>FL-05 · Khách đến → đơn Bán hàng</h2>
+    <p class="cap">Bấm <b>Khách đến</b> trên lịch Đã đặt (kể cả Sắp đến / Quá giờ). Lịch chuyển Đã đến, màn Bán hàng mở đơn mới có sẵn khách, dịch vụ, thợ, gói, cọc.</p>
+    <div class="scroller"><div class="frame d">
+      <div class="topbar"><span class="logo">EasyPOS</span><div class="tabs"><span class="tab">Đơn 1</span><span class="tab on">Chị Mai · LH000128</span><span class="tab">+</span></div><span class="srch">Tìm dịch vụ (F3)</span><div class="act"><span class="ha">Lịch hẹn <span class="badge">1</span></span><span class="ha">Thảo Nail ▾</span></div></div>
+      <div class="sales">
+        <div class="cat">
+          <div class="pc"><b>Sơn gel</b><span>200.000</span></div><div class="pc"><b>Sơn thường</b><span>80.000</span></div><div class="pc"><b>Cắt da</b><span>50.000</span></div><div class="pc"><b>Đắp mặt nạ collagen</b><span>250.000</span></div>
+          <div class="pc"><b>Nối mi</b><span>350.000</span></div><div class="pc"><b>Gội dưỡng sinh</b><span>150.000</span></div><div class="pc"><b>Gội đầu</b><span>60.000</span></div><div class="pc"><b>Massage chân</b><span>120.000</span></div>
+        </div>
+        <div class="order">
+          <div class="cust"><span class="av">M</span><div><b>Chị Mai</b><div class="num" style="color:var(--t2);font-size:12.5px">0912 345 678 · Thẻ Bạc</div></div><span style="margin-left:auto;color:var(--t2)">✕</span></div>
+          <div class="ref num">Từ lịch hẹn LH000128 · 14:00 · Đã đến</div>
+          <div class="line num"><b>Sơn gel</b><span class="pr">200.000</span><span class="meta"><em>NV thực hiện: Lan</em><em>SL 1</em></span><span></span></div>
+          <div class="line num"><b>Đắp mặt nạ</b><span class="pr">0</span><span class="meta"><em>NV thực hiện: Hoa</em><em class="pk">Trừ gói: Đắp mặt nạ · còn 3/10 → 2/10</em></span><span></span></div>
+          <div class="sum num">
+            <div><span>Tổng tiền hàng</span><span>200.000</span></div>
+            <div><span>Tiền cọc lịch hẹn</span><span>− 100.000</span></div>
+            <div class="tot"><span>Khách cần trả</span><span>100.000</span></div>
+            <div class="acts"><button class="btn">Lưu đơn F8</button><button class="btn primary">Thanh toán F9</button></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <p class="note">Thu ngân thêm/bớt dịch vụ, đổi thợ như bán hàng thường. Thanh toán → trừ lượt gói, trừ cọc, hoa hồng theo thợ trên đơn; lịch chuyển Hoàn tất. Hủy đơn trước thanh toán → lịch giữ Đã đến. Lịch Chờ xếp thợ không có nút Khách đến (phải xếp thợ trước).</p>
+  </section>
+
+  <!-- ================= FL-06 ================= -->
+  <section class="fl" id="fl06">
+    <h2>FL-06 · Hủy lịch, khách không đến, khôi phục</h2>
+    <p class="cap">Lịch Quá giờ: nhân viên chọn Khách đến (khách tới muộn) hoặc Hủy lịch. Hệ thống không tự hủy.</p>
+
+    <h3 class="sc"><span class="no">6.1</span>Lịch Quá giờ → ⋮ Hủy lịch → xác nhận</h3>
+    <div class="scroller"><div class="frame d short">
+      <div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha on">Lịch hẹn <span class="badge">2</span></span><span class="ha">Thảo Nail ▾</span></div></div>
+      <div class="ph"><h3>Lịch hẹn</h3><span class="sub">05/01/2027</span></div>
+      <div class="body"><div class="grid">
+        <div class="g-head num"><div>Thợ</div><div>9:00</div><div>10:00</div><div>11:00</div><div>12:00</div><div>13:00</div><div>14:00</div><div>15:00</div><div>16:00</div><div>17:00</div><div>18:00</div></div>
+        <div class="now" style="left:calc(160px + (100% - 160px) * .2)"><span>11:00</span></div>
+        <div class="g-row"><div class="who"><span class="av">L</span><div>Lan</div></div><div class="lane"></div></div>
+        <div class="g-row"><div class="who"><span class="av">H</span><div>Hoa</div></div><div class="lane"><div class="blk late sel" style="left:10.5%;width:9.5%"><b>Anh Tuấn</b><span class="t num">10:00–11:00</span></div></div></div>
+        <div class="g-row"><div class="who"><span class="av">M</span><div>Mai</div></div><div class="lane"></div></div>
+      </div></div>
+      <div class="scrim"></div>
+      <div class="confirm"><div class="ic d">!</div><b>Hủy lịch hẹn?</b><p class="num">Lịch của anh Tuấn lúc 10:00 sẽ chuyển sang Đã hủy.</p>
+        <div class="lbl">Lý do (không bắt buộc)</div><div class="field v" style="margin-bottom:16px">Gọi không nghe máy</div>
+        <div class="acts"><button class="btn">Đóng</button><button class="btn danger">Hủy lịch</button></div></div>
+    </div></div>
+    <div class="row" style="margin-top:12px">
+      <div class="pop static"><div class="hd"><b>Anh Tuấn</b><span class="st late">Quá giờ</span><span class="x">✕</span></div>
+        <dl class="kv num"><dt>Giờ hẹn</dt><dd>10:00 · 60 phút</dd><dt>Dịch vụ</dt><dd>Gội dưỡng sinh – Hoa</dd><dt>SĐT</dt><dd>0987 111 222</dd></dl>
+        <div class="acts" style="position:relative"><button class="btn primary">Khách đến</button><button class="btn">Sửa</button><span class="ibtn" style="border-color:var(--brand)">⋮</span>
+          <div class="menu" style="right:0;top:42px;width:160px"><div class="o">In phiếu</div><div class="o danger">Hủy lịch</div></div></div></div>
+      <div class="crop"><div class="toast static">Đã hủy lịch hẹn.</div><p class="note">Lịch rời lưới, khung 10:00 của Hoa trống, không còn tính trùng lịch.</p></div>
+    </div>
+
+    <h3 class="sc"><span class="no">6.2</span>Khôi phục — lọc Đã hủy</h3>
+    <div class="scroller"><div class="frame d short">
+      <div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha on">Lịch hẹn</span><span class="ha">Thảo Nail ▾</span></div></div>
+      <div class="ph"><h3>Lịch hẹn</h3><span class="sub">05/01/2027</span><div class="right"><span class="seg"><span>Lưới</span><span class="on">Danh sách</span></span></div></div>
+      <div class="tb"><span class="field v num" style="width:150px">05/01/2027 ▾</span><span class="chip">Tất cả</span><span class="chip on">Đã hủy (1)</span></div>
+      <div class="body"><div class="tbl">
+        <table class="num"><tr><th>Giờ hẹn</th><th>Mã lịch</th><th>Khách hàng</th><th>Dịch vụ – Thợ</th><th>Ghi chú</th><th>Trạng thái</th><th class="acts">Thao tác</th></tr>
+          <tr><td>10:00</td><td>LH000121</td><td>Anh Tuấn<small>0987 111 222</small></td><td>Gội dưỡng sinh – Hoa</td><td>Gọi không nghe máy</td><td><span class="st cancel">Đã hủy</span></td><td class="acts" style="position:relative"><span class="off">✓</span><span class="off">✎</span><span>⋮</span>
+            <div class="menu" style="right:8px;top:40px;width:150px;text-align:left"><div class="o">Khôi phục</div></div></td></tr></table>
+      </div></div>
+      <div class="toast">Đã khôi phục lịch hẹn.</div>
+    </div></div>
+    <p class="note">Khôi phục → Đã đặt (đủ thợ) hoặc Chờ xếp thợ; kiểm tra lại trùng lịch thợ. Lịch Đã hủy không sửa được.</p>
+  </section>
+
+  <!-- ================= FL-07 ================= -->
+  <section class="fl" id="fl07">
+    <h2>FL-07 · Tự động theo giờ</h2>
+    <p class="cap">Một lịch Đã đặt 14:00, cấu hình cảnh báo 60 phút, giữ lịch 15 phút. Nhãn tự đổi, không cần tải lại.</p>
+    <div class="tl num">
+      <div class="c"><h4>12:30</h4><p>Trước giờ cảnh báo</p><div class="blk booked"><b>Chị Mai</b><span class="t">14:00–15:30</span><div><span class="st booked">Đã đặt</span></div></div></div>
+      <div class="c"><h4>13:00 → 14:15</h4><p>Vào khung cảnh báo · badge nút Lịch hẹn +1</p><div class="blk soon"><b>Chị Mai</b><span class="t">14:00–15:30</span><div><span class="st soon">Sắp đến</span></div></div></div>
+      <div class="c"><h4>Sau 14:15</h4><p>Quá giờ hẹn + 15 phút, chưa bấm Khách đến</p><div class="blk late"><b>Chị Mai</b><span class="t">14:00–15:30</span><div><span class="st late">Quá giờ</span></div></div></div>
+      <div class="c"><h4>Bấm Khách đến</h4><p>Đơn mở; thanh toán xong → Hoàn tất</p><div class="blk arrived"><b>Chị Mai</b><span class="t">14:00–15:30</span><div><span class="st arrived">Đã đến</span></div></div></div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <div class="crop" style="width:640px">
+        <div class="topbar" style="border-radius:8px"><span class="logo">EasyPOS</span><div class="act"><span class="ha">Lịch hẹn <span class="badge">2</span></span><span class="ha">Thông báo</span></div></div>
+        <p class="note">Badge trên nút Lịch hẹn ở Bán hàng = số lịch đang Sắp đến.</p>
+      </div>
+      <div class="crop" style="width:560px">
+        <div class="alert"><span>Thợ <b>Mai</b> đã ngừng hiện trên lịch. 2 lịch chưa diễn ra đã chuyển về Chờ xếp thợ.</span></div>
+        <p class="note">Thợ nghỉ việc / bị bỏ khỏi "Thợ hiện trên lịch" → lịch chưa diễn ra bỏ thợ, về Chờ xếp thợ. Thông báo hiện ở đầu màn Lịch hẹn lần mở kế tiếp.</p>
+      </div>
+    </div>
+    <p class="note">Khi bật tin Zalo (lộ trình T2): tạo/đổi lịch gửi tin xác nhận; tới giờ nhắc gửi tin nhắc cho lịch còn Đã đặt — không có màn riêng ở đây.</p>
+  </section>
+</div>
+</body>
+</html>
