@@ -1,0 +1,29 @@
+=== kho-updated.html :: sinh được mã phiếu kiểm kê @ 86704 ===
+517-4842-8ea7-ccc4cfbc0488">.&quot; [cần Dev bổ sung giới hạn N; mã/tên sản phẩm do hệ thống điền nên người dùng chỉ sửa được lý do]</ac:inline-comment-marker> <em>(→ Inline FE: báo lỗi dưới ô nhập liên quan khi bấm submit, bỏ toast.)</em></td></tr><tr class=""><td>14</td><td>Tạo/Sửa</td><td>Không sinh được mã phiếu không trùng</td><td>&quot;Không sinh được mã phiếu kiểm kê không trùng, vui lòng thử lại&quot;</td><td>&quot;Lưu phiếu không thành công. Vui lòng<span> </span><strong>thử lại hoặc liên hệ tổng đài</strong>.&quot;</td></tr><tr class=""><td>15</td><td>Sửa</td><td>Id phiếu để trống</t
+
+=== kho-updated.html :: sinh được mã kho không trùng @ 106386 ===
+ trang</strong>.&quot;</td></tr><tr class=""><td>8</td><td>Có kho EB chưa được ghép</td><td>&quot;Chưa ghép các kho EasyBooks {0}&quot;</td><td>&quot;<strong>Còn kho EasyBooks {0} chưa được ghép</strong>. Vui lòng<span> </span><strong>ghép đủ các kho</strong>.&quot;</td></tr><tr class=""><td>9</td><td>Không sinh được mã kho mới</td><td>&quot;Không sinh được mã kho không trùng&quot;</td><td>&quot;Ghép kho không thành công. Vui lòng<span> </span><strong>thử lại hoặc liên hệ tổng đài</strong>.&quot;</td></tr><tr class=""><td>10</td><td>Lấy danh sách ghép kho</td><td>&quot;Lấy danh sách ghép kho t
+
+=== banhang-web-updated.html :: hoá đơn gốc để gắn @ 43222 ===
+ếp đã trả món, sửa đơn giảm/xoá món đó</td><td style="text-align: left;">&quot;Không thể hủy món đã cung ứng&quot;</td><td style="text-align: left;">&quot;Món này đã cung ứng, không thể hủy. Vui lòng <strong>liên hệ Quản trị viên</strong>.&quot;</td></tr><tr class=""><td style="text-align: left;">72</td><td style="text-align: left;">Không tìm thấy hoá đơn gốc để gắn</td><td style="text-align: left;">&quot;Không tìm thấy hoá đơn&quot;</td><td style="text-align: left;">&quot;Không tìm thấy hóa đơn gốc để gắn. Vui lòng <strong>liên hệ tổng đài</strong>.&quot;</td></tr><tr class=""><td style="text
+
+=== banhang-web-updated.html :: đồng bộ @ 2259 ===
+ợc…&quot;, &quot;Hãy&quot;, &quot;bạn&quot;, dấu chấm than, khẩu ngữ (&quot;rồi&quot;, &quot;lạ&quot;, &quot;đi&quot;, &quot;chưa xong&quot;, &quot;không còn&quot;, &quot;bị sai&quot;, &quot;cái khác&quot;, &quot;nhờ&quot;); không đổ lỗi cho người dùng.</li><li class="code-line" data-line="13">Không dùng thuật ngữ kỹ thuật (id, request, định dạng, đồng bộ, CSDL, batch…).</li></ul></li><li class="code-line" data-line="14" data-uuid="f1157b17-b7f2-4aea-9d06-a79029a3a1cb"><strong>Nội dung:</strong><span> </span>không bịa hoặc che nguyên nhân — lỗi kỹ thuật người dùng không tự gây ra vẫn nêu đúng 
+
+=== banhang-web-updated.html :: INVOICE_NOT_FOUND @ 143496 ===
+nhận có tính lấy được không) <em>(→ Inline FE: báo lỗi dưới ô nhập liên quan khi bấm submit, bỏ toast.)</em></td></tr><tr class=""><td style="text-align: left;">12</td><td style="text-align: left;">Trả hàng</td><td style="text-align: left;">Đơn gốc không có hoá đơn</td><td style="text-align: left;">(không nêu câu cụ thể — mã lỗi<span> </span><code>INVOICE_NOT_FOUND</code>)</td><td style="text-align: left;">&quot;Không tìm thấy hoá đơn gốc để trả hàng. Vui lòng <strong>liên hệ tổng đài</strong>.&quot;</td></tr><tr class=""><td style="text-align: left;">13</td><td style="text-align: left;">Trả h
+
+=== banhang-web-updated.html :: vận đơn mới @ 147357 ===
+ nêu câu cụ thể — lỗi trả thẳng từ GoShip)</td><td style="text-align: left;"><strong>Nâng cấp thành Popup có nút hành động</strong><span> </span>(xem khối mẫu cuối mục FR-08) — cùng tình huống với STT 6.</td></tr><tr class=""><td style="text-align: left;">21</td><td style="text-align: left;">Đổi hàng</td><td style="text-align: left;">Lập/kích hoạt vận đơn mới cho đơn mới thất bại</td><td style="text-align: left;">(không nêu câu cụ thể — mã lỗi<span> </span><code>CREATE_DELIVERY_ORDER_FAILED</code>)</td><td style="text-align: left;">&quot;Không tạo được vận đơn mới, đổi hàng đã huỷ. Vui lòng <s
+
+=== donhang-web-updated.html :: chưa cấu hình tài khoản EI @ 24655 ===
+;Cập nhật thành công!&quot;</td><td>Thống nhất một câu dùng chung cho cả hai trường hợp (phiếu trả và đơn chưa hoàn thành): &quot;<strong>Huỷ đơn hàng thành công</strong>.&quot; (bỏ câu &quot;Cập nhật thành công!&quot; vì sai ngữ cảnh)</td></tr>
+<tr><td>4.3</td><td>Lỗi (im lặng)</td><td>Lấy trạng thái hoá đơn lỗi (mạng, EasyInvoice chậm/gián đoạn, chưa cấu hình tài khoản EI)</td><td><em>(không hiện gì)</em></td><td>&quot;Hủy đơn hàng không thành công. Vui lòng <strong>thử lại</strong> hoặc <strong>liên hệ tổng đài</strong>.&quot;</td></tr>
+<tr><td>4.4</td><td>Lỗi</td><td>EI trả 401 (sai tài kh
+
+=== hoadon-updated.html :: Hình thức thanh toán @ 111975 ===
+>
+<td>Toast lỗi BE (400)</td>
+<td>BE: thiếu dữ liệu bắt buộc (id công ty, id đơn, tỉnh, ngày tạo lập, lý do, phương thức thanh toán)</td>
+<td>Các câu: &quot;Id công ty không để trống&quot;, &quot;ID đơn hàng trống&quot;, &quot;Tỉnh/thành không để trống&quot;, &quot;Ngày tạo lập không để trống&quot;, &quot;Nội dung lý do không để trống&quot;, &quot;Hình thức thanh toán không được bỏ trống&quot;</td>
+<td>Tỉnh/thành → dùng chung câu với STT 2; Ngày tạo lập → STT 1; Lý do → STT 4; Id công ty / ID đơn hàng / Hình thức thanh toán → &quot;Gửi thông báo không thành công. Vui lòng <strong>thử lại hoặc 

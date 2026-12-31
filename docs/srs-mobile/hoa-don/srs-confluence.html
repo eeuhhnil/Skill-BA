@@ -1,0 +1,1549 @@
+<h2>1. Tổng quan</h2>
+<h3>1.1 Mục đích</h3>
+<p>Đặc tả nghiệp vụ hoá đơn điện tử trên EasyPOS Mobile &amp; Tablet: cấu hình kết nối nhà cung cấp hoá đơn điện tử, phát sinh thông tin hoá đơn khi bán hàng, tính thuế, danh sách — tìm kiếm — chi tiết hoá đơn, phát hành, sửa, gửi email, xem/in, đồng bộ từ EasyInvoice, lý do thay thế/điều chỉnh, các thao tác hoá đơn gắn với đơn hàng, và báo cáo thống kê hoá đơn. Tài liệu phục vụ PO, BA, QA, CSKH tra cứu hành vi hệ thống và chốt lại nội dung thông báo hiển thị cho người dùng.</p>
+<h3>1.2 Luồng chính trên App</h3>
+<ac:structured-macro ac:name="code"><ac:parameter ac:name="language">text</ac:parameter><ac:plain-text-body><![CDATA[flowchart LR
+    A[Cấu hình hoá đơn điện tử] --&gt; B[Bán hàng / Thanh toán]
+    B --&gt; C[Hoá đơn chưa phát hành]
+    C --&gt; D[Phát hành hoá đơn]
+    D --&gt; E{Cơ quan thuế kiểm tra}
+    E --&gt;|Hợp lệ| F[Gửi email / Xem / In]
+    E --&gt;|Không hợp lệ| G[Sửa và phát hành lại]
+    H[Đồng bộ từ EasyInvoice] --&gt; C
+    B --&gt; I[Trả hàng / Thay thế / Huỷ đơn]
+    I --&gt; J[Lý do thay thế, điều chỉnh / Thông báo sai sót]
+]]></ac:plain-text-body></ac:structured-macro>
+<p>Hai luồng vòng đời:<br />
+- <strong>Hoá đơn phát hành qua EasyPos:</strong> Chưa phát hành → (Sửa nếu cần) → Phát hành → Cơ quan thuế kiểm tra (Đang kiểm tra / Hợp lệ / Không hợp lệ) → Gửi email, Xem PDF.<br />
+- <strong>Hoá đơn trên EasyInvoice:</strong> Xem trên EasyInvoice → Đồng bộ dữ liệu về EasyPos.</p>
+<h2>2. Yêu cầu người dùng</h2>
+<table>
+<thead>
+<tr>
+<th>US-ID</th>
+<th>Vai trò</th>
+<th>Mong muốn</th>
+<th>Mục đích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-01</td>
+<td>Thu ngân / Kế toán</td>
+<td>Tìm và lọc hoá đơn theo trạng thái, ngày, khách hàng, mã cơ quan thuế, mẫu số.</td>
+<td>Tra cứu nhanh hoá đơn cần xử lý.</td>
+</tr>
+<tr>
+<td>US-02</td>
+<td>Kế toán</td>
+<td>Phát hành hoá đơn đơn lẻ hoặc hàng loạt, sửa trước khi phát hành.</td>
+<td>Hoàn tất hoá đơn đúng hạn.</td>
+</tr>
+<tr>
+<td>US-03</td>
+<td>Thu ngân</td>
+<td>Gửi email, xem và in hoá đơn cho khách.</td>
+<td>Giao hoá đơn ngay tại quầy.</td>
+</tr>
+<tr>
+<td>US-04</td>
+<td>Kế toán</td>
+<td>Đồng bộ hoá đơn từ EasyInvoice.</td>
+<td>Dữ liệu trên EasyPos đầy đủ.</td>
+</tr>
+<tr>
+<td>US-05</td>
+<td>Chủ cửa hàng / Kế toán</td>
+<td>Cấu hình hoá đơn điện tử, kết nối nhà cung cấp, theo dõi số hoá đơn còn lại.</td>
+<td>Phát hành được hoá đơn, không bị gián đoạn.</td>
+</tr>
+<tr>
+<td>US-06</td>
+<td>Thu ngân</td>
+<td>Chọn đúng thông tin hoá đơn, người mua, thuế ngay khi bán hàng.</td>
+<td>Hoá đơn đúng ngay từ lúc bán, không phải sửa lại.</td>
+</tr>
+<tr>
+<td>US-07</td>
+<td>Quản lý</td>
+<td>Xử lý hoá đơn gắn với đơn hàng (trả hàng, thay thế, huỷ) và xem báo cáo hoá đơn.</td>
+<td>Kiểm soát sai sót và số liệu.</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Danh sách các chức năng</h2>
+<table>
+<thead>
+<tr>
+<th>FR-ID</th>
+<th>Tên chức năng</th>
+<th>Quyền truy cập</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-01</td>
+<td>Danh sách hoá đơn, tìm kiếm &amp; bộ lọc</td>
+<td>Xem hoá đơn</td>
+</tr>
+<tr>
+<td>FR-02</td>
+<td>Chi tiết hoá đơn, xem PDF &amp; in</td>
+<td>Xem hoá đơn; in (riêng cho hoá đơn xăng dầu)</td>
+</tr>
+<tr>
+<td>FR-03</td>
+<td>Phát hành hoá đơn điện tử</td>
+<td>Phát hành hoá đơn</td>
+</tr>
+<tr>
+<td>FR-04</td>
+<td>Sửa &amp; xoá hoá đơn</td>
+<td>Sửa hoá đơn</td>
+</tr>
+<tr>
+<td>FR-05</td>
+<td>Gửi hoá đơn qua email</td>
+<td>Gửi hoá đơn</td>
+</tr>
+<tr>
+<td>FR-06</td>
+<td>Đồng bộ hoá đơn từ EasyInvoice</td>
+<td>Đồng bộ hoá đơn</td>
+</tr>
+<tr>
+<td>FR-07</td>
+<td>Cấu hình hoá đơn điện tử</td>
+<td>Xem / sửa cấu hình hoá đơn</td>
+</tr>
+<tr>
+<td>FR-08</td>
+<td>Kết nối nhà cung cấp hoá đơn điện tử, gói hoá đơn &amp; cảnh báo</td>
+<td>Kết nối tài khoản HĐĐT; cấu hình thông báo</td>
+</tr>
+<tr>
+<td>FR-09</td>
+<td>Thông tin hoá đơn khi bán hàng &amp; thanh toán</td>
+<td>Theo quyền bán hàng</td>
+</tr>
+<tr>
+<td>FR-10</td>
+<td>Tính thuế trên hoá đơn</td>
+<td>Theo quyền bán hàng</td>
+</tr>
+<tr>
+<td>FR-11</td>
+<td>Lý do thay thế / điều chỉnh hoá đơn</td>
+<td>Theo quyền bán hàng (chỉ áp dụng khi nhà cung cấp là EasyInvoice)</td>
+</tr>
+<tr>
+<td>FR-12</td>
+<td>Thao tác hoá đơn gắn với đơn hàng</td>
+<td>Xem đơn hàng; trả hàng; huỷ đơn</td>
+</tr>
+<tr>
+<td>FR-13</td>
+<td>Báo cáo &amp; thống kê hoá đơn</td>
+<td>Xem báo cáo</td>
+</tr>
+<tr>
+<td>FR-14</td>
+<td>Hoá đơn ở các màn khác (khách hàng, Trang chủ, thông báo, vận chuyển, khách sạn)</td>
+<td>Theo màn tương ứng</td>
+</tr>
+</tbody>
+</table>
+<p>Ghi chú về mức hỗ trợ: in hoá đơn chỉ áp dụng cho hoá đơn xăng dầu (từ nguồn EasyInvoice); xoá hoá đơn hiện chưa có nút thao tác trên giao diện (xem FR-04); lý do thay thế/điều chỉnh chỉ áp dụng khi nhà cung cấp là EasyInvoice.</p>
+<hr />
+<h2>4.1. FR-01 — Danh sách hoá đơn, Tìm kiếm &amp; Bộ lọc</h2>
+<h3>4.1.1 Bảng UI</h3>
+<table>
+<thead>
+<tr>
+<th>Màn hình</th>
+<th>Vai trò</th>
+<th>Quyền</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Danh sách hoá đơn</td>
+<td>Xem, tìm, lọc, chọn và phát hành. Trên tablet: danh sách và chi tiết hiển thị song song.</td>
+<td>Xem hoá đơn</td>
+</tr>
+<tr>
+<td>Chi tiết hoá đơn</td>
+<td>Sửa, phát hành, gửi email, xem PDF, in.</td>
+<td>Theo từng nút (FR-02 → FR-05)</td>
+</tr>
+<tr>
+<td>Sửa hoá đơn</td>
+<td>Trên điện thoại mở thành trang riêng; trên tablet mở dạng hộp thoại giữa màn hình.</td>
+<td>Sửa hoá đơn</td>
+</tr>
+<tr>
+<td>Đồng bộ hoá đơn &amp; Kết quả đồng bộ</td>
+<td>Kéo hoá đơn từ EasyInvoice về EasyPos.</td>
+<td>Đồng bộ hoá đơn</td>
+</tr>
+<tr>
+<td>Chọn mẫu số</td>
+<td>Chọn mẫu số cho màn Đồng bộ.</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Xem PDF</td>
+<td>Hiển thị PDF, chia sẻ file.</td>
+<td>Chia sẻ cần quyền in</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Điểm vào màn danh sách:</strong> tab Hoá đơn ở Trang chủ; nút "Đến hoá đơn" từ màn Danh sách đơn (mở sẵn tab Chưa phát hành, áp khoảng ngày đã chọn); màn Báo cáo (biểu đồ, "Xem tất cả hoá đơn"); thông báo đẩy về hoá đơn lỗi hoặc hoá đơn chưa phát hành (mở sẵn tab tương ứng; có hoá đơn cụ thể thì mở thẳng chi tiết — xem rủi ro ở mục "Điểm cần xác nhận với Dev" cuối tài liệu).</p>
+<p><strong>Bộ lọc:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Trường</th>
+<th>Loại</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Từ khoá</td>
+<td>Nhập tay</td>
+<td>Gợi ý "Mã đơn hàng, Số hoá đơn".</td>
+</tr>
+<tr>
+<td>Khoảng ngày</td>
+<td>Chọn ngày</td>
+<td>Mặc định Hôm nay; khoảng lọc tối đa 1 năm.</td>
+</tr>
+<tr>
+<td>Mã cơ quan thuế</td>
+<td>Nhập tay</td>
+<td>Tìm chính xác, hệ thống tự bỏ khoảng trắng thừa.</td>
+</tr>
+<tr>
+<td>Khách hàng</td>
+<td>Chọn từ danh mục</td>
+<td>"Tất cả khách hàng" = bỏ lọc.</td>
+</tr>
+<tr>
+<td>Mẫu số hoá đơn</td>
+<td>Chọn 1 giá trị</td>
+<td>"Tất cả" = bỏ lọc.</td>
+</tr>
+<tr>
+<td>Nguồn dữ liệu</td>
+<td>Công tắc EasyPos / EasyInvoice</td>
+<td>Đổi nguồn làm mất bộ nhớ tạm của danh sách.</td>
+</tr>
+<tr>
+<td>Trạng thái</td>
+<td>6 tab: Tất cả, Chưa phát hành, Mới tạo lập, Đang kiểm tra, Hợp lệ, Không hợp lệ</td>
+<td>Chỉ 2 tab đầu (Chưa phát hành, Mới tạo lập) cho chọn hoá đơn để phát hành hàng loạt.</td>
+</tr>
+</tbody>
+</table>
+<p>Đóng bộ lọc mà không bấm Áp dụng → khôi phục điều kiện đang áp dụng. Đặt lại → xoá mọi điều kiện và bỏ chọn các hoá đơn đã tích.</p>
+<p>Mỗi thẻ hoá đơn hiển thị: nhãn trạng thái phát hành, nhãn kết quả kiểm tra của cơ quan thuế, tên khách hàng (ngành vé hiện cả tên khách và tên người mua), mẫu số hoá đơn (kèm số hoá đơn nếu đã có), thời gian, tổng tiền.</p>
+<h3>4.1.2 Luồng xử lý</h3>
+<p><strong>Luồng chính:</strong> Người dùng mở tab Hoá đơn → chọn nguồn dữ liệu và trạng thái cần xem → gõ từ khoá hoặc mở bộ lọc, áp dụng → xem danh sách thẻ hoá đơn → chạm một thẻ để xem chi tiết (FR-02).</p>
+<p><strong>Nhánh thay thế:</strong><br />
+- 1a. Đã tích sẵn ít nhất 1 hoá đơn, chạm thêm thẻ khác → hệ thống tích/bỏ tích thẻ đó thay vì mở chi tiết.<br />
+- 1b. Đang ở tab Chưa phát hành hoặc Mới tạo lập → bấm "Chọn tất cả" để tích mọi hoá đơn đủ điều kiện đã tải, chuẩn bị phát hành hàng loạt (FR-03).</p>
+<p><strong>Ngoại lệ:</strong><br />
+- 1c. Thiết bị mất mạng → ẩn nút Phát hành và nút Đồng bộ; có mạng trở lại thì danh sách tự tải lại.</p>
+<h3>4.1.3 Quy tắc nghiệp vụ (BR)</h3>
+<ul>
+<li><strong>BR-hoadon-001:</strong> Nhãn hoá đơn thay thế chỉ hiện khi hoá đơn đã phát hành, đúng loại GTGT một thuế hoặc bán hàng, và cơ quan thuế đã xác nhận hợp lệ.</li>
+<li><strong>BR-hoadon-002:</strong> Danh sách được ghi nhớ tạm theo từng tab; đổi mã cơ quan thuế, khách hàng, mẫu số hoặc nguồn dữ liệu làm bộ nhớ tạm mất hiệu lực. Hoá đơn đã tích được giữ lại khi đổi tab.</li>
+<li><strong>BR-hoadon-003:</strong> Quay về danh sách từ màn chi tiết: nguồn EasyPos thì tải lại danh sách; nguồn EasyInvoice thì không.</li>
+</ul>
+<h3>4.1.4 Đề xuất Toast/Popup</h3>
+<p>Mục này không có toast lỗi riêng (chỉ có nhãn trạng thái tĩnh) — không cần sửa.</p>
+<hr />
+<h2>4.2. FR-02 — Chi tiết hoá đơn, Xem PDF &amp; In</h2>
+<h3>4.2.1 Bảng UI</h3>
+<p>Màn Chi tiết hiển thị: lý do lỗi phát hành (chỉ hiện khi có lỗi); thông tin chung (tên khách hàng, 2 nhãn trạng thái, mã đơn hoặc mẫu số, ngày tạo lập, mẫu số và số hoá đơn, mã cơ quan thuế, nguyên nhân không hợp lệ nếu có, hình thức thanh toán); danh sách sản phẩm (hàng khuyến mại gắn nhãn "Quà tặng"); chi tiết thanh toán (số dòng, giảm giá đơn hàng, tổng tiền trước thuế, thuế giảm trừ nếu có, tổng tiền thuế, tổng tiền thanh toán).</p>
+<p>Nút đáy theo trạng thái:</p>
+<table>
+<thead>
+<tr>
+<th>Trạng thái</th>
+<th>Nút trái</th>
+<th>Nút phải</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chưa phát hành, chưa có số</td>
+<td>Sửa</td>
+<td>Phát hành</td>
+</tr>
+<tr>
+<td>Mới tạo lập</td>
+<td>Phát hành</td>
+<td>Xem hoá đơn</td>
+</tr>
+<tr>
+<td>Còn lại</td>
+<td>Gửi email</td>
+<td>Xem hoá đơn</td>
+</tr>
+</tbody>
+</table>
+<h3>4.2.2 Luồng xử lý</h3>
+<p><strong>Luồng chính:</strong> Người dùng mở chi tiết hoá đơn → xem thông tin → bấm "Xem hoá đơn" → hệ thống tải và mở bản PDF.</p>
+<p><strong>Nhánh thay thế:</strong><br />
+- 1a. Nguồn là EasyInvoice, công ty bật hoá đơn xăng dầu, có quyền in → hiện thêm nút in trên thanh tiêu đề, mở màn xem trước mẫu in riêng cho xăng dầu.<br />
+- 1b. Trên tablet, chưa chọn hoá đơn nào → hiện khung trống, không gọi dữ liệu.</p>
+<p><strong>Ngoại lệ:</strong><br />
+- 1c. Không tải hoặc không mở được PDF (mọi nguyên nhân) → báo không tìm thấy hoá đơn.<br />
+- 1d. Không có quyền in → báo không có quyền truy cập chức năng.</p>
+<h3>4.2.3 Quy tắc nghiệp vụ (BR)</h3>
+<ul>
+<li><strong>BR-hoadon-004:</strong> Dòng sản phẩm mặc định dùng để giữ chỗ (không phải sản phẩm thật) bị loại khỏi danh sách hiển thị.</li>
+<li><strong>BR-hoadon-005:</strong> PDF được lưu tạm theo hoá đơn; chỉ tải lại bản mới khi trạng thái, số hoá đơn, kết quả cơ quan thuế, ngày phát hành hoặc tổng tiền thay đổi.</li>
+</ul>
+<h3>4.2.4 Đề xuất Toast/Popup</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Không tải hoặc giải mã được PDF</td>
+<td>"Không tìm thấy hoá đơn"</td>
+<td>"<strong>Không tìm thấy hoá đơn</strong>." (giữ nguyên)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Lấy dữ liệu in hoá đơn xăng dầu thất bại</td>
+<td>"Không tìm thấy hoá đơn, &lt;lỗi&gt;"</td>
+<td>"<strong>Không tải được mẫu in hoá đơn</strong>. Vui lòng <strong>thử lại</strong>." <em>(→ tách khỏi STT 1, không nên dùng chung vì nguyên nhân khác nhau — một bên là xem PDF, một bên là lấy dữ liệu in.)</em></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Không có quyền in</td>
+<td>"Bạn không có quyền truy cập chức năng này"</td>
+<td>"<strong>Không có quyền in hoá đơn</strong>. Vui lòng <strong>liên hệ quản trị viên</strong>."</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4.3. FR-03 — Phát hành hoá đơn điện tử</h2>
+<h3>4.3.1 Bảng UI</h3>
+<p>Không có trường nhập riêng — thao tác chọn hoá đơn (từ danh sách) hoặc bấm nút (từ chi tiết).</p>
+<h3>4.3.2 Luồng xử lý</h3>
+<p><strong>Luồng chính (phát hành từ danh sách):</strong><br />
+1. Ở tab Chưa phát hành hoặc Mới tạo lập, đang online: tích từng hoá đơn hoặc "Chọn tất cả" → bấm "Phát hành (n)".<br />
+2. Hệ thống kiểm tra cấu hình kết nối hoá đơn điện tử (4.3.3).<br />
+3. Hệ thống hỏi xác nhận phát hành.<br />
+4. Phát hành thành công → hiện kết quả, sau 1 giây tải lại danh sách và bỏ chọn.</p>
+<p><strong>Nhánh thay thế:</strong><br />
+- 3a. Có hoá đơn mang ngày tạo lập cũ hơn hôm nay → hỏi riêng có muốn chuyển các hoá đơn này về ngày hiện tại trước khi phát hành không.<br />
+- 3b. Phát hành từ màn Chi tiết (chỉ 1 hoá đơn) → sau xác nhận, trên điện thoại tự quay về danh sách dù thành công hay thất bại; trên tablet, thành công thì làm mới danh sách bên trái sau 1 giây. Màn Chi tiết không hỏi riêng về ngày tạo lập cũ.</p>
+<p><strong>Ngoại lệ:</strong><br />
+- 4a. Thiếu thông tin kết nối hoá đơn điện tử → chặn, đề nghị đi cấu hình ngay.<br />
+- 4b. Phát hành hàng loạt thất bại → chỉ phân biệt thành công/lỗi chung, không hiển thị chi tiết từng hoá đơn lỗi (người dùng xem lại ở tab Không hợp lệ).<br />
+- 4c. Không có quyền phát hành → chặn.</p>
+<h3>4.3.3 Cổng kiểm tra cấu hình hoá đơn điện tử</h3>
+<table>
+<thead>
+<tr>
+<th>Nhà cung cấp</th>
+<th>Trường bắt buộc</th>
+<th>Khi thiếu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EasyInvoice / Ngô Gia Phát (để trống hiểu là EasyInvoice)</td>
+<td>Đường dẫn, Tài khoản, Mật khẩu</td>
+<td>Chặn, đề nghị "Cấu hình ngay" hoặc "Quay lại".</td>
+</tr>
+<tr>
+<td>Viettel</td>
+<td>Tài khoản, Mật khẩu</td>
+<td>Chặn, cùng cách xử lý.</td>
+</tr>
+</tbody>
+</table>
+<p>Chuỗi chỉ toàn khoảng trắng được coi là trống. Cổng này khác cổng kiểm tra lúc thanh toán ở màn Bán hàng (FR-09): không xét mẫu số, ký hiệu, mã cơ quan thuế, và chặn cả khi chưa cấu hình gì.</p>
+<h3>4.3.4 Quy tắc nghiệp vụ (BR)</h3>
+<ul>
+<li><strong>BR-hoadon-006:</strong> Hoá đơn được phép tích chọn để phát hành khi chưa được cơ quan thuế xác nhận và chưa có số hoá đơn, đồng thời không ở trạng thái đã phát hành / đã báo thuế / bị điều chỉnh / bị huỷ.</li>
+<li><strong>BR-hoadon-007:</strong> "Chọn tất cả" chỉ tích các hoá đơn đủ điều kiện đã tải; khi dùng cờ này, hệ thống phát hành theo đúng bộ lọc đang áp dụng (không giới hạn ở các hoá đơn đã hiển thị trên màn — xem lưu ý xác nhận bên dưới).</li>
+</ul>
+<h3>4.3.5 Đề xuất Toast/Popup</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Phát hành 1 hoá đơn</td>
+<td>"Bạn có chắc chắn muốn phát hành hoá đơn đã chọn không?"</td>
+<td>"Xác nhận <strong>phát hành hoá đơn đã chọn</strong>?" (giữ ý, bỏ "Bạn")</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Phát hành nhiều hoá đơn</td>
+<td>"Bạn có chắc chắn muốn phát hành @amount hoá đơn đã chọn không?"</td>
+<td>"Xác nhận <strong>phát hành @amount hoá đơn đã chọn</strong>?"</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Có hoá đơn ngày tạo lập cũ hơn hôm nay</td>
+<td>"Tồn tại hoá đơn có ngày tạo lập nhỏ hơn ngày hiện tại. Bạn có muốn chuyển những hoá đơn này về ngày hiện tại không?"</td>
+<td>"Có hoá đơn <strong>ngày tạo lập cũ hơn hôm nay</strong>. Vui lòng xác nhận <strong>chuyển về ngày hiện tại</strong>?"</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Thiếu thông tin kết nối hoá đơn điện tử</td>
+<td>"Bạn chưa cấu hình hoá đơn điện tử. Vui lòng cấu hình hệ thống để tiếp tục phát hành hoá đơn nhé."</td>
+<td>"Không thể phát hành do <strong>chưa cấu hình hoá đơn điện tử</strong>." — Popup 2 nút: "Cấu hình ngay" (mở FR-07) / "Quay lại" (giữ popup có nút hành động, không chuyển toast)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Phát hành từ danh sách thành công</td>
+<td>"HĐ xử lý thành công"</td>
+<td>"<strong>Phát hành hoá đơn thành công</strong>."</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Phát hành từ danh sách thất bại</td>
+<td>"Có lỗi xảy ra, vui lòng thử lại sau!"</td>
+<td>"Phát hành hoá đơn không thành công. Vui lòng <strong>thử lại hoặc liên hệ tổng đài</strong>."</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Không có quyền phát hành</td>
+<td>"Bạn không có quyền truy cập chức năng này"</td>
+<td>"<strong>Không có quyền phát hành hoá đơn</strong>."</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4.4. FR-04 — Sửa &amp; Xoá hoá đơn</h2>
+<h3>4.4.1 Bảng UI</h3>
+<p>Chỉ mở được từ hoá đơn Chưa phát hành.</p>
+<table>
+<thead>
+<tr>
+<th>Trường</th>
+<th>Sửa được</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Khách hàng</td>
+<td>Có</td>
+<td>Chọn từ danh mục.</td>
+</tr>
+<tr>
+<td>Ngày tạo lập</td>
+<td>Có</td>
+<td>Không chọn được ngày trong tương lai.</td>
+</tr>
+<tr>
+<td>Hình thức thanh toán</td>
+<td>Có</td>
+<td>Mở màn Thanh toán để chọn nguồn tiền.</td>
+</tr>
+<tr>
+<td>Tổng tiền trước thuế</td>
+<td>Không</td>
+<td>Chỉ đọc.</td>
+</tr>
+<tr>
+<td>Tổng tiền thuế</td>
+<td>Có</td>
+<td>Nhập số; hệ thống tự tính lại tổng tiền thanh toán.</td>
+</tr>
+<tr>
+<td>Tổng tiền thanh toán</td>
+<td>Không</td>
+<td>Chỉ đọc.</td>
+</tr>
+</tbody>
+</table>
+<h3>4.4.2 Luồng xử lý</h3>
+<p><strong>Luồng chính:</strong> Người dùng mở Sửa hoá đơn → đổi khách hàng / ngày tạo lập / hình thức thanh toán / tổng tiền thuế → bấm "Cập nhật" → hệ thống lưu → ở lại màn sửa; đóng màn thì chi tiết hoá đơn được tải lại.</p>
+<p><strong>Nhánh thay thế:</strong><br />
+- 1a. Sau khi sửa, tổng tiền thanh toán bằng 0 → hệ thống hỏi xác nhận trước khi lưu.<br />
+- 1b. Thoát màn khi còn thay đổi chưa lưu → hỏi "Bỏ thay đổi?".</p>
+<p><strong>Ngoại lệ:</strong> chưa ghi nhận lỗi validate trường trên màn Sửa ngoài chặn lưu khi tổng tiền bằng 0.</p>
+<p><strong>Xoá hoá đơn:</strong> đã có quy tắc xác nhận trong hệ thống nhưng <strong>chưa có nút thao tác trên màn Chi tiết</strong> — người dùng hiện không xoá được hoá đơn từ App. [cần xác nhận] đây có phải chủ đích hay là thiếu sót cần bổ sung nút.</p>
+<h3>4.4.3 Quy tắc nghiệp vụ (BR)</h3>
+<ul>
+<li><strong>BR-hoadon-008:</strong> Nút "Cập nhật" chỉ bật khi có thay đổi so với lần lưu gần nhất.</li>
+</ul>
+<h3>4.4.4 Đề xuất Toast/Popup</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Lưu hoá đơn có tổng tiền thanh toán = 0</td>
+<td>"Hoá đơn chưa có giá trị [Tổng tiền thanh toán]. Bạn có muốn tiếp tục lưu hoá đơn không?"</td>
+<td>"Hoá đơn <strong>chưa có giá trị thanh toán</strong>. Xác nhận <strong>tiếp tục lưu</strong>?"</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Kết quả lưu (thành công/thất bại)</td>
+<td>nội dung máy chủ trả về</td>
+<td>"<strong>Lưu hoá đơn thành công</strong>." / nếu lỗi: "Lưu hoá đơn không thành công. Vui lòng <strong>thử lại hoặc liên hệ tổng đài</strong>." <em>(→ không dùng câu chung chung che hết nguyên nhân cho mọi lỗi lưu — nếu máy chủ trả lý do cụ thể [ví dụ hoá đơn đã bị khoá do đang xử lý ở nơi khác], hiển thị đúng lý do đó thay vì câu mặc định.)</em></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Xoá hoá đơn (chưa có nút gọi)</td>
+<td>"Bạn có chắc chắn muốn xoá hoá đơn này không?"</td>
+<td>Giữ nguyên nội dung — chờ bổ sung nút thao tác trước khi áp dụng.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4.5. FR-05 — Gửi hoá đơn qua Email</h2>
+<h3>4.5.1 Bảng UI</h3>
+<table>
+<thead>
+<tr>
+<th>Trường</th>
+<th>Loại</th>
+<th>Ràng buộc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Email người nhận</td>
+<td>Nhập nhiều giá trị dạng thẻ</td>
+<td>Gõ khoảng trắng, dấu phẩy, dấu chấm phẩy hoặc Enter để tạo thẻ; bấm × để xoá; không tự điền email của khách hàng trên hoá đơn.</td>
+</tr>
+</tbody>
+</table>
+<h3>4.5.2 Luồng xử lý</h3>
+<p><strong>Luồng chính:</strong> Người dùng mở "Gửi email" → nhập một hoặc nhiều email → bấm "Gửi" → hệ thống gửi → đóng sheet, báo gửi thành công.</p>
+<p><strong>Ngoại lệ:</strong><br />
+- 1a. Chưa nhập email nào khi bấm Gửi → báo lỗi dưới ô nhập.<br />
+- 1b. Email sai định dạng → giữ lại trong ô để sửa, chặn gửi.<br />
+- 1c. Gửi thất bại → giữ nguyên sheet để thử lại, hiển thị lý do.</p>
+<h3>4.5.3 Quy tắc nghiệp vụ (BR)</h3>
+<ul>
+<li><strong>BR-hoadon-009:</strong> Email trùng không được thêm lần hai.</li>
+</ul>
+<h3>4.5.4 Đề xuất Toast/Popup</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Email sai định dạng</td>
+<td>"Email không hợp lệ"</td>
+<td>Inline FE — báo lỗi dưới ô nhập email, bỏ toast.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Bấm Gửi khi chưa có email</td>
+<td>"Địa chỉ email không được bỏ trống"</td>
+<td>Inline FE — báo lỗi dưới ô nhập email, bỏ toast.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Hướng dẫn dưới ô nhập</td>
+<td>"Nhấn [Space] hoặc [,] để thêm email"</td>
+<td>Giữ nguyên (đây là hướng dẫn thao tác, không phải lỗi).</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Gửi thành công</td>
+<td>"Đã gửi email thành công"</td>
+<td>"<strong>Gửi email thành công</strong>." (giữ ý)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Gửi thất bại</td>
+<td>nội dung máy chủ trả về</td>
+<td>"Gửi email không thành công. Vui lòng <strong>thử lại</strong>."</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4.6. FR-06 — Đồng bộ hoá đơn từ EasyInvoice</h2>
+<h3>4.6.1 Bảng UI</h3>
+<p>Chỉ hiện khi đang xem nguồn EasyInvoice và đang online.</p>
+<table>
+<thead>
+<tr>
+<th>Điều kiện lọc</th>
+<th>Mặc định</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Khoảng thời gian</td>
+<td>30 ngày gần nhất</td>
+</tr>
+<tr>
+<td>Mẫu số hoá đơn</td>
+<td>Mẫu số đầu tiên của công ty, có ô tìm kiếm</td>
+</tr>
+<tr>
+<td>Trạng thái hoá đơn</td>
+<td>Tất cả (Đã phát hành, Bị thay thế, Bị điều chỉnh, Bị huỷ)</td>
+</tr>
+<tr>
+<td>Kết quả cơ quan thuế</td>
+<td>Tất cả (Hợp lệ, Không hợp lệ, Đang kiểm tra)</td>
+</tr>
+</tbody>
+</table>
+<h3>4.6.2 Luồng xử lý</h3>
+<p><strong>Luồng chính:</strong> Người dùng mở màn Đồng bộ → chỉnh điều kiện lọc (hoặc giữ mặc định) → bấm "Tìm kiếm" → xem danh sách kết quả → chọn hoá đơn chưa có trên EasyPos (từng hoá đơn, chọn nhiều, hoặc "Chọn tất cả") → bấm "Đồng bộ (n)" → hệ thống lưu dữ liệu, báo kết quả, tải lại danh sách.</p>
+<p><strong>Nhánh thay thế:</strong><br />
+- 1a. Hoá đơn đã có trên EasyPos → hiện nhãn "Đã đồng bộ" (khoá), không chọn được.<br />
+- 1b. Đổi mẫu số ở màn Chọn mẫu số → cập nhật ngay điều kiện lọc.</p>
+<p>Không hỏi xác nhận trước khi đồng bộ.</p>
+<h3>4.6.3 Quy tắc nghiệp vụ (BR)</h3>
+<ul>
+<li><strong>BR-hoadon-010:</strong> "Đặt lại" trên thanh công cụ chỉ bật khi khoảng ngày, trạng thái hoặc kết quả khác mặc định (không tính mẫu số).</li>
+</ul>
+<h3>4.6.4 Đề xuất Toast/Popup</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Kết quả đồng bộ</td>
+<td>nội dung máy chủ trả về</td>
+<td>"<strong>Đồng bộ hoá đơn thành công</strong>." / nếu lỗi: "Đồng bộ hoá đơn không thành công. Vui lòng <strong>thử lại</strong>."</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4.7. FR-07 — Cấu hình hoá đơn điện tử</h2>
+<h3>4.7.1 Bảng UI</h3>
+<table>
+<thead>
+<tr>
+<th>Trường</th>
+<th>Điều kiện hiện</th>
+<th>Loại</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ký hiệu</td>
+<td>Chỉ nhà cung cấp Viettel</td>
+<td>Chọn từ danh mục ký hiệu</td>
+</tr>
+<tr>
+<td>Mẫu số (và Ký hiệu với EasyInvoice/Ngô Gia Phát)</td>
+<td>Luôn hiện</td>
+<td>Chọn từ danh mục, có ô tìm kiếm</td>
+</tr>
+<tr>
+<td>Loại hình hoá đơn</td>
+<td>Luôn hiện</td>
+<td>Phụ thuộc mẫu số đã chọn (bán hàng / GTGT một thuế / GTGT nhiều thuế)</td>
+</tr>
+<tr>
+<td>Loại hình phát hành hoá đơn</td>
+<td>Luôn hiện</td>
+<td>5 lựa chọn: tự động, thủ công, mới tạo lập (ký số), mới tạo lập (dùng token), tự động theo giờ trong ngày</td>
+</tr>
+<tr>
+<td>Thời gian phát hành tự động</td>
+<td>Chỉ khi chọn loại hình "tự động theo giờ"</td>
+<td>Chọn nhiều mốc giờ trong ngày</td>
+</tr>
+<tr>
+<td>Giá trị phần trăm thuế GTGT</td>
+<td>Có loại hình hoá đơn và không phải "Bán hàng" hay "GTGT nhiều thuế"</td>
+<td>0%, 5%, 8%, 10%, Không chịu thuế, Không kê khai nộp thuế</td>
+</tr>
+<tr>
+<td>Lý do thay thế / Lý do điều chỉnh</td>
+<td>Chỉ nhà cung cấp EasyInvoice</td>
+<td>Chọn một lý do mặc định, không bắt buộc</td>
+</tr>
+</tbody>
+</table>
+<p>Đầu màn hiển thị mã cơ quan thuế đã cấp (chỉ đọc). Màn gồm 2 tab không vuốt được: Thông tin đăng nhập (FR-08) và Cấu hình hoá đơn.</p>
+<h3>4.7.2 Luồng xử lý</h3>
+<p><strong>Luồng chính:</strong> Người dùng mở màn Cấu hình hoá đơn điện tử → bấm "Sửa" (chỉ hiện khi đã kết nối tài khoản) → chỉnh các trường cấu hình → bấm "Cập nhật" → hệ thống kiểm tra lần lượt từng điều kiện → lưu thành công → về chế độ Xem, cập nhật cảnh báo liên quan ở Trang chủ nếu mẫu số đổi.</p>
+<p><strong>Nhánh thay thế:</strong><br />
+- 1a. Bấm "Huỷ" khi đã có thay đổi → hỏi "Bỏ thay đổi?"; đồng ý thì khôi phục giá trị gốc.<br />
+- 1b. Đổi tab khi còn thay đổi chưa lưu → hỏi "Bỏ thay đổi?"; đồng ý thì huỷ chế độ sửa rồi chuyển tab.<br />
+- 1c. Thoát màn khi còn thay đổi → hỏi "Bỏ thay đổi?"; nếu cấu hình đã lưu còn thiếu trường bắt buộc, hỏi thêm xác nhận thoát.<br />
+- 1d. Doanh nghiệp bật thuế tiêu thụ đặc biệt và không thuộc ngành được miễn (vàng bạc, vé, taxi, xăng dầu) → chỉ được chọn "GTGT một thuế".</p>
+<p><strong>Ngoại lệ:</strong> xem bảng toast 4.7.4 — mỗi điều kiện có thông báo riêng, không gộp chung.</p>
+<h3>4.7.3 Quy tắc nghiệp vụ (BR)</h3>
+<ul>
+<li><strong>BR-hoadon-011:</strong> Khi phương thức phát hành đã có giá trị và hệ thống không cho sửa, màn chỉ cho xem, không cho chọn lại.</li>
+<li><strong>BR-hoadon-012:</strong> Đổi loại hình phát hành sang khác "theo giờ" thì xoá thời gian đã chọn trước đó.</li>
+<li><strong>BR-hoadon-013:</strong> Ngành vàng bạc không được chọn "Hoá đơn GTGT nhiều thuế".</li>
+<li><strong>BR-hoadon-014:</strong> Ẩn ô thuế suất không xoá giá trị thuế suất đã chọn trước đó; giá trị này vẫn được lưu.</li>
+<li><strong>BR-hoadon-015:</strong> Thứ tự kiểm tra khi lưu: mẫu số trống → ký hiệu trống (Viettel) → loại hình hoá đơn không khớp mẫu số → chưa chọn giờ (khi phát hành theo giờ) → vi phạm điều kiện thuế tiêu thụ đặc biệt → thiếu thuế suất GTGT (khi cần) — dừng ở điều kiện đầu tiên sai.</li>
+</ul>
+<h3>4.7.4 Đề xuất Toast/Popup</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Không có quyền xem/sửa/cập nhật</td>
+<td>"<strong>Không có quyền truy cập chức năng này</strong>."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Lưu khi chưa chọn mẫu số</td>
+<td>Inline FE — báo lỗi dưới ô Mẫu số, bỏ toast.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Viettel, chưa chọn ký hiệu</td>
+<td>Inline FE — báo lỗi dưới ô Ký hiệu, bỏ toast.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Loại hình không thuộc danh sách của mẫu số</td>
+<td>Inline FE — báo lỗi dưới ô Loại hình hoá đơn, bỏ toast.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Phát hành theo giờ, chưa chọn giờ</td>
+<td>Inline FE — báo lỗi dưới ô Thời gian, bỏ toast.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Thiếu thuế suất khi loại hình cần</td>
+<td>Inline FE — báo lỗi dưới ô Thuế suất GTGT, bỏ toast.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Có thuế TTĐB, chọn/lưu GTGT nhiều thuế</td>
+<td>"<strong>Thuế tiêu thụ đặc biệt không áp dụng với loại hình hoá đơn nhiều thuế</strong>." (giữ nguyên — đây là ràng buộc nghiệp vụ giữa 2 lựa chọn, không phải lỗi 1 ô đơn lẻ.)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Có thuế TTĐB, chọn/lưu hoá đơn bán hàng</td>
+<td>"<strong>Thuế tiêu thụ đặc biệt không áp dụng với loại hình hoá đơn bán hàng</strong>." (giữ nguyên, cùng lý do như STT 7.)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Vàng bạc chọn GTGT nhiều thuế</td>
+<td>"<strong>Không thể chọn cấu hình hoá đơn GTGT nhiều thuế với loại hình kinh doanh vàng bạc</strong>." (giữ nguyên)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Xăng dầu chọn mẫu bán hàng</td>
+<td>"<strong>Loại hình kinh doanh xăng dầu không thể chọn hoá đơn bán hàng</strong>." (giữ nguyên)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Vàng bạc (tiền công theo sản phẩm) chọn mẫu nhiều thuế</td>
+<td>"<strong>Tiền công theo từng sản phẩm không áp dụng loại hình hoá đơn GTGT nhiều thuế</strong>." (giữ nguyên)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Bấm phương thức phát hành đã chốt, không sửa được</td>
+<td>"<strong>Loại hình phát hành hoá đơn không được phép sửa</strong>. Vui lòng <strong>liên hệ hỗ trợ</strong>." (giữ nguyên)</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Lưu thành công</td>
+<td>"<strong>Lưu cấu hình hoá đơn thành công</strong>."</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Lưu thất bại</td>
+<td>"Lưu cấu hình không thành công. Vui lòng <strong>thử lại hoặc liên hệ tổng đài</strong>."</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Huỷ/đổi tab/thoát khi có thay đổi</td>
+<td>"Bạn có thay đổi chưa lưu. Xác nhận <strong>huỷ bỏ các thay đổi này</strong>?" (giữ ý, bỏ câu hỏi dạng khẳng định kép)</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Thoát khi cấu hình còn thiếu trường</td>
+<td>"Cấu hình hoá đơn điện tử còn thiếu <strong>@fields</strong> nên chưa thể thanh toán. Xác nhận <strong>thoát</strong>?"</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Tạo đơn/vào bán hàng khi thiếu cấu hình</td>
+<td>Popup 2 nút: "Không thể tạo đơn hàng vì thiếu <strong>@fields</strong>." — nút "Quay lại" / "Cấu hình ngay" (giữ popup có nút hành động)</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Thanh toán với mẫu máy tính tiền chưa có mã cơ quan thuế</td>
+<td>Popup 2 nút: "Không thể tạo đơn hàng vì chưa có <strong>mã Cơ quan Thuế</strong>." — nút "Quay lại" / "Cấu hình ngay"</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4.8. FR-08 — Kết nối nhà cung cấp hoá đơn điện tử, gói hoá đơn &amp; cảnh báo</h2>
+<h3>4.8.1 Bảng UI</h3>
+<table>
+<thead>
+<tr>
+<th>Trường</th>
+<th>Ràng buộc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hệ thống hoá đơn điện tử</td>
+<td>Bắt buộc chọn: EasyInvoice (mặc định), Ngô Gia Phát, Viettel</td>
+</tr>
+<tr>
+<td>Tài khoản</td>
+<td>Bắt buộc</td>
+</tr>
+<tr>
+<td>Mật khẩu</td>
+<td>Bắt buộc, 6–50 ký tự, ẩn ký tự</td>
+</tr>
+<tr>
+<td>Đường dẫn kết nối</td>
+<td>Không bắt buộc; nếu nhập phải đúng định dạng URL. Với Viettel, đường dẫn cố định, không sửa được</td>
+</tr>
+</tbody>
+</table>
+<p>Chú thích dưới form: "Vui lòng nhập chính xác thông tin đăng nhập hệ thống hoá đơn điện tử. Hệ thống này kết nối đẩy dữ liệu lên Tổng Cục Thuế."</p>
+<h3>4.8.2 Luồng xử lý</h3>
+<p><strong>Luồng chính:</strong> Người dùng mở tab Thông tin đăng nhập → nhập hệ thống, tài khoản, mật khẩu, (đường dẫn nếu cần) → bấm "Đăng nhập" → hệ thống kết nối thành công → báo kết quả → mở popup "Kết nối thành công", đề nghị sang tab Cấu hình hoá đơn để hoàn tất.</p>
+<p><strong>Nhánh thay thế:</strong><br />
+- 1a. Đã kết nối trước đó → màn ở chế độ Xem; bấm "Sửa" để đổi thông tin; "Huỷ" khôi phục giá trị cũ (hỏi xác nhận nếu đã đổi).<br />
+- 1b. Đổi hệ thống hoá đơn điện tử → đường dẫn được đặt lại theo hệ thống mới chọn.</p>
+<p><strong>Ngoại lệ:</strong> xem bảng toast 4.8.6.</p>
+<h3>4.8.3 Gói hoá đơn &amp; cảnh báo số lượng</h3>
+<p>Thông tin gói hoá đơn hiển thị tại màn "Thông tin gói dịch vụ": mẫu số đang dùng, số lượng đã mua, đã sử dụng, còn lại (= đã mua − đã sử dụng). Ẩn hoàn toàn mục này nếu công ty chưa mua gói nào.</p>
+<p>Cảnh báo ở Trang chủ (chỉ xét mẫu số công ty đang dùng):</p>
+<table>
+<thead>
+<tr>
+<th>Số lượng còn lại</th>
+<th>Mức cảnh báo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bằng 0</td>
+<td>Đã hết (nền đỏ)</td>
+</tr>
+<tr>
+<td>Còn lại / đã mua ≤ 10%</td>
+<td>Sắp hết (nền cam)</td>
+</tr>
+<tr>
+<td>Còn lại nhiều hơn</td>
+<td>Không cảnh báo</td>
+</tr>
+</tbody>
+</table>
+<h3>4.8.4 Cấu hình thông báo hoá đơn</h3>
+<p>Nhóm "Thông báo hoá đơn điện tử" gồm 2 mục: "Hoá đơn chưa phát hành và mới tạo lập", "Hoá đơn không hợp lệ". Mỗi mục có: công tắc bật/tắt, người nhận thông báo (chỉ chọn trong số nhân viên đang hoạt động), email nhận thông báo (không bắt buộc, tối đa 255 ký tự, không dấu, không trùng), thời gian gửi (một mốc giờ trong ngày). Mục đang bật bắt buộc có người nhận; mục gửi định kỳ bắt buộc có thời gian.</p>
+<h3>4.8.5 Quy tắc nghiệp vụ (BR)</h3>
+<ul>
+<li><strong>BR-hoadon-016:</strong> Sau mỗi lần kết nối hoặc cập nhật tài khoản thành công, cấu hình hoá đơn đã lưu tạm bị xoá và phải tải/kiểm tra lại.</li>
+<li><strong>BR-hoadon-017:</strong> Ngưỡng cảnh báo "sắp hết" là 10% số lượng hoá đơn đã mua.</li>
+</ul>
+<h3>4.8.6 Đề xuất Toast/Popup</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Không có quyền kết nối/sửa thông báo</td>
+<td>"<strong>Không có quyền truy cập chức năng này</strong>."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Trống tài khoản</td>
+<td>Inline FE — báo lỗi dưới ô Tài khoản, bỏ toast.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Mật khẩu sai độ dài</td>
+<td>Inline FE — báo lỗi dưới ô Mật khẩu, bỏ toast.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Đường dẫn sai định dạng</td>
+<td>Inline FE — báo lỗi dưới ô Đường dẫn, bỏ toast.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Kết nối thành công</td>
+<td>"<strong>Kết nối thành công</strong>."</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Kết nối thất bại</td>
+<td>"Kết nối không thành công. Vui lòng <strong>kiểm tra lại tài khoản, mật khẩu</strong>."</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Popup sau kết nối thành công</td>
+<td>"Kết nối tài khoản hoá đơn điện tử thành công. Vui lòng <strong>cập nhật và kiểm tra lại cấu hình hoá đơn</strong>." (giữ, kèm nút "Cấu hình ngay")</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Thẻ Trang chủ: hết hoá đơn</td>
+<td>"Số lượng hoá đơn đã hết. Vui lòng <strong>liên hệ 1900 3369</strong> để gia hạn." (giữ ý)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Thẻ Trang chủ: sắp hết hoá đơn</td>
+<td>"Số lượng hoá đơn sắp hết. Vui lòng <strong>liên hệ 1900 3369</strong> để gia hạn." (giữ ý)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Lưu thông báo: mục bật chưa có người nhận</td>
+<td>Inline FE — báo lỗi ngay dưới mục thông báo tương ứng, bỏ toast.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Lưu thông báo: chưa chọn thời gian gửi</td>
+<td>Inline FE — báo lỗi ngay dưới mục thông báo tương ứng, bỏ toast.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Lưu thông báo thành công</td>
+<td>"<strong>Cập nhật cấu hình thông báo thành công</strong>."</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Lưu thông báo thất bại</td>
+<td>"Cập nhật cấu hình thông báo không thành công. Vui lòng <strong>thử lại</strong>."</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Email quá dài</td>
+<td>Inline FE — báo lỗi dưới ô Email, bỏ toast.</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Email có dấu</td>
+<td>Inline FE — báo lỗi dưới ô Email, bỏ toast.</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Email sai định dạng</td>
+<td>Inline FE — báo lỗi dưới ô Email, bỏ toast.</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Email trùng</td>
+<td>Inline FE — báo lỗi dưới ô Email, bỏ toast.</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Xoá email</td>
+<td>"Xác nhận <strong>xoá email này</strong>?" (giữ popup xác nhận)</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Đóng sheet email khi còn chữ chưa thêm</td>
+<td>"Email đang nhập <strong>chưa được lưu</strong>. Vui lòng <strong>thêm hoặc xoá</strong> trước khi đóng." (giữ ý)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4.9. FR-09 — Thông tin hoá đơn khi bán hàng &amp; thanh toán</h2>
+<h3>4.9.1 Bảng UI</h3>
+<table>
+<thead>
+<tr>
+<th>Trường</th>
+<th>Vị trí</th>
+<th>Điều kiện hiện</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên người mua</td>
+<td>Khối khách hàng, màn Bán hàng</td>
+<td>Khi công ty bật hiển thị tên người mua; tối đa 400 ký tự</td>
+</tr>
+<tr>
+<td>Phương thức thanh toán hoá đơn</td>
+<td>Màn Thanh toán</td>
+<td>Luồng bán hàng, trả hàng, thay thế đơn (trừ ngành xăng dầu)</td>
+</tr>
+<tr>
+<td>Checkbox "Đẩy ghi chú lên hoá đơn"</td>
+<td>Cuối màn Bán hàng</td>
+<td>Đơn có nhập ghi chú</td>
+</tr>
+<tr>
+<td>Công tắc "Đẩy phụ thu lên hoá đơn"</td>
+<td>Từng dòng phụ thu</td>
+<td>Phụ thu đang được chọn</td>
+</tr>
+<tr>
+<td>Lý do thay thế/điều chỉnh</td>
+<td>Cuối màn Bán hàng</td>
+<td>Xem FR-11</td>
+</tr>
+</tbody>
+</table>
+<p>Người mua gửi kèm đơn lấy theo khách hàng đang chọn (mã, tên, địa chỉ, mã số thuế, số điện thoại); tên người mua nhập tay trên đơn được ưu tiên, để trống thì lấy theo khách hàng.</p>
+<h3>4.9.2 Luồng xử lý</h3>
+<p><strong>Luồng chính:</strong> Người dùng mở màn Bán hàng hoặc bấm Thanh toán → hệ thống kiểm tra cấu hình hoá đơn điện tử (bảng dưới) → đủ điều kiện → chọn phương thức thanh toán hoá đơn (nếu cần) → hoàn tất thanh toán, thông tin được gửi kèm đơn.</p>
+<p><strong>Kiểm tra cấu hình theo thứ tự:</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Tình huống</th>
+<th>Khi thanh toán</th>
+<th>Khi chỉ lưu đơn tạm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Chưa nhập trường kết nối nào</td>
+<td>Cho đi tiếp, gán mã cơ quan thuế mặc định</td>
+<td>Như khi thanh toán</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Thiếu trường kết nối bắt buộc</td>
+<td>Chặn, liệt kê trường thiếu</td>
+<td>Không chặn, gán mã mặc định</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Đủ kết nối nhưng thiếu Mẫu số/Loại hình hoá đơn/Loại hình phát hành</td>
+<td>Chặn, liệt kê trường thiếu</td>
+<td>Không chặn, gán mã mặc định</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Đã có mã cơ quan thuế</td>
+<td>Cho đi tiếp</td>
+<td>Cho đi tiếp</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Chưa có mã, mẫu máy tính tiền</td>
+<td>EasyInvoice/Ngô Gia Phát: chặn. Viettel: không chặn</td>
+<td>Không chặn, gán mã mặc định</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Chưa có mã, mẫu không phải máy tính tiền</td>
+<td>Cho đi tiếp</td>
+<td>Như khi thanh toán</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nhánh thay thế:</strong><br />
+- 1a. Nguồn thanh toán thuộc nhóm "Khác" hoặc không thu thêm tiền nhưng dùng điểm/thẻ kèm ghi nợ → ô phương thức thanh toán hoá đơn hiện ra, bắt buộc nhập.<br />
+- 1b. Nguồn tiền chuẩn (tiền mặt, chuyển khoản, VietQR, cổng thanh toán, điểm, thẻ khách hàng) → tự gán giá trị tương ứng, ẩn ô nhập.</p>
+<p><strong>Ngoại lệ:</strong> xem bảng toast 4.9.4.</p>
+<h3>4.9.3 Quy tắc nghiệp vụ (BR)</h3>
+<ul>
+<li><strong>BR-hoadon-018:</strong> Lưu đơn tạm không bao giờ bị cổng kiểm tra cấu hình chặn.</li>
+<li><strong>BR-hoadon-019:</strong> Chưa nhập trường kết nối nào thì bán hàng tự do, không xét thêm Mẫu số/Ký hiệu/mã cơ quan thuế còn thiếu.</li>
+</ul>
+<h3>4.9.4 Đề xuất Toast/Popup</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Thiếu trường kết nối/cấu hình khi mở Bán hàng hoặc Thanh toán</td>
+<td>Popup 2 nút: "Không thể tạo đơn hàng vì thiếu <strong>@fields</strong>." — "Quay lại" / "Cấu hình ngay" (giữ)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Mẫu máy tính tiền chưa có mã cơ quan thuế</td>
+<td>Popup 2 nút: "Không thể tạo đơn hàng vì chưa có <strong>mã Cơ quan Thuế</strong>." — "Quay lại" / "Cấu hình ngay" (giữ)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Ô phương thức thanh toán hoá đơn bắt buộc bị bỏ trống</td>
+<td>Inline FE — báo lỗi dưới ô Phương thức thanh toán hoá đơn, bỏ toast.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Taxi kiểu cũ thanh toán khi chưa chọn nguồn thanh toán</td>
+<td>Inline FE — báo lỗi dưới ô chọn nguồn thanh toán, bỏ toast.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4.10. FR-10 — Tính thuế trên hoá đơn</h2>
+<h3>4.10.1 Quy tắc tính (cấu hình công ty quyết định)</h3>
+<table>
+<thead>
+<tr>
+<th>Loại hình hoá đơn công ty</th>
+<th>Cách tính thuế</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hoá đơn bán hàng</td>
+<td>Toàn đơn và từng dòng hàng không chịu thuế; không kiểm tra lệch thuế; ẩn dòng Tổng tiền thuế.</td>
+</tr>
+<tr>
+<td>GTGT một thuế suất</td>
+<td>Một thuế suất áp cho cả đơn, chọn ở dòng thuế cuối màn Bán hàng.</td>
+</tr>
+<tr>
+<td>GTGT nhiều thuế suất</td>
+<td>Thuế suất khai báo theo từng sản phẩm.</td>
+</tr>
+</tbody>
+</table>
+<p>Công ty có thể bật thêm: giảm trừ thuế (chung cho cả đơn, hoặc riêng theo từng sản phẩm — chỉ áp dụng cho hoá đơn bán hàng) và thuế tiêu thụ đặc biệt.</p>
+<h3>4.10.2 Thuế suất sản phẩm &amp; dòng hàng</h3>
+<p>Mỗi sản phẩm khai báo mức thuế: 0%, 5%, 8%, 10%, Không chịu thuế, hoặc Không kê khai nộp thuế (ngành dịch vụ dùng mức giảm trừ riêng 1–5% thay cho thuế suất). Dòng hàng trên đơn lấy thuế suất theo cấu hình công ty: ẩn với hoá đơn bán hàng; theo thuế suất đơn với GTGT một thuế; theo sản phẩm với GTGT nhiều thuế (sản phẩm chưa khai thuế suất coi là 0%).</p>
+<p><strong>Công thức tổng quát (GTGT một thuế):</strong> Thuế đơn = tổng thuế các dòng hàng − thuế của chiết khấu đơn − thuế của khuyến mại + thuế sản phẩm trong khuyến mại + thuế tiền tiêu thụ đặc biệt.</p>
+<p><strong>Công thức tổng quát (GTGT nhiều thuế):</strong> Thuế đơn = tổng thuế các dòng hàng + thuế sản phẩm khuyến mại − thuế của giảm giá, voucher, chiết khấu đơn.</p>
+<p>Giá trước thuế đơn = tiền hàng + phụ thu − voucher − chiết khấu đơn (+ thuế tiêu thụ đặc biệt nếu có). Tổng thanh toán = giá trước thuế + thuế − tiền giảm trừ thuế; phí vận chuyển cộng sau cùng, không tính thuế hay áp giảm giá lên phí vận chuyển.</p>
+<h3>4.10.3 Sửa tay tổng tiền thuế &amp; kiểm tra khớp thuế</h3>
+<p>Dòng "Tổng tiền thuế" hiện khi công ty dùng GTGT một hoặc nhiều thuế và giỏ hàng còn sản phẩm (đơn trả hàng chỉ xem, không sửa được). So giá trị người dùng nhập với số hệ thống tự tính:</p>
+<table>
+<thead>
+<tr>
+<th>Chênh lệch</th>
+<th>Xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bằng 0</td>
+<td>Áp ngay, không hỏi.</td>
+</tr>
+<tr>
+<td>Lớn hơn 0 và không quá 1 đơn vị tiền tệ</td>
+<td>Hỏi xác nhận; đồng ý thì hệ thống tự điều chỉnh phần chênh vào dòng hàng cuối giỏ.</td>
+</tr>
+<tr>
+<td>Lớn hơn 1 đơn vị tiền tệ</td>
+<td>Hỏi xác nhận; đồng ý thì áp giá trị người dùng nhập, không tự sửa dòng hàng — người dùng cần tự chỉnh lại dòng hàng cho khớp trước khi thanh toán.</td>
+</tr>
+</tbody>
+</table>
+<p>Trước khi mở màn Thanh toán và trước khi gửi đơn, hệ thống luôn so lại tổng thuế dòng hàng với thuế đơn; còn lệch (ở bất kỳ mức nào) thì <strong>chặn thanh toán</strong>.</p>
+<h3>4.10.4 Quy tắc nghiệp vụ (BR)</h3>
+<ul>
+<li><strong>BR-hoadon-020:</strong> Loại hình hoá đơn bỏ trống được coi là hoá đơn bán hàng.</li>
+<li><strong>BR-hoadon-021:</strong> Chênh lệch thuế được làm tròn theo số chữ số thập phân tiền tệ của công ty trước khi so sánh.</li>
+<li><strong>BR-hoadon-022:</strong> Sửa tay tổng tiền thuế dù chênh lệch không quá 1 đơn vị (được hệ thống tự điều chỉnh) vẫn phải qua bước kiểm tra khớp thuế khi thanh toán.</li>
+</ul>
+<h3>4.10.5 Đề xuất Toast/Popup</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Sửa tổng tiền thuế, chênh lệch ≤ 1 đơn vị</td>
+<td>"Chênh lệch tiền thuế là <strong>@difference đồng</strong>. Hệ thống sẽ <strong>tự điều chỉnh vào thuế của sản phẩm cuối cùng</strong>." (giữ, popup xác nhận)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Sửa tổng tiền thuế, chênh lệch &gt; 1 đơn vị</td>
+<td>"Chênh lệch tiền thuế là <strong>@difference đồng</strong>. Vui lòng <strong>chỉnh lại thuế của sản phẩm</strong> để khớp với thuế đơn." (giữ, popup xác nhận)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Thanh toán/gửi đơn khi thuế dòng hàng còn lệch thuế đơn</td>
+<td>"Chênh lệch tiền thuế là <strong>@difference đồng</strong>. Vui lòng <strong>chỉnh lại thuế của sản phẩm</strong> để khớp với thuế đơn." (giữ, chặn thanh toán — khác STT 2 ở chỗ đây là lỗi chặn không có lựa chọn tiếp tục)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4.11. FR-11 — Lý do thay thế / điều chỉnh hoá đơn</h2>
+<p>Chỉ áp dụng khi nhà cung cấp hoá đơn điện tử là EasyInvoice (để trống hoặc giá trị khác cũng tính là EasyInvoice); ẩn hoàn toàn với Ngô Gia Phát, Viettel.</p>
+<h3>4.11.1 Bảng UI</h3>
+<table>
+<thead>
+<tr>
+<th>Trường</th>
+<th>Bắt buộc</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lý do thay thế</td>
+<td>Không</td>
+<td>Dùng cho đơn thay thế; đặt mặc định ở màn Cấu hình hoá đơn (FR-07).</td>
+</tr>
+<tr>
+<td>Lý do điều chỉnh</td>
+<td>Không</td>
+<td>Dùng cho đơn trả hàng; đặt mặc định ở màn Cấu hình hoá đơn.</td>
+</tr>
+</tbody>
+</table>
+<p>Danh sách lý do được lọc theo mẫu số đang dùng (mẫu máy tính tiền chỉ lấy đúng loại thay thế hoặc đúng loại điều chỉnh; mẫu khác lấy cả loại dùng chung). Chỉ lý do đang bật mới chọn được.</p>
+<h3>4.11.2 Luồng xử lý</h3>
+<p><strong>Luồng chính:</strong> Người dùng vào màn Bán hàng ở chế độ trả hàng hoặc thay thế đơn → ô lý do tự điền theo lý do mặc định đã cấu hình (hoặc tự chọn nếu danh sách chỉ còn 1 lý do) → người dùng có thể chạm ô để đổi lý do khác → xác nhận hoàn tất đơn.</p>
+<p><strong>Nhánh thay thế:</strong> đổi mẫu số/ký hiệu ở màn cấu hình làm lý do mặc định đang chọn không còn hợp lệ → hệ thống tự bỏ chọn.</p>
+<h3>4.11.3 Quy tắc nghiệp vụ (BR)</h3>
+<ul>
+<li><strong>BR-hoadon-023:</strong> Lý do không bắt buộc — hệ thống không chặn thanh toán khi chưa chọn.</li>
+<li><strong>BR-hoadon-024:</strong> Mọi đơn thay thế (kể cả thay thế về giá trị 0) đều gửi kèm lý do, kể cả khi người dùng bỏ chọn (gửi giá trị rỗng để xoá lý do cũ).</li>
+</ul>
+<h3>4.11.4 Đề xuất Toast/Popup</h3>
+<p>Không có toast lỗi riêng — chỉ có nhãn hiển thị ("Lý do thay thế", "Lý do điều chỉnh", "Chọn lý do thay thế/điều chỉnh"), không cần sửa.</p>
+<hr />
+<h2>4.12. FR-12 — Thao tác hoá đơn gắn với Đơn hàng</h2>
+<p>Màn Đơn hàng không có nút phát hành hoá đơn trực tiếp; các thao tác ở đây là: cảnh báo hoá đơn lỗi, xem hoá đơn (bản in và bản nháp), tra cứu trạng thái hoá đơn để quyết định được phép Trả hàng/Thay thế/Huỷ hay không, và gửi Thông báo sai sót.</p>
+<h3>4.12.1 Bảng UI — Sheet "Thông báo sai sót"</h3>
+<table>
+<thead>
+<tr>
+<th>Trường</th>
+<th>Bắt buộc</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tỉnh/thành theo đăng ký kinh doanh</td>
+<td>Có</td>
+<td>Chọn từ danh mục.</td>
+</tr>
+<tr>
+<td>Ngày tạo lập</td>
+<td>Có</td>
+<td>Mặc định hôm nay; chọn trong khoảng 5 năm trước đến hôm nay.</td>
+</tr>
+<tr>
+<td>Lý do</td>
+<td>Có</td>
+<td>Nhập tay.</td>
+</tr>
+</tbody>
+</table>
+<h3>4.12.2 Luồng xử lý — Trả hàng theo trạng thái hoá đơn</h3>
+<p>Bấm "Trả hàng" trên chi tiết đơn, hệ thống xét lần lượt theo thứ tự, dừng ở điều kiện đầu tiên khớp:</p>
+<ol>
+<li>Đơn đã trả hết → báo lỗi, không cho trả tiếp.</li>
+<li>Đơn còn dư nợ → báo lỗi, yêu cầu thanh toán trước.</li>
+<li>Mã cơ quan thuế là mã mặc định (chưa phát mã thật) → cho trả hàng ngay theo luồng tạo đơn trả mới, không hỏi thêm.</li>
+<li>Không tra cứu được trạng thái hoá đơn → không cho thao tác tiếp.</li>
+<li>Hoá đơn đã phát hành nhưng cơ quan thuế trả về không hợp lệ/đang chờ/chưa xử lý → hỏi xác nhận rồi mới cho trả theo luồng tạo đơn mới.</li>
+<li>Hoá đơn chưa phát hành → hỏi xác nhận (đơn sẽ bị huỷ nếu tiếp tục).</li>
+<li>Hoá đơn mới tạo lập (chưa chính thức) → hỏi xác nhận (đơn sẽ bị huỷ nếu tiếp tục).</li>
+<li>Còn lại (hoá đơn đã phát hành và hợp lệ) → cho trả hàng bình thường.</li>
+</ol>
+<p><strong>Thay thế:</strong> chặn nếu đơn giao qua đơn vị vận chuyển hoặc còn dư nợ; đạt điều kiện thì mở màn Bán hàng ở chế độ Thay thế.</p>
+<p><strong>Huỷ đơn:</strong> đơn hoàn tất hoặc đã thay thế có hàng quản lý lô → chọn lô nhập lại kho trước → màn hoàn tiền → nếu hoá đơn đã hợp lệ và đã phát hành thành công thì mở sheet Thông báo sai sót thay vì huỷ trực tiếp; ngược lại hỏi xác nhận huỷ bình thường. Đơn chưa hoàn tất: hỏi xác nhận huỷ, có thể yêu cầu mã PIN quản lý.</p>
+<p><strong>[cần xác nhận với Dev]</strong> Theo khảo sát mã nguồn, luồng mở sheet Thông báo sai sót và câu cảnh báo kèm khi huỷ hoá đơn đã phát hành hiện <strong>không tới được từ menu</strong> do điều kiện ẩn mục Huỷ đơn hàng trùng với điều kiện bật 2 luồng này — cần Dev xác nhận có phải lỗi hay chủ đích trước khi đưa vào kiểm thử.</p>
+<h3>4.12.3 Quy tắc nghiệp vụ (BR)</h3>
+<ul>
+<li><strong>BR-hoadon-025:</strong> Được phép "Trả hàng" khi đơn đã hoàn tất hoặc đã trả một phần, hoá đơn đã được cơ quan thuế xác nhận hợp lệ, và không thuộc ngành xăng dầu; hoặc đơn hoàn tất mà công ty chưa đăng ký mẫu số hoá đơn (không áp dụng cho ShopeeFood).</li>
+<li><strong>BR-hoadon-026:</strong> Được phép "Thay thế" khi đơn đã hoàn tất hoặc đã thay thế, hoá đơn hợp lệ, và loại hình hoá đơn là bán hàng hoặc GTGT một thuế (GTGT nhiều thuế không có chức năng này).</li>
+<li><strong>BR-hoadon-027:</strong> Mục "Huỷ đơn hàng" bị ẩn khi đơn đã trả/đã gộp/đã tách, hoặc hoá đơn đã hợp lệ/đang kiểm tra, hoặc hoá đơn đã phát hành thành công, hoặc đơn đã được thay thế.</li>
+<li><strong>BR-hoadon-028:</strong> Đơn bán offline báo lỗi đồng bộ liên quan khách hàng hoặc mã số thuế → cho phép sửa thông tin khách hàng ngay tại đây; sửa xong và có mạng thì hệ thống tự đẩy lại đơn.</li>
+</ul>
+<h3>4.12.4 Đề xuất Toast/Popup</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Banner, có hoá đơn lỗi cả hôm qua và hôm nay</td>
+<td>"Ngày <strong>@yesterday và @today</strong> có <strong>@count hoá đơn lỗi</strong>." (giữ)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Banner, chỉ có hôm nay</td>
+<td>"Ngày <strong>@today</strong> có <strong>@count hoá đơn lỗi</strong>." (giữ)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Xem hoá đơn nháp khi chưa kết nối EasyInvoice</td>
+<td>"Không thể xem trước hoá đơn do <strong>chưa kết nối EasyInvoice</strong>."</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Trả hàng khi đã trả hết</td>
+<td>"Không thể trả hàng do <strong>sản phẩm đã được trả hết</strong> trước đó."</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Trả hàng khi còn nợ</td>
+<td>"Không thể trả hàng do <strong>đơn còn dư nợ</strong>. Vui lòng <strong>thanh toán trước</strong>."</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Thay thế khi còn nợ</td>
+<td>"Không thể thay thế do <strong>đơn còn dư nợ</strong>. Vui lòng <strong>thanh toán trước</strong>."</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Trả hàng, hoá đơn đã ký nhưng chưa hợp lệ</td>
+<td>"Hoá đơn của đơn này đang <strong>không hợp lệ</strong>. Xác nhận <strong>trả hàng và tạo đơn mới</strong>?"</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Trả hàng, hoá đơn chưa phát hành</td>
+<td>"Đơn này <strong>chưa được phát hành hoá đơn</strong>. Trả hàng sẽ <strong>huỷ đơn hiện tại</strong>. Xác nhận <strong>tiếp tục</strong>?"</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Trả hàng, hoá đơn mới tạo lập</td>
+<td>"Đơn này đang có <strong>hoá đơn mới tạo lập</strong>. Trả hàng sẽ <strong>huỷ đơn hiện tại</strong>. Xác nhận <strong>tiếp tục</strong>?"</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Huỷ đơn</td>
+<td>"Xác nhận <strong>huỷ đơn hàng này</strong>?"</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Đoạn nối thêm khi huỷ hoá đơn đã phát hành</td>
+<td>"Huỷ đơn sẽ <strong>huỷ cả hoá đơn đã phát hành</strong>. Vui lòng <strong>làm Thông báo sai sót</strong> trên hệ thống hoá đơn điện tử." (giữ)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Lưu thông báo sai sót khi chưa chọn tỉnh</td>
+<td>Inline FE — báo lỗi dưới ô Tỉnh/thành, bỏ toast.</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Xác nhận lưu thông báo sai sót</td>
+<td>"Xác nhận <strong>huỷ đơn hàng này</strong>? Hệ thống sẽ tự huỷ hoá đơn sau khi cơ quan thuế chấp thuận thông báo sai sót." (giữ)</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Kết quả gửi thông báo sai sót / huỷ đơn</td>
+<td>"<strong>Gửi thông báo sai sót thành công</strong>." / nếu lỗi: "Gửi thông báo sai sót không thành công. Vui lòng <strong>thử lại</strong>." <em>(→ tách rõ 2 trường hợp thay vì 1 câu chung "theo server trả về".)</em></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4.13. FR-13 — Báo cáo &amp; Thống kê hoá đơn</h2>
+<h3>4.13.1 Nội dung thống kê</h3>
+<p>Mặc định xem "Hôm nay", chọn lại khoảng ngày thì tải lại. Biểu đồ gồm 3 phần: hoá đơn chưa xử lý, đang xử lý, xử lý thành công; tổng số hoá đơn hiển thị ở giữa biểu đồ. Không tải được dữ liệu mới thì giữ nguyên số liệu cũ, không báo lỗi riêng.</p>
+<p>Gói số lượng hoá đơn (xem thêm FR-08): hiển thị mẫu số đang dùng, số đã mua, đã sử dụng, còn lại.</p>
+<h3>4.13.2 Quy tắc nghiệp vụ (BR)</h3>
+<ul>
+<li><strong>BR-hoadon-029:</strong> Biểu đồ coi là không có dữ liệu khi hoá đơn chưa xử lý, đang xử lý và tổng số đều bằng 0.</li>
+<li><strong>BR-hoadon-030:</strong> Không tải thống kê khi thiết bị đang offline.</li>
+</ul>
+<h3>4.13.3 Đề xuất Toast/Popup</h3>
+<p>Mục này chỉ có nhãn biểu đồ tĩnh (không phải toast lỗi) — không cần sửa.</p>
+<hr />
+<h2>4.14. FR-14 — Hoá đơn ở các màn khác</h2>
+<h3>4.14.1 Bảng UI — Thẻ "Thông tin xuất hoá đơn" (màn Khách hàng)</h3>
+<table>
+<thead>
+<tr>
+<th>Trường</th>
+<th>Ràng buộc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Loại khách hàng</td>
+<td>Chọn trong thẻ</td>
+</tr>
+<tr>
+<td>Mã số thuế</td>
+<td>Tối đa 14 ký tự; nút "Lấy dữ liệu" bật khi đủ từ 10 ký tự</td>
+</tr>
+<tr>
+<td>Số căn cước công dân</td>
+<td>Nhập số, có nút quét</td>
+</tr>
+<tr>
+<td>Mã quan hệ ngân sách</td>
+<td>Chọn từ danh mục riêng</td>
+</tr>
+<tr>
+<td>Hộ chiếu</td>
+<td>Tối đa 50 ký tự</td>
+</tr>
+<tr>
+<td>Email nhận hoá đơn</td>
+<td>Nhiều địa chỉ dạng thẻ, đúng định dạng, không trùng</td>
+</tr>
+</tbody>
+</table>
+<h3>4.14.2 Luồng xử lý</h3>
+<p><strong>Luồng chính (lấy dữ liệu theo mã số thuế):</strong> Người dùng nhập mã số thuế (≥ 10 ký tự) → bấm "Lấy dữ liệu" → hệ thống tra cứu → có dữ liệu thì ghi đè Tên khách hàng và Địa chỉ, báo lấy thành công.</p>
+<p><strong>Ngoại lệ:</strong> không tìm thấy thông tin theo mã số thuế đã nhập → báo không tìm thấy.</p>
+<p><strong>Nhánh liên quan:</strong> Trang chủ hiển thị cảnh báo hết/sắp hết hoá đơn (xem FR-08) và trạng thái tờ khai 01 (gửi cơ quan thuế thành công/lỗi/đã tiếp nhận/không tiếp nhận/đã chấp nhận/không chấp nhận — chưa kết nối hiển thị "Chưa có thông tin"). Vận chuyển: nút "Hoàn thành" đơn giao hãng sinh hoá đơn ngay khi đủ điều kiện (đơn đã hoàn tất, chưa có hoá đơn, công ty có mẫu hoá đơn).</p>
+<h3>4.14.3 Quy tắc nghiệp vụ (BR)</h3>
+<ul>
+<li><strong>BR-hoadon-031:</strong> Nút "Lấy dữ liệu" theo mã số thuế chỉ bật khi đã nhập đủ từ 10 ký tự.</li>
+<li><strong>BR-hoadon-032:</strong> Email nhận hoá đơn phải đúng định dạng và không trùng với email đã thêm (không phân biệt hoa thường).</li>
+</ul>
+<h3>4.14.4 Đề xuất Toast/Popup</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Lấy thông tin theo mã số thuế thành công</td>
+<td>"<strong>Lấy thông tin khách hàng thành công</strong>."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Không tìm thấy theo mã số thuế</td>
+<td>"<strong>Không tìm thấy thông tin khách hàng</strong>."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Email sai định dạng</td>
+<td>Inline FE — báo lỗi dưới ô Email, bỏ toast.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Email trùng</td>
+<td>Inline FE — báo lỗi dưới ô Email, bỏ toast.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Hết hoá đơn / sắp hết hoá đơn</td>
+<td>Xem FR-08 STT 8, 9 (dùng chung câu).</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Xác nhận "Hoàn thành" đơn vận chuyển</td>
+<td>"Xác nhận <strong>hoàn thành đơn hàng này</strong>? Hệ thống sẽ <strong>tạo hoá đơn ngay</strong>." (giữ)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Chạm cảnh báo hoá đơn chưa hợp lệ ở đơn hoàn</td>
+<td>"Hoá đơn điện tử <strong>chưa hợp lệ hoặc đang kiểm tra</strong>. Chưa thể <strong>xác nhận hàng hoàn</strong> cho đến khi hoá đơn hợp lệ." (giữ)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>5. Luồng ảnh hưởng</h2>
+<table>
+<thead>
+<tr>
+<th>Phân hệ liên quan</th>
+<th>Ảnh hưởng từ nghiệp vụ Hoá đơn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Đơn hàng</td>
+<td>Danh sách đơn có banner cảnh báo hoá đơn lỗi, chuyển sang tab Chưa phát hành; huỷ/trả/thay thế đơn phải tra cứu trạng thái hoá đơn trước (FR-12).</td>
+</tr>
+<tr>
+<td>Thông báo &amp; Báo cáo</td>
+<td>Thông báo đẩy và ô báo cáo điều hướng thẳng vào màn Hoá đơn, mở sẵn tab tương ứng.</td>
+</tr>
+<tr>
+<td>Cấu hình hoá đơn điện tử</td>
+<td>Cổng kiểm tra cấu hình ở Bán hàng/Phát hành dẫn thẳng sang màn cấu hình khi thiếu thông tin kết nối (FR-07, FR-08).</td>
+</tr>
+<tr>
+<td>Vận chuyển</td>
+<td>Thời điểm sinh hoá đơn phụ thuộc thiết lập vận chuyển (khi hoàn thành đơn hoặc khi giao hàng thành công); đơn hoàn có cờ hoá đơn chưa hợp lệ ảnh hưởng xác nhận hàng hoàn.</td>
+</tr>
+<tr>
+<td>Khách hàng</td>
+<td>Thẻ "Thông tin xuất hoá đơn" cung cấp dữ liệu người mua gửi kèm hoá đơn (FR-09).</td>
+</tr>
+</tbody>
+</table>
+<p>Tài liệu gốc chỉ khảo sát trong phạm vi Mobile App — phần đối chiếu với Web/Backoffice và các phân hệ khác chưa thực hiện ở bước này. [cần xác nhận] nếu cần luồng ảnh hưởng đầy đủ hơn, nên chạy <code>impact-analysis</code> trên toàn hệ thống.</p>
+<h2>Ghi chú phạm vi</h2>
+<p>Tài liệu gốc có thêm một phụ lục kỹ thuật "Điểm cần xác minh" (34 nghi vấn rút ra từ đọc mã nguồn, chưa chạy thử trên thiết bị — ví dụ: khả năng mất mục Thay thế khi mở đơn từ thông báo, số đếm trong popup xác nhận phát hành có thể nhỏ hơn số thực tế khi còn trang chưa tải, nhãn trạng thái "Thất bại" dùng cho mã lưu là "Đã báo thuế"...). Đây là danh sách để Dev/QA tái hiện và xác nhận, không phải yêu cầu nghiệp vụ nên <strong>không đưa vào SRS này</strong> — đề nghị giữ riêng thành phụ lục kỹ thuật cho Dev/QA, BA chỉ cần biết để không đặc tả nhầm theo các hành vi nghi là lỗi.</p>
+<h2>Lịch sử thay đổi</h2>
+<table>
+<thead>
+<tr>
+<th>Ngày</th>
+<th>Người viết</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-12-31</td>
+<td>BA (viết lại từ tài liệu reverse-engineer)</td>
+<td>Tạo mới SRS theo đúng template công ty từ bản khảo sát mã nguồn Mobile App; bỏ toàn bộ chi tiết kỹ thuật (route, API, tên lớp/hàm); viết lại BR liên tục theo mã <code>BR-hoadon-NNN</code>; đề xuất lại toàn bộ nội dung Toast/Popup theo quy tắc: không gộp nhiều nguyên nhân khác nhau thành 1 câu chung chung, validate 1 trường trên form đang mở chuyển thành Inline FE.</td>
+</tr>
+</tbody>
+</table>

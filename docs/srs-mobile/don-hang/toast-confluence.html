@@ -1,0 +1,549 @@
+<p>&gt; Nội dung được trích và hợp nhất từ SRS Mobile tương ứng (mục "Đề xuất Toast/Popup" của từng FR). Áp dụng đúng bộ quy tắc đã thống nhất cho các tài liệu Toast/Popup của công ty: giọng trang trọng, không gộp nhiều điều kiện lỗi khác nhau thành 1 câu chung chung, chuyển validate 1 ô trên form sang Inline FE khi phù hợp.</p>
+<h2>4.4. FR-04 — Thay thế đơn hàng</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Loại</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Popup xác nhận</td>
+<td>Bấm "Thay thế" trên màn tạo đơn thay thế</td>
+<td>"Bạn có muốn tiếp tục Thay thế đơn hàng @idOrder? ... Lưu ý: Đơn hàng Thay thế có thể tiếp tục Thay thế."</td>
+<td>Tiêu đề "Xác nhận thay thế". Nội dung: "Xác nhận thay thế đơn hàng {mã đơn}? Đơn thay thế có thể tiếp tục được thay thế." Nút: "Huỷ" / "Thay thế".</td>
+</tr>
+<tr>
+<td>2</td>
+<td>UI (không phải toast)</td>
+<td>Tick checkbox "Thay thế về 0"</td>
+<td>Nhãn checkbox + dòng ghi chú tự sinh</td>
+<td>Giữ nguyên, đây là nhãn UI không phải thông báo lỗi.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Toast lỗi</td>
+<td>Không có quyền thực hiện</td>
+<td>"Bạn không có quyền truy cập chức năng này"</td>
+<td>"Không có quyền truy cập chức năng này." (câu dùng chung toàn hệ thống)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Toast lỗi</td>
+<td>Mất kết nối / lỗi nghiệp vụ từ hệ thống</td>
+<td>"Không thể kết nối tới máy chủ..." hoặc lý do động từ hệ thống</td>
+<td>"Không thể kết nối máy chủ. Vui lòng <strong>kiểm tra kết nối mạng và thử lại</strong>." (lỗi nghiệp vụ cụ thể từ hệ thống giữ nguyên, không che)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Popup cảnh báo</td>
+<td>Bấm "Thay thế" khi đơn đã có đơn vị vận chuyển</td>
+<td>"Đơn này đã có đơn vị vận chuyển nên không thể thay thế đơn hàng"</td>
+<td>"Không thể thay thế đơn do <strong>đã có đơn vị vận chuyển</strong>."</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Toast lỗi</td>
+<td>Bấm "Thay thế" khi đơn còn công nợ</td>
+<td>"Đơn hàng của bạn còn dư nợ, vui lòng thanh toán trước khi thay thế!"</td>
+<td>"Không thể thay thế đơn do <strong>còn công nợ</strong>. Vui lòng <strong>thanh toán hết nợ trước</strong>."</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Popup có nút hành động</td>
+<td>Ngành Xăng dầu thiếu cấu hình địa điểm/địa chỉ kinh doanh khi thanh toán</td>
+<td>"Khách hàng cần cấu hình Mã địa điểm kinh doanh và Địa chỉ kinh doanh"</td>
+<td>Tiêu đề "Thông báo". Nội dung: "Chưa cấu hình <strong>mã địa điểm và địa chỉ kinh doanh</strong>." Nút: "Cấu hình ngay" / "Đóng".</td>
+</tr>
+</tbody>
+</table>
+<p><em>Không có case nào thuộc diện "validate 1 ô trên form → Inline FE" ở FR-04 — toàn bộ là xác nhận/chặn hành động theo trạng thái đơn, không phải lỗi nhập liệu trên form đang mở.</em></p>
+<h2>4.5. FR-05 — Huỷ đơn hàng</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Loại</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Popup xác nhận</td>
+<td>Xác nhận huỷ đơn (thường/trả hàng)</td>
+<td>"Bạn có chắc chắn huỷ đơn hàng này?"</td>
+<td>"Xác nhận huỷ đơn hàng này?"</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Popup xác nhận</td>
+<td>Huỷ đơn đã phát hành hoá đơn <code>[cần Dev/PO xác nhận — hiện không tới được]</code></td>
+<td>"...Huỷ đơn hàng đồng thời huỷ hoá đơn đã phát hành. Bạn vui lòng làm thông báo sai sót..."</td>
+<td>"Huỷ đơn đồng thời <strong>huỷ hoá đơn đã phát hành</strong>. Vui lòng <strong>lập thông báo sai sót</strong> trên hệ thống hoá đơn điện tử."</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Inline FE</strong></td>
+<td>Gửi Thông báo sai sót để trống Tỉnh/Thành <code>[cần Dev/PO xác nhận — hiện không tới được]</code></td>
+<td>"Tỉnh thành không được để trống!"</td>
+<td>Inline FE — báo lỗi dưới ô Tỉnh/Thành, bỏ toast.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Popup xác nhận</td>
+<td>Xác nhận gửi Thông báo sai sót <code>[cần Dev/PO xác nhận]</code></td>
+<td>"...Hệ thống sẽ tự động huỷ hoá đơn sau khi thông báo sai sót được CQT chấp thuận"</td>
+<td>"Xác nhận huỷ đơn hàng này? Hệ thống tự huỷ hoá đơn sau khi <strong>thông báo sai sót được cơ quan thuế chấp thuận</strong>."</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Toast cảnh báo</td>
+<td>Đơn đang đồng bộ/xử lý</td>
+<td>"Đang xử lý"</td>
+<td>"Đơn đang được xử lý. Vui lòng <strong>đợi trong giây lát</strong>."</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Toast cảnh báo</td>
+<td>Chặn huỷ đơn online/đồng bộ lỗi khi offline</td>
+<td>"Chức năng không khả dụng trong chế độ ngoại tuyến"</td>
+<td>"Không thể huỷ đơn khi <strong>đang ở chế độ ngoại tuyến</strong>. Vui lòng <strong>kết nối mạng</strong>."</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Toast lỗi</td>
+<td>Không có quyền thực hiện</td>
+<td>"Bạn không có quyền truy cập chức năng này"</td>
+<td>"Không có quyền truy cập chức năng này."</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Thông báo động</td>
+<td>Kết quả huỷ/thông báo sai sót trả về từ hệ thống</td>
+<td>Hiển thị trực tiếp lý do từ hệ thống</td>
+<td>Giữ cơ chế hiển thị động; <code>[cần Dev đảm bảo các câu trả về cũng theo đúng văn phong chuẩn ở mục "Câu dùng chung"]</code>.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>UI (không phải toast)</td>
+<td>Sheet nhập mã PIN quản lý</td>
+<td>"Huỷ món" / yêu cầu nhập mã PIN</td>
+<td>Giữ nguyên, đây là tiêu đề màn hình.</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>Inline FE</strong></td>
+<td>Nhập sai mã PIN / bị khoá</td>
+<td>"Mã PIN không đúng. Còn @count lần thử." / "Đã nhập sai mã PIN 5 lần. Vui lòng thử lại sau @time."</td>
+<td>Inline FE — báo lỗi (kèm số lần thử còn lại) ngay dưới ô nhập mã PIN, bỏ toast.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Popup có nút hành động</td>
+<td>Ngành Xăng dầu thiếu cấu hình (dùng chung FR-04 STT 7)</td>
+<td>—</td>
+<td>Dùng chung nội dung với FR-04 STT 7.</td>
+</tr>
+</tbody>
+</table>
+<h2>4.6. FR-06 — Xoá đơn hàng</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Loại</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Popup xác nhận</td>
+<td>Bấm "Xoá đơn hàng" ở Chi tiết đơn/Danh sách đơn</td>
+<td>"Bạn có chắc muốn xoá đơn hàng @code này không?"</td>
+<td>Tiêu đề "Xoá đơn hàng?". Nội dung: "Xác nhận xoá đơn hàng {mã đơn}?" Nút: "Huỷ" / "Xoá đơn".</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Toast thành công</td>
+<td>Xoá đơn thành công (online/chi tiết/đồng bộ)</td>
+<td>"Xoá đơn hàng thành công"</td>
+<td>"Xoá đơn hàng thành công."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Toast thành công</td>
+<td>Xoá đơn offline khi đang mất mạng</td>
+<td>"Đã xoá đơn. Sẽ đồng bộ lên server khi có mạng"</td>
+<td>"Đã xoá đơn. Sẽ đồng bộ khi có mạng."</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Toast lỗi</td>
+<td>Xoá đơn offline thất bại</td>
+<td>"Xoá đơn hàng thất bại" · "Xoá đơn hàng thất bại: @error"</td>
+<td>"Xoá đơn không thành công. Vui lòng <strong>thử lại hoặc liên hệ tổng đài</strong>." (giữ nguyên lý do cụ thể nếu hệ thống trả về, không che)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Toast lỗi</td>
+<td>Thiếu dữ liệu định danh đơn/công ty (dữ liệu ẩn bị mất)</td>
+<td>"Không tìm thấy đơn hàng"</td>
+<td>"Không tìm thấy đơn hàng. Vui lòng <strong>tải lại trang</strong>."</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Toast cảnh báo</td>
+<td>Đơn đang đồng bộ / chặn xoá khi offline</td>
+<td>"Đang xử lý" · "Chức năng này không khả dụng trong chế độ offline"</td>
+<td>Tách 2 câu riêng: "Đơn đang được xử lý. Vui lòng <strong>đợi trong giây lát</strong>." / "Không thể xoá đơn khi <strong>đang ở chế độ ngoại tuyến</strong>."</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Toast lỗi</td>
+<td>Không đủ quyền xoá / lỗi từ hệ thống</td>
+<td>"Bạn không có quyền truy cập chức năng này" hoặc lý do động</td>
+<td>"Không có quyền truy cập chức năng này." / giữ nguyên lý do cụ thể nếu hệ thống trả về.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Popup xác nhận</td>
+<td>Xoá đơn tại màn Đồng bộ đơn offline</td>
+<td>"Đơn hàng này chưa được đồng bộ. Bạn có chắc chắn muốn xoá không?"</td>
+<td>"Đơn chưa được đồng bộ. Xác nhận xoá đơn này?"</td>
+</tr>
+</tbody>
+</table>
+<p><em>Không có case "validate 1 ô trên form" ở FR-06.</em></p>
+<h2>4.7. FR-07 — Gộp / Tách đơn, Huỷ gộp / Huỷ tách, Chuyển bàn, Gộp bàn, Ghép đơn</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Loại</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Toast cảnh báo</td>
+<td>Gộp từ danh sách khi chọn dưới 2 đơn; màn Ghép đơn chưa chọn thêm đơn</td>
+<td>"Vui lòng chọn ít nhất hai đơn hàng để gộp đơn."</td>
+<td>"Vui lòng <strong>chọn ít nhất 2 đơn hàng</strong> để gộp đơn."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Popup xác nhận</td>
+<td>Bấm "Gộp đơn" sau khi chọn đủ đơn, hoặc đồng ý ở màn Ghép đơn</td>
+<td>"Gộp đơn hàng đồng thời sẽ huỷ tất cả giảm giá đơn hàng, phụ thu và các chương trình khuyến mại"</td>
+<td>"Gộp đơn sẽ <strong>huỷ toàn bộ giảm giá, phụ thu và khuyến mại</strong> của các đơn. Tiếp tục?"</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Popup xác nhận</td>
+<td>Bấm "Tách đơn" ở danh sách đơn</td>
+<td>"Tách đơn hàng đồng thời sẽ huỷ tất cả giảm giá đơn hàng, phụ thu và các chương trình khuyến mại"</td>
+<td>"Tách đơn sẽ <strong>huỷ toàn bộ giảm giá, phụ thu và khuyến mại</strong> của đơn. Tiếp tục?"</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Toast lỗi</td>
+<td>Bấm thêm đơn tách khi không còn sản phẩm dư</td>
+<td>"Đơn hàng không còn sản phẩm để tách."</td>
+<td>"Đơn hàng không còn sản phẩm để tách." (giữ nguyên câu gốc)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Toast lỗi</td>
+<td>Bấm xoá khi chỉ còn 2 đơn tách</td>
+<td>"Tách đơn cần có ít nhất 2 đơn hàng."</td>
+<td>"Tách đơn cần có ít nhất 2 đơn hàng." (giữ nguyên)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Toast lỗi</td>
+<td>Có đơn tách chưa chọn sản phẩm nào</td>
+<td>"Cần chọn ít nhất một sản phẩm để thực hiện tách đơn"</td>
+<td>"Vui lòng <strong>chọn ít nhất 1 sản phẩm</strong> cho đơn tách này."</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Inline FE</strong></td>
+<td>Sản phẩm gốc chưa được phân bổ đủ 100% số lượng</td>
+<td>"Sản phẩm @productName chưa phân bổ đủ số lượng"</td>
+<td>Inline FE — báo lỗi ngay dòng sản phẩm {tên sản phẩm} trong bảng phân bổ, bỏ toast.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Popup xác nhận</td>
+<td>Xác nhận gửi yêu cầu tách đơn</td>
+<td>"Bạn muốn tách đơn @code thành @count đơn chứ?"</td>
+<td>"Xác nhận tách đơn {mã đơn} thành {số đơn} đơn?"</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Toast thành công</td>
+<td>Tách đơn thành công</td>
+<td>"Tách đơn hàng @code thành công"</td>
+<td>"Tách đơn {mã đơn} thành công."</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Popup xác nhận</td>
+<td>Bấm "Huỷ gộp đơn"/"Huỷ tách đơn"</td>
+<td>"Bạn có muốn huỷ gộp đơn hàng @code?" · "Bạn có muốn huỷ tách đơn hàng @code?"</td>
+<td>"Xác nhận huỷ gộp đơn {mã đơn}?" / "Xác nhận huỷ tách đơn {mã đơn}?"</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Toast cảnh báo</td>
+<td>Gộp/tách đơn đã chọn đơn vị vận chuyển</td>
+<td>"Đơn hàng đã chọn đơn vị vận chuyển, không thể gộp/tách đơn"</td>
+<td>"Không thể gộp/tách đơn do <strong>đã chọn đơn vị vận chuyển</strong>."</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Popup xác nhận</td>
+<td>Đơn đang sửa có thay đổi chưa lưu</td>
+<td>"Đơn hàng có thay đổi chưa được lưu. Vui lòng lưu đơn hàng trước khi ghép đơn, chuyển bàn, gộp bàn hoặc tách đơn."</td>
+<td>"Đơn có thay đổi chưa lưu. Vui lòng <strong>lưu đơn</strong> trước khi tiếp tục." Nút: "Lưu và tiếp tục" / "Không lưu".</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Popup xác nhận</td>
+<td>Chuyển bàn vào bàn đang có đơn khác</td>
+<td>"@table hiện đang có đơn hàng: @orders. Bạn có muốn gộp đơn hàng hiện tại vào các đơn hàng của bàn này không?"</td>
+<td>"{Bàn} đang có đơn {mã đơn}. Gộp đơn hiện tại vào bàn này?" Nút: "Xác nhận gộp" / "Không gộp".</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Toast thành công</td>
+<td>Chuyển bàn thành công</td>
+<td>"Chuyển bàn thành công"</td>
+<td>"Chuyển bàn thành công."</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Toast lỗi</td>
+<td>Chuyển bàn thất bại</td>
+<td>"Chuyển bàn không thành công. Vui lòng thử lại."</td>
+<td>"Chuyển bàn không thành công. Vui lòng <strong>thử lại</strong>."</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Toast thành công</td>
+<td>Gộp bàn thành công</td>
+<td>"Gộp bàn thành công"</td>
+<td>"Gộp bàn thành công."</td>
+</tr>
+</tbody>
+</table>
+<h2>4.8. FR-08 — Trả hàng, Huỷ phiếu trả &amp; Huỷ &amp; Tạo lại</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Loại</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Toast lỗi</td>
+<td>Đơn đã trả hết hàng trước đó</td>
+<td>"Không thể trả hàng do sản phẩm của đơn hàng đã được trả hết trước đó!"</td>
+<td>"Không thể trả hàng do <strong>sản phẩm đã được trả hết</strong>."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Toast lỗi</td>
+<td>Đơn còn công nợ</td>
+<td>"Đơn hàng của bạn còn dư nợ, vui lòng thanh toán trước khi trả hàng!"</td>
+<td>"Không thể trả hàng do <strong>còn công nợ</strong>. Vui lòng <strong>thanh toán hết nợ trước</strong>."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Popup xác nhận</td>
+<td>Hoá đơn đã phát hành nhưng trạng thái thuế không hợp lệ/đang kiểm tra</td>
+<td>"Đơn hàng này có trạng thái hoá đơn là không hợp lệ. Trả đơn hàng thì sinh ra đơn hàng mới?..."</td>
+<td>"Hoá đơn đang <strong>ở trạng thái không hợp lệ</strong>. Trả hàng sẽ <strong>tạo đơn hàng mới</strong>. Tiếp tục?"</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Popup xác nhận</td>
+<td>Đơn chưa đẩy lên hoá đơn điện tử</td>
+<td>"Đơn hàng này chưa được đẩy lên hoá đơn. Nếu bạn trả hàng thì đơn hàng này bị huỷ đi..."</td>
+<td>"Đơn chưa phát hành hoá đơn. Trả hàng sẽ <strong>huỷ đơn này</strong>. Tiếp tục?"</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Popup xác nhận</td>
+<td>Đơn có hoá đơn mới tạo lập trên hệ thống hoá đơn điện tử</td>
+<td>"Đơn hàng đã tồn tại hoá đơn mới tạo lập trên hệ thống HĐĐT EasyInvoice..."</td>
+<td>"Đơn đã có hoá đơn mới trên hệ thống hoá đơn điện tử. Trả hàng sẽ <strong>huỷ đơn này</strong>. Tiếp tục?"</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Popup xác nhận</td>
+<td>Xác nhận trả hàng trước khi mở màn hoàn tiền</td>
+<td>"Bạn chắc chắn muốn trả hàng. Đơn hàng trả hàng sẽ thành công khi hoá đơn điều chỉnh hợp lệ"</td>
+<td>"Xác nhận trả hàng? Đơn trả thành công khi <strong>hoá đơn điều chỉnh hợp lệ</strong>."</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Toast thành công</td>
+<td>Trả hàng thành công</td>
+<td>"Trả hàng thành công"</td>
+<td>"Trả hàng thành công."</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Inline FE</strong></td>
+<td>Chưa trả đủ số lượng tối thiểu sản phẩm khuyến mại</td>
+<td>"Do hàng trả không đủ điều kiện khuyến mại, phải trả tối thiểu @quantity sản phẩm khuyến mại"</td>
+<td>Inline FE — báo lỗi ngay dòng sản phẩm khuyến mại đó, bỏ toast.</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Inline FE</strong></td>
+<td>Trả sản phẩm khuyến mại/topping khi chưa trả sản phẩm chính</td>
+<td>"Phải trả sản phẩm \"@product\" trước khi trả sản phẩm khuyến mại của nó"</td>
+<td>Inline FE — báo lỗi ngay dòng sản phẩm khuyến mại đó, bỏ toast.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Toast thông báo</td>
+<td>Đơn không còn đủ điều kiện khuyến mại, thu hồi toàn bộ quà</td>
+<td>"Đơn hàng không còn đủ điều kiện áp dụng CTKM, toàn bộ sản phẩm khuyến mại sẽ được thu hồi"</td>
+<td>"Đơn <strong>không còn đủ điều kiện khuyến mại</strong>. Toàn bộ quà tặng sẽ được thu hồi."</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Toast lỗi</td>
+<td>Chưa chọn sản phẩm nào để trả</td>
+<td>"Vui lòng chọn ít nhất một sản phẩm để trả hàng"</td>
+<td>"Vui lòng <strong>chọn ít nhất 1 sản phẩm</strong> để trả hàng."</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>Inline FE</strong></td>
+<td>Sản phẩm quản lý lô chưa chọn lô nhập lại</td>
+<td>"Sản phẩm \"@productName\" chưa chọn lô"</td>
+<td>Inline FE — báo lỗi ngay ô chọn lô của dòng sản phẩm đó, bỏ toast.</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Popup xác nhận</td>
+<td>Bấm "Huỷ đơn hàng" trên phiếu trả (dùng chung FR-05 STT 1)</td>
+<td>"Bạn có chắc chắn huỷ đơn hàng này?"</td>
+<td>Dùng chung nội dung với FR-05 STT 1.</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Popup có nút hành động</td>
+<td>Đơn đã có đơn vị vận chuyển</td>
+<td>"Đơn này đã có đơn vị vận chuyển nên không thể trả hàng tại đây. Vui lòng thực hiện hoàn hàng ở mục \"Đơn hoàn vận chuyển\"."</td>
+<td>Tiêu đề "Thông báo". Nội dung: "Không thể trả hàng tại đây do <strong>đơn đã có đơn vị vận chuyển</strong>." Nút: "Đơn hoàn vận chuyển" / "Đóng".</td>
+</tr>
+</tbody>
+</table>
+<h2>4.10. FR-10 — Danh sách đơn hàng &amp; Chi tiết đơn hàng</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Loại</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Banner</td>
+<td>Có hoá đơn lỗi hôm qua/hôm nay trên Danh sách đơn</td>
+<td>"Ngày @yesterday và ngày @today có @count hoá đơn lỗi" · "Ngày @today có @count hoá đơn lỗi"</td>
+<td>"Có {count} hoá đơn lỗi ngày {ngày}." kèm liên kết "Xem chi tiết".</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Toast lỗi</td>
+<td>Bấm "Xem hoá đơn nháp" khi chưa kết nối hệ thống hoá đơn điện tử</td>
+<td>"Bạn không thể xem trước hoá đơn"</td>
+<td>"Không thể xem trước hoá đơn do <strong>chưa kết nối hoá đơn điện tử</strong>."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Toast lỗi</td>
+<td>Thanh toán đơn chưa hoàn thành có khuyến mại hết hạn/thay đổi</td>
+<td>"Khuyến mại đã thay đổi, một số ưu đãi không còn hợp lệ"</td>
+<td>"Một số khuyến mại <strong>đã thay đổi, không còn hợp lệ</strong>. Vui lòng <strong>kiểm tra lại giỏ hàng</strong>."</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Toast thành công</td>
+<td>Thanh toán/Trả nợ thành công</td>
+<td>"Thanh toán thành công"</td>
+<td>"Thanh toán thành công."</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Toast lỗi</td>
+<td>Lỗi kết nối máy chủ khi đồng bộ 1 đơn</td>
+<td>"Lỗi kết nối máy chủ"</td>
+<td>"Không thể kết nối máy chủ. Vui lòng <strong>thử lại</strong>."</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Empty state</td>
+<td>Danh sách đơn trống / các tab Đồng bộ offline trống</td>
+<td>"Không có đơn hàng nào" · "Không có đơn hàng chờ đồng bộ" · "Không có đơn hàng đang đồng bộ" · "Không có đơn hàng lỗi đồng bộ"</td>
+<td>Giữ nguyên — đây là trạng thái rỗng, không phải lỗi.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Popup có nút hành động</td>
+<td>Thay thế đơn đã có đơn vị vận chuyển (dùng chung FR-04 STT 5)</td>
+<td>—</td>
+<td>Dùng chung nội dung với FR-04 STT 5.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Toast lỗi</td>
+<td>Thay thế đơn còn dư nợ (dùng chung FR-04 STT 6)</td>
+<td>—</td>
+<td>Dùng chung nội dung với FR-04 STT 6.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Popup xác nhận</td>
+<td>Bấm "Hoàn thành" đơn vận chuyển</td>
+<td>"Bạn muốn hoàn thành đơn hàng này? Hệ thống sẽ tạo hóa đơn ngay."</td>
+<td>"Xác nhận hoàn thành đơn này? Hệ thống sẽ <strong>tạo hoá đơn ngay</strong>."</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Toast thành công</td>
+<td>Đồng bộ trạng thái đơn ShopeeFood thành công</td>
+<td>"Đồng bộ trạng thái thành công"</td>
+<td>"Đồng bộ trạng thái thành công."</td>
+</tr>
+</tbody>
+</table>

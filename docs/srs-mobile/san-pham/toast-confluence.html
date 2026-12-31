@@ -1,0 +1,677 @@
+<p>&gt; Nội dung được trích và hợp nhất từ SRS Mobile tương ứng (mục "Đề xuất Toast/Popup" của từng FR). Áp dụng đúng bộ quy tắc đã thống nhất cho các tài liệu Toast/Popup của công ty: giọng trang trọng, không gộp nhiều điều kiện lỗi khác nhau thành 1 câu chung chung, chuyển validate 1 ô trên form sang Inline FE khi phù hợp.</p>
+<h2>4.1. FR-01 — Danh sách sản phẩm, tìm kiếm, bộ lọc &amp; chọn nhiều</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Mở chi tiết sản phẩm khi đang offline</td>
+<td>"Không thể mở sản phẩm khi <strong>mất kết nối mạng</strong>."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Bấm "Tiếp tục" khi chưa chọn sản phẩm nào để in tem</td>
+<td>"<strong>Vui lòng chọn sản phẩm</strong>." (giữ nguyên câu gốc)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Sản phẩm được chọn không có mã vạch</td>
+<td>"Sản phẩm <strong>chưa có mã vạch</strong>."</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Lỗi tải danh sách hoặc quét mã không thành công</td>
+<td>"<strong>Không tải được danh sách sản phẩm</strong>. Vui lòng thử lại."</td>
+</tr>
+</tbody>
+</table>
+<h2>4.2. FR-02 — Thêm, xem, sửa, sao chép, xoá sản phẩm</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Thoát khi có thay đổi chưa lưu</td>
+<td>Giữ nguyên popup xác nhận "Bỏ thay đổi?" — "Bạn có thay đổi chưa lưu. Bạn có chắc muốn huỷ bỏ các thay đổi này?"</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Tạo sản phẩm thành công</td>
+<td>"<strong>Tạo sản phẩm thành công</strong>."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Sửa sản phẩm thành công</td>
+<td>"<strong>Chỉnh sửa sản phẩm thành công</strong>."</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Máy chủ từ chối lưu không rõ lý do cụ thể</td>
+<td>"<strong>Lưu sản phẩm không thành công</strong>. Vui lòng thử lại hoặc liên hệ tổng đài."</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Giá bán = 0</td>
+<td>Giữ popup xác nhận: "Sản phẩm có giá bán = 0. Bạn có muốn tiếp tục lưu không?"</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Sửa số lượng tồn</td>
+<td>Giữ popup xác nhận hệ thống tự tạo phiếu nhập/xuất chênh lệch</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Sao chép sản phẩm có kho đã ngừng hoạt động</td>
+<td>"Không thể thêm sản phẩm do <strong>kho {0} đã ngừng hoạt động</strong>."</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Bật "Giá đã bao gồm thuế" nhưng chưa nhập giá sau thuế</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Giá bán sau thuế", bỏ toast</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Giờ trả không lớn hơn giờ nhận (thiết lập giá theo khung giờ)</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Giờ trả", bỏ toast</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Quét mã không có dữ liệu gợi ý</td>
+<td>"<strong>Chưa có dữ liệu cho mã vạch này</strong>."</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Cập nhật/xoá ảnh thất bại</td>
+<td>"<strong>Cập nhật ảnh không thành công</strong>. Vui lòng thử lại."</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Xoá sản phẩm</td>
+<td>Giữ popup xác nhận "Bạn có muốn xoá sản phẩm này không?"</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Đổi trạng thái kinh doanh</td>
+<td>Giữ popup xác nhận theo hành động (Ngừng kinh doanh / Kinh doanh lại)</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Đổi trạng thái thất bại do còn đơn hàng đang xử lý</td>
+<td>"Không thể ngừng kinh doanh <strong>{tên sản phẩm}</strong> do <strong>còn đơn hàng đang xử lý</strong>."</td>
+</tr>
+<tr>
+<td>15</td>
+<td>In tem khi sản phẩm chưa có mã vạch</td>
+<td>"Sản phẩm <strong>chưa có mã vạch</strong>."</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Tắt "Là thuốc" khi đã liên thông CSDL Dược có phiếu tồn đầu kỳ</td>
+<td>"Không thể tắt <strong>Là thuốc</strong> do <strong>đã liên thông CSDL Dược</strong>."</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Bật "Là thuốc" nhưng chưa bật theo dõi lô</td>
+<td><strong>Inline FE</strong> — báo lỗi cạnh công tắc "Sử dụng lô" (sản phẩm thuốc bắt buộc dùng lô), bỏ toast</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Thuốc thiếu đơn vị tính</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Đơn vị tính", bỏ toast</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Chọn thuốc CSDL Dược có đơn vị tính không tương thích với dữ liệu đã phát sinh</td>
+<td>"Cần <strong>tạo sản phẩm mới</strong> để dùng liên thông CSDL Dược với tồn kho hiện tại."</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Đơn vị của thuốc chưa có trong hệ thống</td>
+<td>Giữ popup xác nhận thêm đơn vị tính mới</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Thêm đơn vị tính từ CSDL Dược thành công</td>
+<td>"<strong>Thêm đơn vị tính thành công</strong>."</td>
+</tr>
+</tbody>
+</table>
+<h2>4.3. FR-03 — Đơn vị tính chuyển đổi, thuộc tính &amp; biến thể</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Thêm đơn vị chuyển đổi khi chưa chọn đơn vị chính</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Đơn vị tính" chính, bỏ toast</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Đổi đơn vị tính khi sản phẩm đã phát sinh chứng từ</td>
+<td>"Không thể đổi đơn vị tính do <strong>sản phẩm đã có giao dịch</strong>."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Tên đơn vị chuyển đổi trùng đơn vị chính</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô tên đơn vị chuyển đổi, bỏ toast</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Tên đơn vị chuyển đổi trùng đơn vị chuyển đổi khác</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô tên đơn vị chuyển đổi, bỏ toast</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Chưa nhập tên đơn vị (khi tạo đơn vị mới)</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Đơn vị tính", bỏ toast</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Giá trị quy đổi = 0</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Giá trị quy đổi" ("Giá trị quy đổi phải khác 0"), bỏ toast</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Xoá đơn vị chuyển đổi</td>
+<td>Giữ popup xác nhận "Bạn có muốn xoá đơn vị tính này không?"</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Nhập giá trị thuộc tính đã tồn tại</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô giá trị thuộc tính, bỏ toast</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Có thuộc tính chưa có giá trị (khi thêm thuộc tính mới / lưu sản phẩm)</td>
+<td>"<strong>Thuộc tính {tên}</strong> chưa có giá trị. Vui lòng <strong>bổ sung giá trị</strong>."</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Xoá một thuộc tính khỏi sản phẩm</td>
+<td>Giữ popup xác nhận "Xoá thuộc tính này? Hàng hoá sẽ không còn thuộc tính {tên}."</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Xoá một giá trị/biến thể</td>
+<td>Giữ popup xác nhận "Xoá biến thể này? Hàng hoá sẽ không còn biến thể {tên}."</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Xoá thuộc tính trong danh mục dùng chung</td>
+<td>Giữ popup xác nhận</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Cập nhật thông tin chung xuống biến thể</td>
+<td>Giữ popup xác nhận "Xác nhận cập nhật các thông tin thay đổi cho các hàng hoá biến thể tương ứng."</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Biến thể thiếu thông tin kho khi lưu</td>
+<td>"Có biến thể <strong>chưa khai thông tin kho</strong>. Vui lòng <strong>bổ sung kho hàng</strong>."</td>
+</tr>
+</tbody>
+</table>
+<h2>4.4. FR-04 — Tồn kho, tồn đầu kỳ, định mức nguyên vật liệu &amp; combo</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bấm "Xong" ở màn kho khi còn thiếu thông tin</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô kho/số lượng còn thiếu, bỏ toast</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Cố sửa số lượng của sản phẩm quản lý lô/IMEI trực tiếp</td>
+<td>"Vui lòng <strong>nhập/xuất kho</strong> để thay đổi số lượng."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Xoá một kho</td>
+<td>Giữ popup xác nhận "Bạn có muốn xoá thông tin tồn kho này không?"</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Xoá kho thành công</td>
+<td>"<strong>Xoá kho hàng thành công</strong>."</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Xoá kho thất bại do còn đơn hàng đang xử lý</td>
+<td>"Không thể xoá kho do <strong>sản phẩm còn đơn hàng đang xử lý</strong>."</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Thêm dòng nguyên vật liệu khi còn dòng trống</td>
+<td>"Vui lòng <strong>chọn nguyên vật liệu</strong>ở dòng trước đó."</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Tắt theo dõi lô khi sản phẩm đã có giao dịch</td>
+<td>"Không thể tắt theo dõi lô do <strong>sản phẩm đã có giao dịch</strong>."</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Tắt theo dõi lô của thuốc liên thông CSDL Dược</td>
+<td>Giữ popup xác nhận, nêu rõ hậu quả mất liên thông</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Bật theo dõi lô cho sản phẩm đang có tồn kho</td>
+<td>Giữ popup điều hướng sang "Phân bổ lô" (FR-12)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Lưu sản phẩm theo dõi tồn mà thiếu đơn vị tính</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Đơn vị tính", bỏ toast</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Lưu tồn đầu kỳ</td>
+<td>"<strong>Cập nhật tồn đầu kỳ thành công</strong>." / nêu lý do cụ thể nếu máy chủ từ chối</td>
+</tr>
+</tbody>
+</table>
+<h2>4.5. FR-05 — Quét mã vạch thêm nhiều sản phẩm</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Quét/nhập mã vạch đã có trong danh sách</td>
+<td><strong>Inline FE</strong> — báo lỗi ngay dòng vừa quét trùng, bỏ toast</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Có dòng chưa hợp lệ khi kiểm tra trước khi gửi</td>
+<td><strong>Inline FE</strong> — đánh dấu từng ô lỗi theo dòng tương ứng, bỏ toast</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Thiếu Mã vạch / Tên sản phẩm / Giá bán / Giá mua vào / Đơn vị tính / Mã sản phẩm trùng</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới từng ô tương ứng của dòng, bỏ toast</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Trước khi tạo (xác nhận số lượng)</td>
+<td>Giữ popup xác nhận "Bạn có chắc chắn muốn thêm {n} sản phẩm vào danh mục?"</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Có dòng tạo thất bại</td>
+<td>"Có <strong>{n} sản phẩm không thể thêm</strong>. Vui lòng kiểm tra lại."</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Tạo thành công</td>
+<td>"<strong>Đã thêm {n} sản phẩm</strong>."</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Thoát khi còn sản phẩm chưa lưu</td>
+<td>Giữ popup xác nhận "Chưa lưu thay đổi, bạn chắc chắn muốn thoát?"</td>
+</tr>
+</tbody>
+</table>
+<h2>4.6. FR-06 — In tem mã vạch</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Tắt hết thông tin hiển thị trên tem</td>
+<td>"Vui lòng <strong>chọn ít nhất một thông tin</strong> hiển thị trên tem."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Chưa kết nối máy in tem</td>
+<td>"<strong>Chưa kết nối máy in tem</strong>. Vui lòng kiểm tra lại kết nối."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Lỗi khi in</td>
+<td>"<strong>In tem không thành công</strong>. Vui lòng thử lại."</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Kết nối máy in thành công</td>
+<td>"<strong>Kết nối máy in thành công</strong>."</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Kết nối máy in thất bại</td>
+<td>"<strong>Không thể kết nối với máy in</strong>."</td>
+</tr>
+</tbody>
+</table>
+<h2>4.7. FR-07 — Bảng giá</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bấm chức năng không có quyền</td>
+<td>"Bạn <strong>không có quyền truy cập</strong> chức năng này."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Lưu bảng giá khi tên để trống</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Tên bảng giá", bỏ toast</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Chỉ có một trong ngày/giờ bắt đầu</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Từ ngày", bỏ toast</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Chỉ có một trong ngày/giờ kết thúc</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Đến ngày", bỏ toast</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Xoá bảng giá</td>
+<td>Giữ popup xác nhận "Bạn có chắc muốn xoá bảng giá {tên} không?"</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Bấm "Xoá" khi chưa chọn sản phẩm nào</td>
+<td>"Vui lòng <strong>chọn sản phẩm</strong>."</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Xoá sản phẩm khỏi bảng giá (một phần hoặc tất cả)</td>
+<td>Giữ popup xác nhận theo đúng phạm vi đang xoá</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Thiết lập giá: không có bảng giá nào đang hoạt động</td>
+<td>"<strong>Chưa có bảng giá nào đang hoạt động</strong>."</td>
+</tr>
+</tbody>
+</table>
+<h2>4.8. FR-08 — Nhóm sản phẩm</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bấm chức năng không có quyền</td>
+<td>"Bạn <strong>không có quyền truy cập</strong> chức năng này."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Để trống tên nhóm</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Tên nhóm sản phẩm", bỏ toast</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Chọn chính nó làm nhóm cha</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Nhóm cha", bỏ toast</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Chọn nhóm con làm nhóm cha</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Nhóm cha", bỏ toast</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Xoá một nhóm</td>
+<td>Giữ popup xác nhận "Bạn có muốn xoá danh mục này không?"</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Xoá thành công</td>
+<td>"<strong>Xoá nhóm sản phẩm thành công</strong>."</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Đang sửa có thay đổi, thoát màn</td>
+<td>Giữ popup xác nhận "Bỏ thay đổi?"</td>
+</tr>
+</tbody>
+</table>
+<h2>4.9. FR-09 — Bán kèm / Topping</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bấm chức năng không có quyền</td>
+<td>"Bạn <strong>không có quyền truy cập</strong> chức năng này."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Để trống tên nhóm bán kèm</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Tên nhóm bán kèm", bỏ toast</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Chưa chọn sản phẩm bán kèm nào</td>
+<td><strong>Inline FE</strong> — báo lỗi ngay khu vực danh sách sản phẩm bán kèm, bỏ toast</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Xoá nhóm bán kèm</td>
+<td>Giữ popup xác nhận "Bạn có chắc chắn muốn xoá nhóm bán kèm này không?"</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Đang sửa có thay đổi, thoát màn</td>
+<td>Giữ popup xác nhận "Bỏ thay đổi?"</td>
+</tr>
+</tbody>
+</table>
+<h2>4.10. FR-10 — Danh sách lô, hạn sử dụng: tìm, lọc, thêm, xoá</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Để trống Tên lô hàng</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Tên lô hàng", bỏ toast</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Để trống Hạn sử dụng</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Hạn sử dụng", bỏ toast</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Để trống Cảnh báo hết hạn trước</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Cảnh báo hết hạn trước", bỏ toast</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Tạo lô thành công</td>
+<td>"<strong>Tạo lô hàng thành công</strong>."</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Xoá lô</td>
+<td>Giữ popup xác nhận "Bạn có chắc muốn xoá lô {số lô}?"</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Xoá lô thành công</td>
+<td>"<strong>Xoá lô hàng thành công</strong>."</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Bấm chức năng không có quyền</td>
+<td>"Bạn <strong>không có quyền truy cập</strong> chức năng này."</td>
+</tr>
+</tbody>
+</table>
+<h2>4.11. FR-11 — Chi tiết &amp; sửa lô, lô theo sản phẩm</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Để trống Tên lô / Hạn sử dụng / Cảnh báo hết hạn trước khi cập nhật</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới từng ô tương ứng, bỏ toast</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Cập nhật lô thành công</td>
+<td>"<strong>Cập nhật lô hàng thành công</strong>."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Thoát khi có thay đổi chưa lưu</td>
+<td>Giữ popup xác nhận "Bỏ thay đổi?"</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Bấm chức năng không có quyền</td>
+<td>"Bạn <strong>không có quyền truy cập</strong> chức năng này."</td>
+</tr>
+</tbody>
+</table>
+<h2>4.12. FR-12 — Chọn lô &amp; phân bổ lô</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Xác nhận khi phân bổ chưa đủ số lượng</td>
+<td>"Vui lòng <strong>phân bổ lô hàng</strong> cho tất cả sản phẩm."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Bấm "Thêm lô" khi kho đã phân bổ đủ số lượng tối đa</td>
+<td>"<strong>Đã phân bổ đủ số lượng</strong>. Không thể thêm lô."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Bật theo dõi lô cho sản phẩm đang có tồn kho</td>
+<td>Giữ popup xác nhận, nhắc kiểm tra kỹ số lô/hạn dùng trước khi cập nhật</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Tắt theo dõi lô khi sản phẩm đã có giao dịch</td>
+<td>"Không thể tắt theo dõi lô do <strong>sản phẩm đã có giao dịch</strong>."</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Tắt lô cho thuốc từ CSDL Dược</td>
+<td>Giữ popup xác nhận, nêu rõ hậu quả mất liên thông</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Xoá chứng từ kho không cần phân bổ lô</td>
+<td>Giữ popup xác nhận "Bạn có chắc chắn muốn xoá chứng từ này không?"</td>
+</tr>
+</tbody>
+</table>
+<h2>4.13. FR-13 — IMEI/Serial, chọn kho, chọn thuốc, chọn đơn vị tính</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Chọn thuốc không có đơn vị tính tương thích, sản phẩm đã phát sinh giao dịch</td>
+<td>"Cần <strong>tạo sản phẩm mới</strong> để dùng liên thông CSDL Dược với tồn kho hiện tại."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Đơn vị tính của thuốc chưa có trong hệ thống</td>
+<td>Giữ popup xác nhận thêm đơn vị tính mới</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Tạo đơn vị tính từ CSDL Dược thành công</td>
+<td>"<strong>Thêm đơn vị tính thành công</strong>."</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Để trống tên đơn vị tính</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Đơn vị tính", bỏ toast</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Bấm chức năng không có quyền</td>
+<td>"Bạn <strong>không có quyền truy cập</strong> chức năng này."</td>
+</tr>
+</tbody>
+</table>

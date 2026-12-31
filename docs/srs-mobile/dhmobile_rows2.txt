@@ -1,0 +1,4 @@
+--- match at 1121, tr -1-4811 ---
+
+--- match at 14801, tr 14382-14865 ---
+<tr><td>2.8</td><td>Thông báo</td><td>Kết quả API huỷ / Thông báo sai sót</td><td>Hiển thị trực tiếp <code>result.reason</code> / <code>res.message.joinMessages</code> từ Backend</td><td>Giữ nguyên cơ chế hiển thị đúng nguyên nhân thật từ hệ thống khi có; trường hợp không đọc được nguyên nhân cụ thể (mã thô/rỗng) thì thay bằng: &quot;Thao tác <strong>không thành công</strong>. Vui lòng <strong>thử lại</strong> hoặc liên hệ tổng đài.&quot; — không hiện mã thô cho người dùng.</td></tr>

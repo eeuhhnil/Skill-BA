@@ -1,0 +1,1636 @@
+<h2>Lịch sử thay đổi</h2>
+<table>
+<thead>
+<tr>
+<th>Ngày</th>
+<th>Người viết</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-12-31</td>
+<td>BA (viết lại tự động)</td>
+<td>Viết lại từ tài liệu reverse-engineer mã nguồn (file path code, danh mục API) sang đúng form SRS chuẩn công ty (US/FR/BR, viết thuần nghiệp vụ); đồng thời đề xuất lại toàn bộ nội dung Toast/Popup theo bộ quy tắc đang áp dụng cho các tài liệu Toast/Popup Web (Kho, Sản phẩm, Bán hàng, Đơn hàng, Hóa đơn). Bỏ mục "Danh mục API" và "Điểm cần xác minh" (phụ lục kỹ thuật, không thuộc phạm vi SRS nghiệp vụ) — hai mục này vẫn còn nguyên trong tài liệu nguồn nếu Dev cần tra cứu lại.</td>
+</tr>
+</tbody>
+</table>
+<p>&gt; <strong>Ghi chú phạm vi:</strong> tài liệu nguồn mô tả đúng hành vi app Mobile/Tablet (Flutter) đang chạy hiện tại. SRS này giữ nguyên nghiệp vụ đã mô tả, chỉ viết lại cách trình bày cho đúng chuẩn và đề xuất lại văn án Toast/Popup — không tự thêm bớt nghiệp vụ ngoài những gì tài liệu nguồn đã ghi nhận. Chỗ nào tài liệu nguồn chỉ ghi "suy từ mã, chưa chạy app để kiểm chứng" thì giữ gắn <code>[cần xác nhận]</code>.</p>
+<h2>1. Tổng quan</h2>
+<h3>1.1 Mục đích</h3>
+<p>Đặc tả nghiệp vụ Kho hàng trên EasyPOS Mobile &amp; Tablet: khai báo kho, lập phiếu nhập/xuất/chuyển kho, theo dõi tồn kho, công nợ nhà cung cấp, và các liên kết với Bán hàng, Báo cáo.</p>
+<h3>1.2 Luồng chính</h3>
+<ac:structured-macro ac:name="code"><ac:parameter ac:name="language">text</ac:parameter><ac:plain-text-body><![CDATA[flowchart TD
+    A[Khai báo kho hàng] --&gt; B[Lập phiếu Nhập / Xuất / Chuyển kho]
+    B --&gt; C[Chọn sản phẩm cho phiếu]
+    C --&gt; D[Kiểm tra dữ liệu &amp; Thanh toán]
+    D --&gt; E[Phiếu kho được tạo — tồn kho, công nợ cập nhật]
+    E --&gt; F[Xem chi tiết, in PDF, theo dõi công nợ, xoá nếu cần]
+    G[Bán hàng / Trả hàng / Huỷ đơn] --&gt; E
+    E --&gt; H[Báo cáo tồn kho]
+]]></ac:plain-text-body></ac:structured-macro>
+<h2>2. Yêu cầu người dùng</h2>
+<table>
+<thead>
+<tr>
+<th>US-ID</th>
+<th>Vai trò</th>
+<th>Mong muốn</th>
+<th>Mục đích</th>
+<th>FR phục vụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-01</td>
+<td>Thủ kho</td>
+<td>Xem danh sách phiếu nhập, xuất, chuyển theo thời gian và trạng thái thanh toán</td>
+<td>Theo dõi biến động hàng hoá</td>
+<td>FR-02</td>
+</tr>
+<tr>
+<td>US-02</td>
+<td>Thủ kho</td>
+<td>Tạo phiếu nhập kho có giá vốn, lô, IMEI, thuế, chiết khấu</td>
+<td>Ghi nhận hàng mua vào đúng giá trị</td>
+<td>FR-03, FR-06, FR-07</td>
+</tr>
+<tr>
+<td>US-03</td>
+<td>Thủ kho</td>
+<td>Tạo phiếu xuất kho</td>
+<td>Ghi nhận hàng ra ngoài bán hàng</td>
+<td>FR-04, FR-06, FR-07</td>
+</tr>
+<tr>
+<td>US-04</td>
+<td>Quản lý cửa hàng</td>
+<td>Chuyển hàng giữa các kho</td>
+<td>Cân đối tồn giữa các điểm</td>
+<td>FR-05</td>
+</tr>
+<tr>
+<td>US-05</td>
+<td>Thủ kho</td>
+<td>Quét mã vạch và chọn nhanh sản phẩm</td>
+<td>Lập phiếu nhanh, ít sai sót</td>
+<td>FR-06</td>
+</tr>
+<tr>
+<td>US-06</td>
+<td>Kế toán</td>
+<td>Thanh toán phiếu còn nợ và xem lịch sử thanh toán</td>
+<td>Quản lý công nợ nhà cung cấp</td>
+<td>FR-08</td>
+</tr>
+<tr>
+<td>US-07</td>
+<td>Thủ kho</td>
+<td>Xem, chia sẻ PDF phiếu kho</td>
+<td>Gửi chứng từ cho đối tác</td>
+<td>FR-09</td>
+</tr>
+<tr>
+<td>US-08</td>
+<td>Quản lý cửa hàng</td>
+<td>Sửa hoặc xoá phiếu nhập sai</td>
+<td>Giữ tồn kho chính xác</td>
+<td>FR-03, FR-04, FR-10</td>
+</tr>
+<tr>
+<td>US-09</td>
+<td>Chủ cửa hàng</td>
+<td>Thêm, sửa, ngừng, xoá kho và chọn kho được bán trực tiếp</td>
+<td>Tổ chức mạng lưới kho</td>
+<td>FR-11, FR-12</td>
+</tr>
+<tr>
+<td>US-10</td>
+<td>Chủ cửa hàng</td>
+<td>Xem báo cáo giá trị và số lượng tồn</td>
+<td>Ra quyết định nhập hàng</td>
+<td>FR-14</td>
+</tr>
+<tr>
+<td>US-11</td>
+<td>Chủ cửa hàng</td>
+<td>Cấm hoặc cho phép xuất quá tồn</td>
+<td>Kiểm soát bán âm kho</td>
+<td>FR-15</td>
+</tr>
+<tr>
+<td>US-12</td>
+<td>Thu ngân</td>
+<td>Được cảnh báo khi bán quá tồn và chỉ định lô khi huỷ đơn</td>
+<td>Tồn kho phản ánh đúng thực tế</td>
+<td>FR-15, FR-16</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Danh sách chức năng</h2>
+<table>
+<thead>
+<tr>
+<th>FR-ID</th>
+<th>Tên chức năng</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-01</td>
+<td>Điểm vào, phân quyền và điều kiện chung của Kho</td>
+<td>Áp dụng nền cho FR-02 → FR-13</td>
+</tr>
+<tr>
+<td>FR-02</td>
+<td>Danh sách phiếu kho</td>
+<td></td>
+</tr>
+<tr>
+<td>FR-03</td>
+<td>Tạo / sửa phiếu Nhập kho</td>
+<td></td>
+</tr>
+<tr>
+<td>FR-04</td>
+<td>Tạo / sửa phiếu Xuất kho</td>
+<td></td>
+</tr>
+<tr>
+<td>FR-05</td>
+<td>Tạo / sửa phiếu Chuyển kho</td>
+<td></td>
+</tr>
+<tr>
+<td>FR-06</td>
+<td>Chọn sản phẩm cho phiếu kho</td>
+<td></td>
+</tr>
+<tr>
+<td>FR-07</td>
+<td>Sửa dòng hàng: giá, số lượng, IMEI, lô, giảm giá, thuế, bật tồn kho</td>
+<td></td>
+</tr>
+<tr>
+<td>FR-08</td>
+<td>Thanh toán phiếu kho và công nợ</td>
+<td></td>
+</tr>
+<tr>
+<td>FR-09</td>
+<td>Chi tiết phiếu, lịch sử thanh toán, PDF</td>
+<td></td>
+</tr>
+<tr>
+<td>FR-10</td>
+<td>Xoá phiếu kho</td>
+<td></td>
+</tr>
+<tr>
+<td>FR-11</td>
+<td>Danh sách kho hàng</td>
+<td></td>
+</tr>
+<tr>
+<td>FR-12</td>
+<td>Thêm / cập nhật / ngừng / xoá kho</td>
+<td></td>
+</tr>
+<tr>
+<td>FR-13</td>
+<td>Chọn kho</td>
+<td></td>
+</tr>
+<tr>
+<td>FR-14</td>
+<td>Báo cáo tồn kho</td>
+<td>Hỗ trợ một phần (chưa có bộ lọc ngày/kho trên Mobile)</td>
+</tr>
+<tr>
+<td>FR-15</td>
+<td>Cấu hình xuất quá tồn và kiểm tồn khi bán hàng</td>
+<td></td>
+</tr>
+<tr>
+<td>FR-16</td>
+<td>Hoàn tồn khi huỷ đơn (phân bổ lô)</td>
+<td></td>
+</tr>
+<tr>
+<td>FR-17</td>
+<td>Liên kết phiếu kho và tồn kho với module Sản phẩm</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>4. Chi tiết các chức năng</h2>
+<h3>4.1 FR-01 — Điểm vào, phân quyền và điều kiện chung của Kho</h3>
+<h4>4.1.1 Phạm vi</h4>
+<p>Quy định chung áp dụng cho toàn bộ phân hệ Kho: cách mở chức năng, phân quyền theo thao tác, điều kiện online/offline, yêu cầu mở ca trước khi lập/sửa phiếu.</p>
+<h4>4.1.2 Luồng xử lý</h4>
+<ol>
+<li>Người dùng mở chức năng "Kho hàng" từ Trang chủ hoặc tìm kiếm.</li>
+<li>Hệ thống kiểm tra quyền truy cập theo từng nhóm nghiệp vụ (Nhập, Xuất, Chuyển kho, Quản lý kho) — tài khoản chỉ thấy tab tương ứng với nhóm mình có ít nhất một quyền.</li>
+<li>Trước khi tạo phiếu mới hoặc bấm Sửa, hệ thống kiểm tra ca làm việc: nếu cửa hàng có bật quản lý ca và nhân viên chưa mở ca thì yêu cầu nhập tiền mở ca trước; huỷ thì dừng thao tác. Chủ cửa hàng, hoặc đang mất kết nối mạng, không bị yêu cầu mở ca. Xoá phiếu và Thanh toán phiếu không yêu cầu mở ca.</li>
+</ol>
+<p>3a. Chức năng Kho yêu cầu kết nối mạng, trừ danh sách kho hàng (FR-11) và màn chọn kho (FR-13) có thể dùng dữ liệu đã tải trước đó khi mất mạng.</p>
+<p>3b. Bấm thao tác không có quyền tương ứng → xem Toast/Popup STT1.</p>
+<h4>4.1.3 Quy tắc nghiệp vụ (BR)</h4>
+<table>
+<thead>
+<tr>
+<th>BR-ID</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-kho-01-001</td>
+<td>Không đủ quyền khi bấm một thao tác: hệ thống cảnh báo và dừng thao tác đó.</td>
+</tr>
+<tr>
+<td>BR-kho-01-002</td>
+<td>Tên hiển thị của 3 loại phiếu (Nhập, Xuất, Chuyển kho) lấy theo tên đã cấu hình; chưa cấu hình thì dùng tên mặc định.</td>
+</tr>
+</tbody>
+</table>
+<h4>4.1.4 Đề xuất Toast/Popup</h4>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bấm thao tác không có quyền tương ứng</td>
+<td>"Bạn không có quyền truy cập chức năng này"</td>
+<td>"Không có quyền truy cập chức năng này." (bỏ đại từ "Bạn" theo chuẩn giọng văn; <strong>câu dùng chung toàn hệ thống — đổi thì cần đồng bộ ở mọi phân hệ, không chỉ riêng Kho</strong>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>4.2 FR-02 — Danh sách phiếu kho</h3>
+<h4>4.2.1 Bảng UI</h4>
+<table>
+<thead>
+<tr>
+<th>Trường</th>
+<th>Loại control</th>
+<th>Mặc định</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ô tìm kiếm</td>
+<td>Text input, placeholder "Mã giao dịch, Tên khách hàng"</td>
+<td>Rỗng</td>
+</tr>
+<tr>
+<td>Khoảng ngày</td>
+<td>Bộ chọn khoảng ngày</td>
+<td>Tháng này</td>
+</tr>
+<tr>
+<td>Trạng thái thanh toán</td>
+<td>Bottom sheet chọn 1: Tất cả / Đã thanh toán hết / Còn ghi nợ</td>
+<td>Tất cả</td>
+</tr>
+</tbody>
+</table>
+<h4>4.2.2 Luồng xử lý</h4>
+<ol>
+<li>Người dùng mở "Kho hàng", chọn tab Nhập kho / Xuất kho / Chuyển kho (chỉ hiện tab đang bật cấu hình và có quyền) hoặc tab Quản lý kho hàng.</li>
+<li>Danh sách hiển thị thẻ phiếu: trạng thái thanh toán, số chứng từ, số lượng, tổng tiền, thời gian, đối tượng (nhà cung cấp/khách hàng tuỳ loại phiếu).</li>
+<li>Người dùng bấm nút "+" để tạo phiếu mới.</li>
+</ol>
+<p>3a. Công ty đã kết nối EasyBooks → xem Toast/Popup STT1, dừng tạo mới.<br />
+3b. Chưa kết nối EasyBooks → mở sheet chọn loại phiếu (Nhập/Xuất/Chuyển kho, ẩn Chuyển kho nếu chỉ có 1 kho) → kiểm tra quyền tạo của loại đã chọn → nếu công ty có nhiều hơn 1 kho, mở popup chọn kho; chưa chọn kho mà bấm Áp dụng → xem Toast/Popup STT2 → chọn xong, kiểm tra mở ca (FR-01) rồi chuyển sang chọn sản phẩm (FR-06).</p>
+<p>Trên mỗi thẻ phiếu, menu "⋮" cho phép Thanh toán (chỉ khi còn nợ, xem FR-08) và Xoá (nếu loại chứng từ cho phép, xem FR-10).</p>
+<h4>4.2.3 Quy tắc nghiệp vụ (BR)</h4>
+<table>
+<thead>
+<tr>
+<th>BR-ID</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-kho-02-001</td>
+<td>Cả cấu hình Nhập kho và Xuất kho đều tắt thì màn Kho hàng để trống (vẫn có thể còn tab Chuyển kho/Quản lý kho).</td>
+</tr>
+<tr>
+<td>BR-kho-02-002</td>
+<td>Khoá xuất nhập kho thuần (khi đã kết nối EasyBooks) chỉ chặn việc tạo phiếu mới, không ảnh hưởng xem/sửa phiếu cũ.</td>
+</tr>
+<tr>
+<td>BR-kho-02-003</td>
+<td>Phiếu chỉ hiện nút Thanh toán khi còn nợ.</td>
+</tr>
+</tbody>
+</table>
+<h4>4.2.4 Đề xuất Toast/Popup</h4>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bấm "+" khi cửa hàng đã kết nối EasyBooks</td>
+<td>"Do đã kết nối với EasyBooks, các chức năng xuất nhập kho thuần hiện không thể sử dụng trên EasyPos."</td>
+<td>Popup — Tiêu đề: "Thông báo". Nội dung: "Không thể tạo phiếu do <strong>cửa hàng đã kết nối EasyBooks</strong>. Vui lòng <strong>quản lý xuất nhập kho trên EasyBooks</strong>." Nút: "Đóng".</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Popup chọn kho, bấm "Áp dụng" khi chưa chọn kho</td>
+<td>"Vui lòng chọn kho"</td>
+<td><strong>Inline FE</strong> — báo lỗi ngay trong popup chọn kho (dưới danh sách kho), bỏ toast.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>4.3 FR-03 — Tạo / sửa phiếu Nhập kho</h3>
+<h4>4.3.1 Bảng UI</h4>
+<table>
+<thead>
+<tr>
+<th>Trường</th>
+<th>Bắt buộc</th>
+<th>Loại control</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nhà cung cấp</td>
+<td>Có</td>
+<td>Chọn từ danh bạ nhà cung cấp</td>
+<td>Mặc định nhà cung cấp mã NCC01</td>
+</tr>
+<tr>
+<td>Kho hàng</td>
+<td>Không</td>
+<td>Dropdown</td>
+<td>Ẩn khi cửa hàng chỉ có 1 kho</td>
+</tr>
+<tr>
+<td>Ghi chú</td>
+<td>Không</td>
+<td>Text input</td>
+<td></td>
+</tr>
+<tr>
+<td>Ngày (nhãn "Từ ngày")</td>
+<td>Không</td>
+<td>Date picker</td>
+<td>Tối đa là hôm nay</td>
+</tr>
+<tr>
+<td>Danh sách sản phẩm</td>
+<td>Có (≥1 dòng)</td>
+<td>Bảng dòng hàng</td>
+<td>Mỗi dòng: tên, đơn vị, kho, đơn giá × số lượng, lô (nếu có); nút sao chép dòng, nút xoá dòng</td>
+</tr>
+</tbody>
+</table>
+<h4>4.3.2 Công thức tính tiền</h4>
+<table>
+<thead>
+<tr>
+<th>Chỉ tiêu</th>
+<th>Công thức</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thành tiền dòng</td>
+<td>Thành tiền gốc của dòng (số lượng × đơn giá, hoặc tổng theo lô nếu có lô) trừ giảm giá dòng, không âm</td>
+</tr>
+<tr>
+<td>Tạm tính</td>
+<td>Tổng thành tiền các dòng</td>
+</tr>
+<tr>
+<td>Tổng chiết khấu</td>
+<td>Giảm giá cho cả phiếu — nhập theo tiền (tối đa bằng tổng tiền hàng) hoặc theo % (tối đa 100)</td>
+</tr>
+<tr>
+<td>Chi phí phát sinh</td>
+<td>Nhập tay</td>
+</tr>
+<tr>
+<td>Tổng tiền trước thuế</td>
+<td>Tạm tính − Tổng chiết khấu + Chi phí phát sinh</td>
+</tr>
+<tr>
+<td>Tiền thuế</td>
+<td>Tổng (thành tiền dòng × thuế suất dòng), tính trước khi trừ chiết khấu phiếu</td>
+</tr>
+<tr>
+<td>Tổng cộng</td>
+<td>Tổng tiền trước thuế + Tiền thuế</td>
+</tr>
+</tbody>
+</table>
+<p>Sửa phiếu nhập đã có tiền thuế lớn hơn 0 thì giữ nguyên tiền thuế đã lưu cho tới khi hệ thống tính lại lần kế tiếp.</p>
+<h4>4.3.3 Luồng xử lý</h4>
+<ol>
+<li>Người dùng chọn nhà cung cấp, thêm sản phẩm (FR-06), chỉnh dòng hàng nếu cần (FR-07).</li>
+<li>Bấm gửi phiếu: hệ thống kiểm tra lần lượt — nhà cung cấp, danh sách sản phẩm không rỗng, có ít nhất một dòng số lượng khác 0.</li>
+<li>Đạt điều kiện → mở màn Thanh toán (FR-08). Xác nhận thanh toán mới thật sự tạo (hoặc cập nhật) phiếu.</li>
+<li>Tạo/sửa thành công: phiếu được lưu, tồn kho và công nợ cập nhật.</li>
+</ol>
+<p>2a. Đang sửa phiếu, đổi kho khi đã có sản phẩm trong danh sách → xem Toast/Popup STT5 (xác nhận), đồng ý thì xoá danh sách sản phẩm đã chọn.</p>
+<p>3a. Chưa chọn nhà cung cấp → Toast/Popup STT1.<br />
+3b. Danh sách sản phẩm rỗng → Toast/Popup STT2.<br />
+3c. Tất cả dòng có số lượng bằng 0 → Toast/Popup STT3.<br />
+3d. Nhập chiết khấu/chi phí khi danh sách sản phẩm đang rỗng → Toast/Popup STT4.</p>
+<p>Ràng buộc khi sửa theo nguồn gốc phiếu: phiếu tồn đầu chỉ sửa được (không thêm sản phẩm, không đổi kho), không xoá được; phiếu nhập kho thường sửa và xoá được; phiếu sinh ra khi sửa tồn sản phẩm (FR-17) chỉ xoá được, không sửa; phiếu sinh từ nghiệp vụ khác (ví dụ từ bán hàng) không sửa, không xoá.</p>
+<h4>4.3.4 Quy tắc nghiệp vụ (BR)</h4>
+<table>
+<thead>
+<tr>
+<th>BR-ID</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-kho-03-001</td>
+<td>Bắt buộc có nhà cung cấp, ít nhất 1 dòng sản phẩm và ít nhất 1 dòng có số lượng khác 0.</td>
+</tr>
+<tr>
+<td>BR-kho-03-002</td>
+<td>Chỉ cho ghi nợ khi nhà cung cấp không phải nhà cung cấp mặc định (xem FR-08).</td>
+</tr>
+<tr>
+<td>BR-kho-03-003</td>
+<td>Nếu nhà cung cấp còn nợ cũ và số tiền trả nợ cũ lớn hơn 0 thì khoản trả nợ cũ được ghi nhận kèm theo phiếu.</td>
+</tr>
+<tr>
+<td>BR-kho-03-004</td>
+<td>Tạo/sửa phiếu nhập thành công làm cập nhật lại tồn kho dùng cho màn Bán hàng.</td>
+</tr>
+</tbody>
+</table>
+<h4>4.3.5 Đề xuất Toast/Popup</h4>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Chưa chọn nhà cung cấp</td>
+<td>"Nhà cung cấp không được để trống"</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Nhà cung cấp" khi bấm gửi phiếu, bỏ toast.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Danh sách sản phẩm rỗng</td>
+<td>"Danh sách đơn hàng không được để trống"</td>
+<td>"<strong>Phiếu chưa có sản phẩm nào</strong>. Vui lòng <strong>thêm sản phẩm</strong>."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Tất cả dòng có số lượng 0</td>
+<td>"Số lượng sản phẩm phải khác 0"</td>
+<td>"Không thể lưu phiếu do <strong>tất cả sản phẩm có số lượng bằng 0</strong>. Vui lòng <strong>nhập lại số lượng</strong>."</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Nhập chiết khấu/chi phí khi danh sách sản phẩm rỗng</td>
+<td>"Danh sách sản phẩm trống"</td>
+<td>"Vui lòng <strong>thêm sản phẩm</strong> trước khi nhập chiết khấu hoặc chi phí."</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Đổi kho khi đã có sản phẩm trong danh sách</td>
+<td>"Nếu chuyển kho, sản phẩm trong kho đang chọn sẽ không được lưu?"</td>
+<td>Popup xác nhận — Tiêu đề: "Đổi kho". Nội dung: "Đổi kho sẽ <strong>xoá danh sách sản phẩm đã chọn</strong>." Nút: "Đổi kho" / "Huỷ".</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Sau khi gọi tạo/sửa phiếu</td>
+<td><em>Thông báo lỗi nghiệp vụ do hệ thống trả về</em></td>
+<td>Giữ nguyên — thông báo động theo lỗi hệ thống trả về tại thời điểm gửi, không cố định trước được.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>4.4 FR-04 — Tạo / sửa phiếu Xuất kho</h3>
+<h4>4.4.1 Khác biệt so với phiếu Nhập kho</h4>
+<table>
+<thead>
+<tr>
+<th>Nội dung</th>
+<th>Phiếu Xuất kho</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Đối tượng</td>
+<td>Nhãn trường vẫn là "Nhà cung cấp" trên form, nhưng hiển thị ở danh sách và chi tiết là "Khách hàng". Bắt buộc, mặc định đối tượng mặc định.</td>
+</tr>
+<tr>
+<td>Đơn giá mặc định</td>
+<td>Lấy theo giá vốn của sản phẩm</td>
+</tr>
+<tr>
+<td>Chiết khấu dòng, thuế, chiết khấu phiếu, chi phí phát sinh</td>
+<td>Không có trên phiếu xuất</td>
+</tr>
+<tr>
+<td>Công nợ</td>
+<td>Phiếu xuất không phát sinh công nợ</td>
+</tr>
+<tr>
+<td>Giới hạn tồn kho</td>
+<td>Giới hạn theo cấu hình "Cho phép xuất quá tồn" (xem FR-15)</td>
+</tr>
+</tbody>
+</table>
+<p>Sau khi kiểm tra hợp lệ, phiếu xuất cũng đi qua màn Thanh toán (FR-08) như phiếu nhập.</p>
+<p>Ràng buộc khi sửa theo nguồn gốc phiếu: phiếu xuất kho thường sửa và xoá được; phiếu sinh ra khi sửa tồn sản phẩm chỉ xoá được, không sửa; phiếu sinh từ nghiệp vụ khác không sửa, không xoá.</p>
+<h4>4.4.2 Quy tắc nghiệp vụ (BR)</h4>
+<table>
+<thead>
+<tr>
+<th>BR-ID</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-kho-04-001</td>
+<td>Điều kiện bắt buộc giống phiếu nhập: có đối tượng, danh sách sản phẩm không rỗng, có dòng số lượng khác 0.</td>
+</tr>
+<tr>
+<td>BR-kho-04-002</td>
+<td>Không cho xuất vượt tồn khi cửa hàng cấu hình "Không cho phép xuất quá tồn".</td>
+</tr>
+</tbody>
+</table>
+<h4>4.4.3 Đề xuất Toast/Popup</h4>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Chưa chọn đối tượng</td>
+<td>"Nhà cung cấp không được để trống"</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô đối tượng, bỏ toast (dùng chung quy tắc với FR-03 STT1).</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Danh sách sản phẩm rỗng</td>
+<td>"Danh sách đơn hàng không được để trống"</td>
+<td>Dùng chung câu với FR-03 STT2.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Tất cả dòng có số lượng 0</td>
+<td>"Số lượng sản phẩm phải khác 0"</td>
+<td>Dùng chung câu với FR-03 STT3.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Đổi kho khi đã có sản phẩm trong danh sách</td>
+<td>"Nếu chuyển kho, sản phẩm trong kho đang chọn sẽ không được lưu?"</td>
+<td>Dùng chung câu với FR-03 STT5.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Sau khi gọi tạo/sửa phiếu</td>
+<td><em>Thông báo lỗi nghiệp vụ do hệ thống trả về</em></td>
+<td>Giữ nguyên — thông báo động, như FR-03 STT6.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>4.5 FR-05 — Tạo / sửa phiếu Chuyển kho</h3>
+<h4>4.5.1 Bảng UI</h4>
+<table>
+<thead>
+<tr>
+<th>Trường</th>
+<th>Bắt buộc</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Từ kho</td>
+<td>Có</td>
+<td>Danh sách loại trừ kho đã chọn ở "Đến kho"</td>
+</tr>
+<tr>
+<td>Đến kho</td>
+<td>Có</td>
+<td>Danh sách loại trừ kho đã chọn ở "Từ kho"</td>
+</tr>
+<tr>
+<td>Ghi chú, Ngày, Danh sách sản phẩm</td>
+<td>Như phiếu Nhập kho</td>
+<td>Không có trường đối tượng (nhà cung cấp/khách hàng)</td>
+</tr>
+</tbody>
+</table>
+<h4>4.5.2 Luồng xử lý</h4>
+<ol>
+<li>Người dùng chọn Từ kho, Đến kho, thêm sản phẩm.</li>
+<li>Phiếu chuyển kho chỉ có "Tạm tính" và "Tổng cộng", không tính thuế, không chiết khấu.</li>
+<li>Bấm gửi phiếu: hệ thống kiểm tra đã chọn Đến kho, danh sách sản phẩm không rỗng, có dòng số lượng khác 0, rồi gửi ngay — không qua màn Thanh toán, không cần xác nhận thêm.</li>
+<li>Thành công: tồn kho của kho đi và kho đến đều cập nhật.</li>
+</ol>
+<p>Trên màn chọn sản phẩm cho phiếu chuyển kho, sản phẩm có theo dõi tồn mà tồn kho nguồn đã hết → xem Toast/Popup STT4, không thêm được vào phiếu.</p>
+<p>Phiếu chuyển kho luôn sửa và xoá được (nếu có quyền), không phụ thuộc nguồn gốc phiếu.</p>
+<h4>4.5.3 Quy tắc nghiệp vụ (BR)</h4>
+<table>
+<thead>
+<tr>
+<th>BR-ID</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-kho-05-001</td>
+<td>Bắt buộc có kho đến; danh sách sản phẩm và số lượng áp dụng quy tắc như phiếu nhập.</td>
+</tr>
+<tr>
+<td>BR-kho-05-002</td>
+<td>Đơn giá trên dòng chuyển kho chỉ để xem, không sửa được.</td>
+</tr>
+<tr>
+<td>BR-kho-05-003</td>
+<td>Áp dụng cùng giới hạn vượt tồn như phiếu xuất (xem FR-15).</td>
+</tr>
+</tbody>
+</table>
+<h4>4.5.4 Đề xuất Toast/Popup</h4>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Chưa chọn Đến kho</td>
+<td>"Không được để trống kho luân chuyển"</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Đến kho", bỏ toast.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Danh sách sản phẩm rỗng</td>
+<td>"Danh sách đơn hàng không được để trống"</td>
+<td>Dùng chung câu với FR-03 STT2.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Tất cả dòng có số lượng 0</td>
+<td>"Số lượng sản phẩm phải khác 0"</td>
+<td>Dùng chung câu với FR-03 STT3.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Chạm sản phẩm theo dõi tồn đã hết hàng ở kho nguồn</td>
+<td>"Số lượng sản phẩm không đủ để chuyển kho"</td>
+<td>"Sản phẩm <strong>không đủ tồn ở kho nguồn</strong> để chuyển." (dùng chung với FR-06 STT1)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Đổi kho đi khi đã có sản phẩm trong danh sách</td>
+<td>"Nếu chuyển kho, sản phẩm trong kho đang chọn sẽ không được lưu?"</td>
+<td>Dùng chung câu với FR-03 STT5.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Sau khi gọi tạo/sửa phiếu</td>
+<td><em>Thông báo lỗi nghiệp vụ do hệ thống trả về</em></td>
+<td>Giữ nguyên — thông báo động, như FR-03 STT6.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>4.6 FR-06 — Chọn sản phẩm cho phiếu kho</h3>
+<h4>4.6.1 Bảng UI</h4>
+<table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ô tìm kiếm</td>
+<td>Theo tên hoặc mã vạch; có nút quét mã vạch bằng camera (Tablet có thêm đầu đọc mã vạch rời)</td>
+</tr>
+<tr>
+<td>Bộ lọc nhóm hàng</td>
+<td>Chọn 1 nhóm, chỉ hiện khi cửa hàng bật quản lý nhóm sản phẩm</td>
+</tr>
+<tr>
+<td>Nút "+"</td>
+<td>Thêm sản phẩm mới (mở màn thêm sản phẩm)</td>
+</tr>
+</tbody>
+</table>
+<h4>4.6.2 Luồng xử lý</h4>
+<ol>
+<li>Danh sách hiển thị sản phẩm thuộc kho đã chọn: tên, số lượng còn lại (nếu theo dõi tồn), giá vốn, huy hiệu số lượng đã chọn.</li>
+<li>Người dùng chạm sản phẩm → mở sheet dòng hàng (FR-07) để nhập số lượng, giá, lô, IMEI...; hoặc "Thêm thông tin tồn kho" nếu sản phẩm chưa theo dõi tồn.</li>
+<li>Tìm bằng mã vạch tự mở sản phẩm khớp đầu tiên.</li>
+<li>Mobile: chọn xong bấm "Tiếp tục" để sang form phiếu. Tablet: form phiếu luôn hiện song song; "Quay lại" đặt lại dữ liệu đã chọn mà không hỏi xác nhận.</li>
+</ol>
+<p>2a. Danh sách sản phẩm rỗng → hiển thị "Không có sản phẩm nào".<br />
+2b. Chạm sản phẩm theo dõi tồn đã hết hàng (phiếu chuyển kho) → Toast/Popup STT1.</p>
+<h4>4.6.2 Quy tắc nghiệp vụ (BR)</h4>
+<table>
+<thead>
+<tr>
+<th>BR-ID</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-kho-06-001</td>
+<td>Đơn giá mặc định của cả 3 loại phiếu là giá vốn của sản phẩm.</td>
+</tr>
+<tr>
+<td>BR-kho-06-002</td>
+<td>Danh sách sản phẩm hiển thị theo kho nguồn đang chọn trên phiếu.</td>
+</tr>
+</tbody>
+</table>
+<h4>4.6.3 Đề xuất Toast/Popup</h4>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Phiếu chuyển kho, chạm sản phẩm theo dõi tồn đã hết hàng</td>
+<td>"Số lượng sản phẩm không đủ để chuyển kho"</td>
+<td>"Sản phẩm <strong>không đủ tồn ở kho nguồn</strong> để chuyển."</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>4.7 FR-07 — Sửa dòng hàng: giá, số lượng, IMEI, lô, giảm giá, thuế, bật tồn kho</h3>
+<h4>4.7.1 Bảng UI</h4>
+<table>
+<thead>
+<tr>
+<th>Trường</th>
+<th>Áp dụng</th>
+<th>Bắt buộc</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bật tồn kho (công tắc)</td>
+<td>Sản phẩm chưa theo dõi tồn, đơn vị chính</td>
+<td>-</td>
+<td>Khi bật, hiện thêm "Giá vốn" và "Số lượng"</td>
+</tr>
+<tr>
+<td>Giá vốn</td>
+<td>Khi bật tồn kho</td>
+<td>Có</td>
+<td></td>
+</tr>
+<tr>
+<td>Số lượng (tồn ban đầu)</td>
+<td>Khi bật tồn kho</td>
+<td>Có</td>
+<td></td>
+</tr>
+<tr>
+<td>Đơn giá ("Giá nhập kho" / "Giá xuất kho")</td>
+<td>Nhập, Xuất</td>
+<td>-</td>
+<td>Sửa được; phiếu chuyển kho chỉ xem. Mặc định giá vốn</td>
+</tr>
+<tr>
+<td>Số lượng</td>
+<td>Cả 3 loại phiếu</td>
+<td>Có</td>
+<td>Mặc định 1; hàng có lô hiển thị dạng "SL: n" theo lô đã chọn</td>
+</tr>
+<tr>
+<td>Giảm giá (tiền hoặc %)</td>
+<td>Chỉ phiếu nhập</td>
+<td>-</td>
+<td>% tối đa 100; tiền tối đa bằng thành tiền dòng. <strong>Yêu cầu chọn lô trước nếu sản phẩm có lô</strong></td>
+</tr>
+<tr>
+<td>Thuế suất</td>
+<td>Chỉ phiếu nhập</td>
+<td>-</td>
+<td>Chọn từ danh sách thuế suất cấu hình sẵn. <strong>Yêu cầu chọn lô trước nếu sản phẩm có lô</strong></td>
+</tr>
+<tr>
+<td>Lô hàng</td>
+<td>Sản phẩm có theo dõi lô</td>
+<td>Có (nếu sản phẩm có lô)</td>
+<td>Phiếu nhập được tạo lô mới; phiếu xuất/chuyển chọn từ lô đang tồn ở kho nguồn</td>
+</tr>
+<tr>
+<td>IMEI/Serial</td>
+<td>Sản phẩm theo dõi IMEI</td>
+<td>Có (nếu sản phẩm theo IMEI)</td>
+<td>Phiếu nhập nhập IMEI mới; phiếu xuất/chuyển chọn từ IMEI đang có ở kho nguồn</td>
+</tr>
+</tbody>
+</table>
+<p>Công thức dòng hàng: Thành tiền trước thuế = thành tiền dòng trừ giảm giá (không âm); Tiền thuế = Thành tiền trước thuế × thuế suất (thuế suất âm thì tính là 0); Tổng dòng = Thành tiền trước thuế + Tiền thuế.</p>
+<h4>4.7.2 Luồng xử lý</h4>
+<ol>
+<li>Người dùng chạm sản phẩm để mở sheet dòng hàng.</li>
+<li>Nhập số lượng, đơn giá (nếu sửa được); với sản phẩm có lô thì bấm "Thêm lô" để chọn hoặc tạo lô trước khi nhập số lượng, giảm giá, thuế.</li>
+<li>Bấm "Xác nhận"/"Cập nhật" để lưu dòng hàng vào phiếu.</li>
+</ol>
+<p>2a. Nhập giảm giá khi chưa chọn lô → Toast/Popup STT4.<br />
+2b. Chọn thuế suất khi chưa chọn lô → Toast/Popup STT5.<br />
+2c. Số lượng nhập vào vượt tồn kho/tồn lô khi cửa hàng không cho phép xuất quá tồn (phiếu xuất, chuyển) → Toast/Popup STT3 (lỗi, chặn lưu dòng) hoặc STT2 (cảnh báo, vẫn cho lưu — xem ghi chú bên dưới).<br />
+3a. Bấm "Cập nhật" mà sản phẩm có lô nhưng chưa chọn lô nào → Toast/Popup STT6.<br />
+3b. Bật tồn kho thành công → Toast/Popup STT1.</p>
+<p>&gt; Ghi chú: cảnh báo vượt tồn (STT2) chỉ hiển thị từ lần thứ hai số lượng chạm mức tồn tối đa trở đi — lần đầu hệ thống chỉ ghi nhận, không cảnh báo. <code>[cần xác nhận]</code> hành vi này có giữ nguyên hay cảnh báo ngay từ lần đầu để nhất quán với các màn khác.</p>
+<h4>4.7.3 Quy tắc nghiệp vụ (BR)</h4>
+<table>
+<thead>
+<tr>
+<th>BR-ID</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-kho-07-001</td>
+<td>Bật tồn kho chỉ áp dụng cho đơn vị tính chính của sản phẩm.</td>
+</tr>
+<tr>
+<td>BR-kho-07-002</td>
+<td>Sản phẩm có theo dõi lô phải chọn lô trước khi nhập giảm giá hoặc thuế suất cho dòng hàng đó.</td>
+</tr>
+<tr>
+<td>BR-kho-07-003</td>
+<td>Sản phẩm có theo dõi lô bắt buộc chọn lô mới thêm được vào phiếu.</td>
+</tr>
+</tbody>
+</table>
+<h4>4.7.4 Đề xuất Toast/Popup</h4>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bật theo dõi tồn kho thành công</td>
+<td>"Chỉnh sửa sản phẩm thành công!"</td>
+<td>"<strong>Bật theo dõi tồn kho</strong> thành công."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Cảnh báo vượt tồn (từ lần thứ hai chạm mức tồn)</td>
+<td>"Sản phẩm @name vượt quá số lượng tồn kho (Tồn kho: @amount)"</td>
+<td>"Sản phẩm {0} <strong>vượt quá tồn kho</strong> (còn {1}). Vui lòng <strong>kiểm tra lại số lượng</strong>."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Số lượng lô vượt tồn lô khi không cho phép xuất quá tồn</td>
+<td>"Số lượng không được lớn hơn tồn kho"</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô Số lượng của dòng/lô, bỏ toast.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Nhập giảm giá khi chưa chọn lô</td>
+<td>"Vui lòng chọn lô trước khi nhập giảm giá"</td>
+<td><strong>Inline FE</strong> — báo lỗi ngay tại ô Giảm giá, bỏ toast.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Chọn thuế suất khi chưa chọn lô</td>
+<td>"Vui lòng chọn lô trước khi áp dụng thuế"</td>
+<td><strong>Inline FE</strong> — báo lỗi ngay tại ô Thuế suất, bỏ toast.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Bấm "Cập nhật" với hàng có lô chưa chọn lô</td>
+<td>"Vui lòng chọn lô để thêm"</td>
+<td><strong>Inline FE</strong> — báo lỗi ngay khu vực chọn lô, bỏ toast.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>4.8 FR-08 — Thanh toán phiếu kho và công nợ</h3>
+<h4>4.8.1 Bảng UI</h4>
+<p>Dùng màn Thanh toán chung của hệ thống (không có trường riêng của Kho). Khi vào từ phiếu nhập, màn thanh toán hiện thêm "Tổng tiền trước thuế" và "Tiền thuế". Không hiển thị thu hồi nợ ngược, thanh toán thẻ, tích điểm trong luồng Kho.</p>
+<h4>4.8.2 Luồng xử lý</h4>
+<p><strong>Thanh toán khi tạo/sửa phiếu:</strong><br />
+1. Phiếu hợp lệ (FR-03/04/05) mở màn Thanh toán.<br />
+2. Người dùng xác nhận thanh toán → phiếu được tạo/cập nhật.</p>
+<p>1a. Đang sửa phiếu đã có lịch sử thanh toán → Toast/Popup STT1 (xác nhận), đồng ý thì lịch sử thanh toán cũ bị thay bằng thông tin mới.<br />
+2a. Ghi nợ cho nhà cung cấp mặc định → Toast/Popup STT2, chặn lưu.<br />
+2b. Ghi nợ cho khách lẻ (phiếu xuất) → Toast/Popup STT3, chặn lưu.</p>
+<p><strong>Trả nợ phiếu đã có:</strong><br />
+1. Người dùng bấm "Thanh toán" ở phiếu còn nợ.<br />
+2. Hệ thống lấy số nợ còn lại, mở màn thanh toán với số tiền bằng đúng số nợ.<br />
+3. Xác nhận → ghi nhận thanh toán, tải lại chi tiết phiếu.</p>
+<p>3a. Sau khi gọi trả nợ → Toast/Popup STT4.</p>
+<h4>4.8.3 Quy tắc nghiệp vụ (BR)</h4>
+<table>
+<thead>
+<tr>
+<th>BR-ID</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-kho-08-001</td>
+<td>Nút Thanh toán chỉ hiện khi phiếu còn nợ.</td>
+</tr>
+<tr>
+<td>BR-kho-08-002</td>
+<td>Không cho ghi nợ với nhà cung cấp mặc định hoặc khách lẻ.</td>
+</tr>
+</tbody>
+</table>
+<h4>4.8.4 Đề xuất Toast/Popup</h4>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Xác nhận thanh toán khi đang sửa phiếu đã có lịch sử thanh toán</td>
+<td>"Sau khi xác nhận, tất cả lịch sử thanh toán trước đó sẽ mất, hệ thống sẽ ghi nhận thông tin thanh toán mới."</td>
+<td>Popup xác nhận — Tiêu đề: "Xác nhận". Nội dung: "Lưu thay đổi sẽ <strong>xoá lịch sử thanh toán cũ</strong> và ghi nhận lại từ đầu." Nút: "Xác nhận" / "Huỷ".</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ghi nợ với nhà cung cấp mặc định</td>
+<td>"Nhà cung cấp mặc định không được phép ghi nợ"</td>
+<td>"Không thể ghi nợ cho <strong>nhà cung cấp mặc định</strong>. Vui lòng <strong>chọn nhà cung cấp khác</strong> hoặc thanh toán đủ."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Ghi nợ với khách lẻ</td>
+<td>"Khách lẻ không được ghi nợ. Vui lòng nhập đủ số tiền thanh toán."</td>
+<td>"Không thể ghi nợ cho <strong>khách lẻ</strong>. Vui lòng <strong>thanh toán đủ số tiền</strong>."</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Sau khi gọi trả nợ</td>
+<td><em>Thông báo lỗi nghiệp vụ do hệ thống trả về</em></td>
+<td>Giữ nguyên — thông báo động theo kết quả trả về.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>4.9 FR-09 — Chi tiết phiếu, lịch sử thanh toán, PDF</h3>
+<h4>4.9.1 Luồng xử lý</h4>
+<ol>
+<li>Người dùng chạm phiếu ở danh sách (FR-02) để xem chi tiết: đầu phiếu (số chứng từ, ngày giờ, đối tượng, kho, mô tả, ghi chú), danh sách sản phẩm, thông tin thanh toán, lịch sử thanh toán.</li>
+<li>Bấm "Sửa" (nếu loại chứng từ cho phép) để mở lại form phiếu (FR-03/04/05) với dữ liệu đã có.</li>
+<li>Bấm "Xem PDF" để tải và xem file PDF phiếu, có thể chia sẻ.</li>
+<li>Bấm "Thanh toán" nếu phiếu còn nợ (FR-08).</li>
+</ol>
+<p>3a. Tải PDF lỗi → Toast/Popup STT1, có nút "Thử lại".<br />
+2a. Bấm "Sửa" không có quyền → Toast/Popup STT2.</p>
+<p>Lịch sử thanh toán tải lỗi thì không báo lỗi riêng, chỉ không hiển thị.</p>
+<h4>4.9.2 Quy tắc nghiệp vụ (BR)</h4>
+<table>
+<thead>
+<tr>
+<th>BR-ID</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-kho-09-001</td>
+<td>Sửa phiếu mở lại đúng màn chọn sản phẩm/form đã dùng để tạo phiếu, có sẵn dữ liệu phiếu.</td>
+</tr>
+</tbody>
+</table>
+<h4>4.9.3 Đề xuất Toast/Popup</h4>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Tải PDF lỗi</td>
+<td>"Có lỗi xảy ra, vui lòng thử lại sau!"</td>
+<td>"Không thể tải PDF. Vui lòng <strong>thử lại</strong>."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Bấm "Sửa" không có quyền</td>
+<td>"Bạn không có quyền truy cập chức năng này"</td>
+<td>Dùng chung câu với FR-01 STT1.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>4.10 FR-10 — Xoá phiếu kho</h3>
+<h4>4.10.1 Luồng xử lý</h4>
+<ol>
+<li>Người dùng bấm "Xoá" từ menu thẻ phiếu hoặc màn chi tiết (chỉ hiện khi loại chứng từ cho phép xoá và có quyền).</li>
+<li>Phiếu có hàng theo lô nhưng chưa gắn nhóm lô cụ thể → mở màn phân bổ lô để chỉ định lô nhận lại hàng trước khi xoá.</li>
+<li>Phiếu không cần phân bổ lô → xem Toast/Popup STT1 (xác nhận xoá).</li>
+<li>Xác nhận → phiếu bị xoá, tồn kho được hoàn lại.</li>
+</ol>
+<p>2a. Màn phân bổ lô, chưa phân bổ đủ cho mọi sản phẩm mà bấm Xác nhận → Toast/Popup STT2.<br />
+2b. Màn phân bổ lô, thêm lô khi đã đủ số lượng cần phân bổ → Toast/Popup STT3.<br />
+4a. Sau khi gọi xoá → Toast/Popup STT4.</p>
+<h4>4.10.2 Quy tắc nghiệp vụ (BR)</h4>
+<table>
+<thead>
+<tr>
+<th>BR-ID</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-kho-10-001</td>
+<td>Không xoá được phiếu tồn đầu và chứng từ sinh ra từ nghiệp vụ khác (ví dụ từ bán hàng).</td>
+</tr>
+</tbody>
+</table>
+<h4>4.10.3 Đề xuất Toast/Popup</h4>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Xoá phiếu không cần phân bổ lô</td>
+<td>"Bạn có chắc chắn muốn xoá chứng từ này không?"</td>
+<td>Popup xác nhận — Tiêu đề: "Xoá phiếu". Nội dung: "Xoá phiếu {số chứng từ}?" Nút: "Xoá" / "Huỷ".</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Màn phân bổ lô, chưa phân bổ đủ cho mọi sản phẩm</td>
+<td>"Vui lòng phân bổ lô hàng cho tất cả sản phẩm"</td>
+<td>"<strong>Chưa phân bổ đủ lô hàng</strong> cho tất cả sản phẩm." (giữ nguyên ý, thêm in đậm)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Màn phân bổ lô, thêm lô khi đã đủ số lượng</td>
+<td>"Đã phân bổ đủ số lượng tối đa. Không thể thêm lô."</td>
+<td>"<strong>Đã phân bổ đủ số lượng</strong>, không thể thêm lô." (giữ nguyên ý, thêm in đậm)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Sau khi gọi xoá phiếu</td>
+<td><em>Thông báo lỗi nghiệp vụ do hệ thống trả về</em></td>
+<td>Giữ nguyên — thông báo động theo kết quả trả về.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>4.11 FR-11 — Danh sách kho hàng</h3>
+<h4>4.11.1 Bảng UI</h4>
+<table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ô tìm kiếm</td>
+<td>"Tìm kiếm kho hàng"</td>
+</tr>
+<tr>
+<td>Trạng thái hoạt động</td>
+<td>Bottom sheet: Tất cả / Đang hoạt động / Ngừng hoạt động</td>
+</tr>
+</tbody>
+</table>
+<h4>4.11.2 Luồng xử lý</h4>
+<ol>
+<li>Danh sách hiển thị thẻ kho: mã kho, trạng thái, tên, số điện thoại, địa chỉ, số lượng sản phẩm, mô tả.</li>
+<li>Chạm thẻ kho → mở form sửa kho (FR-12).</li>
+<li>Dữ liệu còn hiệu lực hoặc đang mất mạng → hiển thị từ dữ liệu đã tải trước đó; kéo để làm mới tải lại từ máy chủ.</li>
+</ol>
+<p>2a. Chạm kho khi không đủ quyền → Toast/Popup STT1.</p>
+<h4>4.11.3 Quy tắc nghiệp vụ (BR)</h4>
+<table>
+<thead>
+<tr>
+<th>BR-ID</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-kho-11-001</td>
+<td>Nút "+" trên tab Quản lý kho hàng mở form thêm kho mới.</td>
+</tr>
+</tbody>
+</table>
+<h4>4.11.4 Đề xuất Toast/Popup</h4>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Chạm kho khi không đủ quyền</td>
+<td>"Bạn không có quyền truy cập chức năng này"</td>
+<td>Dùng chung câu với FR-01 STT1.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>4.12 FR-12 — Thêm / cập nhật / ngừng / xoá kho</h3>
+<h4>4.12.1 Bảng UI</h4>
+<table>
+<thead>
+<tr>
+<th>Trường</th>
+<th>Bắt buộc</th>
+<th>Loại control</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên kho</td>
+<td>Có</td>
+<td>Text input</td>
+<td></td>
+</tr>
+<tr>
+<td>Mã kho</td>
+<td>Chỉ khi sửa</td>
+<td>Text input</td>
+<td>Không sửa được khi tạo mới (tự sinh)</td>
+</tr>
+<tr>
+<td>Số điện thoại</td>
+<td>Không</td>
+<td>Text input</td>
+<td>Bắt đầu bằng số 0, 10–20 chữ số</td>
+</tr>
+<tr>
+<td>Địa chỉ</td>
+<td>Không</td>
+<td>Text input</td>
+<td></td>
+</tr>
+<tr>
+<td>Mô tả</td>
+<td>Không</td>
+<td>Text input</td>
+<td></td>
+</tr>
+<tr>
+<td>Bán trực tiếp (công tắc)</td>
+<td>-</td>
+<td>Switch</td>
+<td>Mặc định bật — cho phép kho và sản phẩm trong kho hiển thị trên màn Bán hàng</td>
+</tr>
+</tbody>
+</table>
+<h4>4.12.2 Luồng xử lý</h4>
+<ol>
+<li>Người dùng nhập thông tin kho, bấm "Xác nhận" (khi sửa, nút bị khoá nếu chưa thay đổi gì).</li>
+<li>Hệ thống kiểm tra Tên kho, Mã kho (khi sửa) không được để trống; Số điện thoại đúng định dạng nếu có nhập.</li>
+<li>Lưu thành công → quay lại danh sách.</li>
+</ol>
+<p>Từ menu "⋮" (không có ở kho mặc định): "Ngừng hoạt động"/"Hoạt động lại" thực hiện ngay không cần xác nhận; "Xoá" → Toast/Popup STT3.</p>
+<p>2a. Bỏ trống trường bắt buộc → Toast/Popup STT1.<br />
+2b. Số điện thoại sai định dạng → Toast/Popup STT2.<br />
+3a. Sau khi tạo/sửa/ngừng/xoá → Toast/Popup STT4.</p>
+<h4>4.12.3 Quy tắc nghiệp vụ (BR)</h4>
+<table>
+<thead>
+<tr>
+<th>BR-ID</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-kho-12-001</td>
+<td>Kho mặc định không ngừng hoạt động và không xoá được.</td>
+</tr>
+<tr>
+<td>BR-kho-12-002</td>
+<td>Kho tắt "Bán trực tiếp" không được đưa ra màn Bán hàng (xem FR-15).</td>
+</tr>
+</tbody>
+</table>
+<h4>4.12.4 Đề xuất Toast/Popup</h4>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bỏ trống Tên kho hoặc Mã kho (khi sửa)</td>
+<td>"{Tên trường} không được để trống!"</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô tương ứng (Tên kho / Mã kho), bỏ toast.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Số điện thoại sai định dạng</td>
+<td>"Số điện thoại phải bắt đầu bằng số 0 và có 10-20 chữ số"</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô Số điện thoại, bỏ toast.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Bấm "Xoá"</td>
+<td>"Bạn có chắc chắn muốn xoá kho @name?"</td>
+<td>Popup xác nhận — Tiêu đề: "Xoá kho". Nội dung: "Xoá kho {0}?" Nút: "Xoá" / "Huỷ".</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Sau khi tạo/sửa/ngừng/xoá kho</td>
+<td><em>Thông báo lỗi nghiệp vụ do hệ thống trả về</em></td>
+<td>Giữ nguyên — thông báo động theo kết quả trả về.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>4.13 FR-13 — Chọn kho</h3>
+<h4>4.13.1 Luồng xử lý</h4>
+<ol>
+<li>Mở từ các điểm chọn kho trên form phiếu (Kho hàng / Từ kho / Đến kho).</li>
+<li>Người dùng tìm theo tên (không phân biệt dấu), chạm để chọn; chạm lại kho đang chọn để bỏ chọn.</li>
+<li>Bấm "Xác nhận" để áp dụng; không chọn gì thì giữ nguyên lựa chọn trước đó.</li>
+</ol>
+<p>Danh sách rỗng hiển thị "Không có dữ liệu"; khi mất mạng dùng dữ liệu đã tải trước đó, không có thì để trống.</p>
+<h4>4.13.2 Quy tắc nghiệp vụ (BR)</h4>
+<table>
+<thead>
+<tr>
+<th>BR-ID</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-kho-13-001</td>
+<td>Khi chọn kho cho phiếu chuyển kho, loại trừ kho đã chọn ở đầu còn lại (Từ kho/Đến kho không được trùng nhau).</td>
+</tr>
+</tbody>
+</table>
+<h4>4.13.3 Đề xuất Toast/Popup</h4>
+<p>Không có Toast/Popup riêng trong phạm vi chức năng này.</p>
+<hr />
+<h3>4.14 FR-14 — Báo cáo tồn kho</h3>
+<h4>4.14.1 Luồng xử lý</h4>
+<ol>
+<li>Người dùng mở tab "Tồn kho" trong Báo cáo.</li>
+<li>Hệ thống hiển thị tổng giá trị kho, tổng số lượng tồn, và danh sách tồn theo từng sản phẩm (tên, mã, số lượng, giá trị); có thể tìm theo từ khoá.</li>
+<li>Khoảng thời gian cố định là hôm nay; màn Mobile hiện chưa có bộ lọc theo ngày hoặc theo kho. <code>[cần xác nhận]</code> đây có phải thiết kế có chủ đích hay còn thiếu so với bản Web.</li>
+</ol>
+<p>Khi mất mạng, màn báo cáo không tải dữ liệu.</p>
+<h4>4.14.2 Quy tắc nghiệp vụ (BR)</h4>
+<table>
+<thead>
+<tr>
+<th>BR-ID</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-kho-14-001</td>
+<td>Báo cáo chỉ để xem, không sửa được số liệu tồn từ đây.</td>
+</tr>
+</tbody>
+</table>
+<h4>4.14.3 Đề xuất Toast/Popup</h4>
+<p>Không có Toast/Popup riêng trong phạm vi chức năng này.</p>
+<hr />
+<h3>4.15 FR-15 — Cấu hình xuất quá tồn và kiểm tồn khi bán hàng</h3>
+<h4>4.15.1 Bảng UI</h4>
+<table>
+<thead>
+<tr>
+<th>Trường</th>
+<th>Loại control</th>
+<th>Mặc định</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cho phép xuất quá số lượng tồn</td>
+<td>Chọn 1: Cho phép / Không cho phép</td>
+<td>Không cho phép</td>
+</tr>
+</tbody>
+</table>
+<h4>4.15.2 Luồng xử lý</h4>
+<p>Cấu hình này ảnh hưởng tới phiếu xuất/chuyển kho (FR-04, FR-05, FR-07) và thao tác thêm hàng khi bán:</p>
+<ol>
+<li>Khi cấu hình "Không cho phép" và sản phẩm có theo dõi tồn, hệ thống kiểm tra số lượng so với tồn kho trước khi cho thêm vào đơn/phiếu.</li>
+<li>Vượt tồn → cảnh báo (Toast/Popup STT1); hàng theo lô vượt tồn lô → Toast/Popup STT2; sản phẩm theo lô nhưng chưa có lô nào → Toast/Popup STT3.</li>
+<li>Nếu việc kiểm tra tồn gặp lỗi kỹ thuật, hệ thống không chặn bán (ưu tiên không làm gián đoạn bán hàng).</li>
+</ol>
+<p>Màn bán hàng chỉ đưa ra các kho đã bật "Bán trực tiếp" (xem FR-12); có thể chọn kho riêng cho từng dòng hàng.</p>
+<h4>4.15.3 Quy tắc nghiệp vụ (BR)</h4>
+<table>
+<thead>
+<tr>
+<th>BR-ID</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-kho-15-001</td>
+<td>Cấu hình "Cho phép xuất quá tồn" áp dụng chung cho toàn cửa hàng.</td>
+</tr>
+</tbody>
+</table>
+<h4>4.15.4 Đề xuất Toast/Popup</h4>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bán vượt tồn kho</td>
+<td>"Sản phẩm {tên} xuất quá số lượng tồn({tồn} {đơn vị})"</td>
+<td>"Sản phẩm {0} <strong>vượt quá tồn kho</strong> ({1} {2})."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Số lượng theo lô không đủ tồn</td>
+<td>"@productName: Số lô @lotNo không đủ số lượng tồn kho."</td>
+<td>"Sản phẩm {0}, lô {1} <strong>không đủ tồn kho</strong>."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Bán sản phẩm theo lô nhưng chưa có lô nào</td>
+<td>"Sản phẩm chưa có lô hàng. Vui lòng nhập kho trước khi bán"</td>
+<td>"Sản phẩm <strong>chưa có lô hàng</strong>. Vui lòng <strong>nhập kho trước khi bán</strong>." (giữ nguyên ý, thêm in đậm)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>4.16 FR-16 — Hoàn tồn khi huỷ đơn (phân bổ lô)</h3>
+<h4>4.16.1 Luồng xử lý</h4>
+<ol>
+<li>Người dùng huỷ đơn hàng có sản phẩm theo dõi lô.</li>
+<li>Hệ thống bắt buộc mở màn phân bổ lô để chỉ định kho/lô nhận lại hàng trước khi xác nhận huỷ.</li>
+<li>Phân bổ đủ cho tất cả sản phẩm → huỷ đơn thành công, tồn kho theo lô được hoàn lại.</li>
+</ol>
+<p>2a. Chưa phân bổ đủ lô cho tất cả sản phẩm → Toast/Popup STT1.<br />
+2b. Thêm lô khi đã đủ số lượng cần phân bổ → Toast/Popup STT2.</p>
+<p>&gt; <code>[cần xác nhận]</code> luồng Trả hàng (khác với Huỷ đơn) hiện chưa thấy bước phân bổ lô tương tự trong tài liệu nguồn — cần Dev/QA xác nhận có chủ đích hay là thiếu sót.</p>
+<h4>4.16.2 Quy tắc nghiệp vụ (BR)</h4>
+<table>
+<thead>
+<tr>
+<th>BR-ID</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-kho-16-001</td>
+<td>Phải phân bổ đủ lô cho tất cả sản phẩm theo lô trong đơn mới huỷ được.</td>
+</tr>
+</tbody>
+</table>
+<h4>4.16.3 Đề xuất Toast/Popup</h4>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Chưa phân bổ lô đủ cho tất cả sản phẩm</td>
+<td>"Vui lòng phân bổ lô hàng cho tất cả sản phẩm"</td>
+<td>Dùng chung câu với FR-10 STT2.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Thêm lô khi đã đủ số lượng</td>
+<td>"Đã phân bổ đủ số lượng tối đa. Không thể thêm lô."</td>
+<td>Dùng chung câu với FR-10 STT3.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>4.17 FR-17 — Liên kết phiếu kho và tồn kho với module Sản phẩm</h3>
+<h4>4.17.1 Luồng xử lý</h4>
+<ol>
+<li>Người dùng sửa số lượng tồn ngay tại màn chi tiết sản phẩm.</li>
+<li>Hệ thống tự sinh một phiếu kho tương ứng (nhập nếu tăng, xuất nếu giảm) — phiếu này xem và xoá được ở phân hệ Kho, nhưng không sửa được từ đó (muốn đổi số lượng phải thao tác lại từ chi tiết sản phẩm hoặc lập phiếu nhập/xuất mới).</li>
+<li>Phiếu tồn đầu (khởi tạo số lượng ban đầu) xem được chi tiết theo id phiếu: sửa được, không xoá được.</li>
+</ol>
+<h4>4.17.2 Quy tắc nghiệp vụ (BR)</h4>
+<table>
+<thead>
+<tr>
+<th>BR-ID</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-kho-17-001</td>
+<td>Thay đổi số lượng tồn sau khi khởi tạo phải thực hiện qua phiếu nhập/xuất kho, không sửa trực tiếp số đã sinh.</td>
+</tr>
+</tbody>
+</table>
+<h4>4.17.3 Đề xuất Toast/Popup</h4>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Ghi chú tại chi tiết sản phẩm, nhắc đổi số lượng phải qua phiếu kho</td>
+<td>"Vui lòng nhập/xuất kho để thay đổi số lượng"</td>
+<td>Giữ nguyên — đã đủ rõ nghĩa và ngắn gọn (đây là ghi chú hướng dẫn, không phải lỗi).</td>
+</tr>
+</tbody>
+</table>
+<h2>5. Luồng ảnh hưởng</h2>
+<table>
+<thead>
+<tr>
+<th>Thao tác</th>
+<th>Ảnh hưởng tới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tạo/sửa phiếu nhập</td>
+<td>Tồn kho, giá trị kho, công nợ nhà cung cấp, cache tồn ở màn Bán hàng</td>
+</tr>
+<tr>
+<td>Tạo/sửa phiếu xuất</td>
+<td>Tồn kho, cache tồn ở màn Bán hàng</td>
+</tr>
+<tr>
+<td>Chuyển kho</td>
+<td>Tồn kho của kho đi và kho đến</td>
+</tr>
+<tr>
+<td>Sửa phiếu đã thanh toán</td>
+<td>Toàn bộ lịch sử thanh toán cũ bị thay bằng thông tin mới</td>
+</tr>
+<tr>
+<td>Xoá phiếu</td>
+<td>Hoàn tồn kho; hàng theo lô cần phân bổ lô trước khi xoá</td>
+</tr>
+<tr>
+<td>Trả nợ phiếu</td>
+<td>Công nợ, lịch sử thanh toán, trạng thái phiếu</td>
+</tr>
+<tr>
+<td>Bật tồn kho cho sản phẩm</td>
+<td>Sản phẩm bắt đầu bị kiểm tồn khi bán và khi xuất/chuyển kho</td>
+</tr>
+<tr>
+<td>Ngừng/xoá kho, tắt "Bán trực tiếp"</td>
+<td>Danh sách kho có thể chọn khi lập phiếu và khi bán hàng</td>
+</tr>
+<tr>
+<td>Đổi cấu hình xuất quá tồn</td>
+<td>Phiếu xuất, phiếu chuyển kho và thao tác thêm hàng khi bán</td>
+</tr>
+<tr>
+<td>Sửa tồn tại chi tiết sản phẩm</td>
+<td>Tự sinh phiếu kho tương ứng</td>
+</tr>
+<tr>
+<td>Huỷ đơn có hàng theo lô</td>
+<td>Tồn theo lô và kho được phân bổ lại</td>
+</tr>
+<tr>
+<td>Cửa hàng kết nối EasyBooks</td>
+<td>Không tạo được phiếu xuất/nhập kho thuần trên EasyPOS nữa</td>
+</tr>
+</tbody>
+</table>
+<h2>Câu hỏi còn mở</h2>
+<table>
+<thead>
+<tr>
+<th>Câu hỏi</th>
+<th>Người trả lời</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-14: Báo cáo tồn kho trên Mobile chưa có bộ lọc ngày/kho — có chủ đích hay cần bổ sung cho đồng bộ với bản Web?</td>
+<td>PO</td>
+</tr>
+<tr>
+<td>FR-16: Luồng Trả hàng có cần bước phân bổ lô giống luồng Huỷ đơn không?</td>
+<td>PO/Dev</td>
+</tr>
+<tr>
+<td>FR-07: Cảnh báo vượt tồn chỉ hiện từ lần chạm thứ hai — có nên cảnh báo ngay từ lần đầu để nhất quán với các màn khác?</td>
+<td>PO</td>
+</tr>
+</tbody>
+</table>

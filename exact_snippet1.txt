@@ -1,0 +1,1 @@
+'<td>&quot;Không sinh được mã phiếu kiểm kê không trùng, vui lòng thử lại&quot;</td><td>&quot;Lưu phiếu không thành công. Vui lòng<span>\xa0</span><strong>thử lại hoặc liên hệ tổng đài</strong>.&quot;</td></tr><tr class=""><td>15</td><td>Sửa</td><td>Id phiếu để tr'

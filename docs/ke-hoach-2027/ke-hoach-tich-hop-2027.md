@@ -2,7 +2,7 @@
 title: 'Kế hoạch tích hợp & Đánh giá cạnh tranh EasyPOS 2027'
 status: draft
 created: '2026-11-12'
-updated: '2026-11-19'
+updated: '2026-12-30'
 source: 'Trao đổi PO (hongbt) - CTO (Trần Duy Hoàng) 12-13/11/2026 + Báo cáo cạnh tranh nội bộ EasyPOS 2025 (BÁO CÁO EASYPOS.pptx, 157 slide) + Báo cáo "EasyPOS vs iPOS FABi" (25 slide, nội bộ) + 18 nghiên cứu đối thủ/thị trường thực hiện 12-19/11/2026 + Biên bản họp chiến lược sản phẩm & QA với Ban lãnh đạo (BBH, 17/11/2026, đã kiểm chứng số liệu tài chính 17/11/2026) + đánh giá UX/chuẩn xử lý lỗi từ PO (19/11/2026) + Biên bản họp kỹ thuật phân hệ Bán hàng/In ấn (19/11/2026) + review App Store EasyPOS (19/11/2026)'
 ---
 
@@ -1001,6 +1001,9 @@ Ngược lại, EasyPOS đã đóng gần hết gap TMĐT (Shopee/Lazada/TikTok 
 > ⚠️ **Đây là đề xuất sắp xếp sơ bộ của tài liệu này, dựa trên mức độ rủi ro/urgency đã phân tích ở các chương trên — chưa phải lịch đã được PO/CTO chốt.** Cần họp ưu tiên hóa để xác nhận hoặc điều chỉnh (xem Chương VII mục 13, Chương VIII mục 8.8).
 
 **Quý 1/2027 — Vá các tiêu chuẩn tối thiểu còn thiếu + đặt nền QA/tổ chức**
+- **Ổn định vận hành theo 2 nhóm khách hàng chính** (Kinh doanh phản ánh, 30/12/2026) — ưu tiên trước các hạng mục tính năng mới bên dưới, đúng tinh thần Vận hành cốt lõi (mục 8.3):
+  1. Khách bán lẻ thuần POS, chủ yếu F&B: cần **KDS ổn định** + luồng bán hàng local/offline hoạt động ổn định.
+  2. Khách bán combo cả hóa đơn, chủ yếu TMĐT: cần tích hợp **EasyPOS-EcomBridge (EP-EB) ổn định**, kho/tồn chuẩn — hiện tại **hóa đơn đầu vào** đang là điểm bất ổn nhất theo phản ánh thực tế.
 - Nhóm A: MXH Facebook/Instagram (kết nối Fanpage + inbox hợp nhất trước, mục 4.3), tiếp tục Zalo OA Phase 1-2, bổ sung Green vào Food app + ĐVVC.
 - Khởi động ngay (không chờ quý nào, theo BBH mục 8.6): 500 test case tự động/10 suite, KPI automation cho QA, chuẩn hóa quy trình Release/Hotfix Mobile.
 - Bắt đầu tái cấu trúc Squad (mục 8.5) song song.

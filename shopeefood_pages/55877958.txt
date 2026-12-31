@@ -1,0 +1,90 @@
+=== Phase 3: Hạch toán doanh thu và hoa hồng | id 55877958 | v48 | sửa 2026-12-30 bởi Vũ Khánh Huyền BA EP | https://confluence-sds.softdreams.vn:8090/pages/viewpage.action?pageId=55877958
+
+## 1. Tổng Quan
+### 1.1 Mục đích
+Đây là Phase nối tiếp trực tiếp "Phase 2: Tiếp nhận và xử lý đơn hàng ShopeeFood" — sau khi đơn đã được tiếp nhận, xử lý và giao thành công, Phase 3 trả lời: tiền của đơn đó bao nhiêu, và số đó phản ánh đúng ở đâu trong sổ sách (hoá đơn bán hàng, phiếu chi hoa hồng). Phase này không xây màn hình xem lại số liệu nào — chỉ ghi nhận đúng số tiền và phản ánh đúng lên hoá đơn/phiếu chi.
+### 1.2 Đối tượng sử dụng
+ |  | Role | Mô tả
+ | Hệ thống | Tự động lưu số tiền từng đơn khi đơn đạt "Đã hoàn thành" (hoặc huỷ sau khi đã xác nhận), không có thao tác người dùng
+ | Kế toán | Cuối tháng, tự tạo 1 phiếu chi "Phí hoa hồng ShopeeFood" trên nghiệp vụ Phiếu chi có sẵn, tham khảo số liệu hoa hồng đã lưu
+### 1.3 Phạm vi áp dụng
+Áp dụng cho loại hình kinh doanh: F&B
+Áp dụng cho nền tảng: Web — xử lý nền, không có màn hình mới.
+- Lấy số tiền từ API ShopeeFood, không bắt quán tự nhập % hoa hồng. API trả sẵn hoa hồng và tiền quán nhận cho từng đơn. Tỷ lệ hoa hồng theo hợp đồng từng quán, thực tế từng đơn không theo 1 tỷ lệ cố định.
+- Chốt số tiền khi đơn đạt "Đã hoàn thành" — hoặc khi đơn bị huỷ sau khi đã được quán xác nhận (vì lúc đó tồn kho đã trừ/bếp đã nhận phiếu thật, là chi phí thật đã phát sinh). Đơn bị từ chối/huỷ trước khi xác nhận thì không ghi nhận gì.
+- Hoá đơn bán hàng dùng đúng giá quán thực thu sau khuyến mãi (không bị trừ thêm hoa hồng hay thuế khấu trừ của ShopeeFood).
+- Hoa hồng ShopeeFood hạch toán như 1 khoản chi phí riêng của doanh nghiệp, không trừ vào hoá đơn bán hàng — cuối tháng kế toán tự tạo 1 phiếu chi theo đúng hoá đơn hoa hồng thật của Foody.
+- Không đối chiếu từng lần tiền về ngân hàng với từng đơn. Tiền về là khoản gộp nhiều ngày, đã trừ phí và điều chỉnh — đối chiếu theo ngày (khớp "Thực thu" trên app ShopeeFood) và theo tháng (khớp bảng kê Foody gửi).
+## 3. Danh sách các chức năng
+ |  | FR-ID | Actor | Màn hình | Tên chức năng | Mô tả chức năng
+ | FR-01 | Hệ thống | Không có UI riêng (xử lý ngầm) | Ghi nhận số tiền từng đơn ShopeeFood | Khi đơn đạt "Đã hoàn thành": gọi order.get_details, lưu giá gốc, khuyến mãi quán chịu, hoa hồng, tỷ lệ chiết khấu, thuế khấu trừ, tổng tiền quán nhận, hình thức thanh toán
+## 
+## 4. Chi tiết các chức năng
+### 4.1. FR-01 – Ghi nhận số tiền từng đơn ShopeeFood
+https://docs.google.com/document/d/1DfoeWJT5yKohRbVKkQxkVwKY2mdH9EYYXtCM0oFpzRc/edit?hl=vi&tab=t.0
+ |  | Thông tin lưu | Lấy từ | Ghi chú
+ | Tổng tiền hàng (giá gốc) | order_value | Gồm món + topping, theo giá gốc
+ | Khuyến mãi quán chịu | total_merchant_discount | Không lấy customer_bill (đó là số liệu phía người mua)
+ | Hoa hồng ShopeeFood | commission_amount | API không trả tỉ lệ % mà trả theo số tiền cho từng đơn
+ | Thuế ShopeeFood khấu trừ | Tự tính: ((tổng tiền món + phí quán nhận) − khuyến mãi quán chịu) × 4,5%
+= ((order_value + customer_bill.packing_fee) − total_merchant_discount) × 4,5%
+ | SPF xác nhận công thức nhưng không chỉ ra trường API
+ | Hình thức thanh toán cho đối tác | pay_to_merchant.type
+COD = 1 (tiền mặt)
+MERCHANT_WALLET = 6 (Ví merchant)
+ | Tiền mặt / Ví Merchant 
+ | Tổng tiền quán nhận | total_value | Số SPF thực trả 
+#### Món theo từng đơn hàng
+ |  | Thông tin | Lấy từ
+ | Giá bán món/topping ghi nhận | merchant_price (giá phía quán sau giảm giá quán chịu)
+ | Số lượng món | 
+ | Giá gốc món | original_price
+ | Giá topping | topping.price × topping.quantity (SPF xác nhận giá topping chưa nhân số lượng, không có giảm giá topping)
+cho khách cấu hình Chọn nhóm topping hiển thị lên hóa đơn, nếu không chọn → topping sẽ tạo thành 1 dòng sản phẩm trên HĐ
+#### 4.1.2 Luồng xử lý
+ |  | Hạng mục | Mô tả
+ | Mục đích UC | Có sẵn số tiền chính xác của mọi đơn ShopeeFood ngay khi đơn hoàn tất, phục vụ báo cáo FR-02 và hạch toán hoa hồng cuối tháng
+ | Điều kiện kích hoạt | Webhook DELIVERED cho 1 đơn (Phase 2)
+Main flow – Luồng chính
+ |  | Bước | Hành động người dùng | Phản hồi hệ thống
+ | 1 | (Không có — tự động) | Nhận webhook DELIVERED → gọi order.get_details → tính và lưu đầy đủ các trường ở bảng 4.1.1 vào đúng đơn (BR-baocaospf-001, BR-baocaospf-002)
+Exception flow – Luồng lỗi
+ |  | Bước | Điều kiện | Thông báo hiển thị | Phản hồi hệ thống
+ | 1b | Gọi order.get_details lỗi (mất kết nối/timeout) | - | Tự động gọi lại theo cơ chế retry hiện có của hệ thống 
+#### 4.1.3 Quy tắc nghiệp vụ
+ |  | BR-ID | Quy tắc nghiệp vụ
+ | BR-baocaospf-001 | Số tiền từng đơn được chốt và lưu đúng 2 lần tại thời điểm đơn đạt DELIVERED — dùng cùng lần gọi order.get_details với lần tạo hoá đơn ở Phase 2, đảm bảo số trên báo cáo FR-02 và số trên hoá đơn luôn khớp nguồn
+ | BR-baocaospf-002 | Công thức tính: Hoa hồng = (order_value − total_merchant_discount) × tỷ lệ hợp đồng; Tỷ lệ chiết khấu hiển thị = commission_amount ÷ (order_value − total_merchant_discount); Thuế khấu trừ (lưu ngầm) = ((order_value + customer_bill.packing_fee) − total_merchant_discount) × 4,5%
+ | BR-20 | Không ghi nhận các trường trên đối với đơn Chưa xác nhận từ quán - Chưa ấn "Xác nhận" ở Phase 2 
+## 6. P3-F5 — Hạch toán hoa hồng
+6.1 Đơn giá trên hoá đơn bán
+Đơn giá trên hoá đơn bán
+Phase 2 đã chốt "dùng giá SPF đẩy lên hoá đơn" = original_price (giá gốc) trong API get_order_details
+ |  | Trường | Nghĩa | Dùng làm giá hoá đơn?
+ | original_price | Giá gốc | Có 
+ | merchant_price | Giá phía quán sau giảm giá quán chịu | Không; 
+ | price | Giá phía SPF sau toàn bộ giảm giá | Không 
+Ví dụ tài liệu API: giá gốc 20, giảm 10 (quán chịu 4, SPF chịu 6) → merchant_price = 16 → hoá đơn vẫn ghi 20
+6.2 Hoa hồng
+ |  | Cách làm
+ | Chỉ lưu hoa hồng theo đơn để báo cáo/phiếu chi nếu quán muốn tạo phiếu chi sau này
+6.3 Thuế khấu trừ: 
+Thuế 4,5% tính trên giá trị đơn hàng sau khi đã trừ khuyến mãi quán tự chịu (total_merchant_discount), nhưng TRƯỚC KHI trừ hoa hồng/chiết khấu sàn (commission_amount) — tức 2 khoản giảm trừ "khuyến mãi quán" và "hoa hồng sàn" được tính theo:
+Doanh thu tính thuế = order_value + customer_bill.packing_fee − total_merchant_discount
+Thuế khấu trừ = Doanh thu tính thuế × 4,5%
+7. Ảnh hưởng ngược lại Phase 2- Hoá đơn lúc đơn đã hoàn thành đọc lại API get order_details → tự lấy giá mới nhất, nên case "quán sửa giá sau khi xác nhận" (cấu hình Tự động) không là sai hoá đơn.
+- Đơn giá hoá đơn cần ghi rõ là original_price 
+- Mẫu hoá đơn GTGT điện tử không có cột "Giảm giá/Chiết khấu" riêng — chỉ có Đơn giá → Thành tiền trước thuế → Thuế suất → Tiền thuế → Tổng tiền thanh toán.
+- total_merchant_discount thể hiện bằng 1 dòng hàng hoá-chiết khấu
+- Ví dụ đối chiếu: dòng "sp DVT 2" = 40.000, dòng "giảm giá hàng" = 4.000 (trừ) → Tổng cộng = 36.000 — khớp đúng công thức Đơn giá gốc − total_merchant_discount = merchant_price (câu a).
+### Ảnh hưởng tới các báo cáo có sẵn (module Báo cáo) 
+Sản phẩm bán SPF chính là sản phẩm POS nên sẽ ảnh hưởng tới hầu hết báo cáo hiện có
+ |  | Báo cáo có sẵn | Ảnh hưởng
+ | Danh sách đơn hàng | Đơn ShopeeFood xuất hiện trộn chung với đơn tại quầy. Cột "Nguồn đơn hàng" = "ShopeeFood" (BR-baocaospf-021);
+ | Doanh thu theo sản phẩm | 
+ | Xuất - Nhập - Tồn kho | Lượng tồn kho trừ do đơn ShopeeFood (Phase 2, Trừ kho ngay khi đơn đạt trạng thái "Đang giao" (PICKED)) xuất hiện trong cột "Xuất trong kỳ"
+ | Báo cáo cuối ngày | 
+ | S2a-SKD:Sổ chi tiết doanh thu bán hàng hóa, dịch vụ | 
+ | S1a-SKD:Sổ doanh thu bán hàng hoá, dịch vụ | 
+ | Lợi nhuận sản phẩm, Hàng hoá bán ra | Tự động tính đúng nếu hoá đơn ShopeeFood có giá trị đúng 
+ | Sản phẩm bán chạy | Sản phẩm bán SPF chính là sản phẩm POS

@@ -1,0 +1,1395 @@
+<p>&gt; Tài liệu này viết lại theo đúng template SRS công ty từ bản khảo sát mã nguồn app Mobile (Flutter) hiện có. Đã bỏ toàn bộ chi tiết kỹ thuật (tên class, file path, mã API, locale key) — chỉ giữ lại nghiệp vụ để PO/CSKH/QA/Dev cùng đọc hiểu. Mục Toast/Popup được đề xuất lại theo đúng bộ quy tắc đang áp dụng cho các tài liệu Toast/Popup Web (Kho, Sản phẩm, Bán hàng, Đơn hàng, Hóa đơn): không gộp nhiều điều kiện lỗi khác nhau thành một câu chung chung, và lỗi validate 1 trường trên form đang mở thì chuyển thành Inline FE thay vì toast.</p>
+<h2>1. Tổng quan</h2>
+<h3>1.1 Mục đích</h3>
+<p>Đặc tả nghiệp vụ tạo đơn, thanh toán, bán hàng offline, hỗ trợ đa loại hình kinh doanh và quản lý khu vực/bàn/phòng trên EasyPOS Mobile &amp; Tablet App, dùng để PO/BA/QA/CSKH/Dev tra cứu thống nhất điều kiện kiểm tra, phân quyền và toàn bộ nội dung Toast/Popup hiển thị cho người dùng.</p>
+<h3>1.2 Đối tượng sử dụng</h3>
+<table>
+<thead>
+<tr>
+<th>Vai trò</th>
+<th>Mục đích sử dụng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thu ngân / Nhân viên bán hàng</td>
+<td>Thao tác trực tiếp trên điện thoại/máy tính bảng, kể cả khi mất mạng (chế độ Offline).</td>
+</tr>
+<tr>
+<td>Quản lý cửa hàng</td>
+<td>Phân quyền nhân viên, giám sát huỷ/xoá/trả/thay thế đơn và đồng bộ offline.</td>
+</tr>
+<tr>
+<td>QA / CSKH</td>
+<td>Tra cứu nguyên văn thông báo và điều kiện kích hoạt để kiểm thử/hỗ trợ khách hàng.</td>
+</tr>
+</tbody>
+</table>
+<h3>1.3 Phạm vi áp dụng</h3>
+<ul>
+<li>Nền tảng: ứng dụng chạy trên điện thoại (chuyển màn Chọn sản phẩm ↔ Giỏ hàng) và máy tính bảng (hiển thị song song 2 khung, hỗ trợ màn hình phụ).</li>
+<li>Hỗ trợ cả chế độ <strong>Online</strong> và <strong>Offline</strong> (với các loại hình kinh doanh được phép offline).</li>
+<li>Tiện ích riêng trên Mobile: quét mã vạch, đặt hàng bằng giọng nói, thanh toán nhanh, in trực tiếp/in tạm tính/báo bếp.</li>
+<li>[ASSUMPTION] FR-04 đến FR-08 (Thay thế, Huỷ, Xoá, Gộp/Tách, Trả hàng đơn) thuộc phạm vi SRS "Nghiệp vụ Đơn hàng — Mobile App" riêng, không lặp lại ở tài liệu này; mã FR ở đây giữ nguyên theo bộ mã dùng chung toàn bộ mobile app để tiện tham chiếu chéo.</li>
+</ul>
+<h3>1.4 Luồng chính trên App</h3>
+<ac:structured-macro ac:name="code"><ac:parameter ac:name="language">text</ac:parameter><ac:plain-text-body><![CDATA[flowchart LR
+    A[Mở màn Bán hàng] --&gt; B[Tạo đơn hàng
+theo loại hình kinh doanh]
+    B --&gt; C[Thanh toán / Lưu tạm]
+    C --&gt; D[Hậu xử lý: trừ kho,
+báo bếp, in, đồng bộ màn phụ]
+    B -.offline.-&gt; E[Lưu đơn Offline]
+    E -.có mạng lại.-&gt; C
+    C --&gt; F[Đơn chưa hoàn thành]
+    C --&gt; G[Đơn đã hoàn thành]
+    F --&gt; H[Gộp / Tách đơn]
+    F --&gt; I[Huỷ đơn]
+    G --&gt; J[Thay thế đơn]
+    G --&gt; K[Trả hàng]
+]]></ac:plain-text-body></ac:structured-macro>
+<h2>2. Yêu cầu người dùng</h2>
+<table>
+<thead>
+<tr>
+<th>US-ID</th>
+<th>Vai trò</th>
+<th>Mong muốn</th>
+<th>Mục đích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US-01</td>
+<td>Thu ngân</td>
+<td>Tạo đơn nhanh trên điện thoại/máy tính bảng (chạm, quét mã vạch, giọng nói, thanh toán nhanh) đúng quy tắc của từng loại hình kinh doanh.</td>
+<td>Phục vụ khách nhanh tại quầy/bàn, giảm thao tác lặp.</td>
+</tr>
+<tr>
+<td>US-02</td>
+<td>Thu ngân</td>
+<td>Bán hàng liên tục kể cả khi mất mạng, được cảnh báo khi bộ nhớ máy thấp và tự động đồng bộ khi có mạng lại.</td>
+<td>Không gián đoạn bán hàng tại điểm bán.</td>
+</tr>
+<tr>
+<td>US-03</td>
+<td>Thu ngân</td>
+<td>Nhận thông báo tiếng Việt rõ ràng ngay trên app (tồn kho, lô, IMEI, cấu hình hoá đơn điện tử, hạn mức QR, chênh lệch thuế) trước khi gửi lên hệ thống.</td>
+<td>Tự sửa ngay lỗi nhập liệu mà không mất dữ liệu giỏ hàng.</td>
+</tr>
+<tr>
+<td>US-04</td>
+<td>Quản lý cửa hàng</td>
+<td>Quản lý khu vực, bàn/phòng, nhận đặt chỗ và gọi món qua QR.</td>
+<td>Sắp xếp phục vụ khách hợp lý, giảm sai sót ghi order.</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Danh sách các chức năng</h2>
+<table>
+<thead>
+<tr>
+<th>FR-ID</th>
+<th>Tên chức năng</th>
+<th>Mức độ hỗ trợ trên Mobile</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-01</td>
+<td>Tạo đơn hàng (CORE), Thanh toán &amp; Bán hàng Offline</td>
+<td>Hỗ trợ đầy đủ</td>
+</tr>
+<tr>
+<td>FR-02</td>
+<td>Tạo đơn theo loại hình kinh doanh đặc thù (36 loại hình)</td>
+<td>Hỗ trợ đầy đủ, riêng Spa/Salon/Phòng khám/Fitness dùng chung giao diện mặc định, chưa có màn hình liệu trình riêng</td>
+</tr>
+<tr>
+<td>FR-03</td>
+<td>Đơn giao hàng (đơn vị vận chuyển, vận đơn, đơn hoàn)</td>
+<td>Đã tích hợp trực tiếp các hãng vận chuyển</td>
+</tr>
+<tr>
+<td>FR-09</td>
+<td>Quản lý Khu vực, Bàn/Phòng, Gọi món QR &amp; Đặt chỗ</td>
+<td>Hỗ trợ đầy đủ</td>
+</tr>
+</tbody>
+</table>
+<p><em>(FR-04 – FR-08: Thay thế / Huỷ / Xoá / Gộp-Tách / Trả hàng đơn — xem SRS "Nghiệp vụ Đơn hàng — Mobile App".)</em></p>
+<h2>4.1. FR-01 – Tạo đơn hàng (CORE), Thanh toán &amp; Bán hàng Offline</h2>
+<h3>4.1.1 Bảng UI</h3>
+<table>
+<thead>
+<tr>
+<th>Khu vực</th>
+<th>Thành phần</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Màn Bán hàng</td>
+<td>Body động theo loại hình kinh doanh</td>
+<td>Điện thoại chuyển qua lại giữa màn Chọn sản phẩm và Giỏ hàng; máy tính bảng hiển thị 2 khung song song.</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>Tìm kiếm, quét mã vạch, đặt hàng bằng giọng nói, lọc</td>
+<td>Lọc theo nhóm sản phẩm, kho, bảng giá, khách hàng, ngày đơn, lý do thay thế hoá đơn. Chuông Bếp chỉ hiện khi đã bật Bếp và có quyền.</td>
+</tr>
+<tr>
+<td>Khối hình thức bán</td>
+<td>Tại chỗ / Mang về / Giao hàng</td>
+<td>Chỉ hiện khi công ty bật tính năng kiểu giao đơn.</td>
+</tr>
+<tr>
+<td>Giỏ hàng</td>
+<td>Danh sách dòng sản phẩm</td>
+<td>Sản phẩm chính, topping, combo, lô, IMEI/Serial, thuế, chiết khấu dòng/đơn, khuyến mại/voucher, phụ thu, ghi chú — <em>xem chi tiết validate ở mục 4.1.4</em>.</td>
+</tr>
+<tr>
+<td>Thanh nút chính</td>
+<td>Nút hành động chính, thay đổi theo ngữ cảnh</td>
+<td>Mặc định: <em>Lưu đơn / Thanh toán</em>; khi bật Bếp: <em>Thanh toán / Thông báo bếp</em>; đang gộp đơn: <em>Quay lại / Gộp đơn</em>; đang thay thế: <em>Quay lại / Thay thế</em> (kèm lựa chọn "Thay thế về 0"); đang trả hàng: <em>Quay lại / Thanh toán</em>. Ẩn nút Thanh toán nếu không có quyền thanh toán.</td>
+</tr>
+<tr>
+<td>Màn Thanh toán</td>
+<td>Tiền khách đưa, Thẻ, Điểm, Ghi nợ, Nguồn tiền, Đa phương thức</td>
+<td>Hỗ trợ tự điền tiền khách đưa; công tắc Đa phương thức cho phép chia tiền cho nhiều hình thức.</td>
+</tr>
+<tr>
+<td>Màn QR Thanh toán</td>
+<td>Mã QR</td>
+<td>Tạo đơn ở trạng thái chờ thanh toán, hiển thị mã QR và tự nhận biết khi thanh toán xong.</td>
+</tr>
+</tbody>
+</table>
+<h3>4.1.2 Luồng xử lý</h3>
+<p><strong>Main flow — Tạo đơn và thanh toán:</strong><br />
+1. Mở màn Bán hàng. Nếu cửa hàng đang cấu hình dở hoá đơn điện tử mà còn thiếu trường bắt buộc, hệ thống gợi ý cấu hình ngay (BR-banhang-007).<br />
+2. Chọn sản phẩm (chạm, quét mã vạch, hoặc đọc giọng nói), chọn lô/IMEI/topping/combo, chọn khách hàng, áp khuyến mại/phụ thu/thuế.<br />
+3. Bấm <strong>Thanh toán</strong>: hệ thống kiểm tra các điều kiện nghiệp vụ liên quan (giỏ hàng, bàn, tồn kho, lô/IMEI, khuyến mại hết hạn, cấu hình hoá đơn điện tử, chênh lệch thuế — chi tiết BR-banhang-001 đến BR-banhang-018).<br />
+4. Mở màn Thanh toán: chọn phương thức thanh toán và nguồn tiền, xác nhận.<br />
+5. Hoàn tất: cập nhật tồn kho, gửi báo bếp (nếu có), in hoá đơn/tem/phiếu bếp theo cấu hình, đồng bộ sang màn hình phụ nếu có.</p>
+<p><strong>Alternative flows:</strong><br />
+- <strong>3a. Lưu tạm:</strong> không mở màn Thanh toán, không kiểm tra cấu hình hoá đơn điện tử, lưu đơn ở trạng thái "chưa hoàn thành". Vẫn bị chặn nếu chênh lệch thuế VAT (BR-banhang-008).<br />
+- <strong>3b. In tạm tính:</strong> nếu đơn chưa có thay đổi thì in lại không lưu; có thay đổi thì lưu rồi in. Không gửi báo bếp.<br />
+- <strong>3c. Thanh toán nhanh:</strong> thanh toán ngay tại màn Chọn sản phẩm, vẫn chạy đủ các kiểm tra như ở giỏ hàng.<br />
+- <strong>3d. Báo bếp &amp; Huỷ món:</strong> hệ thống tự tính phần chênh lệch (món thêm → phiếu chế biến, món bớt → phiếu huỷ). Huỷ/giảm món đã gửi bếp có thể yêu cầu mã PIN quản lý (BR-banhang-013).<br />
+- <strong>3e. Quét mã vạch &amp; Đặt hàng giọng nói:</strong> mã vạch khớp tự tăng số lượng/mở chọn lô/topping; không tìm thấy sản phẩm thì gợi ý tạo sản phẩm mới (nếu được cấu hình) hoặc báo không tìm thấy.<br />
+- <strong>3f. Bán hàng Offline:</strong> tự chuyển hình thức Giao hàng về Mang về; khoá đổi bảng giá/kho; khách hàng lấy từ dữ liệu đã lưu máy; đơn lưu cục bộ và tự động đồng bộ khi có mạng lại (BR-banhang-001, chi tiết đồng bộ xem 4.1 mục "Bán hàng Offline" bên dưới).</p>
+<p><strong>Bán hàng Offline (tổng quan):</strong> Chỉ áp dụng cho nhóm loại hình Bán lẻ, Xăng dầu và Khác — nhóm Ăn uống, Lưu trú, Vận chuyển không hỗ trợ offline. Hệ thống tự phát hiện mất mạng (cả khi mạng vật lý còn nhưng không gọi được máy chủ) và chuyển sang chế độ Offline, cảnh báo khi bộ nhớ máy thấp, chặn tạo đơn mới khi bộ nhớ ở mức nguy kịch. Đơn offline lưu tạm trên máy tối đa 72 giờ hoặc 500 đơn mỗi cửa hàng; khi có mạng lại, hệ thống tự đẩy khách hàng trước, đơn hàng sau, theo từng đợt, và tự rà soát lại các đơn gửi dở để tránh tạo trùng.</p>
+<h3>4.1.3 Quy tắc nghiệp vụ (BR)</h3>
+<table>
+<thead>
+<tr>
+<th>Mã BR</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-banhang-001</td>
+<td>Khi đang Offline: chặn tạo đơn nếu loại hình kinh doanh không được phép bán offline, hoặc bộ nhớ máy ở mức nguy kịch; mức thấp thì chỉ cảnh báo.</td>
+</tr>
+<tr>
+<td>BR-banhang-002</td>
+<td>Khi sửa đơn và bấm Thanh toán: hệ thống tự kiểm tra lại hiệu lực khuyến mại hiện có; khuyến mại không còn hợp lệ sẽ tự gỡ và dừng lại để thu ngân kiểm tra.</td>
+</tr>
+<tr>
+<td>BR-banhang-003</td>
+<td>Hình thức bán Tại chỗ bắt buộc phải chọn bàn; giỏ hàng không được để trống.</td>
+</tr>
+<tr>
+<td>BR-banhang-004</td>
+<td>Sản phẩm quản lý lô bắt buộc chọn ít nhất 1 lô; sản phẩm quản lý IMEI/Serial bắt buộc chọn mã trước khi gửi đơn.</td>
+</tr>
+<tr>
+<td>BR-banhang-005</td>
+<td>Đơn có tổng tiền bằng 0 (trừ phòng khách sạn) phải xác nhận trước khi tiếp tục.</td>
+</tr>
+<tr>
+<td>BR-banhang-006</td>
+<td>Trước khi mở màn thanh toán, hệ thống tự gỡ mọi khuyến mại/voucher đã hết hạn và tính lại tiền, có cảnh báo cho thu ngân.</td>
+</tr>
+<tr>
+<td>BR-banhang-007</td>
+<td>Nếu cửa hàng đã cấu hình hoá đơn điện tử nhưng còn thiếu thông tin kết nối/thông tin hoá đơn, hoặc thiếu mã Cơ quan Thuế bắt buộc, hệ thống chặn Thanh toán (không chặn Lưu tạm). Cửa hàng chưa từng cấu hình hoá đơn điện tử thì không bị chặn.</td>
+</tr>
+<tr>
+<td>BR-banhang-008</td>
+<td>Chênh lệch tiền thuế đơn hàng so với tổng thuế các dòng sản phẩm khác 0 sẽ chặn cả Lưu đơn lẫn Thanh toán, trừ khi chênh lệch chỉ 1đ (hệ thống tự điều chỉnh).</td>
+</tr>
+<tr>
+<td>BR-banhang-009</td>
+<td>Khi sản phẩm có theo dõi tồn kho và không cho bán âm: vượt tồn kho hoặc tồn theo lô sẽ bị ép về mức tối đa và báo lỗi.</td>
+</tr>
+<tr>
+<td>BR-banhang-010</td>
+<td>Bắt buộc chọn phương thức thanh toán hợp lệ trước khi hoàn tất; khách lẻ và nhà cung cấp mặc định không được phép ghi nợ.</td>
+</tr>
+<tr>
+<td>BR-banhang-011</td>
+<td>Hạn mức thanh toán qua mã QR (cổng thanh toán và VietQR): tối thiểu 2.000đ, tối đa 500.000.000đ; vượt hạn mức VietQR thì ưu tiên chuyển sang Chuyển khoản thường nếu có.</td>
+</tr>
+<tr>
+<td>BR-banhang-012</td>
+<td>Khi hệ thống báo thiếu thông tin người mua: nếu đang là khách lẻ thì yêu cầu chọn khách hàng; nếu đã có khách hàng thì yêu cầu bổ sung thông tin người mua.</td>
+</tr>
+<tr>
+<td>BR-banhang-013</td>
+<td>Chi nhánh có bật Bếp và bật xác thực bằng mã PIN: huỷ hoặc giảm món đã gửi bếp bắt buộc nhập mã PIN quản lý 6 số. Chỉ đổi giá hoặc kiểu giao đơn thì không yêu cầu mã PIN.</td>
+</tr>
+<tr>
+<td>BR-banhang-014</td>
+<td>Thanh toán cần quyền hoàn tất đơn (ẩn nút nếu không có quyền); sửa đơn giá cần quyền riêng; tạo sản phẩm mới ngay trên đơn cần quyền thêm sản phẩm.</td>
+</tr>
+<tr>
+<td>BR-banhang-015</td>
+<td>Loại hình Xăng dầu (khi công ty bật yêu cầu): phải khai đủ địa chỉ/mã địa điểm/tỉnh-phường kinh doanh trước khi thanh toán; Lưu đơn không bị chặn.</td>
+</tr>
+<tr>
+<td>BR-banhang-016</td>
+<td>Món bếp báo hết sẽ bị làm mờ, không thêm được vào giỏ và không sao chép được đơn có chứa món đó.</td>
+</tr>
+<tr>
+<td>BR-banhang-017</td>
+<td>Chống thao tác trùng lặp: Lưu tạm / Thanh toán / Thanh toán nhanh / In tạm tính dùng chung một khoá chặn bấm liên tiếp.</td>
+</tr>
+<tr>
+<td>BR-banhang-018</td>
+<td>Thời gian chờ ghi đơn mặc định 20 giây (có thể cấu hình tăng thêm nhưng không giảm).</td>
+</tr>
+</tbody>
+</table>
+<h3>4.1.4 Đề xuất nội dung Toast/Popup — FR-01</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bán tại chỗ chưa chọn bàn</td>
+<td>"Vui lòng chọn bàn cho đơn ăn tại bàn."</td>
+<td><strong>Inline FE</strong> — báo lỗi ngay dưới khu vực chọn bàn khi bấm Thanh toán, bỏ toast.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Giỏ hàng rỗng</td>
+<td>"Danh sách sản phẩm không được để trống"</td>
+<td>Giữ toast: "Giỏ hàng <strong>chưa có sản phẩm nào</strong>." — đây là trạng thái cả giỏ hàng rỗng, không map vào 1 ô.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Sản phẩm quản lý lô chưa chọn lô</td>
+<td>"Sản phẩm "@productName" chưa chọn lô"</td>
+<td><strong>Inline FE</strong> — báo ngay dưới ô chọn lô của dòng sản phẩm đó.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Sản phẩm quản lý IMEI chưa chọn mã</td>
+<td>"Vui lòng chọn mã số Serial/IMEI cho sản phẩm "@productName""</td>
+<td><strong>Inline FE</strong> — ngay dưới ô chọn IMEI/Serial của dòng.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Màn chọn IMEI bấm xác nhận khi rỗng</td>
+<td>"Vui lòng chọn IMEI/Serial"</td>
+<td><strong>Inline FE</strong> — cùng ô với STT 4.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Tổng tiền đơn = 0đ, bấm Lưu/Thanh toán</td>
+<td>"Đơn hàng chưa có giá trị. Bạn có muốn tiếp tục?"</td>
+<td>Giữ popup xác nhận — đây là bước xác nhận cố ý, không phải lỗi.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Khuyến mại tự động hết hạn trước khi thanh toán</td>
+<td>"Khuyến mại @names đã hết hạn và đã được gỡ khỏi đơn hàng."</td>
+<td>Giữ toast — hệ thống tự hành động, cần báo cho thu ngân biết, không map vào 1 ô nhập.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Chênh lệch thuế VAT khác 0, chặn Lưu/Thanh toán</td>
+<td>"Chênh lệch tiền thuế đơn hàng và tổng thuế sản phẩm là @differenceđ. Vui lòng chỉnh sửa lại tiền thuế của sản phẩm để khớp với thuế đơn hàng."</td>
+<td>Giữ nguyên câu gốc (đã rõ ràng, có hướng dẫn cụ thể), chỉ thêm in đậm: "...là <strong>@differenceđ</strong>. Vui lòng <strong>chỉnh sửa lại tiền thuế của sản phẩm</strong>..." — lỗi chéo nhiều dòng, không map 1 ô.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Sửa tay Tổng VAT chênh ≤ 1đ</td>
+<td>"...Hệ thống sẽ tự động điều chỉnh tiền chênh lệch vào tiền thuế của sản phẩm cuối cùng."</td>
+<td>Giữ popup xác nhận — đã rõ, chỉ thêm in đậm phần tự động điều chỉnh.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Thiếu trường cấu hình hoá đơn điện tử</td>
+<td>"Không thể tạo đơn hàng vì thiếu @fields. Vui lòng vào Cấu hình hoá đơn điện tử để bổ sung." (nút Cấu hình ngay / Quay lại)</td>
+<td>Giữ popup — đã đúng chuẩn: nêu đúng trường thiếu + nút điều hướng thẳng tới chỗ xử lý.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Ký hiệu máy tính tiền thiếu mã Cơ quan Thuế</td>
+<td>"Không thể tạo đơn hàng vì chưa có mã Cơ quan Thuế. Vui lòng vào Cấu hình hoá đơn điện tử để bổ sung."</td>
+<td>Giữ popup — tương tự STT 10.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Hệ thống báo thiếu thông tin người mua</td>
+<td>"Bổ sung thông tin người mua" + nội dung theo phản hồi hệ thống</td>
+<td>Giữ popup có nút "Bổ sung" — đã đúng mô hình.</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Bấm thoát khi đang tạo đơn dở</td>
+<td>"Xác nhận dừng tạo đơn hàng? Thông tin đơn hàng sẽ không được lưu..."</td>
+<td>Giữ popup xác nhận.</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Tạo/Lưu/Cập nhật đơn thành công</td>
+<td>"Tạo đơn hàng thành công" / "Lưu đơn hàng thành công" / "Cập nhật đơn hàng thành công"</td>
+<td>Giữ toast thành công, đã đủ ngắn gọn.</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Số lô không đủ tồn kho</td>
+<td>"@productName: Số lô @lotNo không đủ số lượng tồn kho."</td>
+<td><strong>Inline FE</strong> — ngay dưới ô chọn lô của dòng.</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Bán vượt tồn kho</td>
+<td>"Sản phẩm &lt;tên&gt; xuất quá số lượng tồn (&lt;tồn&gt; &lt;đvt&gt;)"</td>
+<td><strong>Inline FE</strong> — ngay dưới ô số lượng của dòng sản phẩm.</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Tồn kho dưới định mức tối thiểu (chỉ cảnh báo, không chặn)</td>
+<td>"Sản phẩm &lt;tên&gt; có hạn mức tồn dưới &lt;min&gt;"</td>
+<td>Giữ toast — cảnh báo thông tin thêm, không chặn thao tác nên không cần đổi sang Inline.</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Chưa chọn nhóm topping bắt buộc</td>
+<td>"Bạn chưa chọn nhóm bán kèm bắt buộc!"</td>
+<td><strong>Inline FE</strong> — ngay khu vực chọn topping của dòng sản phẩm, bỏ dấu chấm than.</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Sản phẩm/Combo chưa có lô hàng trong kho</td>
+<td>"Sản phẩm chưa có lô hàng. Vui lòng nhập kho trước khi bán"</td>
+<td>Giữ toast — đây là tình trạng chưa nhập kho (việc khác màn hình), không phải lỗi chọn trên form này.</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Combo dưới số lượng tối thiểu / vượt tối đa</td>
+<td>"Số lượng sản phẩm của @name tối thiểu là @quantity" / "...tối đa được chọn là @quantity"</td>
+<td><strong>Inline FE</strong> — ngay ô số lượng của combo; tách rõ 2 câu riêng (tối thiểu / tối đa), không gộp.</td>
+</tr>
+<tr>
+<td>21</td>
+<td>(a) Chưa chọn kho khi sản phẩm nhiều kho</td>
+<td>"Vui lòng chọn kho"</td>
+<td><strong>Inline FE</strong> — ngay ô chọn kho của dòng.</td>
+</tr>
+<tr>
+<td>21b</td>
+<td>(b) Sản phẩm vượt số lượng tặng tối đa</td>
+<td>"Sản phẩm '@productName' vượt quá số lượng tặng cho phép!"</td>
+<td><strong>Inline FE</strong> — ngay ô số lượng quà tặng. <em>(Tách khỏi STT 21 gốc — 2 điều kiện khác nhau không nên chung 1 dòng.)</em></td>
+</tr>
+<tr>
+<td>22</td>
+<td>Chưa chọn sản phẩm khuyến mại</td>
+<td>"Bạn chưa chọn sản phẩm khuyến mại"</td>
+<td><strong>Inline FE</strong> — ngay khu vực chọn sản phẩm khuyến mại.</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Đổi sang loại khuyến mại khác trên cùng đơn</td>
+<td>"...ấn tiếp tục đơn hàng sẽ tự động huỷ chương trình khuyến mại trước đó. Bạn có muốn tiếp tục?"</td>
+<td>Giữ popup xác nhận.</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Khuyến mại thay đổi khi sửa đơn</td>
+<td>"Khuyến mại đã thay đổi, một số ưu đãi không còn hợp lệ"</td>
+<td>Giữ toast — dữ liệu thay đổi từ nơi khác, không phải lỗi nhập liệu.</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Quy đổi điểm khi thẻ chưa có chính sách</td>
+<td>"Thẻ [@cardName] không tồn tại chính sách. Bạn có chắc chắn muốn quy đổi điểm không?"</td>
+<td>Giữ popup xác nhận.</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Tiền quy đổi điểm ≤ 0</td>
+<td>"Số tiền quy đổi phải lớn hơn 0"</td>
+<td><strong>Inline FE</strong> — ngay ô nhập số tiền quy đổi.</td>
+</tr>
+<tr>
+<td>27</td>
+<td>Giỏ có món vừa bị bếp báo hết</td>
+<td>"Món @products vừa báo hết, vui lòng kiểm tra lại giỏ hàng trước khi thông báo bếp."</td>
+<td>Giữ toast — cập nhật thời gian thực từ Bếp, không phải lỗi nhập liệu.</td>
+</tr>
+<tr>
+<td>28</td>
+<td>Huỷ món thành công (không xác định món)</td>
+<td>"Huỷ món thành công."</td>
+<td>Giữ toast thành công.</td>
+</tr>
+<tr>
+<td>29</td>
+<td>Chưa chọn phương thức thanh toán</td>
+<td>"Vui lòng chọn phương thức thanh toán"</td>
+<td><strong>Inline FE</strong> — ngay khu vực chọn phương thức thanh toán.</td>
+</tr>
+<tr>
+<td>30</td>
+<td>Khách lẻ / nhà cung cấp mặc định ghi nợ</td>
+<td>"Khách lẻ không được ghi nợ. Vui lòng nhập đủ số tiền thanh toán." / "Nhà cung cấp mặc định không được phép ghi nợ"</td>
+<td><strong>Inline FE</strong> — ngay ô số tiền thanh toán, giữ đúng câu gốc cho từng trường hợp.</td>
+</tr>
+<tr>
+<td>31</td>
+<td>Ghi đè lịch sử thanh toán cũ</td>
+<td>"Sau khi xác nhận, tất cả lịch sử thanh toán trước đó sẽ mất, hệ thống sẽ ghi nhận thông tin thanh toán mới."</td>
+<td>Giữ popup xác nhận — cảnh báo mất dữ liệu, cần xác nhận rõ ràng.</td>
+</tr>
+<tr>
+<td>32</td>
+<td>Hạn mức Cổng thanh toán/VietQR (dưới 2.000đ hoặc trên 500 triệu)</td>
+<td>"Giá trị đơn hàng tối thiểu là 2.000 VND" / "...tối đa là 500.000.000 VND"</td>
+<td><strong>Inline FE</strong> — ngay ô số tiền thanh toán qua QR.</td>
+</tr>
+<tr>
+<td>33</td>
+<td>Thao tác không hỗ trợ khi Offline</td>
+<td>"Chức năng không khả dụng trong chế độ ngoại tuyến"</td>
+<td>Giữ toast — trạng thái hệ thống (mất mạng), không phải lỗi nhập liệu.</td>
+</tr>
+<tr>
+<td>34</td>
+<td>Bộ nhớ máy nguy kịch/thấp khi Offline</td>
+<td>Popup chặn (nguy kịch) / Toast cảnh báo (thấp)</td>
+<td>Giữ như đề xuất — trạng thái thiết bị, cần cảnh báo rõ ràng.</td>
+</tr>
+<tr>
+<td>35</td>
+<td>Quyền Micro/Nhận dạng giọng nói bị từ chối</td>
+<td>"Tính năng này cần quyền @permission... Vui lòng bật quyền trong Cài đặt rồi quay lại." (nút Mở cài đặt)</td>
+<td>Giữ popup — đúng mô hình, có nút điều hướng.</td>
+</tr>
+<tr>
+<td>36</td>
+<td>Micro chưa sẵn sàng / chưa nói / không tìm thấy sản phẩm (giọng nói)</td>
+<td>"Micro chưa sẵn sàng lắng nghe" / "Hãy bật micro và nói gì đó" / "Không có sản phẩm nào"</td>
+<td>Giữ toast — trạng thái thao tác giọng nói theo thời gian thực, bỏ "Hãy" theo chuẩn giọng văn, đổi thành "Vui lòng nói thử lại."</td>
+</tr>
+<tr>
+<td>37</td>
+<td>Thuế sản phẩm nhập nhỏ hơn 0</td>
+<td>"Thuế sản phẩm phải lớn hơn 0"</td>
+<td><strong>Inline FE</strong> — ngay ô nhập thuế của dòng sản phẩm.</td>
+</tr>
+<tr>
+<td>38a</td>
+<td>Xoá dòng tách dịch vụ khi chỉ còn 1 dòng</td>
+<td>"Phải có ít nhất 1 sản phẩm"</td>
+<td><strong>Inline FE</strong> — ngay khu vực dòng dịch vụ đang tách.</td>
+</tr>
+<tr>
+<td>38b</td>
+<td>Số lượng lô dưới mức tối thiểu</td>
+<td>"Số lượng lô tối thiểu của @productName là @quantity"</td>
+<td><strong>Inline FE</strong> — ngay ô số lượng lô. <em>(Tách khỏi STT 38 gốc.)</em></td>
+</tr>
+<tr>
+<td>39</td>
+<td>Thu hồi khuyến mại cấp sản phẩm</td>
+<td>"Đơn hàng không còn đủ điều kiện khuyến mại"</td>
+<td>Giữ toast — hệ thống tự thu hồi do thay đổi số lượng, không phải lỗi nhập liệu.</td>
+</tr>
+<tr>
+<td>40</td>
+<td>Huỷ món / Thông báo bếp / Hoàn thành món thành công</td>
+<td>"Huỷ @quantity @productName thành công." / "Thông báo bếp thành công" / các thông báo chế biến xong</td>
+<td>Giữ toast thành công.</td>
+</tr>
+<tr>
+<td>41</td>
+<td>Mất mạng trong màn Bán hàng / bộ nhớ dưới 100MB</td>
+<td>"Hệ thống tạm thời mất kết nối. Bạn vẫn có thể bán hàng" / cảnh báo bộ nhớ</td>
+<td>Giữ toast — trạng thái hệ thống/thiết bị.</td>
+</tr>
+<tr>
+<td>42</td>
+<td>Bộ nhớ thiết bị dưới 20MB (chặn lưu đơn offline)</td>
+<td>"Bộ nhớ thiết bị không đủ..."</td>
+<td>Giữ popup chặn — bảo vệ dữ liệu, cần hiển thị rõ ràng và chặn hành động.</td>
+</tr>
+<tr>
+<td>43</td>
+<td>Mất mạng / lỗi hệ thống khi đang bán</td>
+<td>"Mất kết nối mạng" / "Hệ thống đang gặp sự cố!" — vẫn cho tiếp tục bán</td>
+<td>Giữ popup (đã có nút Đóng/Bán hàng).</td>
+</tr>
+<tr>
+<td>44</td>
+<td>Banner &amp; kết quả đồng bộ Offline</td>
+<td>"Chế độ ngoại tuyến - @count đơn cần đồng bộ" ...</td>
+<td>Giữ banner trạng thái, không phải lỗi.</td>
+</tr>
+<tr>
+<td>45</td>
+<td>Đồng bộ thất bại / mã lỗi đồng bộ</td>
+<td>"Đồng bộ thất bại: @error" ...</td>
+<td>Giữ toast — kết quả thao tác hệ thống nền.</td>
+</tr>
+<tr>
+<td>46</td>
+<td>Ghi chú QR Offline / hướng dẫn chuyển khoản thủ công khi mất mạng</td>
+<td>Ghi chú hiển thị cố định trên màn QR</td>
+<td>Giữ nguyên — đây là hướng dẫn hiển thị, không phải thông báo lỗi.</td>
+</tr>
+<tr>
+<td>47</td>
+<td>Thêm sản phẩm đang báo hết</td>
+<td>"Không thể thêm @productName do món đang hết."</td>
+<td>Giữ toast — trạng thái tồn món theo thời gian thực từ Bếp, không phải lỗi nhập liệu.</td>
+</tr>
+<tr>
+<td>48</td>
+<td>Sao chép đơn có món đang hết</td>
+<td>"Không thể sao chép đơn do món @products đang hết."</td>
+<td>Giữ toast — tương tự STT 47.</td>
+</tr>
+<tr>
+<td>49</td>
+<td>Xăng dầu thiếu địa điểm kinh doanh</td>
+<td>"Khách hàng cần cấu hình Mã địa điểm kinh doanh và Địa chỉ kinh doanh" (nút Cấu hình ngay)</td>
+<td>Giữ popup — đã có nút điều hướng đúng chuẩn.</td>
+</tr>
+<tr>
+<td>50</td>
+<td>Sai mã PIN quản lý / bị khoá</td>
+<td>"Mã PIN không đúng. Còn @count lần thử." / "Đã nhập sai mã PIN 5 lần. Vui lòng thử lại sau @time."</td>
+<td><strong>Inline FE</strong> — ngay dưới ô nhập mã PIN trong sheet xác thực.</td>
+</tr>
+<tr>
+<td>51a</td>
+<td>Đa phương thức: chưa chọn phương thức nào</td>
+<td>"Vui lòng chọn ít nhất một phương thức thanh toán"</td>
+<td><strong>Inline FE</strong> — ngay khu vực chọn phương thức.</td>
+</tr>
+<tr>
+<td>51b</td>
+<td>Đa phương thức: số tiền một dòng ≤ 0</td>
+<td>"Số tiền của mỗi phương thức phải lớn hơn 0"</td>
+<td><strong>Inline FE</strong> — ngay ô số tiền của dòng đó. <em>(Tách khỏi STT 51 gốc.)</em></td>
+</tr>
+<tr>
+<td>51c</td>
+<td>Đa phương thức: thiếu nguồn tiền</td>
+<td>"Vui lòng chọn nguồn tiền cho từng phương thức"</td>
+<td><strong>Inline FE</strong> — ngay ô chọn nguồn tiền của dòng.</td>
+</tr>
+<tr>
+<td>52a</td>
+<td>Đa phương thức: các dòng khác vượt tổng tiền cần thu</td>
+<td>"Chỉ Tiền mặt được nhập vượt số tiền cần thanh toán..."</td>
+<td><strong>Inline FE</strong> — ngay dòng vi phạm.</td>
+</tr>
+<tr>
+<td>52b</td>
+<td>Đa phương thức: dòng QR dưới/trên hạn mức</td>
+<td>"Số tiền thanh toán qua VietQR/Cổng thanh toán tối thiểu/tối đa là..."</td>
+<td><strong>Inline FE</strong> — ngay ô số tiền dòng QR. <em>(Tách khỏi STT 52 gốc.)</em></td>
+</tr>
+<tr>
+<td>53</td>
+<td>Xăng dầu/Taxi kiểu cũ chưa chọn hình thức thanh toán</td>
+<td>"Hình thức thanh toán không được để trống!"</td>
+<td><strong>Inline FE</strong> — ngay ô chọn/nhập hình thức thanh toán, bỏ dấu chấm than.</td>
+</tr>
+<tr>
+<td>54</td>
+<td>In chốt đồ khi chưa gửi bếp món nào</td>
+<td>"Vui lòng chọn ít nhất 1 sản phẩm để chốt đồ."</td>
+<td>Giữ toast — điều kiện nghiệp vụ của thao tác in, không map 1 ô nhập cụ thể.</td>
+</tr>
+<tr>
+<td>55</td>
+<td>Xoá giỏ hàng ở màn chọn sản phẩm</td>
+<td>"Xoá giỏ hàng? Tất cả sản phẩm đã chọn sẽ bị xoá khỏi giỏ hàng."</td>
+<td>Giữ popup xác nhận.</td>
+</tr>
+<tr>
+<td>56</td>
+<td>Thoát đơn đã in tạm tính còn thay đổi chưa lưu</td>
+<td>"Bỏ thay đổi? Bạn có thay đổi chưa lưu..."</td>
+<td>Giữ popup xác nhận.</td>
+</tr>
+<tr>
+<td>57</td>
+<td>Kết quả huỷ cả đơn</td>
+<td>"Huỷ đơn hàng thành công!" / "Huỷ đơn không thành công. Vui lòng thử lại."</td>
+<td>Giữ toast, bỏ dấu chấm than ở câu thành công.</td>
+</tr>
+<tr>
+<td>58</td>
+<td>Nhận phòng khách sạn thành công</td>
+<td>"Nhận phòng thành công"</td>
+<td>Giữ toast thành công.</td>
+</tr>
+</tbody>
+</table>
+<h2>4.2. FR-02 – Tạo đơn theo loại hình kinh doanh đặc thù</h2>
+<h3>4.2.1 Tổng quan 36 loại hình kinh doanh</h3>
+<p>App gom 36 loại hình kinh doanh vào 4 nhóm hiển thị (Ăn uống - giải trí; Bán buôn - bán lẻ; Lưu trú - làm đẹp; Khác), mỗi nhóm có quy tắc tạo đơn và bật/tắt tính năng (Offline, Gọi món QR, Gộp/Tách đơn) khác nhau theo bảng sau.</p>
+<table>
+<thead>
+<tr>
+<th>Nhóm loại hình</th>
+<th>Ví dụ</th>
+<th>Offline</th>
+<th>Gọi món QR</th>
+<th>Gộp/Tách đơn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lưu trú (Khách sạn, Karaoke, Bi-a, Homestay)</td>
+<td>—</td>
+<td>Không</td>
+<td>Không</td>
+<td>Không</td>
+</tr>
+<tr>
+<td>Ăn uống có Bếp (Nhà hàng, Cafe, Quán ăn, Bakery, Fast food...)</td>
+<td>—</td>
+<td>Không</td>
+<td>Có (một số loại hình)</td>
+<td>Có</td>
+</tr>
+<tr>
+<td>Bán buôn/bán lẻ thông thường</td>
+<td>Tạp hoá, Thời trang, Điện máy, Mẹ &amp; bé...</td>
+<td>Có</td>
+<td>Không</td>
+<td>Không</td>
+</tr>
+<tr>
+<td>Đặc thù riêng</td>
+<td>Xăng dầu, Vàng bạc, Vé &amp; thẻ dịch vụ, Bán xe, Nhà thuốc, Taxi</td>
+<td>Tuỳ loại (xem BR bên dưới)</td>
+<td>Không</td>
+<td>Không</td>
+</tr>
+<tr>
+<td>Làm đẹp/Dịch vụ sức khoẻ (Spa, Salon, Phòng khám, Fitness)</td>
+<td>—</td>
+<td>Không</td>
+<td>Không</td>
+<td>Không</td>
+</tr>
+</tbody>
+</table>
+<p>[ASSUMPTION] Spa, Hair Salon, Phòng khám, Fitness hiện dùng chung giao diện bán hàng mặc định (chưa có màn hình đặc thù cho liệu trình/buổi dịch vụ) — nêu rõ trong Điểm cần xác minh.</p>
+<h3>4.2.2 Quy tắc riêng theo loại hình (BR)</h3>
+<table>
+<thead>
+<tr>
+<th>Mã BR</th>
+<th>Loại hình</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-banhang-101</td>
+<td>Lưu trú (Khách sạn, Karaoke, Bi-a, Homestay)</td>
+<td>Nút chính đổi thành Nhận phòng/Trả phòng. Đơn giá phòng khoá khi phòng đã được nhận/đặt trước, chỉ sửa được khi phòng còn trống. Hệ thống tự tính tiền theo 4 kiểu giá (theo ngày, theo block giờ, theo khung giờ, theo thời gian sử dụng bậc thang) và tự tách dòng nếu phòng có giá ngày lễ/cuối tuần khác ngày thường.</td>
+</tr>
+<tr>
+<td>BR-banhang-102</td>
+<td>Xăng dầu</td>
+<td>Bán theo Tiền hoặc theo Lít; có thể lấy số liệu từ nhật ký bơm. Thanh toán trực tiếp, không qua màn thanh toán chung; ẩn hình thức Điểm và Thẻ khách hàng.</td>
+</tr>
+<tr>
+<td>BR-banhang-103</td>
+<td>Taxi (kiểu cũ)</td>
+<td>Dùng chung cơ chế với Xăng dầu nhưng số lượng luôn là 1; có thêm biển số xe và điểm đón/điểm đến.</td>
+</tr>
+<tr>
+<td>BR-banhang-104</td>
+<td>Nhà thuốc</td>
+<td>Bật "Bán thuốc theo đơn" sẽ tra cứu đơn thuốc và thay toàn bộ giỏ hàng bằng danh sách thuốc trong đơn; thuốc chưa có trong danh mục cửa hàng sẽ hiển thị mờ kèm ghi chú "Chưa có sản phẩm trong danh sách" để thu ngân chọn lại thuốc thay thế.</td>
+</tr>
+<tr>
+<td>BR-banhang-105</td>
+<td>Vàng bạc</td>
+<td>Tính thành tiền theo công thức công xá cấu hình riêng theo công ty (đơn giá, số lượng, công thức cộng/trừ/nhân/chia tuỳ thuộc tính sản phẩm).</td>
+</tr>
+<tr>
+<td>BR-banhang-106</td>
+<td>Vé &amp; thẻ dịch vụ</td>
+<td>Luồng tạo đơn đơn giản hoá: bỏ qua kiểm tra bán xe/lô/IMEI, bỏ qua cảnh báo đơn 0đ, gửi thẳng lên hệ thống mà không qua màn thanh toán; có luồng in vé riêng.</td>
+</tr>
+<tr>
+<td>BR-banhang-107</td>
+<td>Bán xe (áp dụng cho mọi loại hình có bật tính năng)</td>
+<td>Mỗi xe là một dòng hàng riêng; bắt buộc nhập số khung, số máy và chọn khách hàng thật (không dùng khách lẻ) trước khi gửi đơn. Xe đã qua sử dụng bắt buộc thêm thông tin năm sản xuất, nhãn hiệu, biển số...</td>
+</tr>
+<tr>
+<td>BR-banhang-108</td>
+<td>Vận chuyển đặc thù (hàng hoá cần khai báo vận chuyển, áp dụng mọi loại hình)</td>
+<td>Khi thêm sản phẩm thuộc nhóm này, bắt buộc nhập biển số và điểm đón/điểm trả trước khi tiếp tục chọn combo/topping.</td>
+</tr>
+<tr>
+<td>BR-banhang-109</td>
+<td>Có bật thuế tiêu thụ đặc biệt</td>
+<td>Cho nhập tên và tỷ lệ thuế riêng; tự tính và cộng/trừ vào tổng tiền đơn theo cấu hình "đã bao gồm thuế" hay chưa.</td>
+</tr>
+</tbody>
+</table>
+<h3>4.2.3 Đề xuất nội dung Toast/Popup — FR-02</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Loại hình</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Lưu trú</td>
+<td>Trả phòng khi phòng chưa nhận</td>
+<td><strong>Inline FE</strong> — ngay khu vực trạng thái phòng, bỏ toast.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Lưu trú / Dịch vụ theo giờ</td>
+<td>Giờ trả ≤ giờ nhận hoặc giờ bắt đầu ≥ giờ kết thúc</td>
+<td><strong>Inline FE</strong> — ngay ô chọn giờ trả/kết thúc.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Dịch vụ theo giờ</td>
+<td>Chưa chọn thời gian sử dụng để tính giá</td>
+<td><strong>Inline FE</strong> — ngay ô chọn thời gian sử dụng.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Lưu trú</td>
+<td>Nhận phòng thành công</td>
+<td>Giữ toast thành công.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Lưu trú</td>
+<td>Chuyển sang đơn phòng khác trên sơ đồ</td>
+<td>Giữ popup xác nhận.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Xăng dầu / Taxi</td>
+<td>Chưa chọn hình thức thanh toán</td>
+<td><strong>Inline FE</strong> — dùng chung với STT 53 ở FR-01.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Bán xe</td>
+<td>Chưa chọn khách hàng (đang là khách lẻ)</td>
+<td><strong>Inline FE</strong> — ngay khu vực chọn khách hàng.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Bán xe</td>
+<td>Thiếu số khung/số máy hoặc chưa đủ thông tin xe</td>
+<td><strong>Inline FE</strong> — ngay ô tương ứng trong form thông tin xe.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Bán xe</td>
+<td>Sai định dạng form thông tin xe (năm sản xuất, số chữ số)</td>
+<td><strong>Inline FE</strong> — ngay từng ô trong form thông tin xe.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Nhà thuốc</td>
+<td>Tắt công tắc "Bán thuốc theo đơn"</td>
+<td>Giữ toast cảnh báo — nêu đúng hệ quả (không gửi dữ liệu dược quốc gia), không phải lỗi nhập liệu.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Nhà thuốc</td>
+<td>Thay thế đơn thuốc hiện tại bằng đơn thuốc khác</td>
+<td>Giữ popup xác nhận.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Nhà thuốc</td>
+<td>Xoá dòng thuốc cuối cùng của đơn thuốc</td>
+<td>Giữ popup xác nhận.</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Xăng dầu</td>
+<td>Thiếu cấu hình địa điểm kinh doanh khi thanh toán</td>
+<td>Giữ popup — đã có nút "Cấu hình ngay" điều hướng đúng chỗ, dùng chung với BR-banhang-015.</td>
+</tr>
+</tbody>
+</table>
+<h2>4.3. FR-03 – Đơn giao hàng (đơn vị vận chuyển, vận đơn, đơn hoàn)</h2>
+<h3>4.3.1 Phạm vi</h3>
+<p>Bán hàng có tích hợp trực tiếp các hãng vận chuyển: nhập người gửi/người nhận, khối lượng kiện hàng, chọn hãng và tạo vận đơn ngay khi tạo đơn; theo dõi vận đơn ở chi tiết đơn; quản lý vận đơn và đơn hoàn ở màn riêng. Việc kết nối tài khoản hãng và cấu hình loại phí/thời điểm tạo hoá đơn thực hiện ở màn Thiết lập vận chuyển (ngoài phạm vi tài liệu này).</p>
+<h3>4.3.2 Luồng xử lý</h3>
+<p><strong>Main flow:</strong><br />
+1. Chọn kiểu giao đơn "Vận chuyển".<br />
+2. Nhập/chọn người gửi (địa chỉ lấy hàng đã lưu), người nhận (theo sổ địa chỉ khách hàng hoặc nhập mới) và khối lượng/kích thước kiện hàng.<br />
+3. Hệ thống báo giá các hãng đã kết nối, chia theo nhóm Tiêu chuẩn/Tiết kiệm/Nhanh.<br />
+4. Chọn hãng, tuỳ chỉnh thêm (người trả cước, thu hộ COD, bảo hiểm...), xác nhận.<br />
+5. Gửi vận đơn cho hãng (kể cả khi lưu tạm đơn); hãng chỉ chính thức tạo vận đơn khi đơn hoàn tất.</p>
+<p><strong>Alternative flows:</strong><br />
+- <strong>2a. Đổi thông tin sau khi đã chọn hãng</strong> (người gửi/nhận, khối lượng, dòng hàng, tiền hàng): hệ thống tự bỏ hãng đã chọn, yêu cầu chọn lại.<br />
+- <strong>4a. Hãng từ chối vận đơn của đơn đã lưu:</strong> khoá kiểu "Vận chuyển", chỉ cho gửi lại vận đơn của chính đơn đó.<br />
+- <strong>4b. Sửa đơn đã có vận đơn:</strong> nếu không đổi thông tin giao hàng thì giữ nguyên vận đơn cũ; nếu đổi thì phải chọn lại hãng (vận đơn cũ bị huỷ và tạo lại).</p>
+<p><strong>Exception flow:</strong><br />
+- <strong>2b. Hãng không báo giá được / kiện hàng vượt giới hạn hãng:</strong> hiển thị "Không khả dụng" kèm lý do, xếp cuối danh sách, không chặn chọn hãng khác.</p>
+<h3>4.3.3 Quy tắc nghiệp vụ (BR)</h3>
+<table>
+<thead>
+<tr>
+<th>Mã BR</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-banhang-201</td>
+<td>Kiểu giao đơn gồm: Mặc định, Ăn tại bàn (bắt buộc chọn bàn), Mang về, Vận chuyển. Lựa chọn được hệ thống nhớ theo từng người dùng cho lần tạo đơn sau.</td>
+</tr>
+<tr>
+<td>BR-banhang-202</td>
+<td>Khi chuyển sang chế độ Offline, đơn đang chọn Vận chuyển tự động chuyển về Mang về (không hỗ trợ giao hàng offline).</td>
+</tr>
+<tr>
+<td>BR-banhang-203</td>
+<td>Khối lượng kiện hàng (trọng lượng, dài, rộng, cao) là bắt buộc và phải lớn hơn 0 trước khi báo giá hoặc gửi vận đơn.</td>
+</tr>
+<tr>
+<td>BR-banhang-204</td>
+<td>Bắt buộc chọn hãng vận chuyển trước khi lưu/thanh toán đơn "Vận chuyển" — trừ khi cửa hàng tắt tính năng bán hàng qua đơn vị vận chuyển, hoặc đang ở luồng thay thế/gộp/trả hàng/gọi món QR.</td>
+</tr>
+<tr>
+<td>BR-banhang-205</td>
+<td>Phí vận chuyển chỉ cộng vào tiền khách trả khi cấu hình "tính phí thành một dòng hàng hoá" và khách là người trả cước.</td>
+</tr>
+<tr>
+<td>BR-banhang-206</td>
+<td>Đơn đã chọn hãng vận chuyển: không thực hiện được Thay thế, Trả hàng, Gộp, Tách; chỉ huỷ được khi vận đơn còn cho phép huỷ.</td>
+</tr>
+<tr>
+<td>BR-banhang-207</td>
+<td>Xác nhận nhận hàng hoàn: số lượng nhập kho mặc định bằng số lượng nhận; phần chênh lệch (hàng lỗi/hỏng) bắt buộc nhập lý do, và sẽ được cộng tồn kho kèm chứng từ điều chỉnh tương ứng.</td>
+</tr>
+</tbody>
+</table>
+<h3>4.3.4 Hạn mức theo từng hãng vận chuyển</h3>
+<table>
+<thead>
+<tr>
+<th>Hãng</th>
+<th>Hạn mức chính</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shopee Express</td>
+<td>Kiện ≤ 17kg, mỗi chiều ≤ 60cm, tổng 3 chiều ≤ 180cm; thu hộ ≤ 20 triệu đồng; bảo hiểm ≤ 20 triệu đồng (gói Hoả tốc ≤ 3 triệu đồng, không hỗ trợ thu hộ).</td>
+</tr>
+<tr>
+<td>Giao Hàng Nhanh</td>
+<td>Kiện ≤ 50kg, mỗi chiều ≤ 200cm; thu hộ ≤ 50 triệu đồng; bảo hiểm ≤ 5 triệu đồng; từ 20kg phải khai khối lượng từng sản phẩm.</td>
+</tr>
+<tr>
+<td>Giao Hàng Tiết Kiệm</td>
+<td>Thu hộ 10 nghìn – 20 triệu đồng; bảo hiểm ≤ 20 triệu đồng; đơn trên 3 triệu đồng bắt buộc mua bảo hiểm.</td>
+</tr>
+<tr>
+<td>Viettel Post</td>
+<td>Cho xem hàng trước khi nhận bắt buộc phải có thu hộ.</td>
+</tr>
+<tr>
+<td>Vietnam Post</td>
+<td>Kiện ≤ 100kg, mỗi chiều ≤ 200cm; thu hộ ≤ 50 triệu đồng; bảo hiểm ≤ 100 triệu đồng.</td>
+</tr>
+<tr>
+<td>J&amp;T Express</td>
+<td>10g – 999kg; thu hộ và khai giá ≤ 30 triệu đồng; lưu kho tối đa 7 ngày.</td>
+</tr>
+<tr>
+<td>Ahamove</td>
+<td>Thu hộ ≤ 10 triệu đồng.</td>
+</tr>
+</tbody>
+</table>
+<h3>4.3.5 Đề xuất nội dung Toast/Popup — FR-03</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Chạm "Vận chuyển" khi đang Offline</td>
+<td>Giữ toast — trạng thái hệ thống (mất mạng), không phải lỗi nhập liệu.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Chọn hãng khi thiếu người gửi/người nhận/khối lượng</td>
+<td><strong>Inline FE</strong> — báo lỗi ngay dưới từng mục còn thiếu (người gửi / người nhận / khối lượng), bỏ toast gộp chung.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Sheet khối lượng bỏ trống ô bắt buộc</td>
+<td><strong>Inline FE</strong> — ngay dưới ô (trọng lượng/dài/rộng/cao) còn trống.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Giỏ hàng đổi sau khi đã chọn hãng</td>
+<td>Giữ toast — thông báo hệ quả tự động (hãng bị gỡ), không phải lỗi nhập liệu.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Lưu/thanh toán khi chưa chọn hãng</td>
+<td><strong>Inline FE</strong> — ngay khu vực chọn hãng vận chuyển.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Sửa đơn có vận đơn, đã đổi giao hàng, chưa chọn lại hãng</td>
+<td><strong>Inline FE</strong> — ngay khu vực chọn hãng vận chuyển.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Thiếu khối lượng/kích thước khi gửi vận đơn</td>
+<td><strong>Inline FE</strong> — ngay ô kích thước/khối lượng còn thiếu.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Gửi vận đơn khi không có mạng</td>
+<td>Giữ toast — trạng thái hệ thống, không phải lỗi nhập liệu.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Đơn đã lưu nhưng chưa gửi được sang hãng</td>
+<td>Giữ popup — nêu rõ nguyên nhân + hướng dẫn chọn lại hãng để gửi lại, đã đúng chuẩn.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Mua bảo hiểm khi đang cấu hình tạo hoá đơn sau khi giao thành công</td>
+<td>Giữ popup — đây là xung đột cấu hình hệ thống, cần điều hướng tới mục cấu hình, không map 1 ô trên form hiện tại.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Viettel Post cho xem hàng mà không thu hộ</td>
+<td><strong>Inline FE</strong> — ngay ô tuỳ chọn "Cho xem hàng".</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Thiếu khối lượng một số sản phẩm</td>
+<td><strong>Inline FE</strong> — ngay ô khối lượng sản phẩm còn thiếu.</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Tổng khối lượng sản phẩm lệch kiện hàng khai báo</td>
+<td><strong>Inline FE</strong> — ngay khu vực khối lượng kiện hàng, nêu rõ số liệu lệch.</td>
+</tr>
+<tr>
+<td>14–15</td>
+<td>Số tiền vượt/dưới hạn mức hãng (thu hộ, bảo hiểm...)</td>
+<td><strong>Inline FE</strong> — ngay ô số tiền tương ứng, nêu rõ hạn mức.</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Giao hàng tiết kiệm khai giá trên 3 triệu đồng</td>
+<td>Giữ toast cảnh báo — thông tin thêm về phí bảo hiểm, không chặn thao tác.</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Thay thế đơn đã chọn hãng</td>
+<td>Giữ popup — nêu đúng lý do chặn (đã có vận đơn), đã rõ.</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Trả hàng đơn đã chọn hãng</td>
+<td>Giữ popup — hướng dẫn đúng nơi xử lý (mục Đơn hoàn vận chuyển), đã rõ.</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Gộp/tách đơn đã chọn hãng</td>
+<td>Giữ toast — business rule chặn hành động do đã gắn vận đơn.</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Bấm "Hoàn thành" đơn giao qua hãng</td>
+<td>Giữ popup xác nhận — nêu rõ hệ quả (tạo hoá đơn ngay).</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Đơn hoàn có hoá đơn chưa hợp lệ</td>
+<td>Giữ toast — trạng thái hoá đơn điện tử ở hệ thống khác, không phải lỗi nhập liệu tại đây.</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Xác nhận hàng hoàn thiếu lý do hàng lỗi/hỏng</td>
+<td><strong>Inline FE</strong> — ngay ô nhập lý do.</td>
+</tr>
+<tr>
+<td>23–25</td>
+<td>Xác nhận hàng hoàn / yêu cầu chuyển hoàn / giao lại thành công</td>
+<td>Giữ toast thành công.</td>
+</tr>
+</tbody>
+</table>
+<h2>4.9. FR-09 – Quản lý Khu vực, Bàn/Phòng, Gọi món QR &amp; Đặt chỗ</h2>
+<h3>4.9.1 Bảng UI theo loại hình kinh doanh</h3>
+<table>
+<thead>
+<tr>
+<th>Loại hình</th>
+<th>Tên gọi hiển thị</th>
+<th>Đặc thù</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ăn uống / Mặc định</td>
+<td>Quản lý bàn, Khu vực, Bàn</td>
+<td>Cho phép tạo nhiều đơn song song trên 1 bàn; hỗ trợ Gọi món QR và Đặt bàn.</td>
+</tr>
+<tr>
+<td>Lưu trú (Khách sạn, Karaoke, Bi-a, Homestay)</td>
+<td>Danh sách phòng/bàn, Hạng phòng, Phòng</td>
+<td>Có bảng giá riêng theo 4 kiểu tính giá; không cho tạo thêm đơn mới trên cùng phòng.</td>
+</tr>
+<tr>
+<td>Xăng dầu</td>
+<td>Quản lý trụ/vòi bơm</td>
+<td>Mỗi vòi bơm gắn với 1 sản phẩm và tên thiết bị.</td>
+</tr>
+<tr>
+<td>Bãi xe / Vé</td>
+<td>Quản lý chỗ đỗ xe</td>
+<td>Thao tác tương tự Ăn uống/Mặc định.</td>
+</tr>
+</tbody>
+</table>
+<h3>4.9.2 Luồng xử lý</h3>
+<p><strong>Main flow — Chạm bàn trống để tạo đơn:</strong><br />
+1. Mở sơ đồ Khu vực &amp; Bàn, xem số bàn còn trống/đang dùng.<br />
+2. Chạm vào bàn trống → mở thẳng màn Tạo đơn.<br />
+3. Tạo đơn như FR-01.</p>
+<p><strong>Alternative flows:</strong><br />
+- <strong>2a. Chạm vào bàn đang có đơn:</strong> mở danh sách đơn tại bàn để chọn sửa đơn có sẵn, hoặc tạo thêm đơn mới trên cùng bàn (trừ loại hình Lưu trú).<br />
+- <strong>2b. Chế độ Sửa bàn:</strong> bàn đang có đơn thì không cho sửa; bàn trống thì mở form sửa thông tin bàn/phòng.<br />
+- <strong>Chuyển bàn:</strong> chọn 1 bàn đích khác (trống hoặc đang có đơn). Bàn đích trống thì chuyển ngay; bàn đích có đơn khác thì hỏi xác nhận gộp đơn.<br />
+- <strong>Gộp bàn:</strong> chọn nhiều bàn trống, gộp thành một vị trí phục vụ chung, tự động chuyển đơn sang "Ăn tại bàn" và lưu ngay.<br />
+- <strong>Ghép đơn:</strong> gộp nhiều đơn đang phục vụ (tại bàn hoặc mang về/giao hàng) thành một đơn, phải chọn thêm ít nhất 1 đơn; hệ thống cảnh báo sẽ huỷ giảm giá/phụ thu/khuyến mại đang áp dụng.<br />
+- <strong>Gọi món qua QR:</strong> khách quét mã QR tại bàn để gọi món; nhân viên nhận đơn gọi món (tạo/cập nhật đơn tạm) hoặc từ chối kèm lý do.<br />
+- <strong>Đặt bàn/Đặt phòng:</strong> quản lý theo các trạng thái Chờ xử lý → Xác nhận khách đến → Chọn bàn/phòng cho khách, hoặc Huỷ đặt chỗ.</p>
+<p><strong>Exception flow:</strong><br />
+- Thêm/Sửa/Xoá khu vực, bàn bị chặn khi đang Offline (nêu rõ lý do mất mạng/hệ thống).<br />
+- Đổi giờ nhận/trả phòng trùng lịch phòng đã đặt: hệ thống tự bỏ chọn phòng và cảnh báo chọn phòng khác hoặc đổi thời gian.</p>
+<h3>4.9.3 Quy tắc nghiệp vụ &amp; phân quyền (BR)</h3>
+<table>
+<thead>
+<tr>
+<th>Mã BR</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR-banhang-301</td>
+<td>Thao tác chạm bàn, bật chế độ Sửa, Thêm/Sửa/Xoá Khu vực và Bàn/Phòng đều yêu cầu đúng quyền tương ứng của nhân viên.</td>
+</tr>
+<tr>
+<td>BR-banhang-302</td>
+<td>Thêm/Sửa/Xoá Đặt bàn, Đặt phòng yêu cầu quyền riêng theo từng thao tác (xem, tạo, xác nhận, huỷ, xoá).</td>
+</tr>
+<tr>
+<td>BR-banhang-303</td>
+<td>Tên Khu vực và Tên Bàn/Phòng bắt buộc nhập, tối đa 50 ký tự. Bàn đang có đơn không được chỉnh sửa thông tin.</td>
+</tr>
+<tr>
+<td>BR-banhang-304</td>
+<td>Thiết lập giá Phòng/Hạng phòng: mỗi điều kiện giá phải có ít nhất 1 mức giá hợp lệ; điều kiện ngày đặc biệt không được trùng nhau; các khung giờ không được giao nhau.</td>
+</tr>
+<tr>
+<td>BR-banhang-305</td>
+<td>Chuyển bàn/Gộp bàn/Ghép đơn: đơn đã bị gộp hoặc bị tách trước đó thì không ghép/tách tiếp được nữa. Thao tác này yêu cầu đơn đã được lưu (nếu đơn còn thay đổi chưa lưu, hệ thống nhắc lưu trước).</td>
+</tr>
+</tbody>
+</table>
+<h3>4.9.4 Đề xuất nội dung Toast/Popup — FR-09</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Nhóm</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Khu vực/Bàn</td>
+<td>Thiếu quyền thao tác</td>
+<td>Giữ toast — lỗi phân quyền, không phải lỗi nhập liệu.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Khu vực/Bàn</td>
+<td>Thêm/Sửa/Xoá khi đang Offline</td>
+<td>Giữ popup — trạng thái hệ thống (mất mạng/lỗi máy chủ), đã có nút hành động rõ ràng.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Khu vực/Bàn/Đặt chỗ</td>
+<td>Thoát khi có thay đổi chưa lưu</td>
+<td>Giữ popup xác nhận.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Khu vực/Bàn</td>
+<td>Chạm bàn đang có đơn ở chế độ Sửa</td>
+<td>Giữ toast — thông báo trạng thái bàn, không phải lỗi nhập liệu.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Khu vực/Bàn</td>
+<td>Xoá Khu vực/Bàn/Phòng</td>
+<td>Giữ popup xác nhận.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Khu vực/Bàn</td>
+<td>Bàn có đơn offline chưa đồng bộ</td>
+<td>Giữ nhãn trạng thái trên thẻ bàn, không phải toast.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Gọi món QR</td>
+<td>Nhận đơn/Xác nhận phục vụ thành công</td>
+<td>Giữ toast thành công.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Gọi món QR</td>
+<td>Từ chối/Huỷ đơn gọi món</td>
+<td>Giữ popup chọn lý do.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Giá phòng</td>
+<td>Điều kiện giá chưa chọn thứ/ngày hoặc trùng</td>
+<td><strong>Inline FE</strong> — ngay khu vực điều kiện giá tương ứng.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Giá phòng</td>
+<td>Điều kiện giá chưa thiết lập giá</td>
+<td><strong>Inline FE</strong> — ngay khu vực điều kiện giá.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Giá phòng</td>
+<td>Bật giá bao gồm thuế nhưng thiếu giá sau thuế</td>
+<td><strong>Inline FE</strong> — ngay ô giá sau thuế tương ứng (theo ngày/block/thời gian sử dụng).</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Giá phòng</td>
+<td>Thiếu thời gian hoặc giá Block</td>
+<td><strong>Inline FE</strong> — ngay ô thời gian/giá Block.</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Giá phòng</td>
+<td>Lỗi giá theo thời gian sử dụng (trống/không tăng dần)</td>
+<td><strong>Inline FE</strong> — ngay bảng giá theo thời gian sử dụng.</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Giá phòng</td>
+<td>Lỗi khung giờ (trống/trùng/giao nhau)</td>
+<td><strong>Inline FE</strong> — ngay khung giờ bị lỗi.</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Đặt bàn F&amp;B</td>
+<td>Số lượng người ≤ 0 hoặc để trống</td>
+<td><strong>Inline FE</strong> — ngay ô số lượng người.</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Đặt bàn F&amp;B</td>
+<td>Huỷ/Xoá lịch hẹn</td>
+<td>Giữ popup xác nhận.</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Đặt phòng</td>
+<td>Xoá lịch đặt phòng/xoá 1 phòng</td>
+<td>Giữ popup xác nhận.</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Đặt phòng</td>
+<td>Đổi giờ làm trùng lịch phòng đã đặt</td>
+<td>Giữ toast — xung đột dữ liệu với lịch khác, không map 1 ô đơn lẻ, đã có hướng dẫn rõ (chọn phòng khác hoặc đổi giờ).</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Đặt phòng</td>
+<td>Xoá lịch đặt khi dữ liệu tham chiếu bị thiếu</td>
+<td>Giữ toast hệ thống — lỗi dữ liệu ẩn, hướng dẫn tải lại trang thay vì câu kỹ thuật "reservation id là null".</td>
+</tr>
+<tr>
+<td>20–21</td>
+<td>Bàn</td>
+<td>Kết quả chuyển bàn (thành công/thất bại)</td>
+<td>Giữ toast.</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Bàn</td>
+<td>Chuyển tới bàn đang có đơn</td>
+<td>Giữ popup xác nhận gộp đơn.</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Bàn</td>
+<td>Gộp bàn và lưu đơn thành công</td>
+<td>Giữ toast thành công.</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Ghép đơn</td>
+<td>Bấm Đồng ý khi chưa chọn thêm đơn</td>
+<td><strong>Inline FE</strong> — ngay danh sách chọn đơn.</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Ghép đơn</td>
+<td>Trước khi ghép các đơn đã chọn</td>
+<td>Giữ popup xác nhận — nêu rõ hệ quả (huỷ giảm giá/phụ thu/khuyến mại).</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Thao tác đơn</td>
+<td>Chọn thao tác khi đơn còn thay đổi chưa lưu</td>
+<td>Giữ popup xác nhận.</td>
+</tr>
+<tr>
+<td>27</td>
+<td>Bàn</td>
+<td>Mở đơn của bàn thất bại, không có nội dung lỗi cụ thể từ hệ thống</td>
+<td>Giữ toast hệ thống chung — không có thông tin cụ thể hơn để hiển thị.</td>
+</tr>
+<tr>
+<td>28</td>
+<td>Gọi món QR</td>
+<td>Có yêu cầu gọi món mới</td>
+<td>Giữ toast thông báo thời gian thực.</td>
+</tr>
+</tbody>
+</table>
+<h2>5. Luồng ảnh hưởng (Mobile App)</h2>
+<table>
+<thead>
+<tr>
+<th>Phân hệ</th>
+<th>Tác động</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tồn kho &amp; Khu vực (cache cục bộ trên máy)</td>
+<td>Sau khi tạo/thay thế đơn, hệ thống cập nhật tồn kho cục bộ ngay trên máy để tính đúng cho các dòng tiếp theo; sau khi huỷ đơn đã hoàn thành, dữ liệu tồn kho và khu vực được đánh dấu cần tải lại.</td>
+</tr>
+<tr>
+<td>Offline &amp; Đồng bộ</td>
+<td>Toàn bộ đơn tạo khi mất mạng được lưu cục bộ và tự động đồng bộ 2 bước (khách hàng trước, đơn hàng sau) khi có mạng lại; có cơ chế đối soát để tránh tạo trùng.</td>
+</tr>
+<tr>
+<td>Bếp (KDS) &amp; In ấn</td>
+<td>Mọi thay đổi món (thêm/huỷ) được tính chênh lệch để gửi đúng phiếu chế biến/phiếu huỷ; in tạm tính chỉ in phần thay đổi mới.</td>
+</tr>
+<tr>
+<td>Màn hình phụ</td>
+<td>Đồng bộ giỏ hàng, thông tin khách hàng và mã thanh toán QR theo thời gian thực cho màn hình quay ra phía khách.</td>
+</tr>
+<tr>
+<td>Báo cáo doanh thu</td>
+<td>Mọi thay đổi đơn hàng (tạo, huỷ, thay thế) đều kích hoạt cập nhật lại số liệu báo cáo liên quan.</td>
+</tr>
+</tbody>
+</table>
+<h2>Điểm cần xác minh</h2>
+<table>
+<thead>
+<tr>
+<th>Câu hỏi</th>
+<th>Người trả lời</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spa/Salon/Phòng khám/Fitness có kế hoạch màn hình liệu trình riêng trên Mobile hay tiếp tục dùng giao diện bán hàng mặc định?</td>
+<td>PO</td>
+</tr>
+<tr>
+<td>STT 21 và STT 38 ở mục Toast/Popup FR-01 trong tài liệu gốc gộp 2 điều kiện khác nhau vào 1 dòng — đã tách lại trong tài liệu này, cần Dev xác nhận có đúng 2 điều kiện độc lập như đã suy luận không.</td>
+<td>Dev Mobile</td>
+</tr>
+</tbody>
+</table>
+<h2>Lịch sử thay đổi</h2>
+<table>
+<thead>
+<tr>
+<th>Ngày</th>
+<th>Người viết</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-12-31</td>
+<td>Claude (fork, theo yêu cầu PO)</td>
+<td>Viết lại toàn bộ từ tài liệu reverse-engineer mã nguồn (<code>srs-ban-hang-mobile-app.html</code>) sang đúng template SRS công ty; bỏ phụ lục kỹ thuật (API, class, file path); đề xuất lại toàn bộ nội dung Toast/Popup theo quy tắc không gộp nhiều lỗi khác nhau thành 1 câu chung và áp dụng Inline FE cho lỗi validate 1 trường trên form.</td>
+</tr>
+</tbody>
+</table>

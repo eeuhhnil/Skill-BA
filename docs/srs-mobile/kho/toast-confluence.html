@@ -1,0 +1,488 @@
+<p>&gt; Nội dung được trích và hợp nhất từ SRS Mobile tương ứng (mục "Đề xuất Toast/Popup" của từng FR). Áp dụng đúng bộ quy tắc đã thống nhất cho các tài liệu Toast/Popup của công ty: giọng trang trọng, không gộp nhiều điều kiện lỗi khác nhau thành 1 câu chung chung, chuyển validate 1 ô trên form sang Inline FE khi phù hợp.</p>
+<h2>4.1 FR-01 — Điểm vào, phân quyền và điều kiện chung của Kho</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bấm thao tác không có quyền tương ứng</td>
+<td>"Bạn không có quyền truy cập chức năng này"</td>
+<td>"Không có quyền truy cập chức năng này." (bỏ đại từ "Bạn" theo chuẩn giọng văn; <strong>câu dùng chung toàn hệ thống — đổi thì cần đồng bộ ở mọi phân hệ, không chỉ riêng Kho</strong>)</td>
+</tr>
+</tbody>
+</table>
+<h2>4.2 FR-02 — Danh sách phiếu kho</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bấm "+" khi cửa hàng đã kết nối EasyBooks</td>
+<td>"Do đã kết nối với EasyBooks, các chức năng xuất nhập kho thuần hiện không thể sử dụng trên EasyPos."</td>
+<td>Popup — Tiêu đề: "Thông báo". Nội dung: "Không thể tạo phiếu do <strong>cửa hàng đã kết nối EasyBooks</strong>. Vui lòng <strong>quản lý xuất nhập kho trên EasyBooks</strong>." Nút: "Đóng".</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Popup chọn kho, bấm "Áp dụng" khi chưa chọn kho</td>
+<td>"Vui lòng chọn kho"</td>
+<td><strong>Inline FE</strong> — báo lỗi ngay trong popup chọn kho (dưới danh sách kho), bỏ toast.</td>
+</tr>
+</tbody>
+</table>
+<h2>4.3 FR-03 — Tạo / sửa phiếu Nhập kho</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Chưa chọn nhà cung cấp</td>
+<td>"Nhà cung cấp không được để trống"</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Nhà cung cấp" khi bấm gửi phiếu, bỏ toast.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Danh sách sản phẩm rỗng</td>
+<td>"Danh sách đơn hàng không được để trống"</td>
+<td>"<strong>Phiếu chưa có sản phẩm nào</strong>. Vui lòng <strong>thêm sản phẩm</strong>."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Tất cả dòng có số lượng 0</td>
+<td>"Số lượng sản phẩm phải khác 0"</td>
+<td>"Không thể lưu phiếu do <strong>tất cả sản phẩm có số lượng bằng 0</strong>. Vui lòng <strong>nhập lại số lượng</strong>."</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Nhập chiết khấu/chi phí khi danh sách sản phẩm rỗng</td>
+<td>"Danh sách sản phẩm trống"</td>
+<td>"Vui lòng <strong>thêm sản phẩm</strong> trước khi nhập chiết khấu hoặc chi phí."</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Đổi kho khi đã có sản phẩm trong danh sách</td>
+<td>"Nếu chuyển kho, sản phẩm trong kho đang chọn sẽ không được lưu?"</td>
+<td>Popup xác nhận — Tiêu đề: "Đổi kho". Nội dung: "Đổi kho sẽ <strong>xoá danh sách sản phẩm đã chọn</strong>." Nút: "Đổi kho" / "Huỷ".</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Sau khi gọi tạo/sửa phiếu</td>
+<td><em>Thông báo lỗi nghiệp vụ do hệ thống trả về</em></td>
+<td>Giữ nguyên — thông báo động theo lỗi hệ thống trả về tại thời điểm gửi, không cố định trước được.</td>
+</tr>
+</tbody>
+</table>
+<h2>4.4 FR-04 — Tạo / sửa phiếu Xuất kho</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Chưa chọn đối tượng</td>
+<td>"Nhà cung cấp không được để trống"</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô đối tượng, bỏ toast (dùng chung quy tắc với FR-03 STT1).</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Danh sách sản phẩm rỗng</td>
+<td>"Danh sách đơn hàng không được để trống"</td>
+<td>Dùng chung câu với FR-03 STT2.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Tất cả dòng có số lượng 0</td>
+<td>"Số lượng sản phẩm phải khác 0"</td>
+<td>Dùng chung câu với FR-03 STT3.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Đổi kho khi đã có sản phẩm trong danh sách</td>
+<td>"Nếu chuyển kho, sản phẩm trong kho đang chọn sẽ không được lưu?"</td>
+<td>Dùng chung câu với FR-03 STT5.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Sau khi gọi tạo/sửa phiếu</td>
+<td><em>Thông báo lỗi nghiệp vụ do hệ thống trả về</em></td>
+<td>Giữ nguyên — thông báo động, như FR-03 STT6.</td>
+</tr>
+</tbody>
+</table>
+<h2>4.5 FR-05 — Tạo / sửa phiếu Chuyển kho</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Chưa chọn Đến kho</td>
+<td>"Không được để trống kho luân chuyển"</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô "Đến kho", bỏ toast.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Danh sách sản phẩm rỗng</td>
+<td>"Danh sách đơn hàng không được để trống"</td>
+<td>Dùng chung câu với FR-03 STT2.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Tất cả dòng có số lượng 0</td>
+<td>"Số lượng sản phẩm phải khác 0"</td>
+<td>Dùng chung câu với FR-03 STT3.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Chạm sản phẩm theo dõi tồn đã hết hàng ở kho nguồn</td>
+<td>"Số lượng sản phẩm không đủ để chuyển kho"</td>
+<td>"Sản phẩm <strong>không đủ tồn ở kho nguồn</strong> để chuyển." (dùng chung với FR-06 STT1)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Đổi kho đi khi đã có sản phẩm trong danh sách</td>
+<td>"Nếu chuyển kho, sản phẩm trong kho đang chọn sẽ không được lưu?"</td>
+<td>Dùng chung câu với FR-03 STT5.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Sau khi gọi tạo/sửa phiếu</td>
+<td><em>Thông báo lỗi nghiệp vụ do hệ thống trả về</em></td>
+<td>Giữ nguyên — thông báo động, như FR-03 STT6.</td>
+</tr>
+</tbody>
+</table>
+<h2>4.6 FR-06 — Chọn sản phẩm cho phiếu kho</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Phiếu chuyển kho, chạm sản phẩm theo dõi tồn đã hết hàng</td>
+<td>"Số lượng sản phẩm không đủ để chuyển kho"</td>
+<td>"Sản phẩm <strong>không đủ tồn ở kho nguồn</strong> để chuyển."</td>
+</tr>
+</tbody>
+</table>
+<h2>4.7 FR-07 — Sửa dòng hàng: giá, số lượng, IMEI, lô, giảm giá, thuế, bật tồn kho</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bật theo dõi tồn kho thành công</td>
+<td>"Chỉnh sửa sản phẩm thành công!"</td>
+<td>"<strong>Bật theo dõi tồn kho</strong> thành công."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Cảnh báo vượt tồn (từ lần thứ hai chạm mức tồn)</td>
+<td>"Sản phẩm @name vượt quá số lượng tồn kho (Tồn kho: @amount)"</td>
+<td>"Sản phẩm {0} <strong>vượt quá tồn kho</strong> (còn {1}). Vui lòng <strong>kiểm tra lại số lượng</strong>."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Số lượng lô vượt tồn lô khi không cho phép xuất quá tồn</td>
+<td>"Số lượng không được lớn hơn tồn kho"</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô Số lượng của dòng/lô, bỏ toast.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Nhập giảm giá khi chưa chọn lô</td>
+<td>"Vui lòng chọn lô trước khi nhập giảm giá"</td>
+<td><strong>Inline FE</strong> — báo lỗi ngay tại ô Giảm giá, bỏ toast.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Chọn thuế suất khi chưa chọn lô</td>
+<td>"Vui lòng chọn lô trước khi áp dụng thuế"</td>
+<td><strong>Inline FE</strong> — báo lỗi ngay tại ô Thuế suất, bỏ toast.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Bấm "Cập nhật" với hàng có lô chưa chọn lô</td>
+<td>"Vui lòng chọn lô để thêm"</td>
+<td><strong>Inline FE</strong> — báo lỗi ngay khu vực chọn lô, bỏ toast.</td>
+</tr>
+</tbody>
+</table>
+<h2>4.8 FR-08 — Thanh toán phiếu kho và công nợ</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Xác nhận thanh toán khi đang sửa phiếu đã có lịch sử thanh toán</td>
+<td>"Sau khi xác nhận, tất cả lịch sử thanh toán trước đó sẽ mất, hệ thống sẽ ghi nhận thông tin thanh toán mới."</td>
+<td>Popup xác nhận — Tiêu đề: "Xác nhận". Nội dung: "Lưu thay đổi sẽ <strong>xoá lịch sử thanh toán cũ</strong> và ghi nhận lại từ đầu." Nút: "Xác nhận" / "Huỷ".</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ghi nợ với nhà cung cấp mặc định</td>
+<td>"Nhà cung cấp mặc định không được phép ghi nợ"</td>
+<td>"Không thể ghi nợ cho <strong>nhà cung cấp mặc định</strong>. Vui lòng <strong>chọn nhà cung cấp khác</strong> hoặc thanh toán đủ."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Ghi nợ với khách lẻ</td>
+<td>"Khách lẻ không được ghi nợ. Vui lòng nhập đủ số tiền thanh toán."</td>
+<td>"Không thể ghi nợ cho <strong>khách lẻ</strong>. Vui lòng <strong>thanh toán đủ số tiền</strong>."</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Sau khi gọi trả nợ</td>
+<td><em>Thông báo lỗi nghiệp vụ do hệ thống trả về</em></td>
+<td>Giữ nguyên — thông báo động theo kết quả trả về.</td>
+</tr>
+</tbody>
+</table>
+<h2>4.9 FR-09 — Chi tiết phiếu, lịch sử thanh toán, PDF</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Tải PDF lỗi</td>
+<td>"Có lỗi xảy ra, vui lòng thử lại sau!"</td>
+<td>"Không thể tải PDF. Vui lòng <strong>thử lại</strong>."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Bấm "Sửa" không có quyền</td>
+<td>"Bạn không có quyền truy cập chức năng này"</td>
+<td>Dùng chung câu với FR-01 STT1.</td>
+</tr>
+</tbody>
+</table>
+<h2>4.10 FR-10 — Xoá phiếu kho</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Xoá phiếu không cần phân bổ lô</td>
+<td>"Bạn có chắc chắn muốn xoá chứng từ này không?"</td>
+<td>Popup xác nhận — Tiêu đề: "Xoá phiếu". Nội dung: "Xoá phiếu {số chứng từ}?" Nút: "Xoá" / "Huỷ".</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Màn phân bổ lô, chưa phân bổ đủ cho mọi sản phẩm</td>
+<td>"Vui lòng phân bổ lô hàng cho tất cả sản phẩm"</td>
+<td>"<strong>Chưa phân bổ đủ lô hàng</strong> cho tất cả sản phẩm." (giữ nguyên ý, thêm in đậm)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Màn phân bổ lô, thêm lô khi đã đủ số lượng</td>
+<td>"Đã phân bổ đủ số lượng tối đa. Không thể thêm lô."</td>
+<td>"<strong>Đã phân bổ đủ số lượng</strong>, không thể thêm lô." (giữ nguyên ý, thêm in đậm)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Sau khi gọi xoá phiếu</td>
+<td><em>Thông báo lỗi nghiệp vụ do hệ thống trả về</em></td>
+<td>Giữ nguyên — thông báo động theo kết quả trả về.</td>
+</tr>
+</tbody>
+</table>
+<h2>4.11 FR-11 — Danh sách kho hàng</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Chạm kho khi không đủ quyền</td>
+<td>"Bạn không có quyền truy cập chức năng này"</td>
+<td>Dùng chung câu với FR-01 STT1.</td>
+</tr>
+</tbody>
+</table>
+<h2>4.12 FR-12 — Thêm / cập nhật / ngừng / xoá kho</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bỏ trống Tên kho hoặc Mã kho (khi sửa)</td>
+<td>"{Tên trường} không được để trống!"</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô tương ứng (Tên kho / Mã kho), bỏ toast.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Số điện thoại sai định dạng</td>
+<td>"Số điện thoại phải bắt đầu bằng số 0 và có 10-20 chữ số"</td>
+<td><strong>Inline FE</strong> — báo lỗi dưới ô Số điện thoại, bỏ toast.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Bấm "Xoá"</td>
+<td>"Bạn có chắc chắn muốn xoá kho @name?"</td>
+<td>Popup xác nhận — Tiêu đề: "Xoá kho". Nội dung: "Xoá kho {0}?" Nút: "Xoá" / "Huỷ".</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Sau khi tạo/sửa/ngừng/xoá kho</td>
+<td><em>Thông báo lỗi nghiệp vụ do hệ thống trả về</em></td>
+<td>Giữ nguyên — thông báo động theo kết quả trả về.</td>
+</tr>
+</tbody>
+</table>
+<h2>4.13 FR-13 — Chọn kho</h2>
+<p>Không có Toast/Popup riêng trong phạm vi chức năng này.</p>
+<h2>4.14 FR-14 — Báo cáo tồn kho</h2>
+<p>Không có Toast/Popup riêng trong phạm vi chức năng này.</p>
+<h2>4.15 FR-15 — Cấu hình xuất quá tồn và kiểm tồn khi bán hàng</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Bán vượt tồn kho</td>
+<td>"Sản phẩm {tên} xuất quá số lượng tồn({tồn} {đơn vị})"</td>
+<td>"Sản phẩm {0} <strong>vượt quá tồn kho</strong> ({1} {2})."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Số lượng theo lô không đủ tồn</td>
+<td>"@productName: Số lô @lotNo không đủ số lượng tồn kho."</td>
+<td>"Sản phẩm {0}, lô {1} <strong>không đủ tồn kho</strong>."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Bán sản phẩm theo lô nhưng chưa có lô nào</td>
+<td>"Sản phẩm chưa có lô hàng. Vui lòng nhập kho trước khi bán"</td>
+<td>"Sản phẩm <strong>chưa có lô hàng</strong>. Vui lòng <strong>nhập kho trước khi bán</strong>." (giữ nguyên ý, thêm in đậm)</td>
+</tr>
+</tbody>
+</table>
+<h2>4.16 FR-16 — Hoàn tồn khi huỷ đơn (phân bổ lô)</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Chưa phân bổ lô đủ cho tất cả sản phẩm</td>
+<td>"Vui lòng phân bổ lô hàng cho tất cả sản phẩm"</td>
+<td>Dùng chung câu với FR-10 STT2.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Thêm lô khi đã đủ số lượng</td>
+<td>"Đã phân bổ đủ số lượng tối đa. Không thể thêm lô."</td>
+<td>Dùng chung câu với FR-10 STT3.</td>
+</tr>
+</tbody>
+</table>
+<h2>4.17 FR-17 — Liên kết phiếu kho và tồn kho với module Sản phẩm</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất nội dung mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Ghi chú tại chi tiết sản phẩm, nhắc đổi số lượng phải qua phiếu kho</td>
+<td>"Vui lòng nhập/xuất kho để thay đổi số lượng"</td>
+<td>Giữ nguyên — đã đủ rõ nghĩa và ngắn gọn (đây là ghi chú hướng dẫn, không phải lỗi).</td>
+</tr>
+</tbody>
+</table>

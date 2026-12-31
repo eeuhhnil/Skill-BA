@@ -7,7 +7,7 @@ argument-hint: "[all|jira|daily] [headless]"
 
 # /po-sync — Cập nhật Trợ lý PO
 
-App: https://claude.ai/artifact/YDzFnD6PVnq75VUJuG8suH (tab "Hôm nay"). App đọc document `snapshot/current` trong database của artifact; trạng thái người dùng bấm nằm ở `alertState` (KHÔNG đụng vào).
+App: https://claude.ai/artifact/YDzFnD6PVnq75VUJuG8suH (tab "Hôm nay"). App đọc document `snapshot/current` trong database của artifact; trạng thái người dùng bấm nằm ở `alertState` (KHÔNG đụng vào). Bản nháp PO bấm Duyệt nằm ở `approvals` (chỉ đọc, và ghi lại `status` sau khi đăng ở Bước 0).
 
 ## Tham số
 
@@ -16,6 +16,16 @@ App: https://claude.ai/artifact/YDzFnD6PVnq75VUJuG8suH (tab "Hôm nay"). App đ�
   - `daily` = daily Google Sheet + đối chiếu deadline báo cáo tuần.
   - `all` = cả hai.
 - `headless` = đang chạy nền từ nút trên app (`claude -p`): KHÔNG có tool ArtifactData, KHÔNG hỏi lại người dùng, chỉ ghi file kết quả (Bước 3b). Không có chữ `headless` thì làm Bước 3a.
+
+## Bước 0 — Đăng những gì PO đã duyệt (chỉ khi không headless)
+
+PO duyệt bản nháp bằng nút **Duyệt** trên app → document trong collection `approvals` (`{draftId, alertId, status, type, apply, text}`). Đầu mỗi lần chạy:
+1. Đọc collection `approvals` (tool db của artifact, `as_file`), lọc `status = "approved"`, ghi thành mảng JSON ra `tools/po-assistant/.out/approvals-todo.json`.
+2. `python -I tools/po-assistant/apply.py tools/po-assistant/.out/approvals-todo.json` → kết quả từng bản nháp `applied` / `error`.
+3. Ghi lại từng document approvals: `merge` `{status: "applied"|"error", error?, appliedAt}` để app hiện "Đã đăng" hoặc lỗi.
+4. Đưa vào câu trả lời cuối: "Đã đăng N việc bạn duyệt: …", lỗi thì nêu mã và lý do.
+
+Chỉ đăng thứ PO đã bấm Duyệt, đúng `text` và `apply` trong document đó. Không có document duyệt thì KHÔNG ghi gì lên Jira/Confluence. `headless` thì bỏ qua bước này (không có tool db).
 
 ## Bước 1 — Thu thập
 
@@ -63,6 +73,33 @@ PO thấy 30 thẻ "tràn lan, rối rắm". Các mục ở dưới (jira/daily)
 
 - `action` của thẻ gộp: 1 câu, tách từng vế bằng `;` nếu có nhiều loại.
 - Thêm vào kết quả trường `"top"`: đúng **3 việc gấp nhất** `[{"text": "Động từ + với ai + vì sao, ≤ 20 chữ", "url": "https://…"}]`. Ưu tiên: hạn cứng/pháp lý sắp tới → việc PO phải làm hôm nay → việc trễ ảnh hưởng khách. App hiện ô này trên cùng.
+### Làm hộ: mỗi thẻ đều có việc trợ lý làm sẵn (PO chốt 2026-12-28)
+
+Mỗi thẻ thêm 3 trường:
+- `did`: danh sách câu ngắn "đã làm hộ gì" (vd "Soạn sẵn 6 tin hỏi ngày mới cho từng trưởng nhóm").
+- `drafts`: bản nháp `{"id": "<alertId>--<khóa ổn định>", "kind": "copy"|"approve", "type", "to", "label"?, "url"?, "text", "apply"?}`.
+  - `copy` = tin nhắn cho team (chưa có kết nối Discord/Slack): app có nút Chép, PO tự dán.
+  - `approve` = thứ sẽ ghi lên Jira/Confluence: app có nút Duyệt; chỉ đăng ở Bước 0 lần chạy sau. `apply` theo các op của `tools/po-assistant/apply.py` (jira-comment, jira-label, jira-assign, jira-transition, conf-comment).
+- `todo`: việc trợ lý chưa làm được lần này (nặng, cần chạy riêng), để PO biết.
+
+**Quy tắc PO đặt:** trợ lý KHÔNG tự ghi gì lên Jira/Confluence, kể cả comment hay sửa label: mọi thứ là `approve` chờ Duyệt. Kế hoạch, giải pháp, quyết định gate cũng luôn là bản nháp chờ duyệt.
+
+| Thẻ | Làm hộ | Bản nháp |
+|---|---|---|
+| `tien-do-team` | soạn tin hỏi từng trưởng nhóm: việc nào kịp, việc nào lùi, ngày mới | copy, 1 tin/team |
+| `daily-vuong-mac` | soạn tin hỏi người đang vướng / đứng % | copy |
+| `jira-qua-deadline` | soạn comment `[~assignee]` hỏi còn làm không, Deadline mới | approve · jira-comment |
+| `daily-cho-ba` | `jira-fetch` mã BA đang chờ, tóm tắt điểm cần chốt trước khi trao đổi; có tài liệu thì `po-review-giai-phap` | approve · jira-comment / conf-comment (góp ý giải pháp) |
+| `gate-clear` | **`/po-duyet-lam-ro`**: kiểm 5 mục các mã BA trả lại + đề xuất gate Làm / Chưa / Không theo Roadmap 2027; mã "Làm" thì gợi ý **`/po-tao-jira ba`** | approve: Summary mới, Approved + sprint + assign `linhdth_ba`, hoặc Reject kèm lý do |
+| `ma-jira-o-ban` | yêu cầu thô / mã KD chưa giao: **`/po-giao-ba`** (liệt kê + gợi ý BA, PO chọn ai); task [BA]: đề xuất giao/dời theo `ba-weekly-plan`; Pending: soạn câu hỏi lý do | approve (giao BA cho ai luôn do PO chọn) |
+| `tai-lieu-cho-review` | chạy `po-review-giai-phap` cho tài liệu chờ lâu nhất | approve · conf-comment |
+| `don-hang-cho` | soạn tin cho Dương kèm danh sách mã deliveryPos; comment `[~BA]` nhắc trả mã làm rõ quá 5 ngày; sửa label sai | copy + approve · jira-comment / jira-label |
+| `bao-cao-team` | soạn tin nhắc từng trưởng nhóm, ghi rõ ai thiếu / sơ sài | copy |
+
+Mã đã qua gate cần task [BA] hoặc BA xong SRS cần mã dev → ghi vào `todo` "chạy `/po-tao-jira`". Đầu tháng (ngày làm việc đầu tiên) thêm vào `todo` của `don-hang-cho`: "chạy `/po-cai-tien-ho-tro` rà mã hỗ trợ tháng trước".
+
+Việc nặng (gate, review tài liệu, kế hoạch task BA, 5 mục làm rõ): mỗi lần chạy làm tối đa 5 mã/tài liệu ưu tiên nhất (chờ lâu nhất, hạn gần nhất); phần còn lại ghi vào `todo` kèm số lượng. Bản nháp viết tiếng Việt ngắn, xưng "mình", gọi tên người nhận (không đoán anh/chị).
+
 - Phạm vi `jira`/`daily` riêng lẻ: chỉ sinh các thẻ có cùng scope trong bảng trên (`tien-do-team`, `daily-vuong-mac`, `daily-cho-ba`, `bao-cao-team` là daily; còn lại là jira); `top` chỉ ghi khi chạy `all`.
 
 ### Phạm vi `jira` (scope = "jira")

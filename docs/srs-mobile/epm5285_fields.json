@@ -1,0 +1,86 @@
+{
+ "summary": "[M] Đề xuất Toast/Popup — Nghiệp vụ Bán hàng",
+ "description": "Tài liệu đề xuất nội dung Toast/Popup cho màn Bán hàng trên Mobile App (Flutter).\r\n\r\nLink Confluence — Đề xuất: [Đề xuất nội dung Toast/Popup — Nghiệp vụ Bán hàng (Mobile)|https://confluence-sds.softdreams.vn:8090/pages/viewpage.action?pageId=64535753]\r\nSRS gốc: [Nghiệp vụ Bán hàng — EasyPOS Mobile App (Flutter)|https://confluence-sds.softdreams.vn:8090/pages/viewpage.action?pageId=64535751]\r\nh3. Mục tiêu\r\n\r\nTester kiểm tra lại xem hướng dẫn mới đã đúng *lý do lỗi* + *hướng dẫn khắc phục* chưa — Nghiệp vụ Bán hàng.\r\nh3. Công việc cần làm\r\n # Đọc phần *\"Nguyên tắc đề xuất\"* đầu trang Confluence (bộ chuẩn: người đọc, giọng văn, độ dài, in đậm).\r\n # *Rà soát bằng cách đọc* từng dòng trong các bảng (STT / Mã lỗi / Điều kiện kích hoạt / Nội dung hiện tại / Đề xuất nội dung mới), dựa trên hiểu biết về nghiệp vụ và hệ thống — {*}không cần tái hiện từng lỗi{*}:\r\n ** *Lý do:* câu đề xuất có nêu đúng nguyên nhân thật mà hệ thống đang chặn không?\r\n ** *Hướng dẫn:* làm theo hướng dẫn trong câu thì có khắc phục được lỗi không?\r\n ** *Chuẩn câu chữ:* đúng độ dài (toast lỗi ≤ 15 chữ, toast thành công ≤ 8 chữ, popup ≤ 25 chữ), không thuật ngữ kỹ thuật, in đậm đúng lý do + hướng dẫn.\r\n # *Chỉ tái hiện trên môi trường test khi:* không chắc lý do/hướng dẫn có đúng không, hoặc dòng có ghi *[cần xác nhận]* (hoặc hỏi nhanh Dev thay cho tái hiện).\r\n\r\nh3. Khi phát hiện câu sai / chưa ổn\r\n * *Comment trực tiếp* (inline comment) lên đúng dòng đó trên trang Confluence, ghi:\r\n ** STT + mã lỗi\r\n ** Sai ở đâu: lý do sai / hướng dẫn không khắc phục được / vi phạm chuẩn câu chữ\r\n ** Câu đề xuất sửa (nếu có)\r\n ** Bằng chứng (nếu có tái hiện): các bước, ảnh chụp màn hình\r\n * *Không tự sửa* nội dung trang Confluence.\r\n\r\nh3. Đầu ra\r\n # Comment trên Confluence cho từng câu sai.\r\n # *Bảng tổng hợp* tất cả các câu cần sửa, comment vào ticket này:\r\n||STT||Mã lỗi||Câu đề xuất hiện tại||Vấn đề (lý do / hướng dẫn / câu chữ)||Đề xuất sửa||Bằng chứng||\r\n\r\n # Kết luận: tổng số câu *đạt* / {*}cần sửa{*}.\r\n\r\nh3. Sau khi tổng hợp\r\n * Gửi bảng tổng hợp cho PM/BA và hẹn *1 buổi họp* để chốt các câu cần sửa (gộp chung 1 buổi cho cả 3 nghiệp vụ: Kho, Sản phẩm & Nguyên vật liệu, Bán hàng).\r\n * Sau họp: cập nhật kết quả chốt vào ticket.\r\n\r\nh3. Điều kiện hoàn thành\r\n * Đã rà soát hết các dòng trên trang.\r\n * Đã có bảng tổng hợp trong ticket.\r\n * Đã họp chốt xong các câu cần sửa.",
+ "labels": [
+  "flow-feature"
+ ],
+ "issuetype": {
+  "self": "https://jira-sds.softdreams.vn:8080/rest/api/2/issuetype/10003",
+  "id": "10003",
+  "description": "A task that needs to be done.",
+  "iconUrl": "https://jira-sds.softdreams.vn:8080/secure/viewavatar?size=xsmall&avatarId=10318&avatarType=issuetype",
+  "name": "Task",
+  "subtask": false,
+  "avatarId": 10318
+ },
+ "project": {
+  "self": "https://jira-sds.softdreams.vn:8080/rest/api/2/project/10901",
+  "id": "10901",
+  "key": "EPM",
+  "name": "EasyPOS-Mobile",
+  "projectTypeKey": "software",
+  "avatarUrls": {
+   "48x48": "https://jira-sds.softdreams.vn:8080/secure/projectavatar?pid=10901&avatarId=12415",
+   "24x24": "https://jira-sds.softdreams.vn:8080/secure/projectavatar?size=small&pid=10901&avatarId=12415",
+   "16x16": "https://jira-sds.softdreams.vn:8080/secure/projectavatar?size=xsmall&pid=10901&avatarId=12415",
+   "32x32": "https://jira-sds.softdreams.vn:8080/secure/projectavatar?size=medium&pid=10901&avatarId=12415"
+  },
+  "projectCategory": {
+   "self": "https://jira-sds.softdreams.vn:8080/rest/api/2/projectCategory/10000",
+   "id": "10000",
+   "description": "Các dự án mobile SDS",
+   "name": "Mobile"
+  }
+ },
+ "status": {
+  "self": "https://jira-sds.softdreams.vn:8080/rest/api/2/status/10508",
+  "description": "",
+  "iconUrl": "https://jira-sds.softdreams.vn:8080/",
+  "name": "Backlog",
+  "id": "10508",
+  "statusCategory": {
+   "self": "https://jira-sds.softdreams.vn:8080/rest/api/2/statuscategory/2",
+   "id": 2,
+   "key": "new",
+   "colorName": "default",
+   "name": "To Do"
+  }
+ },
+ "assignee": {
+  "self": "https://jira-sds.softdreams.vn:8080/rest/api/2/user?username=thampt",
+  "name": "thampt",
+  "key": "JIRAUSER13039",
+  "emailAddress": "thampt@softdreams.vn",
+  "avatarUrls": {
+   "48x48": "https://www.gravatar.com/avatar/362b54ee535461a383e43032b7029bf5?d=mm&s=48",
+   "24x24": "https://www.gravatar.com/avatar/362b54ee535461a383e43032b7029bf5?d=mm&s=24",
+   "16x16": "https://www.gravatar.com/avatar/362b54ee535461a383e43032b7029bf5?d=mm&s=16",
+   "32x32": "https://www.gravatar.com/avatar/362b54ee535461a383e43032b7029bf5?d=mm&s=32"
+  },
+  "displayName": "Phí Thị Thắm Tester EP",
+  "active": true,
+  "timeZone": "Asia/Ho_Chi_Minh"
+ },
+ "reporter": {
+  "self": "https://jira-sds.softdreams.vn:8080/rest/api/2/user?username=hongbt_pm_pos",
+  "name": "hongbt_pm_pos",
+  "key": "JIRAUSER13639",
+  "emailAddress": "hongbt@softdreams.vn",
+  "avatarUrls": {
+   "48x48": "https://www.gravatar.com/avatar/bc52b9908ec1cbd718bd08c7d21be244?d=mm&s=48",
+   "24x24": "https://www.gravatar.com/avatar/bc52b9908ec1cbd718bd08c7d21be244?d=mm&s=24",
+   "16x16": "https://www.gravatar.com/avatar/bc52b9908ec1cbd718bd08c7d21be244?d=mm&s=16",
+   "32x32": "https://www.gravatar.com/avatar/bc52b9908ec1cbd718bd08c7d21be244?d=mm&s=32"
+  },
+  "displayName": "Bùi Thu Hồng PM Pos",
+  "active": true,
+  "timeZone": "Asia/Ho_Chi_Minh"
+ },
+ "customfield_11301": null,
+ "customfield_10200": "{summaryBean=com.atlassian.jira.plugin.devstatus.rest.SummaryBean@66d6e60[summary={pullrequest=com.atlassian.jira.plugin.devstatus.rest.SummaryItemBean@3c4d5b44[byInstanceType={},overall=PullRequestOverallBean{stateCount=0, state='OPEN', details=PullRequestOverallDetails{openCount=0, mergedCount=0, declinedCount=0}}], build=com.atlassian.jira.plugin.devstatus.rest.SummaryItemBean@65330ebe[byInstanceType={},overall=com.atlassian.jira.plugin.devstatus.summary.beans.BuildOverallBean@33f2fe27[failedBuildCount=0,successfulBuildCount=0,unknownBuildCount=0,count=0,lastUpdated=<null>,lastUpdatedTimestamp=<null>]], review=com.atlassian.jira.plugin.devstatus.rest.SummaryItemBean@53fd5f82[byInstanceType={},overall=com.atlassian.jira.plugin.devstatus.summary.beans.ReviewsOverallBean@58cb576a[dueDate=<null>,overDue=false,state=<null>,stateCount=0,count=0,lastUpdated=<null>,lastUpdatedTimestamp=<null>]], deployment-environment=com.atlassian.jira.plugin.devstatus.rest.SummaryItemBean@25f0e433[byInstanceType={},overall=com.atlassian.jira.plugin.devstatus.summary.beans.DeploymentOverallBean@1d7256c[showProjects=false,successfulCount=0,topEnvironments=[],count=0,lastUpdated=<null>,lastUpdatedTimestamp=<null>]], repository=com.atlassian.jira.plugin.devstatus.rest.SummaryItemBean@386f6b9b[byInstanceType={},overall=com.atlassian.jira.plugin.devstatus.summary.beans.CommitOverallBean@3a1d0bfb[count=0,lastUpdated=<null>,lastUpdatedTimestamp=<null>]], branch=com.atlassian.jira.plugin.devstatus.rest.SummaryItemBean@186eb1f7[byInstanceType={},overall=com.atlassian.jira.plugin.devstatus.summary.beans.BranchOverallBean@202a0bd3[count=0,lastUpdated=<null>,lastUpdatedTimestamp=<null>]]},configErrors=[],errors=[]], devSummaryJson={\"cachedValue\":{\"errors\":[],\"configErrors\":[],\"summary\":{\"pullrequest\":{\"overall\":{\"count\":0,\"lastUpdated\":null,\"stateCount\":0,\"state\":\"OPEN\",\"details\":{\"openCount\":0,\"mergedCount\":0,\"declinedCount\":0,\"total\":0},\"open\":true},\"byInstanceType\":{}},\"build\":{\"overall\":{\"count\":0,\"lastUpdated\":null,\"failedBuildCount\":0,\"successfulBuildCount\":0,\"unknownBuildCount\":0},\"byInstanceType\":{}},\"review\":{\"overall\":{\"count\":0,\"lastUpdated\":null,\"stateCount\":0,\"state\":null,\"dueDate\":null,\"overDue\":false,\"completed\":false},\"byInstanceType\":{}},\"deployment-environment\":{\"overall\":{\"count\":0,\"lastUpdated\":null,\"topEnvironments\":[],\"showProjects\":false,\"successfulCount\":0},\"byInstanceType\":{}},\"repository\":{\"overall\":{\"count\":0,\"lastUpdated\":null},\"byInstanceType\":{}},\"branch\":{\"overall\":{\"count\":0,\"lastUpdated\":null},\"byInstanceType\":{}}}},\"isStale\":false}}",
+ "customfield_10005": [
+  "com.atlassian.greenhopper.service.sprint.Sprint@1beb0e68[activatedDate=<null>,autoStartStop=true,completeDate=<null>,endDate=2027-01-31T15:51:00.000+07:00,goal=<null>,id=874,incompleteIssuesDestinationId=-1,name=Tháng 01/27 _ BA,rapidViewId=436,sequence=874,startDate=2027-01-01T15:51:00.000+07:00,state=FUTURE,synced=false]"
+ ],
+ "customfield_10000": "1|i13upr:",
+ "customfield_10001": "EPB-26931"
+}

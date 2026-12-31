@@ -1,0 +1,314 @@
+=== Phase 2: Nhận và xử lý đơn hàng BeFood (Web) | id 64542529 | v63 | sửa 2026-12-31 bởi Vũ Khánh Huyền BA EP | https://confluence-sds.softdreams.vn:8090/pages/viewpage.action?pageId=64542529
+
+## Tài liệu
+ | TLTK | Link
+ | Design phase 2 | https://www.figma.com/design/7yOQ1RJx3slIOkZeT2j7sY/EasyPos---KhanhBui---Design?node-id=16329-33332&t=ihf5u6dlQf0vKJIl-1
+ | Màn cấu hình BeFood | https://www.figma.com/design/0Idx6F7A6WzuHk3gFH3p1J/Easy-POS-v2.0?node-id=2407-146625&t=XTf7g5C95TFoXvBI-1
+## Lịch sử thay đổi tài liệu
+ | Ngày thay đổi | Vị trí thay đổi | Người viết | Mô tả thay đổi
+ | 28/12/2026 | Toàn bộ |  
+ | Tạo mới — Phase 2 Web: nhận và xử lý đơn hàng BeFood (nhận, từ chối, huỷ, đơn quán tự giao)
+## 1. Tổng Quan
+### 1.1 Mục đích
+Chức năng Nhận và xử lý đơn hàng BeFood (Web) cho thu ngân, quản lý và chủ cửa hàng nhận đơn BeFood ngay trên màn Bán hàng EasyPOS: xem đơn mới, nhận hoặc từ chối, chuyển đơn xuống bếp, huỷ đơn khi cần, và với đơn quán tự giao thì bấm "Sẵn sàng" để bắt đầu giao, rồi "Hoàn tất giao" khi giao xong. Hệ thống tự báo bếp khi đơn bị khách, tài xế hoặc BeFood huỷ, và không để rơi đơn khi quán chưa kịp xác nhận.
+### 1.2 Đối tượng sử dụng
+ | Role | Mô tả
+ | Thu ngân | Xem, nhận, từ chối, huỷ đơn BeFood; bắt đầu giao, hoàn tất giao đơn quán tự giao
+ | Quản lý chi nhánh | Như thu ngân
+ | Chủ cửa hàng | Như thu ngân
+ | Nhân viên bếp | Nhận phiếu chế biến và phiếu báo huỷ từ đơn BeFood tại màn Quản lý bếp (nghiệp vụ "In & Bếp" đã có, không có màn mới)
+### 1.3 Phạm vi áp dụng 
+Áp dụng cho loại hình kinh doanh: F&B. Áp dụng cho nền tảng: Web. Điều kiện: chi nhánh đã kết nối quán BeFood 
+Dùng lại nguyên luồng và giao diện nhận, xử lý đơn của ShopeeFood (Phase 2) và màn Cấu hình ở "Đối tác tích hợp" (kho hàng, khách hàng, phương thức thanh toán, tên sản phẩm, nhóm topping, âm thanh báo đơn mới).
+Ràng buộc do BeFood quy định
+ | Ràng buộc | Nội dung | Hệ quả với EasyPOS
+ | Hai loại đơn | Đơn giao bởi tài xế BeFood và đơn quán tự giao | Đơn quán tự giao có thêm thao tác bắt đầu giao (dùng icon "Sẵn sàng") và hoàn tất giao (icon riêng) (FR-05)
+ | Thời hạn nhận đơn | Quán phải nhận đơn trước khi hết thời gian xác nhận (remaining_time, tính bằng giây, lấy từ BeFood); hết hạn thì BeFood tự huỷ đơn. Đơn tài xế BeFood tính từ lúc tài xế nhận chuyến; đơn quán tự giao tính từ lúc đặt | Đếm ngược theo giá trị BeFood trả về, không tự tính; tự nhận hộ trước khi hết hạn (BR-37); đơn quá hạn thì toast thông báo (BR-40)
+ | Quán bật tự động nhận đơn | BeFood tự nhận đơn ngay khi đơn về, EasyPOS không đọc được cấu hình này; đơn về đã ở trạng thái "đã nhận" | Nhận biết qua trạng thái đơn khi về (FR-02, luồng 1a, 1b)
+ | Nhận đơn có thể không có hiệu lực | Gọi nhận đơn có thể báo thành công nhưng đơn không đổi trạng thái (khách hoặc tài xế đã huỷ, hoặc đơn chưa có tài xế) | Chỉ coi đơn đã nhận khi BeFood báo trạng thái "đã nhận"
+ | Từ chối và huỷ khác nhau | Đơn chưa nhận (chờ nhận) chỉ từ chối được; đơn đã nhận mới huỷ được. Lý do là văn bản tự do, bắt buộc không rỗng | Một nút "Từ chối" cho cả hai; ô lý do nhập tự do (BR-38)
+ | Giới hạn huỷ đơn | Đơn tài xế BeFood chỉ huỷ được khi đã nhận và chưa báo làm xong; sau khi báo làm xong thì không huỷ được. Đơn quán tự giao chỉ huỷ được nếu BeFood cho phép quán huỷ đơn đã nhận | Ẩn hoặc khóa nút huỷ theo điều kiện (BR-41)
+ | Huỷ trực tiếp | Quán huỷ thì BeFood huỷ ngay, hoàn tiền cho khách; | Đơn chuyển "Đã huỷ" ngay sau khi huỷ thành công (BR-41)
+ | Lý do huỷ từ phía BeFood | Webhook huỷ có mã nêu bên huỷ: khách, BeFood, hệ thống, tài xế | Hiển thị một dòng lý do (BR-40). Đơn "Giao thất bại" không có lý do huỷ
+ | Không có API sửa đơn | Quán sửa đơn trên app beMerchant; EasyPOS không sửa được | Chỉ cập nhật lại nội dung đơn khi quán sửa lúc đơn còn chờ xác nhận (BR-32)
+ | Đơn đặt trước | BeFood không thông báo đơn đặt trước cho tới khoảng 25 phút trước giờ hẹn;  | Xử lý như đơn thường lúc nhận
+ | Đơn quán tự giao tự chuyển trạng thái | Quán không bấm "Sẵn sàng" hoặc "Hoàn tất giao" thì BeFood tự chuyển đang giao hoặc tự hoàn thành sau một khoảng thời gian BeFood cấu hình | Hệ thống nhận thông báo và cập nhật trạng thái (BR-42)
+### 2. Yêu cầu người dùng
+ | US-ID | Vai trò | Mong muốn | Mục đích
+ | US-01 | Thu ngân | Thấy ngay đơn BeFood mới và xem đủ chi tiết đơn trên màn Bán hàng | Không bỏ sót đơn
+ | US-02 | Thu ngân | Nhận đơn hoặc từ chối đơn, và đơn nhận xong tự chuyển xuống bếp | Bếp chế biến ngay, không phải nhập đơn lại
+ | US-03 | Thu ngân | Hệ thống tự nhận hộ đơn đủ điều kiện sắp hết thời gian xác nhận | Không bị rơi đơn hàng, bỏ sót đơn hàng
+ | US-04 | Thu ngân | Huỷ đơn đã nhận khi hết nguyên liệu hoặc quá tải | Báo sớm cho khách thay vì để đơn treo
+ | US-05 | Bếp | Nhận phiếu báo huỷ ngay khi khách, tài xế hoặc BeFood huỷ đơn | Dừng chế biến món không còn cần
+ | US-06 | Thu ngân | Bấm "Sẵn sàng" (bắt đầu giao) và "Hoàn tất giao" với đơn quán tự giao | Cập nhật đúng tiến trình giao cho khách trên BeFood
+## 3. Danh sách các chức năng
+ | FR-ID | Actor | Màn hình | Tên chức năng | Mô tả chức năng
+ | FR-01 | Hệ thống / Thu ngân | Màn Bán hàng, màn "Đơn BeFood" | Nhận và xem danh sách đơn BeFood mới | Toast, tag và danh sách 2 tab Chờ xác nhận, Đã xác nhận; trạng thái tự cập nhật theo BeFood; 
+ | FR-02 | Thu ngân | Popup chi tiết đơn, popup "Từ chối đơn" | Luồng xử lý đơn mới: Nhận đơn, Gửi thông báo bếp, Từ chối, Ghép sản phẩm và gán KVCB | Từ lúc xem chi tiết đơn tới khi gửi được xuống bếp; từ chối có ô lý do nhập tự do
+ | FR-03 | Hệ thống | Dòng danh sách, popup xem chi tiết | Luồng khách, tài xế, BeFood huỷ đơn: tự động báo bếp | Đơn bị huỷ thì hệ thống tự in phiếu huỷ xuống bếp, hiện lý do huỷ; đơn giao thất bại không hoàn tồn kho (BR-47); đơn huỷ khi chưa nhận thì toast thông báo
+ | FR-04 | Thu ngân | Popup "Huỷ đơn" | Luồng quán chủ động huỷ đơn đã nhận | Thu ngân nhập lý do, hệ thống huỷ đơn ngay trên BeFood, đơn chuyển "Đã huỷ"
+ | FR-05 | Thu ngân | Dòng danh sách, popup xem chi tiết, popup xác nhận | Đơn quán tự giao: Bắt đầu giao và Hoàn tất giao | Bắt đầu giao dùng chung icon, tooltip và popup "Sẵn sàng" với đơn tài xế BeFood; Hoàn tất giao có icon riêng do design bổ sung, popup cùng khuôn với popup "Sẵn sàng đơn hàng"; icon "Hoàn tất giao" chỉ hiện ở dòng "Đang giao"
+## 4. Chi tiết các chức năng
+### 4.1. FR-01 – Nhận và xem danh sách đơn BeFood mới
+#### 4.1.1. Màn hình chức năng
+Dùng lại màn Bán hàng và màn "Đơn ShopeeFood". Chỉ khác các điểm sau.
+Hình: Thanh trên màn Bán hàng, nút ShopeeFood hiện có (đổi thành dropdown BeFood, ShopeeFood theo STT 1)
+ Đổi badge Lấy tại quán bằng "Quán tự giao" với BeFood
+Ảnh lấy từ màn ShopeeFood; giao diện cho BeFood đổi nhãn "ShopeeFood" thành "BeFood", nút ShopeeFood thành dropdown (STT 1), thêm badge "Quán tự giao" và các icon thao tác (STT 11 đến 14).
+ | STT | Thành phần | Tên trường | Loại control | Giá trị mặc định | Bắt buộc | Mô tả
+ | 1 | Màn Bán hàng, thanh trên | Dropdown chọn sàn | Dropdown | - | - | Nút "ShopeeFood" hiện có đổi thành dropdown có hai mục "BeFood" và "ShopeeFood". Mỗi mục có badge số đơn ở tab "Chờ xác nhận" của sàn đó (ẩn khi bằng 0), tự cập nhật real-time. Bấm mục "BeFood" mở màn "Đơn BeFood"
+ | 2 | Màn Bán hàng | Toast "Có đơn BeFood mới" | Toast tự ẩn | - | - | Hiện mã đơn, tên khách, tổng tiền; tự ẩn sau vài giây; kèm âm thanh theo cấu hình "Âm thanh báo đơn mới"
+ | 3 | Màn "Đơn BeFood", header | Ô tìm kiếm | Textbox | Rỗng | Không | Placeholder "Tìm theo mã đơn, khách hàng". Tối đa 100 ký tự, lọc theo mã đơn BeFood, mã đơn POS (đơn đã xác nhận) hoặc tên khách
+ | 4 | Màn "Đơn BeFood", header | Tab "Chờ xác nhận {n}" / "Đã xác nhận {n}" | Tab + badge số | Chờ xác nhận | - | Giống màn "Đơn ShopeeFood"
+ | 5 | Dòng danh sách | Mã đơn | Hiển thị | - | - | Thêm badge "Quán tự giao" nếu là đơn quán tự giao (BR-27)
+ | 6 | Dòng danh sách | Giờ đặt (Chờ xác nhận), Khách hàng, Tổng tiền | Hiển thị | - | - | Giống màn "Đơn ShopeeFood"
+ | 7 | Dòng danh sách | Thời gian xác nhận (Chờ xác nhận) | Pill màu cảnh báo | - | - | Cột "Thời gian xác nhận": đếm lùi dạng phút:giây (ví dụ 02:00) theo thời gian còn lại BeFood trả về lúc đơn về. Đơn đã được nhận từ phía BeFood (còn ở tab Chờ xác nhận vì chưa đủ điều kiện gửi bếp) vẫn có đếm ngược về 00:00. chỉ hiển thị cột này với quán có cấu hình Nhận đơn thủ công
+Sắp xếp các đơn hàng theo "Giờ đặt đơn" từ cũ nhất -> mới nhất 
+ | 8 | Dòng danh sách | Trạng thái (Đã xác nhận) | Pill màu | - | - | Theo BR-26, tự cập nhật theo BeFood, không phải thao tác người dùng. dòng "Đang chuẩn bị" lên đầu (giờ đặt cũ đến mới), các trạng thái còn lại theo giờ đặt mới đến cũ
+ | 9 | Dòng danh sách | Dòng ghi chú phụ | Hiển thị có điều kiện | Ẩn | - | Tối đa 2 dòng, dùng đúng chữ của ShopeeFood: dòng chữ đỏ "{N} sản phẩm đã hết hàng" và dòng chữ cam "{N} sản phẩm chưa được ghép ở POS"; {N} là số sản phẩm trong đơn thuộc trường hợp đó, ẩn dòng khi {N} bằng 0. 
+ | 10 | Dòng danh sách, cột "Thao tác" | Icon "Xem" (icon mắt) | Icon button | - | - | Mở popup chi tiết đơn (FR-02, FR-03). Có ở mọi dòng đơn trong danh sách cả 2 tab
+ | 11 | Dòng danh sách, cột "Thao tác" | Icon "Huỷ đơn" | Icon button + tooltip | Ẩn | - | Chỉ hiện ở tab "Đã xác nhận", dòng "Đang chuẩn bị" và BeFood cho phép huỷ (BR-41). Bấm mở popup "Huỷ đơn" (FR-04) để nhập lý do huỷ, bấm "Xác nhận huỷ đơn" thì huỷ
+ | 12 | Dòng danh sách, cột "Thao tác" | Icon "Sẵn sàng"
+ | Icon button + tooltip | Ẩn | - | Chỉ hiện ở tab "Đã xác nhận", dòng "Đang chuẩn bị" (BR-34). Bấm mở popup "Sẵn sàng đơn hàng", bấm "Xác nhận" thì báo BeFood đơn đã làm xong để tài xế tới lấy, hiện toast xanh "Báo đơn hàng sẵn sàng giao thành công" và đơn chuyển "Sẵn sàng giao" với đơn tài xế BeFood; đơn quán tự giao cũng dùng đúng icon và tooltip này, bấm "Xác nhận" thì báo BeFood quán bắt đầu giao, đơn chuyển "Đang giao" (FR-05). 
+ | 13 | Dòng danh sách, cột "Thao tác" | Icon "Hoàn tất giao" | Icon button + tooltip "Hoàn tất giao" | Ẩn | - | icon riêng cho đơn quán tự giao. Chỉ đơn quán tự giao, dòng "Đang giao" (sau khi quán bấm icon "Sẵn sàng", hoặc BeFood tự chuyển đang giao, BR-42). Bấm mở popup "Hoàn tất đơn hàng", bấm "Xác nhận" thì báo BeFood đã giao xong (FR-05). 
+ | 14 | Dòng danh sách, cột "Thao tác" | Icon "In" | Icon button + tooltip "In" | Ẩn | - | Chỉ hiện ở tab "Đã xác nhận", dòng "Sẵn sàng giao" (BR-34). Bấm mở popup "Chi tiết hóa đơn" của đơn hàng POS tương ứng (hóa đơn tạm tính) có 3 nút: "Hủy bỏ" đóng popup; "Kết xuất PDF" xuất hóa đơn ra tệp PDF; "In hóa đơn" in hóa đơn để giao cho tài xế/ đính kèm cùng đơn hàng khi giao. 
+ | 15 | Màn "Đơn BeFood", tab "Đã xác nhận" | Cột, bộ lọc ngày, phân trang | Bảng + Date range + Pagination | - | - | Cột: Mã đơn BeFood, Đơn hàng ở POS (mã đơn POS, ví dụ DH1004), Giờ đặt đơn, Khách hàng, Tổng tiền, Trạng thái, Thao tác. Có bộ lọc khoảng ngày, mặc định "Hôm nay" (từ ngày và đến ngày đều là ngày hiện tại), có các mốc chọn nhanh Hôm nay, Hôm qua, Tháng này, Tháng trước, Quý này, Quý trước, Năm nay, Năm trước; không chọn được ngày sau hôm nay; và nút "Tìm kiếm" cạnh ô tìm kiếm. Phân trang giống ShopeeFood: hiện "Tổng: {n}", chọn số lượng bản ghi mỗi trang
+#### 4.1.2. Luồng xử lý
+ | Hạng mục | Mô tả
+ | Mục đích UC | Đảm bảo nhân viên không bỏ sót đơn BeFood và thấy toàn bộ đơn BeFood ở một nơi
+ | Điều kiện kích hoạt | Hệ thống nhận thông báo đơn mới từ BeFood; hoặc thu ngân mở màn "Đơn BeFood"
+Main flow – Luồng chính
+ | Bước | Hành động người dùng | Phản hồi hệ thống
+ | 1 | (Không có — tự động) | Hệ thống nhận đơn mới từ BeFood, lưu đơn vào tab "Chờ xác nhận", hiện toast, tăng badge số đơn của mục "BeFood", phát âm thanh. Đơn đủ điều kiện mà người dùng chưa xác nhận thì hệ thống tự nhận hộ ngay trước khi hết thời gian xác nhận (BR-37)
+ | 2 | Bấm mục "BeFood" ở dropdown | Mở màn "Đơn BeFood", mặc định tab "Chờ xác nhận", sắp xếp theo giờ đặt tăng dần
+ | 3 | Chuyển tab "Đã xác nhận" | Hiển thị danh sách đã nhận, cột cuối đổi từ "Thời gian xác nhận" sang "Trạng thái"
+ | 4 | Gõ từ khoá vào ô tìm kiếm | Lọc theo mã đơn BeFood, mã đơn POS hoặc tên khách
+ | 5 | Bấm icon "Xem" ở một dòng | Mở popup chi tiết đúng trạng thái đơn (FR-02, FR-03)
+ | 6 | (Không có — tự động) | Hệ thống nhận trạng thái mới của một đơn ở tab "Đã xác nhận" thì đổi trạng thái ở đúng dòng đó, không cần tải lại trang (BR-26). Đến mốc đơn đang giao thì hệ thống trừ tồn kho (BR-31)
+Alternative flow – Luồng rẽ nhánh
+ | Bước | Điều kiện | Phản hồi hệ thống
+ | 1a | Đơn về đã được nhận từ phía BeFood và đủ điều kiện gửi bếp (BR-28) | Hệ thống tự gửi bếp và in phiếu chế biến; đơn vào thẳng tab "Đã xác nhận"
+ | 1b | Đơn về đã được nhận từ phía BeFood nhưng chưa đủ điều kiện gửi bếp | Đơn ở tab "Chờ xác nhận", nút chính "Gửi thông báo bếp" khóa, vẫn có nút "Từ chối"; xử lý tiếp theo FR-02
+ | 1c | Đơn chờ xác nhận bị quán sửa trên app beMerchant (BR-32) | Hệ thống hiện toast "Đơn hàng #{mã đơn hàng} có thay đổi thông tin". Người dùng bấm vào toast mở popup chi tiết đơn tương ứng; hệ thống lấy lại chi tiết đơn từ BeFood, làm mới tổng tiền ở dòng danh sách và popup đang mở. Không xử lý kho hay bếp vì đơn chưa trừ tồn, chưa gửi bếp
+ | 1d | Đơn đặt trước | Xử lý như đơn thường tại thời điểm hệ thống nhận đơn. Đơn đặt trước không có thông báo cho tới khoảng 25 phút trước giờ hẹn
+ | 1e | Hệ thống nhận cùng một đơn hoặc cùng một trạng thái nhiều lần | Bỏ qua nếu đơn đã xử lý
+ | 1g | Đối soát định kỳ: đơn EasyPOS đang giữ ở trạng thái chờ xác nhận hoặc đang xử lý nhưng BeFood đã kết thúc (hoàn thành hoặc huỷ) | Hệ thống cập nhật trạng thái cuối; đơn bị huỷ thì xử lý như FR-03 
+Exception flow – Luồng lỗi
+ | Bước | Điều kiện | Thông báo hiển thị | Phản hồi hệ thống
+ | 1h | Mất kết nối BeFood (liên kết bị huỷ phía BeFood hoặc lỗi mạng) | "Mất kết nối BeFood. Vui lòng kiểm tra lại kết nối" (banner ở màn "Đơn BeFood") | Không nhận thêm đơn mới tới khi kết nối lại
+ | 5a | Icon "Sẵn sàng" gọi BeFood không thành công | "Báo đơn sẵn sàng giao không thành công. Vui lòng thử lại." (toast đỏ) | Giữ nguyên icon, cho bấm lại
+Bảng badge "Trạng thái" tab "Đã xác nhận" (giống ShopeeFood, thay mã ShopeeFood bằng mã BeFood, thêm badge "Giao thất bại" riêng của BeFood):
+ | Badge | Khi nào | Mã BeFood | Màu
+ | Đang chuẩn bị | Từ lúc quán nhận đơn tới khi quán báo làm xong (gộp cả giai đoạn tìm tài xế và tài xế di chuyển tới quán) | status_code = 8 (đã nhận) | Cam
+ | Sẵn sàng giao | Đơn tài xế BeFood: quán đã báo làm xong, tài xế chưa lấy hàng. bấm icon "Sẵn sàng" thì sang "Đang giao" luôn (FR-05) | status_code = 5 (đã làm xong), chưa có trạng thái đang giao | Xanh dương
+ | Đang giao | Đơn tài xế BeFood: tài xế đã lấy hàng, đang giao tới khách. Đơn quán tự giao: quán bắt đầu giao (bấm icon "Sẵn sàng") | Đơn tài xế BeFood: delivery_status_code = 1. Đơn quán tự giao: status_code = 34 | Xanh dương
+ | Đã hoàn thành | Giao thành công (kể cả hệ thống BeFood tự hoàn thành) | status_code = 2, 22 hoặc 23; delivery_status_code = 12 | Xanh lá
+ | Đã huỷ | Quán huỷ, khách huỷ, BeFood huỷ, hệ thống huỷ, tài xế huỷ | status_code = 9, 3, 10, 20, 21, 25 | Đỏ
+ | Giao thất bại | Đơn tài xế BeFood đang giao bị BeFood đánh dấu giao thất bại (BR-47) | status_code = 24 | Đỏ
+#### 4.1.3. Quy tắc nghiệp vụ
+ | BR-ID | Quy tắc nghiệp vụ
+ | BR-26 | Cột "Trạng thái" tab "Đã xác nhận" dùng các badge của ShopeeFood và thêm badge "Giao thất bại" riêng của BeFood (bảng ở mục 4.1.2), ánh xạ theo cặp trạng thái đơn và trạng thái giao BeFood trả về. Đơn tài xế BeFood và đơn quán tự giao dùng chung các badge này, "Đang giao" áp dụng cho cả hai, riêng badge "Giao thất bại" chỉ có với đơn tài xế BeFood (đơn quán tự giao không có badge này). 
+ | BR-27 | Đơn quán tự giao hiển thị badge "Quán tự giao" ở mã đơn. Dòng "Phí giao hàng" ở khối tổng tiền chỉ có với đơn quán tự giao
+ | BR-28 | Đơn "đủ điều kiện gửi bếp": (i) mọi món cần chế biến trong đơn đã ghép sản phẩm POS; (ii) không có sản phẩm đã ghép mà hết hàng (tồn kho bằng 0), áp dụng mọi quán, chỉ với sản phẩm bật theo dõi tồn kho. 
+ | BR-31 | Trừ tồn kho đúng một lần cho mỗi đơn khi đơn đến mốc đang giao: đơn tài xế BeFood khi tài xế bắt đầu giao; đơn quán tự giao khi bắt đầu giao. Thông báo "đang giao" đến lại cho cùng đơn (ví dụ tài xế huỷ chuyến rồi có tài xế mới) không trừ tồn kho thêm. Đơn đến "Đã hoàn thành" mà chưa trừ thì trừ tại lúc hoàn thành. Chỉ trừ tồn cho sản phẩm theo dõi tồn kho
+ | BR-32 | Nhận biết đơn bị sửa: quán sửa đơn trên app beMerchant, EasyPOS không sửa được. hệ thống nhận biết khi BeFood báo đơn đã sửa
+ | BR-34 | - Icon "Huỷ đơn" và "Sẵn sàng" chỉ hiện ở tab "Đã xác nhận", dòng "Đang chuẩn bị".
+- Dòng "Sẵn sàng giao" có icon "Xem" và icon "In" (in lại hóa đơn, bấm được nhiều lần, ẩn khi đơn sang "Đang giao", "Đã hoàn thành", "Đã huỷ", "Giao thất bại");
+- dòng "Đang giao" (đơn quán tự giao có thêm icon "Hoàn tất giao", FR-05), "Đã hoàn thành", "Đã huỷ", "Giao thất bại" và toàn bộ tab "Chờ xác nhận" chỉ có icon "Xem".
+- "Sẵn sàng" dùng chung cho hai loại đơn: đơn tài xế BeFood thì báo BeFood đã làm xong để tài xế tới lấy; đơn quán tự giao thì báo quán bắt đầu giao (FR-05). Mỗi đơn chỉ gọi một lần; sau đó ẩn icon và không huỷ đơn được nữa (BR-41). Quán dùng Quản lý bếp: đơn tài xế BeFood hệ thống tự gọi khi bếp xong toàn bộ phiếu; đơn quán tự giao không tự gọi, chờ quán bấm "Sẵn sàng"
+#### 4.1.4. Tích hợp BeFood
+ | Bước | API | Nội dung
+ | Nhận đơn mới | Thông báo đơn mới do BeFood gửi sang EasyPOS (webhook đơn mới) | đầy đủ chi tiết đơn, gồm thời gian còn lại để nhận. Đơn tài xế BeFood gửi khi đã có tài xế; đơn quán tự giao gửi ngay khi khách đặt. EasyPOS phản hồi thành công trong 30 giây
+ | Nhận trạng thái | Thông báo trạng thái do BeFood gửi sang EasyPOS (webhook trạng thái) | Gửi khi trạng thái đơn đổi hoặc tiến trình giao đổi; dùng cặp trạng thái đơn và trạng thái giao làm nguồn sự thật
+ | Chi tiết đơn | POST /partner/v2/order | Lấy đơn khi khi lỡ webhook, đơn bị sửa
+ | Đối soát | POST /partner/v2/orders | fetch_type = pending, in_progress, previous
+ | Báo đơn sẵn sàng giao | POST /partner/v2/order/prepare | Gọi khi bấm icon "Sẵn sàng" (hoặc khi bếp xong toàn bộ phiếu, BR-34) với đơn đã nhận; Kết quả đơn "Sẵn sàng giao", sau đó không huỷ được (BR-41). Với đơn quán tự giao, icon này gọi API "Bắt đầu giao" thay cho API này (FR-05)
+### 4.2. FR-02 – Luồng xử lý đơn mới: Nhận đơn, Gửi thông báo bếp, Từ chối, Ghép sản phẩm và gán KVCB
+#### 4.2.1. Màn hình chức năng
+Dùng lại popup chi tiết đơn, popup ghép sản phẩm và gán khu vực chế biến của ShopeeFood. Chỉ khác các điểm sau.
+ | STT | Thành phần | Tên trường | Loại control | Giá trị mặc định | Bắt buộc | Mô tả
+ | 1 | Popup chi tiết đơn, header | Badge nguồn + trạng thái | Hiển thị | - | - | Tiêu đề "Chi tiết đơn hàng: {mã đơn}", dòng "Đặt lúc {hh:mm - dd/mm/yyyy}", nhãn "BeFood" + badge "Chờ xác nhận" (đơn ở tab Chờ xác nhận) hoặc trạng thái đơn (BR-26)
+ | 2 | Popup chi tiết đơn | Khối khách hàng | Hiển thị | - | - | Tên, số điện thoại, địa chỉ giao của khách hiển thị trên một dòng "Tên - Số điện thoại - Địa chỉ" như ShopeeFood, kèm dòng "Ghi chú của khách" (ghi chú giao hàng). Hiển thị trực tiếp vì BeFood trả thông tin khách cùng chi tiết đơn; không có link "Xem thông tin người mua (Còn x/5 lượt hôm nay)" như ShopeeFood
+ | 3 | Popup chi tiết đơn | Danh sách món | Hiển thị | - | - | Số lượng, tên món, topping, ghi chú, giá. Món do quán sửa hoặc thêm khi sửa đơn
+ | 4 | Popup chi tiết đơn | Khối tổng tiền | Hiển thị | - | - | "Tổng tiền hàng", "Giảm giá" (hiện khi lớn hơn 0), "Phí giao hàng" (chỉ đơn quán tự giao, BR-27), "Tổng tiền thanh toán"
+ | 5 | Popup chi tiết đơn, đơn chờ xác nhận | Banner điều kiện | Banner viền nét đứt | Ẩn nếu đủ điều kiện | - | '{n} sản phẩm chưa ghép món với POS' / {n} sản phẩm đã hết hàng'; giống ShopeeFood (BR-28). Nút "Ghép sản phẩm" ở hai banner đầu mở thẳng popup "Ghép thủ công" của BeFood (tài liệu "Kết nối BeFood (Web)", FR-B02)
+ | 6 | Chân popup, đơn chờ xác nhận | Nút "Từ chối" + nút chính | Button outline / primary | - | - | "Từ chối" luôn bật (BR-35). Nút chính: "Nhận đơn" (đơn chưa nhận); khóa khi chưa đủ điều kiện (BR-28)
+ | 7 | Popup "Từ chối đơn" | Ô "Lý do từ chối" | Textarea | Rỗng | Có | Nhập tự do, tối đa 200 ký tự, không được để trống hoặc chỉ có khoảng trắng (BR-38). Không có danh sách lý do, không có khối chọn món hết
+ | 8 | Popup "Từ chối đơn" | Nút "Quay lại" / "Xác nhận từ chối" | Button outline / primary | - | - | "Quay lại" đóng popup. "Xác nhận từ chối" khóa tới khi nhập lý do hợp lệ; bấm thì gọi BeFood từ chối
+ | 9 | Chân popup, đơn đã xác nhận | Hàng nút | Button | - | - | Chỉ còn "Huỷ đơn" khi được phép (FR-04, BR-41) "Sẵn sàng" (cả hai loại đơn, như icon ở danh sách, BR-34) và "Hoàn tất giao" (đơn "quán tự giao" đang giao, FR-05). Popup sẵn sàng giao nội dung giống nhau cho cả đơn Quán tự giao và Tài xế giao
+#### 4.2.2. Luồng xử lý
+ | Hạng mục | Mô tả
+ | Mục đích UC | Đưa đơn BeFood từ lúc về tới lúc gửi xuống bếp, gồm cả bước xử lý món chưa ghép và món hết hàng
+ | Điều kiện kích hoạt | Bấm icon "Xem" ở một dòng tab "Chờ xác nhận" (FR-01); hoặc đơn về đã được BeFood tự nhận
+Main flow – Luồng chính (đơn chưa nhận, đủ điều kiện gửi bếp)
+ | Bước | Hành động người dùng | Phản hồi hệ thống
+ | 1 | Bấm icon "Xem" ở một dòng tab "Chờ xác nhận" | Mở popup chi tiết đơn, hiển thị đầy đủ chi tiết đơn
+ | 2 | Bấm "Nhận đơn" (đã đủ điều kiện, BR-28) | Hệ thống gọi BeFood nhận đơn, rồi gửi phiếu chế biến xuống đúng khu vực chế biến và in (Nếu quán bật Bếp). Đóng popup, đơn chuyển sang tab "Đã xác nhận" với trạng thái "Đang chuẩn bị". Không trừ tồn kho ở bước này (BR-31)
+Alternative flow – Luồng rẽ nhánh
+ | Bước | Điều kiện | Phản hồi hệ thống
+ | 1a | Đơn về đã được nhận từ phía BeFood, đã đủ điều kiện gửi bếp | Hệ thống tự gửi bếp, in; đơn vào thẳng tab "Đã xác nhận", không cần bấm gì (FR-01, luồng 1a)
+ | 1b | Đơn về đã được nhận từ phía BeFood, chưa đủ điều kiện gửi bếp | Đơn vẫn ở tab "Chờ xác nhận". Button "Nhận đơn" và vẫn có nút "Từ chối". Khi nhân viên ghép đủ (bước 3 đến 6) thì bấm "Nhận đơn": hệ thống gửi phiếu xuống bếp và in, đơn chuyển sang tab "Đã xác nhận", "Đang chuẩn bị"
+ | 1c | Đơn chưa được người dùng xác nhận, đủ điều kiện gửi Bếp (không có món hết hàng, không có món chưa ghép), nhân viên chưa bấm "Nhận đơn" khi gần hết thời gian xác nhận | Hệ thống tự nhận hộ rồi gửi bếp như bước 2 (BR-37)
+ | 2a | Bấm "Từ chối" (đơn còn ở tab "Chờ xác nhận") | Mở popup "Từ chối đơn". Nhập lý do, bấm "Xác nhận từ chối" thì hệ thống gọi BeFood từ chối (đơn chưa nhận) hoặc huỷ (đơn đã nhận từ phía BeFood) (BR-35); đơn chuyển "Đã huỷ" và tự ẩn ở cả 2 tab, không còn ở tab "Chờ xác nhận"
+ | 3 | Còn banner cảnh báo, bấm "Ghép sản phẩm" | Hệ thống làm mới thực đơn BeFood (sản phẩm đã ghép và không đổi giữ nguyên), rồi mở thẳng popup "Ghép thủ công" cho món đang thiếu; không hiện popup kết quả đồng bộ
+ | 3a | Đơn có món đã ghép nhưng hết hàng | Banner {n} sản phẩm đã hết hàng', nút "Nhận đơn" bị khoá; nhân viên "Từ chối" hoặc chờ nhập thêm tồn kho rồi mở lại popup
+ | 4 | Ghép xong trong popup "Ghép thủ công" | Hệ thống tự quay lại màn Bán hàng và tính lại điều kiện xác nhận của đơn: đủ điều kiện nhận đơn thì ẩn banner, còn thiếu thì giữ banner tương ứng
+Exception flow – Luồng lỗi
+ | Bước | Điều kiện | Thông báo hiển thị | Phản hồi hệ thống
+ | 2c | Gọi API nhận đơn lỗi (accept), hoặc BeFood không báo đơn đã nhận (đơn đã bị khách hoặc tài xế huỷ, hoặc hết thời gian xác nhận khi đơn chưa đủ điều kiện để POS tự xác nhận đơn hộ) | "Nhận đơn không thành công. Vui lòng thử lại." (toast đỏ) | hệ thống lấy lại trạng thái đơn từ BeFood. Đơn đã bị huỷ thì xử lý theo FR-03
+ | 2d | Bấm nút Nhận đơn khi chưa đủ điều kiện nhận đơn | - | Nút khóa, không gọi BeFood; nhân viên phải hoàn tất bước 3 đến 6 trước
+ | 2e | Từ chối hoặc huỷ không thành công | "Từ chối đơn không thành công. Vui lòng thử lại." (toast đỏ) | Giữ nguyên đơn ở tab "Chờ xác nhận", mở lại popup để thử lại
+ | 2f | Đơn không còn ở trạng thái cho phép khi bấm (BeFood vừa tự chuyển trạng thái hoặc đơn vừa bị huỷ) | - | Hệ thống lấy lại trạng thái đơn từ BeFood và làm mới màn hình danh sách đơn
+ | 6a | Đóng popup "Ghép sản phẩm" sau khi đã ghép xong | - | Cập nhật điều kiện đơn, banner cập nhật số món chưa ghép/hết hàng
+#### 4.2.3. Quy tắc nghiệp vụ
+ | BR-ID | Quy tắc nghiệp vụ
+ | BR-35 | Nút "Từ chối" luôn bật với mọi đơn còn ở tab "Chờ xác nhận". Đơn chưa nhận thì hệ thống gọi BeFood từ chối; đơn đã nhận từ phía BeFood thì hệ thống gọi BeFood huỷ. Đơn quán tự giao đã xác nhận đơn mà BeFood không cho quán huỷ thì nút "Từ chối" khóa
+ | BR-37 | Nhận hộ trước hạn: đơn chưa nhận, đủ điều kiện gửi bếp (BR-28) mà nhân viên chưa bấm thì hệ thống tự nhận hộ trước khi hết thời gian xác nhận ngay trước khi về 00:00s (10s trước khi hết hạn xác nhận), rồi gửi bếp như khi bấm "Nhận đơn". Đơn chưa đủ điều kiện không tự nhận; hết thời gian thì BeFood tự huỷ (BR-40)
+ | BR-38 | Lý do từ chối và lý do huỷ là văn bản tự do, bắt buộc, không để trống, không có danh sách lý do và không có chọn món hết như ShopeeFood
+ | BR-39 | Đơn tạo ở POS khi nhận theo cấu hình chung ở màn "Đối tác tích hợp" (kho hàng, khách hàng, phương thức thanh toán, tên sản phẩm, nhóm topping), cùng cấu hình với ShopeeFood
+#### 4.2.4. Tích hợp BeFood
+ | Bước | API | Nội dung
+ | Nhận đơn | POST /partner/v2/order/accept | Chỉ nhận khi đơn đang chờ nhận và còn thời gian; kết quả là đơn đã nhận. Có thể báo thành công mà đơn không đổi trạng thái, nên kiểm tra lại bằng thông báo trạng thái hoặc chi tiết đơn
+ | Từ chối | POST /partner/v2/order/reject | Chỉ khi đơn đang chờ nhận; reason bắt buộc không rỗng
+ | Huỷ đơn đã nhận từ phía BeFood | POST /partner/v2/order/cancel | Dùng khi người dùng bấm "Từ chối" với đơn đã nhận từ phía BeFood (BR-35); reason bắt buộc
+### 4.3. FR-03 – Luồng khách, tài xế, BeFood huỷ đơn: tự động báo bếp
+#### 4.3.1. Màn hình chức năng
+Bấm icon "Xem" ở dòng "Đã huỷ" chỉ mở popup xem lại chi tiết đơn. Khác ShopeeFood: popup có thêm một dòng "Lý do huỷ" dưới badge trạng thái, theo bảng ở BR-40.
+Hình: Popup chi tiết đơn đã huỷ trên ShopeeFood (khi vẽ cho BeFood đổi nhãn "ShopeeFood" thành "BeFood", bỏ link "Xem thông tin người mua", thêm dòng "Lý do huỷ" dưới badge trạng thái)
+#### 4.3.2. Luồng xử lý
+ | Hạng mục | Mô tả
+ | Mục đích UC | Báo ngay cho bếp dừng chế biến đơn đã bị huỷ (US-05)
+ | Điều kiện kích hoạt | Hệ thống nhận thông báo huỷ từ BeFood (khách, BeFood, hệ thống, tài xế huỷ, giao thất bại, quá hạn xác nhận) hoặc phát hiện qua đối soát (FR-01, luồng 1g)
+Main flow – Luồng chính (đơn đã nhận)
+ | Bước | Hành động người dùng | Phản hồi hệ thống
+ | 1 | (Không có — tự động) | tự in phiếu báo huỷ xuống đúng khu vực bếp nếu đã gửi bếp, chuyển đơn "Đã huỷ" ngay và hiện lý do huỷ (BR-40). Thẻ đổi viền đỏ, toast "Đơn hàng {mã đơn hàng} BeFood đã bị huỷ". 
+ | 2 | (Tuỳ chọn) Bấm icon "Xem" ở dòng "Đã huỷ" | Mở popup xem lại chi tiết đơn có dòng "Lý do huỷ", không có nút hành động
+Alternative flow – Luồng rẽ nhánh
+ | Bước | Điều kiện | Phản hồi hệ thống
+ | 1a | Đơn bị huỷ khi còn ở tab "Chờ xác nhận" do quá thời gian xác nhận (BR-40) | Hiện toast "BeFood đã huỷ đơn hàng {mã đơn hàng} do quá thời gian xác nhận đơn". Đơn rời tab "Chờ xác nhận", không hiện ở tab nào, giảm badge số đơn. Không in phiếu vì đơn chưa trừ tồn và chưa gửi bếp
+ | 1b | Đơn bị khách, BeFood hoặc hệ thống huỷ khi còn ở tab "Chờ xác nhận" (không phải quá hạn) | Hiện toast "Đơn hàng {mã đơn hàng} đã bị huỷ". Đơn rời tab "Chờ xác nhận", không hiện ở tab nào; không in phiếu
+ | 1c | Đơn huỷ không có thông báo (đơn khách chưa thanh toán trước khi đẩy về) | Hệ thống phát hiện qua đối soát (FR-01, luồng 1g) rồi xử lý như bước 1 hoặc 1b
+ | 1d | Đơn bị huỷ nhưng chưa từng trừ tồn, chưa từng gửi bếp (ví dụ huỷ ngay sau khi nhận, trước đang giao) | Không in phiếu
+ | 1e | Đơn tài xế BeFood đang giao bị BeFood đánh dấu giao thất bại (status_code = 24) | Đơn chuyển sang badge "Giao thất bại" (không phải "Đã huỷ"), hiện toast "Đơn hàng {mã đơn hàng} BeFood giao thất bại"; không hoàn tồn kho (BR-47)
+#### 4.3.3. Quy tắc nghiệp vụ
+ | BR-ID | Quy tắc nghiệp vụ
+ | BR-40 | Dòng "Lý do huỷ" theo mã huỷ BeFood: khách huỷ → "Khách hàng huỷ đơn"; BeFood huỷ → "BeFood huỷ đơn"; quá hạn nhận đơn → "Quá thời gian xác nhận đơn"; hệ thống huỷ (kể cả không tìm được tài xế) → "Hệ thống BeFood huỷ đơn"; tài xế huỷ → "Tài xế huỷ đơn"; quán từ chối hoặc huỷ → "Quán huỷ đơn". Đơn quá hạn (BeFood huỷ do quá thời hạn xác nhận mà hệ thống POS không tự nhận hộ vì đơn chưa đủ điều kiện nhận đơn) có toast riêng như luồng 1a. Đơn "Giao thất bại" không phải đơn huỷ nên không có dòng "Lý do huỷ"
+ | BR-47 | Đơn tài xế BeFood giao thất bại (status_code = 24) xảy ra sau mốc "Đang giao" nên tồn kho đã trừ (BR-31). Hệ thống chuyển đơn sang trạng thái riêng "Giao thất bại" (không gộp vào "Đã huỷ") và không hoàn tồn kho, vì sản phẩm là đồ ăn đã chế biến, không thể nhập lại kho
+### 4.4. FR-04 – Luồng quán chủ động huỷ đơn đã nhận
+#### 4.4.1. Màn hình chức năng
+Dùng lại nút "Huỷ đơn" và popup huỷ đơn của ShopeeFood, chỉ đổi ô lý do từ dropdown thành text area
+ | STT | Thành phần | Tên trường | Loại control | Giá trị mặc định | Bắt buộc | Mô tả
+ | 1 | Popup chi tiết đơn đã nhận, dòng danh sách | Nút / icon "Huỷ đơn" | Button outline / Icon button | - | - | Chỉ hiện khi đơn "Đang chuẩn bị" và BeFood cho phép huỷ; ẩn từ khi đơn đã báo làm xong (BR-41)
+ | 2 | Popup "Huỷ đơn" | Ô "Lý do huỷ" | Textarea | Rỗng | Có | Nhập tự do, tối đa 200 ký tự, không được để trống (BR-38). Thay danh sách lý do (radio) của ShopeeFood
+ | 3 | Popup "Huỷ đơn" | Nút "Quay lại" / "Xác nhận huỷ đơn" | Button outline / primary | - | - | "Xác nhận huỷ đơn" khóa tới khi nhập lý do hợp lệ
+#### 4.4.2. Luồng xử lý
+ | Hạng mục | Mô tả
+ | Mục đích UC | Cho quán chủ động huỷ khi hết nguyên liệu, quá tải sau khi đã nhận, báo sớm cho khách (US-04)
+ | Điều kiện kích hoạt | Thu ngân bấm "Huỷ đơn" ở đơn đang ở tab "Đã xác nhận", "Đang chuẩn bị"
+Main flow – Luồng chính
+ | Bước | Hành động người dùng | Phản hồi hệ thống
+ | 1 | Bấm "Huỷ đơn" | Mở popup "Huỷ đơn"
+ | 2 | Nhập lý do, bấm "Xác nhận huỷ đơn" | Hệ thống gọi BeFood huỷ đơn; BeFood huỷ ngay, hoàn tiền cho khách và huỷ chuyến tài xế nếu có. Hệ thống in phiếu báo huỷ xuống bếp nếu đã gửi bếp; đơn chưa đến mốc trừ tồn nên không có thao tác tồn kho (BR-31). Hiện toast xanh "Huỷ đơn hàng thành công". Đơn chuyển "Đã huỷ" ngay(BR-41)
+Exception flow – Luồng lỗi
+ | Bước | Điều kiện | Thông báo hiển thị | Phản hồi hệ thống
+ | 1a | Đơn đã báo làm xong hoặc ở trạng thái BeFood không cho huỷ | Nút "Huỷ đơn" ẩn, không mở được popup | Không gọi BeFood
+ | 2a | Huỷ không thành công | "Huỷ đơn không thành công. Vui lòng thử lại." (toast đỏ) | Giữ nguyên trạng thái đơn, mở lại popup để thử lại
+ | 2b | Đơn vừa đổi trạng thái (đã báo làm xong, đã bị huỷ) khi đang bấm | - | Hệ thống lấy lại trạng thái đơn và làm mới màn hình
+#### 4.4.3. Quy tắc nghiệp vụ
+ | BR-ID | Quy tắc nghiệp vụ
+ | BR-41 | Quán chỉ huỷ được đơn đã nhận khi chưa báo làm xong ("Đang chuẩn bị"). Đơn quán tự giao còn cần BeFood cho phép quán huỷ đơn đã nhận. Từ khi đơn "Sẵn sàng giao" trở đi, nút huỷ ẩn. Huỷ thành công thì đơn "Đã huỷ" ngay, khác ShopeeFood chỉ gửi yêu cầu huỷ rồi chờ
+#### 4.4.4. Tích hợp BeFood
+ | Bước | API | Nội dung
+ | Huỷ đơn đã nhận | POST /partner/v2/order/cancel | Đơn tài xế BeFood chỉ huỷ khi đã nhận và chưa báo làm xong; đơn quán tự giao huỷ khi BeFood cho phép (cancellable); reason bắt buộc
+### 4.5. FR-05 – Đơn quán tự giao: Bắt đầu giao và Hoàn tất giao
+#### 4.5.1. Màn hình chức năng
+ | STT | Thành phần | Tên trường | Loại control | Giá trị mặc định | Bắt buộc | Mô tả
+ | 1 | Dòng danh sách, popup chi tiết đơn | Icon "Sẵn sàng" (bắt đầu giao) | Icon button + tooltip "Sẵn sàng" | Ẩn | - | Dùng chung icon, tooltip và điều kiện hiện của icon "Sẵn sàng" ở FR-01 (STT 12), không có icon riêng: chỉ đơn có badge "Quán tự giao", dòng "Đang chuẩn bị". Bấm mở popup "Sẵn sàng đơn hàng" giống đơn tài xế giao BeFood; bấm "Xác nhận" thì báo BeFood quán bắt đầu giao
+ | 2 | Popup chi tiết đơn | Nút "Sẵn sàng" | Button | Ẩn | - | Cùng điều kiện với icon "Sẵn sàng": đơn ở trạng thái Đang chuẩn bị
+ | 3 | Popup "Sẵn sàng đơn hàng" | Nội dung | Text | - | - | Giữ nguyên popup của đơn tài xế BeFood: tiêu đề "Sẵn sàng đơn hàng", mã đơn, câu "Xác nhận đơn hàng đã chuẩn bị xong và sẵn sàng để giao?"
+ | 4 | Dòng danh sách, popup chi tiết đơn | Icon "Hoàn tất giao" | Icon button + tooltip "Hoàn tất giao" | Ẩn | - | Icon riêng cho đơn quán tự giao. Chỉ dòng "Đang giao", tức sau khi quán bấm icon "Sẵn sàng" (hoặc BeFood tự chuyển đang giao, BR-42). Bấm mở popup "Hoàn tất đơn hàng"
+ | 5 | Popup chi tiết đơn | Nút "Hoàn tất giao" | Button | Ẩn | - | Cùng điều kiện với icon "Hoàn tất giao"
+ | 6 | Popup "Hoàn tất đơn hàng" | Nội dung | Text | - | - | Cùng khuôn popup "Sẵn sàng đơn hàng": nút đóng X góc phải trên; biểu tượng dấu tích trong vòng tròn xanh; tiêu đề xanh "Hoàn tất đơn hàng"; dòng mã đơn chữ đậm lớn "#{mã đơn hàng}"; câu "Xác nhận đơn hàng đã giao xong cho khách?"; hai nút "Hủy bỏ" và "Xác nhận"
+ | 7 | Popup xác nhận | Nút "Hủy bỏ" / "Xác nhận" | Button outline / primary | - | - | Dùng chung cho cả hai popup. "Hủy bỏ" đóng popup, không gọi BeFood. "Xác nhận" gọi BeFood: popup "Sẵn sàng đơn hàng" gọi báo sẵn sàng (đơn tài xế BeFood) hoặc bắt đầu giao (đơn quán tự giao); popup "Hoàn tất đơn hàng" gọi API hoàn tất giao
+#### 4.5.2. Luồng xử lý
+ | Hạng mục | Mô tả
+ | Mục đích UC | Báo BeFood tiến trình giao của đơn quán tự giao để khách theo dõi và BeFood ghi nhận doanh thu (US-06)
+ | Điều kiện kích hoạt | Thu ngân bấm icon "Sẵn sàng" hoặc "Hoàn tất giao" ở đơn quán tự giao đã nhận
+Main flow – Luồng chính
+ | Bước | Hành động người dùng | Phản hồi hệ thống
+ | 1 | Bấm icon "Sẵn sàng" ở đơn có badge "Quán tự giao" | Hiện popup "Sẵn sàng đơn hàng"
+ | 2 | Bấm "Xác nhận" | Hệ thống gọi BeFood báo bắt đầu giao, hiện toast xanh "Bắt đầu giao thành công". Đơn chuyển "Đang giao", ẩn icon "Sẵn sàng" và "Huỷ đơn", hiện icon "Hoàn tất giao". Hệ thống trừ tồn kho (BR-31)
+ | 3 | Bấm icon "Hoàn tất giao" | Hiện popup "Hoàn tất đơn hàng"
+ | 4 | Bấm "Xác nhận" | Hệ thống gọi BeFood báo giao xong; BeFood hoàn tất thanh toán, ghi nhận doanh thu; hiện toast xanh "Hoàn tất giao thành công". Đơn chuyển "Đã hoàn thành", ẩn các icon thao tác ngoại trừ icon xem. Từ đây giống đơn đã giao xong (hóa đơn, báo cáo)
+Alternative flow – Luồng rẽ nhánh
+ | Bước | Điều kiện | Phản hồi hệ thống
+ | 2a | Quán không bấm "Sẵn sàng" hoặc "Hoàn tất giao"; BeFood tự chuyển sang đang giao hoặc tự hoàn thành sau thời gian cấu hình (BR-42) | Hệ thống xử lý như người dùng tự bấm: đổi trạng thái, ẩn icon, trừ tồn nếu chưa trừ, popup đang mở tự làm mới
+Exception flow – Luồng lỗi
+ | Bước | Điều kiện | Thông báo hiển thị | Phản hồi hệ thống
+ | 2b | Bắt đầu giao không thành công | "Bắt đầu giao không thành công. Vui lòng thử lại." (toast đỏ) | Giữ nguyên trạng thái và icon, cho bấm lại
+ | 4a | Hoàn tất giao không thành công | "Hoàn tất giao không thành công. Vui lòng thử lại." (toast đỏ) | Giữ nguyên trạng thái và icon, cho bấm lại
+ | 2c | Bấm đúng lúc BeFood vừa tự chuyển trạng thái | - | Hệ thống lấy lại trạng thái đơn từ BeFood và làm mới màn hình, không gọi lại
+#### 4.5.3. Quy tắc nghiệp vụ
+ | BR-ID | Quy tắc nghiệp vụ
+ | BR-42 | Đơn quán tự giao: quán không bấm "Sẵn sàng" thì BeFood tự chuyển "đang giao" ; không bấm "Hoàn tất giao" thì BeFood tự cập nhật trạng thái hoàn thành cho đơn đó  → POS cập nhật tương tự, ẩn nút Hoàn tất giao và chuyển trạng thái đơn. Icon "Hoàn tất giao" chỉ hiện khi đơn quán tự giao đang "Đang giao". Hệ thống nhận thông báo và xử lý như người dùng bấm
+#### 4.5.4. Tích hợp BeFood
+ | Bước | API | Nội dung
+ | Báo đơn sẵn sàng giao | POST /partner/v2/order/prepare | Chỉ đơn tài xế BeFood, khi đơn đã nhận; kết quả đơn "Sẵn sàng giao"
+ | Bắt đầu giao | POST /partner/v2/self_delivery/start | Chỉ đơn quán tự giao, gọi khi bấm icon "Sẵn sàng" ở đơn quán tự giao đã nhận; kết quả đơn đang giao
+ | Hoàn tất giao | POST /partner/v2/self_delivery/complete | Chỉ đơn quán tự giao, khi đơn đang giao; kết quả đơn đã giao thành công
+### 4.6 Các ảnh hưởng ở POS
+### 4.6.1 Trạng thái đơn hiển thị ở màn "Danh sách đơn hàng" : Tương tự SPF
+  → thay ShopeeFood bằng BeFood
+Cột Nguồn đơn hàng: Lưu thêm 1 giá trị vào trường type_source: BeFood với những đơn đến từ BeFood
+cột "Mã đơn POS" với đơn ở tab "Đã xác nhận" - đơn hàng tự sinh ở POS và cũng xuất hiện ở màn đơn hàng tương ứng với cột "Mã đơn hàng" ở màn danh sách đơn hàng
+Thêm 1 trường Chiết khấu đối tác BeFood ở trong pop-up: Chi tiết đơn hàng - lưu từ ecommerce_fee : hoa hồng từng đơn.
+trigger bởi webhook status_code = 2, 22 hoặc 23 của BeFood đã có ở Phase 2 (mốc "Đã hoàn thành")
+ |  | Trạng thái màn Danh sách đơn hàng | Điều kiện | Áp dụng cho đơn BeFood
+ | Đã hoàn thành | Đã thanh toán | Mặc định coi đơn BeFood là "đã hoàn thành" là khi: đơn đã giao thành công (status_code = 2, 22 hoặc 23; đơn tài xế BeFood còn có delivery_status_code = 12)
+ | Chưa hoàn thành | Chưa thanh toán | Mọi đơn BeFood còn đang xử lý (chưa giao thành công, BeFood chưa báo hoàn tất): status_code 8, 5, 34 (đơn tài xế BeFood đang giao: delivery_status_code = 1)
+ | Đã huỷ | — | Gồm toàn bộ đơn huỷ BeFood: status_code 9, 3, 10, 20, 21, 25, 24 (BR-26)
+Đơn chưa xác nhận nhận đơn sẽ không hiển thị ở màn Danh sách đơn hàng, chỉ lưu và xử lý các đơn đã xác nhận
+Note: các thao tác ở cột Trạng thái màn Danh sách đơn hàng: Xem/ sao chép đơn hàng ( lấy đơn giá POS)/In lại đơn/ Xuất hóa đơn
+#### 4.6.2 Sao chép đơn hàng 
+Bản chất: sao chép là tạo một đơn POS mới dựa trên nội dung đơn BeFood. Đơn mới chỉ chứa những gì POS có. 
+Vị trí:
+- Web: menu thao tác của đơn BeFood ở Danh sách đơn hàng, và popup chi tiết đơn nếu có.
+- Mobile: sheet "Thao tác" → "Sao chép đơn hàng", giữ nguyên menu hiện có.
+Luồng chính
+ | 1 | Mở menu thao tác của một đơn BeFood, chọn "Sao chép đơn hàng" | Hệ thống đọc đơn BeFood gốc
+ | 2 | – | Hệ thống tạo đơn POS mới ở trạng thái chưa thanh toán, đưa nội dung đã sao chép vào màn bán hàng để nhân viên kiểm tra, sửa (BR-43, BR-44)
+ | 3 | Chỉnh sửa nếu cần, thanh toán như đơn bán hàng thông thường | Đơn mới xử lý như đơn POS thường: tính giá, trừ tồn kho, in hóa đơn theo luồng bán hàng hiện có
+Quy tắc nghiệp vụ
+ | BR-43 (dữ liệu sao chép) | Chỉ sao chép những thông tin POS có: danh sách sản phẩm và số lượng, ghi chú của đơn, thông tin khách hàng nếu đơn có.
+ | BR-44 (sản phẩm và giá) | Sản phẩm lấy theo sản phẩm POS đã ghép với món BeFood (tên, đơn vị tính, thuế theo POS). Đơn giá lấy theo giá POS hiện hành, không lấy giá BeFood. Tổng tiền đơn mới do POS tính lại nên có thể khác tổng tiền đơn BeFood gốc.
+ | BR-45 (không sao chép) | Những khoản POS không có thì không sao chép: khuyến mãi quán tài trợ, khuyến mãi đồng tài trợ, điểm be, hoa hồng BeFood (ecommerce_fee), phí marketing (marketing_fee) và phí giao hàng của đơn quán tự giao. Đơn mới không hiển thị các khoản này ở bất kỳ vị trí nào.
+ | BR-46 | Đơn mới là đơn POS thường: không còn là đơn BeFood, không gửi trạng thái hay thông báo nào sang BeFood. Đơn gốc không đổi.
+#### 4.6.3 Luồng phát hành hoá đơn
+Luồng phát hành hoá đơn cho đơn BeFood tái dùng nguyên luồng phát hành hoá đơn của đơn hàng thường. Hoá đơn chỉ được phát hành khi đơn ở trạng thái "Đã hoàn thành" (status_code = 2, 22 hoặc 23), theo đúng 1 trong 5 cơ chế cấu hình hiện có tại "Cấu hình thông tin hoá đơn":
+- HSM — Phát hành tự động
+- HSM — Phát hành thủ công
+- HSM — Hoá đơn mới tạo lập
+- Token — Mới tạo lập
+- HSM — Phát hành tự động theo giờ trong ngày
+#### 4.6.4 Đơn giá trên hoá đơn
+- Hoá đơn ghi nhận theo giá gốc BeFood, không dùng giá POS. Đơn giá gốc của món = original_item_price ÷ quantity (BeFood trả tổng giá gốc của dòng món, chưa gồm option). Giá option lấy option_groups[].options[].price (BeFood không có giá gốc riêng cho option).
+- Giảm giá của người bán hiển thị thành một dòng ghi chú trên hoá đơn, chỉ gồm khoản quán chịu. Phần BeFood tài trợ không trừ vì BeFood trả lại cho quán = bằng tổng các phần quán chịu: 
+- Giảm giá trực tiếp trên món (flash sale): original_item_price − item_price × quantity
+- Khuyến mãi quán tài trợ: offers.food_discounts[].discount_value
+- Điểm be quán tài trợ: be_point.be_point_amount
+- Phần quán chịu của khuyến mãi đồng tài trợ: joint_promo[].merchant_share_amount (phần BeFood chịu không tính)
+- Chỉ đơn quán tự giao: khuyến mãi quán tài trợ trên phí giao hàng: offers.delivery_discounts[].discount_value
+- Phí hoa hồng ecommerce_fee và phí marketing marketing_fee không hiển thị trên hoá đơn; hệ thống lưu lại để giai đoạn báo cáo kênh BeFood sau xử lý và hạch toán (phiếu chi chi phí hoa hồng sàn).
+- Phí giao hàng của đơn quán tự giao là doanh thu của quán (khách trả cho quán, nằm trong customer_pays) nên lên hoá đơn thành một dòng phí vận chuyển = delivery_fee.amount, dùng cơ chế "Phí vận chuyển" sẵn có của POS thuộc tính chất HH/DV. thuế theo quy tắc thuế của EasyPOS: đơn hàng 1 thuế → dùng thuế của đơn hàng, đơn hàng nhiều thuế → khách hàng có thể lựa chọn thuế cho phí giao hàng. Phí cổng thanh toán delivery_fee.payment_gateway_fee là chi phí của quán, không lên hoá đơn. Đơn tài xế BeFood không có dòng này vì phí giao thuộc BeFood.
+## 5. Luồng ảnh hưởng
+- Màn Bán hàng, thanh trên: nút "ShopeeFood" đổi thành dropdown chọn sàn "BeFood", "ShopeeFood"; ảnh hưởng luồng ShopeeFood đã có.
+- Màn "Đối tác tích hợp", Cấu hình: dùng chung cho BeFood và ShopeeFood (kho hàng, khách hàng, phương thức thanh toán, tên sản phẩm, nhóm topping, âm thanh báo đơn mới).
+- Tồn kho: đơn BeFood trừ tồn khi đơn đang giao (BR-31). Đơn huỷ trước mốc này không có thao tác tồn kho; đơn giao thất bại (status_code = 24) đã trừ tồn nhưng không hoàn tồn kho (BR-47).
+- In & Bếp, Quản lý bếp: phiếu chế biến và phiếu báo huỷ của đơn BeFood đi qua cơ chế khu vực chế biến đã có, không có màn mới.
+- Đơn hàng, hóa đơn, báo cáo: đơn BeFood hoàn thành xử lý như đơn giao đi đã hoàn thành.
+## 6. Edge case
+ | # | Trường hợp | Ảnh hưởng | Hành động hệ thống cần làm
+ | 1 | Quán sửa đơn (thêm món, đổi món hoặc topping, chỉnh số lượng) trên app beMerchant khi đơn còn ở tab "Chờ xác nhận" | Tổng tiền và danh sách món của đơn đang lưu bị cũ | Hiện toast "Đơn hàng #{mã đơn hàng} có thay đổi thông tin". Người dùng bấm toast mở popup chi tiết đơn tương ứng; hệ thống gọi POST /partner/v2/order lấy lại chi tiết đơn, làm mới tổng tiền ở dòng danh sách và popup đang mở. Không cần xử lý kho hay bếp vì lúc này chưa trừ tồn kho do đơn chưa đạt trạng thái Đang giao, chưa gửi thông báo bếp (FR-01, luồng 1c, BR-32)
+ | 2 | Quán sửa đơn đã xác nhận trên app beMerchant (sửa món, số lượng hoặc giá), kể cả đơn BeFood đã tự nhận khi quán bật tự động nhận đơn | Giá món và tổng tiền trên đơn đang lưu bị cũ | hiện toast "Đơn hàng #{mã đơn hàng} có thay đổi thông tin." Gọi POST /partner/v2/order, ghi giá và tổng tiền mới vào đơn đang lưu, Người dùng bấm vào toast mở popup chi tiết đơn tương ứng; hệ thống lấy lại chi tiết đơn từ BeFood; Tồn kho trừ theo nội dung đơn mới nhất tại mốc "Đang giao" (BR-31)
+ | 3 | BeFood khuyến mãi cho khách nhưng quán vẫn phải chịu một phần (khuyến mãi đồng tài trợ BeFood và quán) | Không ảnh hưởng luồng nhận và xử lý đơn | Lấy phần quán chịu từ joint_promo[].merchant_share_amount, cộng cùng các khoản quán chịu khác (offers, be_point, giảm giá trực tiếp trên món) thành một dòng giảm giá của người bán trên hoá đơn; 
+ | 4 | Món có topping và quán đã cấu hình "Chọn nhóm topping hiển thị lên hoá đơn" cho một hoặc nhiều nhóm (ví dụ nhóm "Size") | Hoá đơn đơn BeFood phải hiển thị đúng theo cấu hình chung của quán, không phải lúc nào cũng tách hay gộp dòng | Nhóm topping được chọn hiển thị gộp thành một dòng hàng "{Tên món} {Tên topping}", giá = giá món + giá topping (option_groups[].options[].price). Nhóm topping không được chọn thì tách thành hai dòng riêng (món và topping). Khớp nhóm bằng option_groups[].reference_id (mã nhóm đã ghép); nhóm chưa có mã thì khớp theo merchant_option_group_name. Món quán sửa hoặc thêm khi sửa đơn (modify_status = 2 hoặc 3) không có option_groups nên hiển thị một dòng theo thành tiền của dòng món (amount)

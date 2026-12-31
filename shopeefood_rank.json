@@ -1,0 +1,528 @@
+[
+ {
+  "id": "55878168",
+  "title": "Phase 2 [Mobile]: Tiếp nhận và xử lý đơn hàng",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác > Tích hợp ShopeeFood",
+  "keywords": [
+   "ShopeeFood",
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "55874884",
+  "title": "Phase 2: Tiếp nhận và xử lý đơn hàng",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác > Tích hợp ShopeeFood",
+  "keywords": [
+   "ShopeeFood",
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "55877958",
+  "title": "Phase 3: Hạch toán doanh thu và hoa hồng",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác > Tích hợp ShopeeFood",
+  "keywords": [
+   "ShopeeFood",
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64543099",
+  "title": "[Mobile] Phase 2: Nhận và xử lý đơn hàng BeFood",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác > Tích hợp BeFood > Phase 2: Nhận và xử lý đơn hàng BeFood (Web)",
+  "keywords": [
+   "ShopeeFood",
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64542529",
+  "title": "Phase 2: Nhận và xử lý đơn hàng BeFood (Web)",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác > Tích hợp BeFood",
+  "keywords": [
+   "ShopeeFood",
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "60555753",
+  "title": "Phân quyền đối tác tích hợp",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác > Tích hợp ShopeeFood",
+  "keywords": [
+   "ShopeeFood",
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64541254",
+  "title": "Tháng 12/2026",
+  "path": "EasyPos > TestCase > Test case chức năng manual > Năm 2026",
+  "keywords": [
+   "ShopeeFood",
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64543546",
+  "title": "Thu tiền QR cho khoản thu hộ, chi hộ không xuất hóa đơn",
+  "path": "EasyPos",
+  "keywords": [
+   "ShopeeFood",
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64534214",
+  "title": "Báo cáo tuần 21/12 - 26/12",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/12",
+  "keywords": [
+   "ShopeeFood",
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64534070",
+  "title": "Báo cáo tuần 14/12 - 18/12",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/12",
+  "keywords": [
+   "ShopeeFood",
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "55878288",
+  "title": "Báo cáo tuần 26/10-31/10",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/10",
+  "keywords": [
+   "ShopeeFood",
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "55877650",
+  "title": "Báo cáo tuần 19/10-23/10",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/10",
+  "keywords": [
+   "ShopeeFood",
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "55873565",
+  "title": "Báo cáo tuần 12/10-17/10",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/10",
+  "keywords": [
+   "ShopeeFood",
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "60566389",
+  "title": "Báo cáo ngày 02/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11 > Báo cáo tuần 02/11 - 06/11",
+  "keywords": [
+   "ShopeeFood",
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "55871169",
+  "title": "Tích hợp ShopeeFood",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác",
+  "keywords": [
+   "ShopeeFood"
+  ]
+ },
+ {
+  "id": "55871191",
+  "title": "Web: Phase 1: Liên kết tài khoản Shopee Food",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác > Tích hợp ShopeeFood > Phase 1: Liên kết tài khoản người bán Shopee Food và đồng bộ thực đơn từ Shopee Food về EasyPOS",
+  "keywords": [
+   "ShopeeFood"
+  ]
+ },
+ {
+  "id": "55871189",
+  "title": "Mobile: Phase 1: Liên kết tài khoản Shopee Food",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác > Tích hợp ShopeeFood > Phase 1: Liên kết tài khoản người bán Shopee Food và đồng bộ thực đơn từ Shopee Food về EasyPOS",
+  "keywords": [
+   "ShopeeFood"
+  ]
+ },
+ {
+  "id": "64541248",
+  "title": "Phase 1: Kết nối BeFood (Web)",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác > Tích hợp BeFood",
+  "keywords": [
+   "ShopeeFood"
+  ]
+ },
+ {
+  "id": "64535750",
+  "title": "Nghiệp vụ Đơn hàng — EasyPOS Mobile App (Flutter)",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Đơn hàng > Màn Đơn hàng — Toast & Pop-up cảnh báo, thông báo, báo lỗi",
+  "keywords": [
+   "ShopeeFood"
+  ]
+ },
+ {
+  "id": "64541448",
+  "title": "Phase 1: Kết nối BeFood (Mobile)",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác > Tích hợp BeFood > Phase 1: Kết nối BeFood (Web)",
+  "keywords": [
+   "ShopeeFood"
+  ]
+ },
+ {
+  "id": "55871177",
+  "title": "Phase 1: Liên kết tài khoản người bán Shopee Food và đồng bộ thực đơn từ Shopee Food về EasyPOS",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác > Tích hợp ShopeeFood",
+  "keywords": [
+   "ShopeeFood"
+  ]
+ },
+ {
+  "id": "64535752",
+  "title": "Đề xuất nội dung Toast/Popup — Nghiệp vụ Đơn hàng (Mobile)",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Đơn hàng > Màn Đơn hàng — Toast & Pop-up cảnh báo, thông báo, báo lỗi > Nghiệp vụ Đơn hàng — EasyPOS Mobile App (Flutter)",
+  "keywords": [
+   "ShopeeFood"
+  ]
+ },
+ {
+  "id": "64543513",
+  "title": "Nghiệp vụ Hóa đơn — EasyPOS Mobile App (Flutter)",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp hóa đơn > SRS – Toast/Popup nhóm màn Hóa đơn",
+  "keywords": [
+   "ShopeeFood"
+  ]
+ },
+ {
+  "id": "64530086",
+  "title": "Tháng 11/2026",
+  "path": "EasyPos > TestCase > Test case chức năng manual > Năm 2026",
+  "keywords": [
+   "ShopeeFood"
+  ]
+ },
+ {
+  "id": "55873165",
+  "title": "Báo cáo tuần 05/10-09/10",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/10",
+  "keywords": [
+   "ShopeeFood"
+  ]
+ },
+ {
+  "id": "60568734",
+  "title": "Tài liệu nghiệp vụ “Tích hợp Grabfood”",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Loại hình F&B > Tích hợp > Grabfood",
+  "keywords": [
+   "ShopeeFood"
+  ]
+ },
+ {
+  "id": "64537795",
+  "title": "Công việc của BA — quy trình thực tế đang áp dụng",
+  "path": "EasyPos > Quy trình BA",
+  "keywords": [
+   "ShopeeFood"
+  ]
+ },
+ {
+  "id": "64528481",
+  "title": "Báo cáo tuần 23/11 - 28/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11",
+  "keywords": [
+   "ShopeeFood"
+  ]
+ },
+ {
+  "id": "60569901",
+  "title": "BẢNG TIẾP NHẬN & THEO DÕI YÊU CẦU PHÁT TRIỂN SÀN TMĐT - EASYPOS",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác > Tích hợp TMĐT Shopee",
+  "keywords": [
+   "ShopeeFood"
+  ]
+ },
+ {
+  "id": "64531793",
+  "title": "Báo cáo tuần 30/11 - 04/12",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/12",
+  "keywords": [
+   "ShopeeFood"
+  ]
+ },
+ {
+  "id": "50698022",
+  "title": "Đồng bộ sản phẩm với sàn TMĐT",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác > Tích hợp TMĐT Shopee",
+  "keywords": [
+   "ShopeeFood"
+  ]
+ },
+ {
+  "id": "64543189",
+  "title": "[Mobile] Hoa hồng nhân viên – Bảng hoa hồng, chọn nhân viên khi bán, hoa hồng trên đơn, báo cáo hoa hồng",
+  "path": "EasyPos > Tài liệu nghiệp vụ mobile",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64543329",
+  "title": "Phase 3: Hạch toán doanh thu và hoa hồng BeFood",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác > Tích hợp BeFood",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "60555704",
+  "title": "Tính hoa hồng cho nhân viên",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tài liệu nghiệp vụ tính hoa hồng cho nhân viên",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "60562967",
+  "title": "Tích hợp HRM",
+  "path": "EasyPos > Tài liệu nghiệp vụ",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "50697941",
+  "title": "Tài liệu nghiệp vụ tính hoa hồng cho nhân viên",
+  "path": "EasyPos > Tài liệu nghiệp vụ",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64531791",
+  "title": "2026/12",
+  "path": "EasyPos > Báo cáo tuần EasyPos",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64541035",
+  "title": "2027/01",
+  "path": "EasyPos > Báo cáo tuần EasyPos",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "60566394",
+  "title": "Báo cáo ngày 03/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11 > Báo cáo tuần 02/11 - 06/11",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "50697857",
+  "title": "Tài liệu nghiệp vụ",
+  "path": "EasyPos",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "60567937",
+  "title": "Báo cáo tuần 09/11 - 14/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "60567949",
+  "title": "Báo cáo ngày 13/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11 > Báo cáo tuần 09/11 - 14/11",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64525282",
+  "title": "Tích hợp Green Express",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "60567952",
+  "title": "Báo cáo ngày 14/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11 > Báo cáo tuần 09/11 - 14/11",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64525285",
+  "title": "Báo cáo ngày 16/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11 > Báo cáo tuần 16/11 - 20/11",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64528486",
+  "title": "Báo cáo ngày 25/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11 > Báo cáo tuần 23/11 - 28/11",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64528483",
+  "title": "Báo cáo ngày 23/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11 > Báo cáo tuần 23/11 - 28/11",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64525288",
+  "title": "Báo cáo ngày 17/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11 > Báo cáo tuần 16/11 - 20/11",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64520628",
+  "title": "Báo cáo tuần 16/11 - 20/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "60570850",
+  "title": "[RCA-BUG-08] Sản phẩm Import từ Excel (IMP_2000..IMP_2004) bật theo dõi tồn kho 104 cái nhưng mất trắng phiếu khởi tạo N2 (Case demopro - Spa&Nail hanh)",
+  "path": "EasyPos > Tài liệu nghiệp vụ > PHÂN HỆ KHO HÀNG > Số dư đầu kỳ > [RCA-MASTER] Báo cáo Điều tra Chuyên sâu Lỗi Thiếu / Mất Phiếu Khởi tạo Kho (RS INIT / N2)",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "50698209",
+  "title": "Tài liệu nghiệp vụ Đơn hàng TMĐT",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác > Tích hợp TMĐT Shopee",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64525292",
+  "title": "Báo cáo ngày 19/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11 > Báo cáo tuần 16/11 - 20/11",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64534067",
+  "title": "Báo cáo tuần 07/12 - 12/12",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/12",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "60567947",
+  "title": "Báo cáo ngày 12/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11 > Báo cáo tuần 09/11 - 14/11",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "60567942",
+  "title": "Báo cáo ngày 10/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11 > Báo cáo tuần 09/11 - 14/11",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "60566398",
+  "title": "Báo cáo ngày 05/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11 > Báo cáo tuần 02/11 - 06/11",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "60567944",
+  "title": "Báo cáo ngày 11/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11 > Báo cáo tuần 09/11 - 14/11",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "60566387",
+  "title": "Báo cáo tuần 02/11 - 06/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "60566396",
+  "title": "Báo cáo ngày 04/11",
+  "path": "EasyPos > Báo cáo tuần EasyPos > 2026/11 > Báo cáo tuần 02/11 - 06/11",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "50697963",
+  "title": "Danh mục theo nghị định 254, TT91",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Danh mục",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "50697991",
+  "title": "Sổ S2a-HKD",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Sổ kế toán_Báo cáo thông tư 152",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "64526226",
+  "title": "[Mobile] Tích hợp Green Express",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác > Tích hợp Green Express",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "50698081",
+  "title": "Tính năng đặc thù",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Chọn loại hình kinh doanh",
+  "keywords": [
+   "hoa hồng"
+  ]
+ },
+ {
+  "id": "50697980",
+  "title": "Tài liệu nghiệp vụ \"Báo cáo Doanh thu TMĐT\"",
+  "path": "EasyPos > Tài liệu nghiệp vụ > Tích hợp đối tác > Tích hợp TMĐT Shopee > Báo cáo",
+  "keywords": [
+   "hoa hồng"
+  ]
+ }
+]

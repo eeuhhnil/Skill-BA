@@ -1,0 +1,20 @@
+|---|---|
+| BR-donhang-013 | Nút "Xoá đơn hàng" ở Chi tiết đơn chỉ hiện khi đơn không phải ShopeeFood và (đơn đã huỷ hoặc đơn offline chưa đồng bộ). |
+| BR-donhang-014 | Mọi thao tác xoá đều bắt buộc qua popup xác nhận, hiển thị rõ mã đơn (riêng màn Đồng bộ đơn offline dùng câu chung cho đơn chưa đồng bộ). |
+| BR-donhang-015 | Màn Đồng bộ đơn offline không cho xoá đơn đã đồng bộ; đơn đồng bộ lỗi không được xoá khi đang offline (áp dụng ở mọi màn). |
+
+#### 4.6.4. Đề xuất nội dung Toast/Popup
+
+| STT | Loại | Điều kiện kích hoạt | Nội dung hiện tại | Đề xuất nội dung mới |
+|---|---|---|---|---|
+| 1 | Popup xác nhận | Bấm "Xoá đơn hàng" ở Chi tiết đơn/Danh sách đơn | "Bạn có chắc muốn xoá đơn hàng @code này không?" | Tiêu đề "Xoá đơn hàng?". Nội dung: "Xác nhận xoá đơn hàng {mã đơn}?" Nút: "Huỷ" / "Xoá đơn". |
+| 2 | Toast thành công | Xoá đơn thành công (online/chi tiết/đồng bộ) | "Xoá đơn hàng thành công" | "Xoá đơn hàng thành công." |
+| 3 | Toast thành công | Xoá đơn offline khi đang mất mạng | "Đã xoá đơn. Sẽ đồng bộ lên server khi có mạng" | "Đã xoá đơn. Sẽ đồng bộ khi có mạng." |
+| 4 | Toast lỗi | Xoá đơn offline thất bại | "Xoá đơn hàng thất bại" · "Xoá đơn hàng thất bại: @error" | "Xoá đơn không thành công. Vui lòng **thử lại hoặc liên hệ tổng đài**." (giữ nguyên lý do cụ thể nếu hệ thống trả về, không che) |
+| 5 | Toast lỗi | Thiếu dữ liệu định danh đơn/công ty (dữ liệu ẩn bị mất) | "Không tìm thấy đơn hàng" | "Không tìm thấy đơn hàng. Vui lòng **tải lại trang**." |
+| 6 | Toast cảnh báo | Đơn đang đồng bộ / chặn xoá khi offline | "Đang xử lý" · "Chức năng này không khả dụng trong chế độ offline" | Tách 2 câu riêng: "Đơn đang được xử lý. Vui lòng **đợi trong giây lát**." / "Không thể xoá đơn khi **đang ở chế độ ngoại tuyến**." |
+| 7 | Toast lỗi | Không đủ quyền xoá / lỗi từ hệ thống | "Bạn không có quyền truy cập chức năng này" hoặc lý do động | "Không có quyền truy cập chức năng này." / giữ nguyên lý do cụ thể nếu hệ thống trả về. |
+| 8 | Popup xác nhận | Xoá đơn tại màn Đồng bộ đơn offline | "Đơn hàng này chưa được đồng bộ. Bạn có chắc chắn muốn xoá không?" | "Đơn chưa được đồng bộ. Xác nhận xoá đơn này?" |
+
+*Không có case "validate 1 ô trên form" ở FR-06.*
+

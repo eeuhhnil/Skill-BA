@@ -6,7 +6,8 @@
 <title>Lịch hẹn Web</title>
 <style>
 /* Governs: flow.md (FL-01 → FL-07), EXPERIENCE.md, DESIGN.md. Web Desktop, EasyDS.
-   Màu xấp xỉ EasyDS để minh họa — Figma EasyDS thắng khi lệch. */
+   Màu xấp xỉ EasyDS để minh họa — Figma EasyDS thắng khi lệch.
+   Mỗi FL là 1 demo sống độc lập (click thật, dữ liệu đổi thật), xem riêng từng mục qua TOC. */
 :root{
   --brand:#0074BD;--brand-100:#E6F1F8;--brand-50:#F0F7FB;--brand-200:#B0D4EB;
   --ink:#151B33;--t2:#455064;--ph:#B0B0B0;
@@ -26,8 +27,8 @@ h1{font-size:22px;margin:0 0 4px}
 section.fl{margin-top:36px;scroll-margin-top:64px}
 section.fl>h2{font-size:18px;margin:0 0 4px;padding-top:8px}
 section.fl>p.cap{color:var(--t2);margin:0 0 12px}
-h3.sc{font-size:14px;margin:22px 0 8px;display:flex;gap:8px;align-items:center}
-h3.sc .no{background:var(--brand);color:#fff;border-radius:6px;padding:1px 7px;font-size:12px}
+.secbar{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.secbar .hint{color:var(--t2);font-size:12.5px}
 .note{color:var(--t2);font-size:13px;margin:6px 0 0}
 .scroller{overflow-x:auto;padding-bottom:6px}
 .frame{background:var(--page);border:1px solid #CDD3DA;border-radius:10px;overflow:hidden;position:relative;box-shadow:0 6px 24px rgba(16,24,40,.08)}
@@ -37,26 +38,24 @@ h3.sc .no{background:var(--brand);color:#fff;border-radius:6px;padding:1px 7px;f
 .row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
 .num{font-variant-numeric:tabular-nums}
 /* controls */
-.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--ink);font:inherit;font-weight:500;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--ink);font:inherit;font-weight:500;white-space:nowrap;cursor:pointer}
 .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
 .btn.ghost{border-color:transparent;background:transparent;color:var(--brand)}
 .btn.danger{background:var(--err);border-color:var(--err);color:#fff}
-.btn.load{opacity:.75}
 .btn.sm{height:32px;padding:0 10px;font-size:13px}
-.ibtn{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:#fff;display:inline-grid;place-items:center;color:var(--t2);flex:none}
-.ibtn.sm{width:32px;height:32px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.ibtn{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:#fff;display:inline-grid;place-items:center;color:var(--t2);flex:none;cursor:pointer}
 .field{height:36px;border:1px solid var(--border);border-radius:8px;background:#fff;display:flex;align-items:center;padding:0 10px;gap:8px;color:var(--t2)}
 .field.v{color:var(--ink)}
 .field.err{border-color:var(--err)}
 .field.focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-100)}
+.field select,.field input[type=text],.field input[type=number],.field input[type=time],.field textarea{border:0;outline:0;background:transparent;font:inherit;color:inherit;width:100%;padding:0}
+.field textarea{resize:none}
 .lbl{font-size:12.5px;color:var(--t2);margin-bottom:4px;font-weight:500}
 .lbl i{color:var(--err);font-style:normal}
 .etext{color:var(--err-700);font-size:12px;margin-top:4px}
 .help{color:var(--t2);font-size:12px;margin-top:4px}
-.seg{display:inline-flex;background:var(--subtle);border:1px solid var(--border);border-radius:8px;padding:2px}
-.seg span{padding:5px 12px;border-radius:6px;font-weight:500;color:var(--t2)}
-.seg span.on{background:#fff;color:var(--brand);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.chip{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:var(--subtle);border:1px solid var(--border);color:var(--t2);font-size:13px;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:var(--subtle);border:1px solid var(--border);color:var(--t2);font-size:13px;white-space:nowrap;cursor:pointer}
 .chip.on{background:var(--brand-100);border-color:var(--brand-200);color:var(--brand);font-weight:600}
 .tag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:999px;background:var(--brand-100);color:var(--brand);font-size:12px;font-weight:600}
 .st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;white-space:nowrap}
@@ -64,50 +63,46 @@ h3.sc .no{background:var(--brand);color:#fff;border-radius:6px;padding:1px 7px;f
 .st.booked{color:var(--brand)}.st.soon{color:var(--warn-700)}.st.late{color:var(--err-700)}.st.arrived{color:var(--ok)}.st.wait{color:var(--neu)}.st.done{color:#5E5B88}.st.cancel{color:var(--neu);text-decoration:line-through}
 .badge{min-width:18px;height:18px;border-radius:999px;background:#E37E36;color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center;padding:0 5px}
 .av{width:28px;height:28px;border-radius:50%;background:var(--brand-100);color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
-.sw{width:36px;height:20px;border-radius:999px;background:var(--brand);position:relative;flex:none}
+.sw{width:36px;height:20px;border-radius:999px;background:var(--brand);position:relative;flex:none;cursor:pointer}
 .sw::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
 .sw.off{background:#CBD2D9}.sw.off::after{right:auto;left:2px}
-.cb{width:16px;height:16px;border-radius:4px;border:1.5px solid #C4CAD2;display:inline-grid;place-items:center;flex:none;background:#fff;font-size:11px;color:#fff}
+.cb{width:16px;height:16px;border-radius:4px;border:1.5px solid #C4CAD2;display:inline-grid;place-items:center;flex:none;background:#fff;font-size:11px;color:#fff;cursor:pointer}
 .cb.on{background:var(--brand);border-color:var(--brand)}
 .cb.on::after{content:"✓"}
 /* shell */
 .topbar{height:52px;background:var(--brand);display:flex;align-items:center;gap:12px;padding:0 16px;color:#fff;flex:none}
 .topbar .logo{font-weight:800}
-.topbar .tabs{display:flex;gap:6px;margin-left:12px}
-.topbar .tab{background:rgba(255,255,255,.16);padding:6px 12px;border-radius:8px;font-size:13px}
-.topbar .tab.on{background:#fff;color:var(--brand);font-weight:600}
-.topbar .srch{background:#fff;border-radius:8px;height:34px;width:300px;color:var(--ph);display:flex;align-items:center;padding:0 10px;font-size:13px}
 .topbar .act{margin-left:auto;display:flex;gap:8px}
 .topbar .ha{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600}
-.topbar .ha.on{background:#fff;color:var(--brand)}
 .mgmt{display:flex;flex:1;min-height:0}
 .side{width:220px;background:#fff;border-right:1px solid var(--border);padding:12px 8px}
 .side .it{padding:9px 12px;border-radius:8px;color:var(--t2);font-weight:500}
 .side .it.on{background:var(--brand-100);color:var(--brand);font-weight:600}
 .side .grp{font-size:11px;text-transform:uppercase;color:var(--ph);padding:12px 12px 4px;font-weight:700}
-.content{flex:1;overflow:hidden;padding:16px}
+.content{flex:1;overflow:auto;padding:16px}
 .ph{background:#fff;border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:12px;flex:none}
 .ph h3{margin:0;font-size:18px}
 .ph .sub{color:var(--t2);font-size:13px}
 .ph .right{margin-left:auto;display:flex;gap:8px}
 .tb{background:#fff;border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none}
 .body{flex:1;display:flex;min-height:0}
-.panel{width:264px;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;flex:none}
+.panel{width:264px;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;flex:none;overflow:auto}
 .panel .hd{padding:12px 14px;display:flex;align-items:center;gap:8px;font-weight:600;border-bottom:1px solid var(--faint)}
-.panel .item{padding:10px 14px;border-bottom:1px solid var(--faint)}
+.panel .item{padding:10px 14px;border-bottom:1px solid var(--faint);cursor:pointer}
+.panel .item:hover{background:var(--brand-50)}
 .panel .item b{display:block}
 .panel .item small{color:var(--t2)}
-.panel .item.sel{background:var(--brand-50);box-shadow:inset 3px 0 0 var(--brand)}
+.panel .empty{padding:16px 14px;color:var(--t2);font-size:12.5px}
 /* grid */
-.grid{flex:1;overflow:hidden;position:relative;background:#fff;margin:12px;border:1px solid var(--border);border-radius:8px}
-.g-head{display:grid;grid-template-columns:160px repeat(10,1fr);border-bottom:1px solid var(--border);background:var(--subtle);height:34px}
+.grid{flex:1;overflow:auto;position:relative;background:#fff;margin:12px;border:1px solid var(--border);border-radius:8px}
+.g-head{display:grid;grid-template-columns:160px repeat(9,1fr);border-bottom:1px solid var(--border);background:var(--subtle);height:34px;position:sticky;top:0;z-index:3}
 .g-head div{font-size:12px;color:var(--t2);display:flex;align-items:center;padding-left:8px;border-left:1px solid var(--faint)}
 .g-head div:first-child{border-left:0;font-weight:600}
 .g-row{display:grid;grid-template-columns:160px 1fr;height:92px;border-bottom:1px solid var(--faint)}
 .g-row .who{display:flex;align-items:center;gap:8px;padding:0 10px;border-right:1px solid var(--border);font-weight:600}
 .g-row .who small{display:block;font-weight:400;color:var(--t2);font-size:12px}
-.lane{position:relative;background-image:linear-gradient(to right,var(--faint) 1px,transparent 1px);background-size:10% 100%}
-.blk{position:absolute;top:8px;bottom:8px;border-radius:6px;padding:6px 8px;font-size:12px;overflow:hidden;border:1px solid;border-left-width:3px;background:#fff}
+.lane{position:relative;background-image:linear-gradient(to right,var(--faint) 1px,transparent 1px);background-size:11.111% 100%;cursor:crosshair}
+.blk{position:absolute;top:8px;bottom:8px;border-radius:6px;padding:6px 8px;font-size:12px;overflow:hidden;border:1px solid;border-left-width:3px;background:#fff;cursor:pointer}
 .blk b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .blk .t{color:var(--t2)}
 .blk .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t2)}
@@ -115,30 +110,29 @@ h3.sc .no{background:var(--brand);color:#fff;border-radius:6px;padding:1px 7px;f
 .blk.soon{border-color:var(--warn-100);border-left-color:var(--warn);background:var(--warn-50)}
 .blk.late{border-color:var(--err-100);border-left-color:var(--err);background:var(--err-50)}
 .blk.arrived{border-color:var(--ok-100);border-left-color:var(--ok);background:var(--ok-50)}
+.blk.wait{border-color:var(--border);border-left-color:var(--neu);background:var(--subtle)}
 .blk.done{border-color:var(--border);border-left-color:#5E5B88;background:var(--subtle);color:var(--t2)}
-.blk.sel{outline:2px solid var(--brand);outline-offset:1px}
-.now{position:absolute;top:34px;bottom:0;width:2px;background:var(--brand);z-index:2}
+.blk.cancel{border-color:var(--border);border-left-color:var(--neu);background:var(--subtle);color:var(--t2);text-decoration:line-through}
+.now{position:absolute;top:34px;bottom:0;width:2px;background:var(--brand);z-index:2;pointer-events:none}
 .now span{position:absolute;top:-2px;left:4px;font-size:11px;font-weight:700;color:var(--brand);background:#fff;padding:0 3px;border-radius:3px}
-.slot{position:absolute;top:8px;bottom:8px;border:1.5px dashed var(--brand);border-radius:6px;background:rgba(0,116,189,.05);display:grid;place-items:center;color:var(--brand);font-size:12px;font-weight:600}
 /* table */
 .tbl{margin:12px;background:#fff;border:1px solid var(--border);border-radius:8px;overflow:hidden;flex:1;display:flex;flex-direction:column}
 .tbl table{width:100%;border-collapse:collapse;font-size:13px}
 .tbl th{background:var(--subtle);color:var(--t2);font-weight:600;text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);border-right:1px solid var(--faint);white-space:nowrap}
 .tbl td{padding:9px 10px;border-bottom:1px solid var(--faint);border-right:1px solid var(--faint);vertical-align:top}
+.tbl tr.rowclick{cursor:pointer}
+.tbl tr.rowclick:hover{background:var(--brand-50)}
 .tbl td small{display:block;color:var(--t2)}
 .tbl .acts{width:120px;text-align:center;white-space:nowrap;position:sticky;right:0;background:#fff;box-shadow:-4px 0 6px -4px rgba(0,0,0,.12)}
 .tbl th.acts{background:var(--subtle)}
-.tbl .acts span{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:6px;color:var(--brand);font-weight:700}
-.tbl .acts span.off{visibility:hidden}
 .tbl .foot{margin-top:auto;padding:10px 12px;display:flex;justify-content:space-between;color:var(--t2);font-size:13px;border-top:1px solid var(--border)}
 /* overlay */
 .scrim{position:absolute;inset:0;background:var(--scrim);z-index:5}
 .drawer{position:absolute;top:0;right:0;bottom:0;width:560px;background:#fff;z-index:6;display:flex;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.12)}
-.drawer.static{position:relative;height:640px;box-shadow:none;border:1px solid var(--border);border-radius:8px;overflow:hidden}
 .dh{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
 .dh b{font-size:16px}
-.dh .x{margin-left:auto;color:var(--t2);font-size:18px}
-.db{flex:1;overflow:hidden;padding:14px 18px;display:flex;flex-direction:column;gap:12px;position:relative}
+.dh .x{margin-left:auto;color:var(--t2);font-size:18px;cursor:pointer}
+.db{flex:1;overflow:auto;padding:14px 18px;display:flex;flex-direction:column;gap:12px;position:relative}
 .df{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
 .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .svc{border:1px solid var(--border);border-radius:8px}
@@ -146,35 +140,25 @@ h3.sc .no{background:var(--brand);color:#fff;border-radius:6px;padding:1px 7px;f
 .svc .r:last-child{border-bottom:0}
 .svc .r.h{color:var(--t2);font-size:12px;padding:6px 10px}
 .svc .r .f{height:32px;border:1px solid var(--border);border-radius:6px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;white-space:nowrap;gap:6px}
-.svc .r .f.ph{color:var(--ph)}
 .svc .r .f.warn{border-color:var(--warn)}
-.svc .r .f.focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-100)}
-.svc .r .f small{color:var(--ok);font-weight:600}
-.svc .add{padding:8px 10px;color:var(--brand);font-weight:600;font-size:13px}
+.svc .r .f select,.svc .r .f input{border:0;outline:0;background:transparent;font:inherit;width:100%;color:inherit}
+.svc .r .rm{color:var(--err);cursor:pointer;text-align:center;font-weight:700}
+.svc .add{padding:8px 10px;color:var(--brand);font-weight:600;font-size:13px;cursor:pointer}
 .alert{border:1px solid var(--warn-100);background:var(--warn-50);border-radius:8px;padding:10px 12px;font-size:13px;display:flex;gap:8px;align-items:flex-start}
 .alert::before{content:"!";width:18px;height:18px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:grid;place-items:center;flex:none;font-size:12px}
-.alert.err{border-color:var(--err-100);background:var(--err-50)}
-.alert.err::before{background:var(--err)}
 .menu{position:absolute;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 28px rgba(16,24,40,.16);z-index:8;padding:6px 0;font-size:13px}
-.menu .g{padding:6px 12px;font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase}
-.menu .o{padding:8px 12px;display:flex;align-items:center;gap:8px;justify-content:space-between}
-.menu .o.on{background:var(--brand-50)}
-.menu .o small{color:var(--t2)}
-.menu .o .ok{color:var(--ok);font-weight:600}
-.menu .o .wn{color:var(--warn-700);font-weight:600}
-.menu .o.add{color:var(--brand);font-weight:600;border-top:1px solid var(--faint)}
+.menu .o{padding:8px 12px;display:flex;align-items:center;gap:8px;justify-content:space-between;cursor:pointer}
+.menu .o:hover{background:var(--brand-50)}
 .menu .o.danger{color:var(--err-700)}
 .pop{position:absolute;z-index:6;width:340px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 28px rgba(16,24,40,.18);padding:14px}
-.pop.static{position:relative}
 .pop .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .pop .hd b{font-size:15px}
-.pop .hd .x{margin-left:auto;color:var(--t2)}
+.pop .hd .x{margin-left:auto;color:var(--t2);cursor:pointer}
 .kv{display:grid;grid-template-columns:88px 1fr;gap:4px 8px;font-size:13px;margin:0 0 12px}
 .kv dt{color:var(--t2)}.kv dd{margin:0}
 .pop .acts{display:flex;gap:8px}
 .pop .acts .btn.primary{flex:1;justify-content:center}
 .confirm{position:absolute;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:420px;background:#fff;border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.2)}
-.confirm.static{position:relative;left:auto;top:auto;transform:none}
 .confirm .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;margin-bottom:10px}
 .confirm .ic.d{background:var(--err-50);color:var(--err)}
 .confirm .ic.w{background:var(--warn-50);color:var(--warn-700)}
@@ -183,7 +167,6 @@ h3.sc .no{background:var(--brand);color:#fff;border-radius:6px;padding:1px 7px;f
 .confirm .acts{display:flex;gap:8px;justify-content:flex-end}
 .toast{position:absolute;right:16px;top:64px;background:#fff;border:1px solid var(--ok-100);border-left:4px solid var(--ok);border-radius:8px;padding:10px 14px;font-weight:600;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.1);z-index:9;white-space:nowrap}
 .toast.warn{border-color:var(--warn-100);border-left-color:var(--warn)}
-.toast.static{position:relative;right:auto;top:auto;display:inline-block}
 .state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--t2);flex:1;text-align:center}
 .state .ico{width:64px;height:64px;border-radius:50%;background:var(--subtle);display:grid;place-items:center;font-size:26px;color:var(--ph)}
 .state b{color:var(--ink);font-size:15px}
@@ -215,366 +198,561 @@ h3.sc .no{background:var(--brand);color:#fff;border-radius:6px;padding:1px 7px;f
 .sum .tot{font-size:16px;font-weight:800;color:var(--brand)}
 .sum .acts{display:flex;gap:8px;margin-top:10px}
 .sum .acts .btn{flex:1;justify-content:center;height:44px}
-/* timeline FL-07 */
-.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.tl .c{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px}
-.tl .c h4{margin:0 0 4px;font-size:13px}
-.tl .c p{margin:0 0 10px;color:var(--t2);font-size:12.5px}
-.tl .c .blk{position:relative;top:auto;bottom:auto;height:62px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 14px}
+.custlist{position:absolute;left:0;right:0;top:100%;margin-top:4px;border:1px solid var(--border);border-radius:8px;max-height:200px;overflow:auto;background:#fff;box-shadow:0 10px 28px rgba(16,24,40,.16);z-index:8}
+.custlist .o{padding:8px 10px;cursor:pointer;font-size:13px}
+.custlist .o:hover{background:var(--brand-50)}
+.custlist .o small{display:block;color:var(--t2)}
+.custlist .o.add{color:var(--brand);font-weight:600;border-top:1px solid var(--faint)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Lịch hẹn theo thợ — Web, đủ luồng FL-01 → FL-07</h1>
-  <p class="lead">Mock minh họa theo <b>EasyDS</b>, Desktop 1920 (vẽ ở 1320 cho dễ xem). Nghiệp vụ: <code>flow.md</code>. Khi lệch, Figma EasyDS và spine thắng. Dữ liệu mẫu: tiệm <b>Thảo Nail</b>, thợ Lan, Hoa, Mai; hôm nay 05/01/2027.</p>
+  <h1>Lịch hẹn theo thợ — Web, demo sống FL-01 → FL-07</h1>
+  <p class="lead">Mỗi mục dưới đây là 1 demo <b>sống</b> riêng theo EasyDS — click nút/ô lưới/dòng bảng thật, dữ liệu đổi thật — chứ không phải ảnh tĩnh. Mục nào xem mục đó, không cần đi tuần tự. Nghiệp vụ: <code>flow.md</code>. Tiệm mẫu <b>Thảo Nail</b>, thợ Lan · Hoa · Mai.</p>
   <div class="legend"><span class="st wait">Chờ xếp thợ</span><span class="st booked">Đã đặt</span><span class="st soon">Sắp đến</span><span class="st late">Quá giờ</span><span class="st arrived">Đã đến</span><span class="st done">Hoàn tất</span><span class="st cancel">Đã hủy</span></div>
   <nav class="toc">
     <a href="#fl01">FL-01 Cấu hình</a><a href="#fl02">FL-02 Xem lịch</a><a href="#fl03">FL-03 Tạo / sửa</a><a href="#fl04">FL-04 Xếp thợ</a><a href="#fl05">FL-05 Khách đến</a><a href="#fl06">FL-06 Hủy / khôi phục</a><a href="#fl07">FL-07 Tự động theo giờ</a>
   </nav>
 
-  <!-- ================= FL-01 ================= -->
   <section class="fl" id="fl01">
     <h2>FL-01 · Cấu hình Lịch hẹn</h2>
-    <p class="cap">Quản lý vào Thiết lập chung › Bán hàng. Nhóm Lịch hẹn chỉ hiện với loại hình Nail &amp; Spa.</p>
-
-    <h3 class="sc"><span class="no">1.1</span>Bật công tắc, nhập thời gian, chọn thợ hiện trên lịch</h3>
-    <div class="scroller"><div class="frame d short">
-      <div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha">Bán hàng</span><span class="ha">Thảo Nail ▾</span></div></div>
-      <div class="mgmt">
-        <div class="side"><div class="grp">Thiết lập chung</div><div class="it">Cửa hàng</div><div class="it on">Bán hàng</div><div class="it">In ấn</div><div class="it">Hóa đơn điện tử</div><div class="it">Phân quyền</div></div>
-        <div class="content">
-          <div style="display:flex;align-items:center;margin-bottom:12px"><h3 style="margin:0;font-size:18px">Bán hàng</h3><div style="margin-left:auto;display:flex;gap:8px"><button class="btn">Hủy bỏ</button><button class="btn primary">Cập nhật</button></div></div>
-          <div class="card">
-            <div class="sec-h">Lịch hẹn</div>
-            <div class="set-row"><div class="k"><b>Lịch hẹn</b><small>Cho phép đặt lịch hẹn theo thợ</small></div><div><span class="sw"></span></div></div>
-            <div class="set-row"><div class="k"><b>Cảnh báo khách sắp đến trước <i style="color:var(--err);font-style:normal">*</i></b><small>Lịch hiện nhãn Sắp đến</small></div><div class="unit"><span class="field v num" style="width:120px">60</span><span class="field v" style="width:110px">Phút ▾</span></div></div>
-            <div class="set-row"><div class="k"><b>Thời gian giữ lịch sau giờ hẹn <i style="color:var(--err);font-style:normal">*</i></b><small>Quá thời gian này lịch hiện nhãn Quá giờ</small></div><div class="unit"><span class="field v num" style="width:120px">15</span><span class="field v" style="width:110px">Phút ▾</span></div></div>
-            <div class="set-row"><div class="k"><b>Thợ hiện trên lịch <i style="color:var(--err);font-style:normal">*</i></b><small>Nhân viên không làm dịch vụ có thể bỏ ra</small></div>
-              <div style="position:relative"><div class="field v focus" style="width:420px;justify-content:space-between"><span style="display:flex;gap:6px"><span class="tag">Lan ×</span><span class="tag">Hoa ×</span><span class="tag">Mai ×</span></span><span>▴</span></div>
-                <div class="menu" style="left:0;top:42px;width:420px">
-                  <div class="o"><span style="display:flex;gap:8px;align-items:center"><span class="cb" style="background:var(--brand);border-color:var(--brand);color:#fff">–</span>Chọn tất cả</span></div>
-                  <div class="o"><span style="display:flex;gap:8px;align-items:center"><span class="cb on"></span>Lan</span><small>Thợ chính</small></div>
-                  <div class="o"><span style="display:flex;gap:8px;align-items:center"><span class="cb on"></span>Hoa</span><small>Thợ chính</small></div>
-                  <div class="o"><span style="display:flex;gap:8px;align-items:center"><span class="cb on"></span>Mai</span><small>Thợ phụ</small></div>
-                  <div class="o"><span style="display:flex;gap:8px;align-items:center"><span class="cb"></span>Thảo</span><small>Thu ngân</small></div>
-                </div></div></div>
-          </div>
-        </div>
-      </div>
-      <div class="toast">Cập nhật cấu hình thành công.</div>
-    </div></div>
-    <p class="note">Bấm Cập nhật → lưu, toast thành công. Tắt công tắc → ẩn nút Lịch hẹn ở Bán hàng, lịch cũ giữ nguyên.</p>
-
-    <h3 class="sc"><span class="no">1.2</span>Lỗi: để trống thời gian, không chọn thợ</h3>
-    <div class="crop">
-      <div class="card" style="width:760px">
-        <div class="sec-h">Lịch hẹn</div>
-        <div class="set-row"><div class="k"><b>Cảnh báo khách sắp đến trước *</b></div><div><div class="unit"><span class="field err" style="width:120px"></span><span class="field v" style="width:110px">Phút ▾</span></div><div class="etext">Vui lòng nhập thời gian cảnh báo.</div></div></div>
-        <div class="set-row"><div class="k"><b>Thợ hiện trên lịch *</b></div><div><div class="field err" style="width:420px">Chọn thợ</div><div class="etext">Vui lòng chọn ít nhất một thợ.</div></div></div>
-      </div>
-    </div>
+    <p class="cap">Quản lý vào Thiết lập chung › Bán hàng. Nhóm Lịch hẹn chỉ hiện với loại hình Nail &amp; Spa. <b>Thử:</b> bấm Cập nhật khi chưa điền gì để xem lỗi, rồi bật công tắc, điền 60 / 15, chọn thợ, Cập nhật lại.</p>
+    <div id="app-fl01"></div>
   </section>
 
-  <!-- ================= FL-02 ================= -->
   <section class="fl" id="fl02">
     <h2>FL-02 · Xem lịch</h2>
-    <p class="cap">Mở từ nút <b>Lịch hẹn</b> trên header Bán hàng (badge = số lịch Sắp đến). Mặc định hôm nay, dạng Lưới, cuộn tới giờ hiện tại.</p>
-
-    <h3 class="sc"><span class="no">2.1</span>Dạng Lưới — thợ × giờ, panel Lịch chờ xếp thợ</h3>
-    <div class="scroller"><div class="frame d">
-      <div class="topbar"><span class="logo">EasyPOS</span><div class="tabs"><span class="tab">Đơn 1</span><span class="tab">+</span></div><span class="srch">Tìm sản phẩm (F3)</span><div class="act"><span class="ha on">Lịch hẹn <span class="badge">2</span></span><span class="ha">Thông báo</span><span class="ha">Thảo Nail ▾</span></div></div>
-      <div class="ph"><h3>Lịch hẹn</h3><span class="sub">Thứ Ba, 05/01/2027 · 9 lịch</span><div class="right"><span class="seg"><span class="on">Lưới</span><span>Danh sách</span></span><button class="btn primary">+ Đặt lịch</button></div></div>
-      <div class="tb">
-        <span class="ibtn">‹</span><span class="field v num" style="width:150px">05/01/2027 ▾</span><span class="ibtn">›</span><button class="btn ghost sm">Hôm nay</button>
-        <span class="field" style="width:260px">⌕ Tìm tên khách, SĐT, mã lịch</span>
-        <span class="field v" style="width:170px">Thợ: Tất cả (3) ▾</span>
-        <span class="chip on">Tất cả</span><span class="chip">Chờ xếp thợ (2)</span><span class="chip">Đã đặt</span><span class="chip">Sắp đến</span><span class="chip">Quá giờ</span><span class="chip">Đã đến</span><span class="chip">Trạng thái khác ▾</span>
-      </div>
-      <div class="body">
-        <div class="panel"><div class="hd">Lịch chờ xếp thợ <span class="badge" style="background:var(--neu)">2</span><span style="margin-left:auto;color:var(--t2)">«</span></div>
-          <div class="item"><b class="num">11:00 · Chị Hằng</b><small>Cắt da, sơn thường · 45 phút</small></div>
-          <div class="item"><b class="num">17:30 · Anh Quân</b><small>Gội dưỡng sinh · 60 phút</small></div></div>
-        <div class="grid">
-          <div class="g-head num"><div>Thợ</div><div>9:00</div><div>10:00</div><div>11:00</div><div>12:00</div><div>13:00</div><div>14:00</div><div>15:00</div><div>16:00</div><div>17:00</div><div>18:00</div></div>
-          <div class="now" style="left:calc(160px + (100% - 160px) * .125)"><span>10:15</span></div>
-          <div class="g-row"><div class="who"><span class="av">L</span><div>Lan<small>Thợ chính</small></div></div><div class="lane">
-            <div class="blk done" style="left:.5%;width:9%"><b>Chị Ngọc</b><span class="t num">9:00–9:45</span></div>
-            <div class="blk soon" style="left:30.5%;width:9.5%"><b>Chị Linh</b><span class="t num">12:00–13:00</span><div class="s">Đắp mặt nạ</div></div>
-            <div class="blk booked" style="left:50.5%;width:7%"><b>Chị Mai</b><span class="t num">14:00–14:45</span><div class="s">Sơn gel</div></div>
-            <div class="blk booked" style="left:60.5%;width:4.5%"><b>Chị Vy</b><span class="t num">15:00</span></div></div></div>
-          <div class="g-row"><div class="who"><span class="av">H</span><div>Hoa<small>Thợ chính</small></div></div><div class="lane">
-            <div class="blk late" style="left:10.5%;width:9.5%"><b>Anh Tuấn</b><span class="t num">10:00–11:00</span><div class="s">Gội dưỡng sinh</div></div>
-            <div class="blk booked" style="left:58%;width:7%"><b>Chị Mai</b><span class="t num">14:45–15:30</span><div class="s">Đắp mặt nạ</div></div>
-            <div class="blk booked" style="left:70.5%;width:14.5%"><b>Chị Phương</b><span class="t num">16:00–17:30</span><div class="s">Nối mi, sơn gel</div></div></div></div>
-          <div class="g-row"><div class="who"><span class="av">M</span><div>Mai<small>Thợ phụ</small></div></div><div class="lane">
-            <div class="blk arrived" style="left:.5%;width:9.5%"><b>Chị Hà</b><span class="t num">9:30–10:30</span><div class="s">Gội đầu</div></div>
-            <div class="blk booked" style="left:20.5%;width:4.5%"><b>Chị Thu</b><span class="t num">11:00</span></div></div></div>
-        </div>
-      </div>
-    </div></div>
-    <p class="note">Lịch nhiều thợ (chị Mai) hiện ở dòng mỗi thợ, cùng mã lịch. Hover chỉ đổi nền; click khối → xem nhanh (2.3). Click ô trống → FL-03 với giờ + thợ điền sẵn.</p>
-
-    <h3 class="sc"><span class="no">2.2</span>Dạng Danh sách — bảng, Thao tác ghim phải (Khách đến · Sửa · ⋮)</h3>
-    <div class="scroller"><div class="frame d short">
-      <div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha on">Lịch hẹn <span class="badge">2</span></span><span class="ha">Thảo Nail ▾</span></div></div>
-      <div class="ph"><h3>Lịch hẹn</h3><span class="sub">05/01/2027 · 9 lịch</span><div class="right"><span class="seg"><span>Lưới</span><span class="on">Danh sách</span></span><button class="btn primary">+ Đặt lịch</button></div></div>
-      <div class="tb"><span class="ibtn">‹</span><span class="field v num" style="width:150px">05/01/2027 ▾</span><span class="ibtn">›</span><span class="field" style="width:260px">⌕ Tìm tên khách, SĐT, mã lịch</span><span class="field v" style="width:170px">Thợ: Tất cả (3) ▾</span><span class="chip on">Tất cả</span><span class="chip">Chờ xếp thợ (2)</span><span class="chip">Sắp đến</span><span class="chip">Quá giờ</span></div>
-      <div class="body"><div class="tbl">
-        <table class="num">
-          <tr><th>Giờ hẹn</th><th>Mã lịch</th><th>Khách hàng</th><th>Dịch vụ – Thợ</th><th>Thời lượng</th><th>Tiền cọc</th><th>Trạng thái</th><th class="acts">Thao tác</th></tr>
-          <tr><td>10:00</td><td>LH000121</td><td>Anh Tuấn<small>0987 111 222</small></td><td>Gội dưỡng sinh – Hoa</td><td>60 phút</td><td>—</td><td><span class="st late">Quá giờ</span></td><td class="acts"><span>✓</span><span>✎</span><span>⋮</span></td></tr>
-          <tr><td>11:00</td><td>LH000124</td><td>Chị Hằng<small>0903 456 789</small></td><td>Cắt da, sơn thường – <i style="color:var(--neu)">chưa xếp</i></td><td>45 phút</td><td>—</td><td><span class="st wait">Chờ xếp thợ</span></td><td class="acts"><span class="off">✓</span><span>✎</span><span>⋮</span></td></tr>
-          <tr><td>12:00</td><td>LH000125</td><td>Chị Linh<small>0912 888 999</small></td><td>Đắp mặt nạ – Lan</td><td>60 phút</td><td>—</td><td><span class="st soon">Sắp đến</span></td><td class="acts"><span>✓</span><span>✎</span><span>⋮</span></td></tr>
-          <tr><td>14:00</td><td>LH000128</td><td>Chị Mai<small>0912 345 678</small></td><td>Sơn gel – Lan<br>Đắp mặt nạ (gói) – Hoa</td><td>90 phút</td><td>100.000</td><td><span class="st booked">Đã đặt</span></td><td class="acts"><span>✓</span><span>✎</span><span>⋮</span></td></tr>
-          <tr><td>9:30</td><td>LH000119</td><td>Chị Hà<small>0977 222 333</small></td><td>Gội đầu – Mai</td><td>60 phút</td><td>—</td><td><span class="st arrived">Đã đến</span></td><td class="acts"><span class="off">✓</span><span class="off">✎</span><span>⋮</span></td></tr>
-        </table>
-        <div class="foot"><span>Hiển thị 1–5 / 9 lịch</span><span>‹ 1 2 ›</span></div>
-      </div></div>
-    </div></div>
-    <p class="note">Ba vị trí cố định: 1 Khách đến · 2 Sửa · 3 ⋮ (In phiếu, Hủy lịch / Khôi phục). Dòng không có thao tác thì để trống vị trí. Đổi Lưới ↔ Danh sách giữ nguyên bộ lọc.</p>
-
-    <h3 class="sc"><span class="no">2.3</span>Xem nhanh — thao tác theo trạng thái</h3>
-    <div class="row">
-      <div class="pop static"><div class="hd"><b>Chị Mai</b><span class="st booked">Đã đặt</span><span class="x">✕</span></div>
-        <dl class="kv num"><dt>Mã lịch</dt><dd>LH000128</dd><dt>SĐT</dt><dd>0912 345 678</dd><dt>Giờ hẹn</dt><dd>14:00 · 90 phút</dd><dt>Dịch vụ</dt><dd>Sơn gel – Lan<br>Đắp mặt nạ (gói, còn 3/10) – Hoa</dd><dt>Tiền cọc</dt><dd>100.000đ · Chuyển khoản</dd><dt>Ghi chú</dt><dd>Màu hồng nude</dd></dl>
-        <div class="acts"><button class="btn primary">Khách đến</button><button class="btn">Sửa</button><span class="ibtn">⋮</span></div></div>
-      <div class="pop static"><div class="hd"><b>Chị Hằng</b><span class="st wait">Chờ xếp thợ</span><span class="x">✕</span></div>
-        <dl class="kv num"><dt>Mã lịch</dt><dd>LH000124</dd><dt>Giờ hẹn</dt><dd>11:00 · 45 phút</dd><dt>Dịch vụ</dt><dd>Cắt da, sơn thường – chưa xếp thợ</dd></dl>
-        <div class="acts"><button class="btn primary">Xếp thợ</button><button class="btn">Sửa</button><span class="ibtn">⋮</span></div></div>
-      <div class="pop static"><div class="hd"><b>Chị Hà</b><span class="st arrived">Đã đến</span><span class="x">✕</span></div>
-        <dl class="kv num"><dt>Mã lịch</dt><dd>LH000119</dd><dt>Đơn hàng</dt><dd>DH000532 · đang mở</dd></dl>
-        <div class="acts"><button class="btn primary">Xem đơn</button></div></div>
-    </div>
-
-    <h3 class="sc"><span class="no">2.4</span>Trạng thái vùng dữ liệu</h3>
-    <div class="row">
-      <div class="crop" style="width:420px;height:220px;display:flex"><div class="state"><div class="ico">▦</div><b>Chưa có lịch hẹn trong ngày.</b><button class="btn primary sm">+ Đặt lịch</button></div></div>
-      <div class="crop" style="width:420px;height:220px;display:flex"><div class="state"><div class="ico">⌕</div><b>Không tìm thấy lịch hẹn phù hợp.</b><button class="btn sm">Đặt lại bộ lọc</button></div></div>
-      <div class="crop" style="width:420px;height:220px;display:flex"><div class="state"><div class="ico">!</div><b>Chưa tải được lịch hẹn.</b><button class="btn sm">Thử lại</button></div></div>
-    </div>
+    <p class="cap">Mở từ nút Lịch hẹn trên header Bán hàng (badge = số lịch Sắp đến). <b>Thử:</b> lọc theo trạng thái/thợ, tìm theo tên/SĐT, bấm vào 1 khối hoặc dòng "Chờ xếp thợ" để xem nhanh.</p>
+    <div id="app-fl02"></div>
   </section>
 
-  <!-- ================= FL-03 ================= -->
   <section class="fl" id="fl03">
     <h2>FL-03 · Tạo / sửa lịch hẹn</h2>
-    <p class="cap">Mở từ <b>+ Đặt lịch</b>, click ô trống trên lưới (điền sẵn giờ + thợ) hoặc <b>Sửa</b>. Drawer M bên phải, lưới vẫn thấy phía sau.</p>
-
-    <h3 class="sc"><span class="no">3.1</span>Click ô 14:00 dòng Lan → Drawer, chọn khách theo SĐT</h3>
-    <div class="scroller"><div class="frame d">
-      <div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha on">Lịch hẹn <span class="badge">2</span></span><span class="ha">Thảo Nail ▾</span></div></div>
-      <div class="ph"><h3>Lịch hẹn</h3><span class="sub">05/01/2027</span><div class="right"><span class="seg"><span class="on">Lưới</span><span>Danh sách</span></span><button class="btn primary">+ Đặt lịch</button></div></div>
-      <div class="body"><div class="grid">
-        <div class="g-head num"><div>Thợ</div><div>9:00</div><div>10:00</div><div>11:00</div><div>12:00</div><div>13:00</div><div>14:00</div><div>15:00</div><div>16:00</div><div>17:00</div><div>18:00</div></div>
-        <div class="g-row"><div class="who"><span class="av">L</span><div>Lan</div></div><div class="lane"><div class="slot num" style="left:50.5%;width:9.5%">14:00 · Mới</div><div class="blk booked" style="left:60.5%;width:4.5%"><b>Chị Vy</b><span class="t num">15:00</span></div></div></div>
-        <div class="g-row"><div class="who"><span class="av">H</span><div>Hoa</div></div><div class="lane"><div class="blk booked" style="left:70.5%;width:14.5%"><b>Chị Phương</b></div></div></div>
-        <div class="g-row"><div class="who"><span class="av">M</span><div>Mai</div></div><div class="lane"></div></div>
-      </div></div>
-      <div class="scrim"></div>
-      <div class="drawer">
-        <div class="dh"><b>Đặt lịch hẹn</b><span class="x">✕</span></div>
-        <div class="db">
-          <div style="position:relative"><div class="lbl">Khách hàng <i>*</i></div><div class="field v focus">⌕ 0912</div>
-            <div class="menu num" style="left:0;right:0;top:62px">
-              <div class="o on"><span><b>Chị Mai</b> · 0912 345 678</span><small>Gói đắp mặt nạ còn 3/10</small></div>
-              <div class="o"><span><b>Anh Minh</b> · 0912 876 543</span><small></small></div>
-              <div class="o add">+ Thêm khách mới "0912…"</div>
-            </div></div>
-          <div class="r2"><div><div class="lbl">Ngày hẹn <i>*</i></div><div class="field v num">05/01/2027</div></div><div><div class="lbl">Giờ hẹn <i>*</i></div><div class="field v num">14:00</div></div></div>
-          <div><div class="lbl">Dịch vụ đặt trước</div><div class="svc"><div class="r h"><span>Dịch vụ</span><span>Thợ</span><span>Phút</span><span></span></div><div class="r"><span class="f ph">Chọn dịch vụ</span><span class="f">Lan ▾</span><span class="f num ph">—</span><span></span></div><div class="add">+ Thêm dịch vụ</div></div></div>
-          <div class="r2"><div><div class="lbl">Thời lượng (phút) <i>*</i></div><div class="field v num">60</div><div class="help">Tự cộng từ dịch vụ, sửa được</div></div><div><div class="lbl">Tiền cọc</div><div class="field">0</div></div></div>
-          <div><div class="lbl">Ghi chú</div><div class="field" style="height:56px"></div></div>
-        </div>
-        <div class="df"><button class="btn">Hủy bỏ</button><button class="btn">Lưu &amp; In</button><button class="btn primary">Lưu</button></div>
-      </div>
-    </div></div>
-    <p class="note">SĐT trùng khách có sẵn → tự gắn khách. Chưa có → "+ Thêm khách mới" mở 2 ô Tên, SĐT ngay trong form.</p>
-
-    <h3 class="sc"><span class="no">3.2</span>Chọn dịch vụ — gói của khách lên đầu · 3.3 Cảnh báo trùng lịch</h3>
-    <div class="row">
-      <div class="drawer static" style="width:560px">
-        <div class="dh"><b>Đặt lịch hẹn</b><span class="x">✕</span></div>
-        <div class="db">
-          <div><div class="lbl">Khách hàng <i>*</i></div><div class="field v num">Chị Mai · 0912 345 678 <span style="margin-left:auto">✕</span></div></div>
-          <div style="position:relative"><div class="lbl">Dịch vụ đặt trước</div><div class="svc"><div class="r h"><span>Dịch vụ</span><span>Thợ</span><span>Phút</span><span></span></div>
-            <div class="r"><span class="f">Sơn gel</span><span class="f">Lan ▾</span><span class="f num">45</span><span>✕</span></div>
-            <div class="r"><span class="f focus">⌕ mặt nạ</span><span class="f ph">Thợ ▾</span><span class="f ph">—</span><span></span></div></div>
-            <div class="menu num" style="left:0;width:330px;top:130px">
-              <div class="g">Gói của khách</div>
-              <div class="o on"><span>Đắp mặt nạ</span><span class="ok">còn 3/10 lượt</span></div>
-              <div class="g">Dịch vụ</div>
-              <div class="o"><span>Đắp mặt nạ collagen</span><small>45 phút · 250.000</small></div>
-              <div class="o"><span>Đắp mặt nạ thải độc</span><small>30 phút · 180.000</small></div>
-            </div></div>
-        </div>
-        <div class="df"><button class="btn">Hủy bỏ</button><button class="btn">Lưu &amp; In</button><button class="btn primary">Lưu</button></div>
-      </div>
-      <div class="drawer static" style="width:560px">
-        <div class="dh"><b>Đặt lịch hẹn</b><span class="x">✕</span></div>
-        <div class="db">
-          <div><div class="lbl">Khách hàng <i>*</i></div><div class="field v num">Chị Mai · 0912 345 678</div></div>
-          <div class="r2"><div><div class="lbl">Ngày hẹn *</div><div class="field v num">05/01/2027</div></div><div><div class="lbl">Giờ hẹn *</div><div class="field v num">14:00</div></div></div>
-          <div><div class="lbl">Dịch vụ đặt trước</div><div class="svc"><div class="r h"><span>Dịch vụ</span><span>Thợ</span><span>Phút</span><span></span></div>
-            <div class="r"><span class="f">Sơn gel</span><span class="f">Lan ▾</span><span class="f num">45</span><span>✕</span></div>
-            <div class="r"><span class="f">Đắp mặt nạ <small>Gói · 3/10</small></span><span class="f warn">Lan ▾</span><span class="f num">45</span><span>✕</span></div>
-            <div class="add">+ Thêm dịch vụ</div></div></div>
-          <div class="r2"><div><div class="lbl">Thời lượng (phút) *</div><div class="field v num">90</div></div><div><div class="lbl">Tiền cọc</div><div class="field v num">100.000 · Chuyển khoản ▾</div></div></div>
-          <div class="alert"><span>Thợ <b>Lan</b> đã có lịch <span class="num">15:00–15:30</span>. Vẫn có thể lưu.</span></div>
-        </div>
-        <div class="df"><button class="btn">Hủy bỏ</button><button class="btn">Lưu &amp; In</button><button class="btn primary">Lưu</button></div>
-      </div>
-    </div>
-    <p class="note">Thời lượng tự cộng 45 + 45 = 90. Cảnh báo hiện ngay khi đổi giờ, thời lượng hoặc thợ; không chặn Lưu.</p>
-
-    <h3 class="sc"><span class="no">3.4</span>Lỗi nhập · Lưu thành công · Lưu &amp; In lỗi in · Thoát khi chưa lưu</h3>
-    <div class="row">
-      <div class="crop" style="width:420px">
-        <div class="lbl">Khách hàng <i>*</i></div><div class="field v">Chị Lan Anh</div>
-        <div class="lbl" style="margin-top:10px">Số điện thoại <i>*</i></div><div class="field err num">0912 34</div><div class="etext">Số điện thoại chưa đúng định dạng.</div>
-        <div class="lbl" style="margin-top:10px">Giờ hẹn <i>*</i></div><div class="field err"></div><div class="etext">Vui lòng nhập giờ hẹn.</div>
-        <p class="note">Giữ dữ liệu, focus trường lỗi đầu tiên.</p>
-      </div>
-      <div class="crop" style="width:300px">
-        <div class="toast static">Đã lưu lịch hẹn.</div><br><br>
-        <div class="toast static warn">Đã lưu lịch hẹn. Chưa in được phiếu.</div>
-        <p class="note">Đủ thợ → Đã đặt. Còn dịch vụ chưa có thợ → Chờ xếp thợ.</p>
-      </div>
-      <div class="confirm static"><div class="ic w">?</div><b>Thoát mà không lưu thay đổi?</b><p>Thông tin vừa nhập sẽ không được lưu.</p><div class="acts"><button class="btn">Tiếp tục nhập</button><button class="btn primary">Thoát</button></div></div>
-    </div>
+    <p class="cap">Mở từ + Đặt lịch, click ô trống trên lưới (điền sẵn giờ + thợ) hoặc Sửa. <b>Thử:</b> form đang mở sẵn ở ô 14:00 dòng Lan — gõ SĐT 0912 chọn Chị Mai, thêm dịch vụ Sơn gel (Lan, trùng giờ Chị Vy → cảnh báo không chặn) và gói Đắp mặt nạ (Hoa), đặt cọc rồi Lưu.</p>
+    <div id="app-fl03"></div>
   </section>
 
-  <!-- ================= FL-04 ================= -->
   <section class="fl" id="fl04">
     <h2>FL-04 · Xếp thợ / đổi thợ</h2>
-    <p class="cap">Từ panel Lịch chờ xếp thợ bấm <b>Xếp thợ</b> → mở form tại phần dịch vụ. Thợ có lịch chồng giờ vẫn chọn được.</p>
-    <div class="scroller"><div class="frame d">
-      <div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha on">Lịch hẹn <span class="badge">2</span></span><span class="ha">Thảo Nail ▾</span></div></div>
-      <div class="ph"><h3>Lịch hẹn</h3><span class="sub">05/01/2027</span><div class="right"><button class="btn primary">+ Đặt lịch</button></div></div>
-      <div class="body">
-        <div class="panel"><div class="hd">Lịch chờ xếp thợ <span class="badge" style="background:var(--neu)">2</span></div>
-          <div class="item sel"><b class="num">11:00 · Chị Hằng</b><small>Cắt da, sơn thường · 45 phút</small></div>
-          <div class="item"><b class="num">17:30 · Anh Quân</b><small>Gội dưỡng sinh · 60 phút</small></div></div>
-        <div class="grid">
-          <div class="g-head num"><div>Thợ</div><div>9:00</div><div>10:00</div><div>11:00</div><div>12:00</div><div>13:00</div><div>14:00</div><div>15:00</div><div>16:00</div><div>17:00</div><div>18:00</div></div>
-          <div class="g-row"><div class="who"><span class="av">L</span><div>Lan</div></div><div class="lane"><div class="blk soon" style="left:30.5%;width:9.5%"><b>Chị Linh</b></div></div></div>
-          <div class="g-row"><div class="who"><span class="av">H</span><div>Hoa</div></div><div class="lane"><div class="blk late" style="left:10.5%;width:9.5%"><b>Anh Tuấn</b></div></div></div>
-          <div class="g-row"><div class="who"><span class="av">M</span><div>Mai</div></div><div class="lane"><div class="blk booked" style="left:20.5%;width:4.5%"><b>Chị Thu</b></div></div></div>
-        </div>
-      </div>
-      <div class="scrim"></div>
-      <div class="drawer">
-        <div class="dh"><b>Sửa lịch hẹn</b><span class="st wait">Chờ xếp thợ</span><span class="x">✕</span></div>
-        <div class="db">
-          <div><div class="lbl">Khách hàng *</div><div class="field v num">Chị Hằng · 0903 456 789</div></div>
-          <div class="r2"><div><div class="lbl">Ngày hẹn *</div><div class="field v num">05/01/2027</div></div><div><div class="lbl">Giờ hẹn *</div><div class="field v num">11:00</div></div></div>
-          <div style="position:relative"><div class="lbl">Dịch vụ đặt trước</div><div class="svc"><div class="r h"><span>Dịch vụ</span><span>Thợ</span><span>Phút</span><span></span></div>
-            <div class="r"><span class="f">Cắt da, sơn thường</span><span class="f focus">Chọn thợ ▴</span><span class="f num">45</span><span>✕</span></div></div>
-            <div class="menu num" style="left:236px;width:290px;top:92px">
-              <div class="o"><span>Lan</span><span class="ok">Trống</span></div>
-              <div class="o"><span>Hoa</span><span class="wn">Có lịch 10:00–11:00</span></div>
-              <div class="o on"><span>Mai</span><span class="wn">Có lịch 11:00–11:30</span></div>
-            </div></div>
-        </div>
-        <div class="df"><button class="btn">Hủy bỏ</button><button class="btn">Lưu &amp; In</button><button class="btn primary">Lưu</button></div>
-      </div>
-    </div></div>
-    <p class="note">Lưu → mọi dịch vụ có thợ thì chuyển Đã đặt, lịch rời panel và lên dòng thợ. Bỏ hết thợ → về Chờ xếp thợ. Xếp thợ chưa phát sinh đơn.</p>
+    <p class="cap">Từ panel Lịch chờ xếp thợ bấm Xếp thợ → mở form tại phần dịch vụ. Thợ có lịch chồng giờ vẫn chọn được, chỉ cảnh báo. <b>Thử:</b> form đang mở sẵn cho lịch Chị Hằng 11:00 — chọn thợ Hoa (đang bận 10:00–11:00, xem cảnh báo) hoặc Mai (rảnh) rồi Lưu.</p>
+    <div id="app-fl04"></div>
   </section>
 
-  <!-- ================= FL-05 ================= -->
   <section class="fl" id="fl05">
     <h2>FL-05 · Khách đến → đơn Bán hàng</h2>
-    <p class="cap">Bấm <b>Khách đến</b> trên lịch Đã đặt (kể cả Sắp đến / Quá giờ). Lịch chuyển Đã đến, màn Bán hàng mở đơn mới có sẵn khách, dịch vụ, thợ, gói, cọc.</p>
-    <div class="scroller"><div class="frame d">
-      <div class="topbar"><span class="logo">EasyPOS</span><div class="tabs"><span class="tab">Đơn 1</span><span class="tab on">Chị Mai · LH000128</span><span class="tab">+</span></div><span class="srch">Tìm dịch vụ (F3)</span><div class="act"><span class="ha">Lịch hẹn <span class="badge">1</span></span><span class="ha">Thảo Nail ▾</span></div></div>
-      <div class="sales">
-        <div class="cat">
-          <div class="pc"><b>Sơn gel</b><span>200.000</span></div><div class="pc"><b>Sơn thường</b><span>80.000</span></div><div class="pc"><b>Cắt da</b><span>50.000</span></div><div class="pc"><b>Đắp mặt nạ collagen</b><span>250.000</span></div>
-          <div class="pc"><b>Nối mi</b><span>350.000</span></div><div class="pc"><b>Gội dưỡng sinh</b><span>150.000</span></div><div class="pc"><b>Gội đầu</b><span>60.000</span></div><div class="pc"><b>Massage chân</b><span>120.000</span></div>
-        </div>
-        <div class="order">
-          <div class="cust"><span class="av">M</span><div><b>Chị Mai</b><div class="num" style="color:var(--t2);font-size:12.5px">0912 345 678 · Thẻ Bạc</div></div><span style="margin-left:auto;color:var(--t2)">✕</span></div>
-          <div class="ref num">Từ lịch hẹn LH000128 · 14:00 · Đã đến</div>
-          <div class="line num"><b>Sơn gel</b><span class="pr">200.000</span><span class="meta"><em>NV thực hiện: Lan</em><em>SL 1</em></span><span></span></div>
-          <div class="line num"><b>Đắp mặt nạ</b><span class="pr">0</span><span class="meta"><em>NV thực hiện: Hoa</em><em class="pk">Trừ gói: Đắp mặt nạ · còn 3/10 → 2/10</em></span><span></span></div>
-          <div class="sum num">
-            <div><span>Tổng tiền hàng</span><span>200.000</span></div>
-            <div><span>Tiền cọc lịch hẹn</span><span>− 100.000</span></div>
-            <div class="tot"><span>Khách cần trả</span><span>100.000</span></div>
-            <div class="acts"><button class="btn">Lưu đơn F8</button><button class="btn primary">Thanh toán F9</button></div>
-          </div>
-        </div>
-      </div>
-    </div></div>
-    <p class="note">Thu ngân thêm/bớt dịch vụ, đổi thợ như bán hàng thường. Thanh toán → trừ lượt gói, trừ cọc, hoa hồng theo thợ trên đơn; lịch chuyển Hoàn tất. Hủy đơn trước thanh toán → lịch giữ Đã đến. Lịch Chờ xếp thợ không có nút Khách đến (phải xếp thợ trước).</p>
+    <p class="cap">Bấm Khách đến trên lịch Đã đặt (kể cả Sắp đến / Quá giờ). Lịch chuyển Đã đến, màn Bán hàng mở đơn mới có sẵn khách, dịch vụ, thợ, gói, cọc. <b>Thử:</b> bấm vào lịch Chị Mai 14:00 → Khách đến → Thanh toán, xem trừ gói và trừ cọc.</p>
+    <div id="app-fl05"></div>
   </section>
 
-  <!-- ================= FL-06 ================= -->
   <section class="fl" id="fl06">
     <h2>FL-06 · Hủy lịch, khách không đến, khôi phục</h2>
-    <p class="cap">Lịch Quá giờ: nhân viên chọn Khách đến (khách tới muộn) hoặc Hủy lịch. Hệ thống không tự hủy.</p>
-
-    <h3 class="sc"><span class="no">6.1</span>Lịch Quá giờ → ⋮ Hủy lịch → xác nhận</h3>
-    <div class="scroller"><div class="frame d short">
-      <div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha on">Lịch hẹn <span class="badge">2</span></span><span class="ha">Thảo Nail ▾</span></div></div>
-      <div class="ph"><h3>Lịch hẹn</h3><span class="sub">05/01/2027</span></div>
-      <div class="body"><div class="grid">
-        <div class="g-head num"><div>Thợ</div><div>9:00</div><div>10:00</div><div>11:00</div><div>12:00</div><div>13:00</div><div>14:00</div><div>15:00</div><div>16:00</div><div>17:00</div><div>18:00</div></div>
-        <div class="now" style="left:calc(160px + (100% - 160px) * .2)"><span>11:00</span></div>
-        <div class="g-row"><div class="who"><span class="av">L</span><div>Lan</div></div><div class="lane"></div></div>
-        <div class="g-row"><div class="who"><span class="av">H</span><div>Hoa</div></div><div class="lane"><div class="blk late sel" style="left:10.5%;width:9.5%"><b>Anh Tuấn</b><span class="t num">10:00–11:00</span></div></div></div>
-        <div class="g-row"><div class="who"><span class="av">M</span><div>Mai</div></div><div class="lane"></div></div>
-      </div></div>
-      <div class="scrim"></div>
-      <div class="confirm"><div class="ic d">!</div><b>Hủy lịch hẹn?</b><p class="num">Lịch của anh Tuấn lúc 10:00 sẽ chuyển sang Đã hủy.</p>
-        <div class="lbl">Lý do (không bắt buộc)</div><div class="field v" style="margin-bottom:16px">Gọi không nghe máy</div>
-        <div class="acts"><button class="btn">Đóng</button><button class="btn danger">Hủy lịch</button></div></div>
-    </div></div>
-    <div class="row" style="margin-top:12px">
-      <div class="pop static"><div class="hd"><b>Anh Tuấn</b><span class="st late">Quá giờ</span><span class="x">✕</span></div>
-        <dl class="kv num"><dt>Giờ hẹn</dt><dd>10:00 · 60 phút</dd><dt>Dịch vụ</dt><dd>Gội dưỡng sinh – Hoa</dd><dt>SĐT</dt><dd>0987 111 222</dd></dl>
-        <div class="acts" style="position:relative"><button class="btn primary">Khách đến</button><button class="btn">Sửa</button><span class="ibtn" style="border-color:var(--brand)">⋮</span>
-          <div class="menu" style="right:0;top:42px;width:160px"><div class="o">In phiếu</div><div class="o danger">Hủy lịch</div></div></div></div>
-      <div class="crop"><div class="toast static">Đã hủy lịch hẹn.</div><p class="note">Lịch rời lưới, khung 10:00 của Hoa trống, không còn tính trùng lịch.</p></div>
-    </div>
-
-    <h3 class="sc"><span class="no">6.2</span>Khôi phục — lọc Đã hủy</h3>
-    <div class="scroller"><div class="frame d short">
-      <div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha on">Lịch hẹn</span><span class="ha">Thảo Nail ▾</span></div></div>
-      <div class="ph"><h3>Lịch hẹn</h3><span class="sub">05/01/2027</span><div class="right"><span class="seg"><span>Lưới</span><span class="on">Danh sách</span></span></div></div>
-      <div class="tb"><span class="field v num" style="width:150px">05/01/2027 ▾</span><span class="chip">Tất cả</span><span class="chip on">Đã hủy (1)</span></div>
-      <div class="body"><div class="tbl">
-        <table class="num"><tr><th>Giờ hẹn</th><th>Mã lịch</th><th>Khách hàng</th><th>Dịch vụ – Thợ</th><th>Ghi chú</th><th>Trạng thái</th><th class="acts">Thao tác</th></tr>
-          <tr><td>10:00</td><td>LH000121</td><td>Anh Tuấn<small>0987 111 222</small></td><td>Gội dưỡng sinh – Hoa</td><td>Gọi không nghe máy</td><td><span class="st cancel">Đã hủy</span></td><td class="acts" style="position:relative"><span class="off">✓</span><span class="off">✎</span><span>⋮</span>
-            <div class="menu" style="right:8px;top:40px;width:150px;text-align:left"><div class="o">Khôi phục</div></div></td></tr></table>
-      </div></div>
-      <div class="toast">Đã khôi phục lịch hẹn.</div>
-    </div></div>
-    <p class="note">Khôi phục → Đã đặt (đủ thợ) hoặc Chờ xếp thợ; kiểm tra lại trùng lịch thợ. Lịch Đã hủy không sửa được.</p>
+    <p class="cap">Lịch Quá giờ: nhân viên chọn Khách đến (khách tới muộn) hoặc Hủy lịch. Hệ thống không tự hủy. <b>Thử:</b> lịch Anh Tuấn đang Quá giờ sẵn — bấm vào, mở ⋮ chọn Hủy lịch, nhập lý do; rồi lọc "Đã hủy" và bấm Khôi phục.</p>
+    <div id="app-fl06"></div>
   </section>
 
-  <!-- ================= FL-07 ================= -->
   <section class="fl" id="fl07">
     <h2>FL-07 · Tự động theo giờ</h2>
-    <p class="cap">Một lịch Đã đặt 14:00, cấu hình cảnh báo 60 phút, giữ lịch 15 phút. Nhãn tự đổi, không cần tải lại.</p>
-    <div class="tl num">
-      <div class="c"><h4>12:30</h4><p>Trước giờ cảnh báo</p><div class="blk booked"><b>Chị Mai</b><span class="t">14:00–15:30</span><div><span class="st booked">Đã đặt</span></div></div></div>
-      <div class="c"><h4>13:00 → 14:15</h4><p>Vào khung cảnh báo · badge nút Lịch hẹn +1</p><div class="blk soon"><b>Chị Mai</b><span class="t">14:00–15:30</span><div><span class="st soon">Sắp đến</span></div></div></div>
-      <div class="c"><h4>Sau 14:15</h4><p>Quá giờ hẹn + 15 phút, chưa bấm Khách đến</p><div class="blk late"><b>Chị Mai</b><span class="t">14:00–15:30</span><div><span class="st late">Quá giờ</span></div></div></div>
-      <div class="c"><h4>Bấm Khách đến</h4><p>Đơn mở; thanh toán xong → Hoàn tất</p><div class="blk arrived"><b>Chị Mai</b><span class="t">14:00–15:30</span><div><span class="st arrived">Đã đến</span></div></div></div>
-    </div>
-    <div class="row" style="margin-top:16px">
-      <div class="crop" style="width:640px">
-        <div class="topbar" style="border-radius:8px"><span class="logo">EasyPOS</span><div class="act"><span class="ha">Lịch hẹn <span class="badge">2</span></span><span class="ha">Thông báo</span></div></div>
-        <p class="note">Badge trên nút Lịch hẹn ở Bán hàng = số lịch đang Sắp đến.</p>
-      </div>
-      <div class="crop" style="width:560px">
-        <div class="alert"><span>Thợ <b>Mai</b> đã ngừng hiện trên lịch. 2 lịch chưa diễn ra đã chuyển về Chờ xếp thợ.</span></div>
-        <p class="note">Thợ nghỉ việc / bị bỏ khỏi "Thợ hiện trên lịch" → lịch chưa diễn ra bỏ thợ, về Chờ xếp thợ. Thông báo hiện ở đầu màn Lịch hẹn lần mở kế tiếp.</p>
-      </div>
-    </div>
-    <p class="note">Khi bật tin Zalo (lộ trình T2): tạo/đổi lịch gửi tin xác nhận; tới giờ nhắc gửi tin nhắc cho lịch còn Đã đặt — không có màn riêng ở đây.</p>
+    <p class="cap">Nhãn Sắp đến / Quá giờ tự đổi theo đồng hồ, không cần tải lại; thợ nghỉ việc thì lịch chưa diễn ra về Chờ xếp thợ. <b>Thử:</b> bấm "+15 phút" nhiều lần xem lịch Chị Mai đổi nhãn; bấm "NV Mai nghỉ việc" xem lịch Chị Thu (đang gán Mai) rơi về Chờ xếp thợ.</p>
+    <div id="app-fl07"></div>
   </section>
 </div>
+<script>
+(function(){
+"use strict";
+var DAY_START=9*60, DAY_END=18*60, DAY_SPAN=DAY_END-DAY_START;
+var STAFF_ALL=[{id:'lan',name:'Lan',role:'Thợ chính'},{id:'hoa',name:'Hoa',role:'Thợ chính'},{id:'mai',name:'Mai',role:'Thợ phụ'}];
+var SERVICES=[{name:'Sơn gel',minutes:45},{name:'Sơn thường',minutes:30},{name:'Cắt da',minutes:20},{name:'Đắp mặt nạ collagen',minutes:45},{name:'Đắp mặt nạ thải độc',minutes:30},{name:'Nối mi',minutes:90},{name:'Gội dưỡng sinh',minutes:60},{name:'Gội đầu',minutes:30},{name:'Massage chân',minutes:45}];
+var PRICE={'Sơn gel':200000,'Sơn thường':80000,'Cắt da':50000,'Đắp mặt nạ collagen':250000,'Đắp mặt nạ thải độc':180000,'Nối mi':350000,'Gội dưỡng sinh':150000,'Gội đầu':60000,'Massage chân':120000};
+
+function pad(n){return n<10?'0'+n:''+n}
+function fmt(m){return pad(Math.floor(m/60))+':'+pad(m%60)}
+function parseHM(s){var p=s.split(':');return (+p[0])*60+(+p[1])}
+function staffName(id){var s=STAFF_ALL.filter(function(x){return x.id===id})[0];return s?s.name:''}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function esc(s){return (s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function svc(name,staffId,minutes,pkg){return {key:uid(),name:name,staffId:staffId||null,minutes:minutes,pkg:pkg||null}}
+function priceOf(name){return PRICE[name]||100000}
+
+/* ============ FL-01: settings-only demo ============ */
+function mountSettings(elId){
+  var el=document.getElementById(elId);
+  var seed=function(){return {config:{enabled:false,warn:null,hold:null,staff:[]},err:{},toast:null}};
+  var state=seed();
+  function toastHtml(){ return state.toast? '<div class="toast'+(state.toast.kind==='warn'?' warn':'')+'">'+esc(state.toast.text)+'</div>' : ''; }
+  function render(){
+    var c=state.config;
+    var staffRows=STAFF_ALL.map(function(s){var on=c.staff.indexOf(s.id)>-1;
+      return '<label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer"><span class="cb'+(on?' on':'')+'" data-action="staff" data-id="'+s.id+'"></span>'+s.name+' <small style="color:var(--t2)">· '+s.role+'</small></label>';
+    }).join('');
+    el.innerHTML='<div class="frame d short"><div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha">Bán hàng</span><span class="ha">Thảo Nail ▾</span></div></div>'+
+    '<div class="mgmt"><div class="side"><div class="grp">Thiết lập chung</div><div class="it">Cửa hàng</div><div class="it on">Bán hàng</div><div class="it">In ấn</div><div class="it">Phân quyền</div></div>'+
+    '<div class="content"><div style="display:flex;align-items:center;margin-bottom:12px"><h3 style="margin:0;font-size:18px">Bán hàng</h3><div style="margin-left:auto;display:flex;gap:8px"><button class="btn ghost sm" data-action="reset">↺ Reset</button><button class="btn primary" data-action="save">Cập nhật</button></div></div>'+
+    '<div class="card"><div class="sec-h">Lịch hẹn</div>'+
+    '<div class="set-row"><div class="k"><b>Lịch hẹn</b><small>Cho phép đặt lịch hẹn theo thợ (chỉ Nail &amp; Spa)</small></div><div><span class="sw'+(c.enabled?'':' off')+'" data-action="toggle"></span></div></div>'+
+    '<div class="set-row"><div class="k"><b>Cảnh báo khách sắp đến trước <i>*</i></b><small>Lịch hiện nhãn Sắp đến</small></div><div class="unit"><span class="field'+(state.err.warn?' err':' v')+'" style="width:140px"><input type="number" min="1" placeholder="Phút" value="'+(c.warn||'')+'" data-field="warn"></span><span style="align-self:center;color:var(--t2)">phút</span></div>'+(state.err.warn?'<div class="etext">Vui lòng nhập thời gian cảnh báo.</div>':'')+'</div>'+
+    '<div class="set-row"><div class="k"><b>Thời gian giữ lịch sau giờ hẹn <i>*</i></b><small>Quá thời gian này lịch hiện nhãn Quá giờ</small></div><div class="unit"><span class="field'+(state.err.hold?' err':' v')+'" style="width:140px"><input type="number" min="1" placeholder="Phút" value="'+(c.hold||'')+'" data-field="hold"></span><span style="align-self:center;color:var(--t2)">phút</span></div>'+(state.err.hold?'<div class="etext">Vui lòng nhập thời gian giữ lịch.</div>':'')+'</div>'+
+    '<div class="set-row"><div class="k"><b>Thợ hiện trên lịch <i>*</i></b><small>Nhân viên không làm dịch vụ có thể bỏ ra</small></div><div>'+staffRows+(state.err.staff?'<div class="etext">Vui lòng chọn ít nhất một thợ.</div>':'')+'</div></div>'+
+    '</div></div></div>'+toastHtml()+'</div>';
+  }
+  el.addEventListener('click', function(e){
+    var t=e.target.closest('[data-action]'); if(!t) return;
+    var a=t.getAttribute('data-action'), id=t.getAttribute('data-id');
+    if(a==='toggle') state.config.enabled=!state.config.enabled;
+    else if(a==='staff'){ var i=state.config.staff.indexOf(id); if(i>-1)state.config.staff.splice(i,1); else state.config.staff.push(id); }
+    else if(a==='reset'){ state=seed(); }
+    else if(a==='save'){
+      var err={}; if(!state.config.warn)err.warn=1; if(!state.config.hold)err.hold=1; if(state.config.staff.length===0)err.staff=1;
+      state.err=err;
+      if(!Object.keys(err).length){ state.toast={text:'Cập nhật cấu hình thành công.'}; setTimeout(function(){state.toast=null;render();},2600); }
+    }
+    render();
+  });
+  el.addEventListener('input', function(e){
+    var f=e.target.getAttribute('data-field'); if(!f) return;
+    state.config[f]=+e.target.value||null;
+  });
+  render();
+}
+
+/* ============ Calendar-based demo factory (FL-02..FL-07) ============ */
+function mountCalendar(elId, seedFn, opts){
+  opts=opts||{};
+  var el=document.getElementById(elId);
+  var state=seedFn();
+
+  function scheduleOf(a){ var t=a.start,out=[]; a.services.forEach(function(s){var st=t,en=t+(s.minutes||60);t=en;out.push({key:s.key,name:s.name,staffId:s.staffId,start:st,end:en,pkg:s.pkg});}); return out; }
+  function overlaps(a1,a2,b1,b2){return a1<b2 && b1<a2}
+  function conflictsFor(staffId,start,end,excludeId){
+    var hits=[];
+    state.appointments.forEach(function(a){ if(a.id===excludeId||a.status==='cancel')return;
+      scheduleOf(a).forEach(function(s){ if(s.staffId===staffId && overlaps(start,end,s.start,s.end)) hits.push({code:a.code,start:s.start,end:s.end}); }); });
+    return hits;
+  }
+  function label(a){
+    if(a.status==='cancel')return{k:'cancel',t:'Đã hủy'};
+    if(a.status==='done')return{k:'done',t:'Hoàn tất'};
+    if(a.status==='arrived')return{k:'arrived',t:'Đã đến'};
+    if(a.status==='wait')return{k:'wait',t:'Chờ xếp thợ'};
+    var warn=state.config.warn||0, hold=state.config.hold||0;
+    if(state.clock>=a.start+hold)return{k:'late',t:'Quá giờ'};
+    if(state.clock>=a.start-warn)return{k:'soon',t:'Sắp đến'};
+    return{k:'booked',t:'Đã đặt'};
+  }
+  function computeStatus(a){
+    if(a.status==='arrived'||a.status==='done'||a.status==='cancel')return a.status;
+    if(a.services.length===0)return'wait';
+    return a.services.every(function(s){return !!s.staffId}) ? 'booked' : 'wait';
+  }
+  function soonCount(){return state.appointments.filter(function(a){return a.status==='booked' && label(a).k==='soon'}).length}
+  function waitList(){return state.appointments.filter(function(a){return a.status==='wait'})}
+  function byId(id){return state.appointments.filter(function(a){return a.id===id})[0]}
+  function nextCode(){return 'LH'+String(state.nextSeq++).padStart(6,'0')}
+  function setToast(text,kind){ state.toast={text:text,kind:kind||'ok'}; render(); setTimeout(function(){ state.toast=null; render(); },2600); }
+
+  function offboardStaff(id){
+    var touched=0, nm=staffName(id);
+    state.appointments.forEach(function(a){
+      if((a.status==='booked'||a.status==='wait') && a.start>state.clock){
+        var changed=false;
+        a.services.forEach(function(s){ if(s.staffId===id){s.staffId=null;changed=true;} });
+        if(changed){a.status='wait';touched++;}
+      }
+    });
+    state.config.staff=state.config.staff.filter(function(x){return x!==id});
+    if(touched>0) setToast('Thợ '+nm+' đã ngừng hiện trên lịch. '+touched+' lịch chưa diễn ra đã chuyển về Chờ xếp thợ.','warn');
+    else setToast('Thợ '+nm+' đã ngừng hiện trên lịch.','warn');
+  }
+
+  /* ---- render: calendar ---- */
+  function render(){
+    el.innerHTML = state.view==='sales' ? viewSales() : viewCalendar();
+  }
+  function filtered(){
+    var q=(state.search||'').trim().toLowerCase();
+    return state.appointments.filter(function(a){
+      if(state.filterStatus==='cancel'){ if(a.status!=='cancel')return false; }
+      else { if(a.status==='cancel')return false; if(state.filterStatus!=='all'){
+          var lk=label(a).k;
+          if(state.filterStatus==='wait'&&a.status!=='wait')return false;
+          if(state.filterStatus==='booked'&&lk!=='booked')return false;
+          if(state.filterStatus==='soon'&&lk!=='soon')return false;
+          if(state.filterStatus==='late'&&lk!=='late')return false;
+          if(state.filterStatus==='arrived'&&a.status!=='arrived')return false;
+          if(state.filterStatus==='done'&&a.status!=='done')return false;
+        } }
+      if(state.filterStaff && state.filterStaff!=='all'){ if(!a.services.some(function(s){return s.staffId===state.filterStaff}))return false; }
+      if(q){ var hay=(a.cust.name+' '+a.cust.phone+' '+a.code).toLowerCase(); if(hay.indexOf(q)===-1)return false; }
+      return true;
+    });
+  }
+  function controlsBar(){
+    var btns='';
+    if(opts.showAdvance) btns+='<button class="btn ghost sm" data-action="advance-time">+15 phút ▸</button>';
+    if(opts.offboardId) btns+='<button class="btn ghost sm" data-action="offboard" data-id="'+opts.offboardId+'">NV '+staffName(opts.offboardId)+' nghỉ việc</button>';
+    btns+='<button class="btn ghost sm" data-action="reset">↺ Reset</button>';
+    return btns;
+  }
+  function viewCalendar(){
+    var list=filtered();
+    var rows=STAFF_ALL.filter(function(s){return state.config.staff.indexOf(s.id)>-1;});
+    var heads='<div>Thợ</div>'; for(var h=9;h<=17;h++) heads+='<div>'+h+':00</div>';
+    var nowLeft=160+((Math.min(Math.max(state.clock,DAY_START),DAY_END)-DAY_START)/DAY_SPAN)*100;
+    var gridRows=rows.map(function(s){
+      var blocks=list.map(function(a){
+        var lb=label(a);
+        return scheduleOf(a).filter(function(sv){return sv.staffId===s.id;}).map(function(sv){
+          var left=((sv.start-DAY_START)/DAY_SPAN)*100, w=((sv.end-sv.start)/DAY_SPAN)*100;
+          return '<div class="blk '+lb.k+'" style="left:'+left+'%;width:'+w+'%" data-action="open-quick" data-id="'+a.id+'"><b>'+esc(a.cust.name)+'</b><span class="t num">'+fmt(sv.start)+'–'+fmt(sv.end)+'</span><div class="s">'+esc(sv.name)+'</div></div>';
+        }).join('');
+      }).join('');
+      return '<div class="g-row"><div class="who"><span class="av">'+s.name[0]+'</span><div>'+s.name+'<small>'+s.role+'</small></div></div><div class="lane" data-action="lane-click" data-staff="'+s.id+'">'+blocks+'</div></div>';
+    }).join('');
+    var waits=waitList();
+    var waitHtml = waits.length? waits.map(function(a){
+      return '<div class="item" data-action="open-quick" data-id="'+a.id+'"><b class="num">'+fmt(a.start)+' · '+esc(a.cust.name)+'</b><small>'+(a.services.map(function(s){return s.name}).join(', ')||'Chưa có dịch vụ')+'</small></div>';
+    }).join('') : '<div class="empty">Không có lịch chờ xếp thợ.</div>';
+    var totalVisible=state.appointments.filter(function(a){return a.status!=='cancel'||state.filterStatus==='cancel'});
+    var emptyOverlay = list.length===0 ? ('<div class="state" style="position:absolute;inset:34px 0 0;background:#fff;z-index:1">'+(totalVisible.length===0?'<div class="ico">▦</div><b>Chưa có lịch hẹn trong ngày.</b>'+(opts.showCreate!==false?'<button class="btn primary sm" data-action="open-create">+ Đặt lịch</button>':''):'<div class="ico">⌕</div><b>Không tìm thấy lịch hẹn phù hợp.</b>')+'</div>') : '';
+    var staffOpt=rows.map(function(s){return '<option value="'+s.id+'"'+(state.filterStaff===s.id?' selected':'')+'>'+s.name+'</option>'}).join('');
+    return '<div class="frame d'+(opts.short?' short':'')+'"><div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha">Lịch hẹn'+(soonCount()>0?' <span class="badge">'+soonCount()+'</span>':'')+'</span><span class="ha">Thảo Nail ▾</span></div></div>'+
+    '<div class="ph"><h3>Lịch hẹn</h3><span class="sub">Thứ Ba, 05/01/2027 · giờ hiện tại <b class="num">'+fmt(state.clock)+'</b></span><div class="right">'+controlsBar()+(opts.showCreate!==false?'<button class="btn primary" data-action="open-create">+ Đặt lịch</button>':'')+'</div></div>'+
+    '<div class="tb"><span class="field" style="width:240px"><input type="text" placeholder="⌕ Tìm tên khách, SĐT, mã lịch" value="'+esc(state.search||'')+'" data-field="search"></span>'+
+    '<span class="field v" style="width:160px"><select data-field="filterStaff"><option value="all">Thợ: Tất cả</option>'+staffOpt+'</select></span>'+
+    ['all:Tất cả','wait:Chờ xếp thợ','booked:Đã đặt','soon:Sắp đến','late:Quá giờ','arrived:Đã đến','done:Hoàn tất','cancel:Đã hủy'].map(function(x){var p=x.split(':');return '<span class="chip'+(state.filterStatus===p[0]?' on':'')+'" data-action="set-filter" data-id="'+p[0]+'">'+p[1]+'</span>'}).join('')+
+    '</div>'+
+    '<div class="body"><div class="panel"><div class="hd">Lịch chờ xếp thợ <span class="badge" style="background:var(--neu)">'+waits.length+'</span></div>'+waitHtml+'</div>'+
+    '<div class="grid">'+emptyOverlay+'<div class="g-head num">'+heads+'</div><div class="now" style="left:'+nowLeft+'px"><span>'+fmt(state.clock)+'</span></div>'+gridRows+'</div></div>'+
+    overlaysHtml()+
+    '</div>';
+  }
+  function overlaysHtml(){
+    var out='';
+    if(state.quick){ var a=byId(state.quick); if(a) out+=renderQuick(a); }
+    if(state.drawer) out+=renderDrawer();
+    if(state.confirm) out+='<div class="scrim"></div>'+renderConfirm();
+    if(state.toast) out+=renderToast();
+    return out;
+  }
+  function renderQuick(a){
+    var lb=label(a);
+    var acts='';
+    if(a.status==='wait') acts='<button class="btn primary" data-action="open-edit" data-id="'+a.id+'">Xếp thợ</button><button class="btn" data-action="open-edit" data-id="'+a.id+'">Sửa</button><span class="ibtn" data-action="toggle-menu" data-id="'+a.id+'">⋮</span>';
+    else if(a.status==='booked') acts='<button class="btn primary" data-action="checkin" data-id="'+a.id+'">Khách đến</button><button class="btn" data-action="open-edit" data-id="'+a.id+'">Sửa</button><span class="ibtn" data-action="toggle-menu" data-id="'+a.id+'">⋮</span>';
+    else if(a.status==='arrived') acts='<button class="btn primary" data-action="vieworder" data-id="'+a.id+'">Xem đơn</button>';
+    else if(a.status==='done') acts='<button class="btn" data-action="vieworder" data-id="'+a.id+'">Xem đơn</button>';
+    else if(a.status==='cancel') acts='<button class="btn primary" data-action="restore" data-id="'+a.id+'">Khôi phục</button>';
+    var svcHtml=a.services.length? a.services.map(function(s){return esc(s.name)+(s.staffId?' – '+staffName(s.staffId):' – <i style="color:var(--neu);font-style:normal">chưa xếp</i>')}).join('<br>') : '<i style="color:var(--neu);font-style:normal">chưa có dịch vụ</i>';
+    var menu='';
+    if(state.menuOpen===a.id){
+      menu='<div class="menu" style="right:14px;top:150px;width:160px">'+
+        (a.status!=='cancel'?'<div class="o" data-action="print" data-id="'+a.id+'">In phiếu</div>':'')+
+        (a.status==='wait'||a.status==='booked'?'<div class="o danger" data-action="open-cancel" data-id="'+a.id+'">Hủy lịch</div>':'')+
+      '</div>';
+    }
+    return '<div class="pop" style="left:10px;top:120px;z-index:7"><div class="hd"><b>'+esc(a.cust.name)+'</b><span class="st '+lb.k+'">'+lb.t+'</span><span class="x" data-action="close-quick">✕</span></div>'+
+    '<dl class="kv num"><dt>Mã lịch</dt><dd>'+a.code+'</dd><dt>SĐT</dt><dd>'+esc(a.cust.phone||'—')+'</dd><dt>Giờ hẹn</dt><dd>'+fmt(a.start)+'</dd><dt>Dịch vụ</dt><dd>'+svcHtml+'</dd>'+(a.deposit?'<dt>Tiền cọc</dt><dd>'+a.deposit.amount.toLocaleString('vi-VN')+'đ · '+a.deposit.method+'</dd>':'')+(a.note?'<dt>Ghi chú</dt><dd>'+esc(a.note)+'</dd>':'')+'</dl>'+
+    '<div class="acts" style="position:relative">'+acts+menu+'</div></div>';
+  }
+  function renderConfirm(){
+    var c=state.confirm;
+    if(c.type==='cancel'){ var a=byId(c.id);
+      return '<div class="confirm"><div class="ic d">!</div><b>Hủy lịch hẹn?</b><p class="num">Lịch của '+esc(a.cust.name)+' lúc '+fmt(a.start)+' sẽ chuyển sang Đã hủy.</p>'+
+      '<div class="lbl">Lý do (không bắt buộc)</div><div class="field v" style="margin-bottom:16px"><input type="text" id="'+elId+'-cancel-reason" placeholder="Nhập lý do"></div>'+
+      '<div class="acts"><button class="btn" data-action="close-confirm">Đóng</button><button class="btn danger" data-action="do-cancel" data-id="'+a.id+'">Hủy lịch</button></div></div>';
+    }
+    if(c.type==='exit'){
+      return '<div class="confirm"><div class="ic w">?</div><b>Thoát mà không lưu thay đổi?</b><p>Thông tin vừa nhập sẽ không được lưu.</p><div class="acts"><button class="btn" data-action="close-confirm">Tiếp tục nhập</button><button class="btn primary" data-action="force-close-drawer">Thoát</button></div></div>';
+    }
+    return '';
+  }
+  function renderToast(){ return '<div class="toast'+(state.toast.kind==='warn'?' warn':'')+'">'+esc(state.toast.text)+'</div>'; }
+
+  /* ---- drawer (FL-03 create / FL-04 assign / sửa) ---- */
+  function openCreate(prefill){
+    state.drawer={mode:'create',apptId:null,cust:{id:null,name:'',phone:''},custQuery:'',addingNew:false,newName:'',newPhone:'',
+      date:'05/01/2027',time: prefill&&prefill.time!==undefined? fmt(prefill.time) : '14:00',
+      services: prefill&&prefill.staffId? [svc('',prefill.staffId,60,null)] : [],
+      deposit:{amount:0,method:'Tiền mặt'},note:'',dirty:false,errors:{}};
+    state.quick=null; render();
+  }
+  function openEdit(id){
+    var a=byId(id);
+    state.drawer={mode:'edit',apptId:id,cust:{id:a.cust.id,name:a.cust.name,phone:a.cust.phone},custQuery:'',addingNew:false,newName:'',newPhone:'',
+      date:'05/01/2027',time:fmt(a.start),
+      services:a.services.map(function(s){return {key:s.key,name:s.name,staffId:s.staffId,minutes:s.minutes,pkg:s.pkg};}),
+      deposit:a.deposit?{amount:a.deposit.amount,method:a.deposit.method}:{amount:0,method:'Tiền mặt'},note:a.note||'',dirty:false,errors:{}};
+    state.quick=null; render();
+  }
+  function drawerCustMatches(){
+    var q=state.drawer.custQuery.trim().toLowerCase(); if(q.length<2) return [];
+    return state.customers.filter(function(c){return c.phone.indexOf(q)>-1||c.name.toLowerCase().indexOf(q)>-1;});
+  }
+  function custOf(d){ if(d.cust.id) return state.customers.filter(function(c){return c.id===d.cust.id})[0]; return null; }
+  function svcOptions(cust){
+    var opts2=[];
+    if(cust&&cust.pkgs) cust.pkgs.forEach(function(p){opts2.push({label:p.name+' (Gói còn '+p.remain+'/'+p.total+')',value:'pkg:'+p.name,minutes:45,pkg:p.name,group:'Gói của khách'});});
+    SERVICES.forEach(function(s){opts2.push({label:s.name+' · '+s.minutes+' phút',value:'svc:'+s.name,minutes:s.minutes,pkg:null,group:'Dịch vụ'});});
+    return opts2;
+  }
+  function renderDrawer(){
+    var d=state.drawer, cust=custOf(d), opts2=svcOptions(cust);
+    var sched=(function(){var t=parseHM(d.time||'00:00'),out=[];d.services.forEach(function(s){var st=t,en=t+(s.minutes||60);t=en;out.push({st:st,en:en,staffId:s.staffId});});return out;})();
+    var totalMin=d.services.reduce(function(s,x){return s+(x.minutes||60)},0)||60;
+    var custBlock;
+    if(cust || d.cust.name){
+      custBlock='<div><div class="lbl">Khách hàng <i>*</i></div><div class="field v num">'+esc(d.cust.name)+(d.cust.phone?' · '+esc(d.cust.phone):'')+' <span class="x" style="margin-left:auto" data-action="clear-cust">✕</span></div></div>';
+    } else if(d.addingNew){
+      custBlock='<div class="r2"><div><div class="lbl">Tên khách <i>*</i></div><div class="field'+(d.errors.name?' err':' v')+'"><input type="text" data-field="newName" value="'+esc(d.newName)+'" placeholder="Tên khách mới"></div>'+(d.errors.name?'<div class="etext">Vui lòng nhập tên khách.</div>':'')+'</div>'+
+        '<div><div class="lbl">Số điện thoại <i>*</i></div><div class="field'+(d.errors.phone?' err':' v')+'"><input type="text" data-field="newPhone" value="'+esc(d.newPhone)+'" placeholder="09xxxxxxxx"></div>'+(d.errors.phone?'<div class="etext">Số điện thoại chưa đúng định dạng.</div>':'')+'</div></div>';
+    } else {
+      var matches=drawerCustMatches();
+      custBlock='<div style="position:relative"><div class="lbl">Khách hàng <i>*</i></div><div class="field v focus"><input type="text" data-field="custQuery" value="'+esc(d.custQuery)+'" placeholder="⌕ Tìm tên hoặc SĐT"></div>'+
+        (d.custQuery.trim().length>=2? '<div class="custlist">'+matches.map(function(c){return '<div class="o" data-action="pick-cust" data-id="'+c.id+'"><b>'+esc(c.name)+'</b> · '+c.phone+(c.pkgs&&c.pkgs.length?'<small>'+c.pkgs.map(function(p){return p.name+' còn '+p.remain+'/'+p.total}).join(', ')+'</small>':'')+'</div>';}).join('')+'<div class="o add" data-action="start-newcust">+ Thêm khách mới "'+esc(d.custQuery)+'"</div></div>' : '')+
+        (d.errors.cust?'<div class="etext">Vui lòng chọn hoặc nhập khách hàng.</div>':'')+'</div>';
+    }
+    var svcRows=d.services.map(function(s,idx){
+      var conf = s.staffId? conflictsFor(s.staffId, sched[idx].st, sched[idx].en, d.apptId) : [];
+      return '<div class="r"><span class="f'+(!s.name?' ph':'')+'"><select data-field="svc-name" data-idx="'+idx+'">'+ (!s.name?'<option value="">Chọn dịch vụ</option>':'') + ['Gói của khách','Dịch vụ'].map(function(g){return '<optgroup label="'+g+'">'+opts2.filter(function(o){return o.group===g}).map(function(o){return '<option value="'+o.value+'"'+((s.pkg&&o.value==='pkg:'+s.pkg)||(!s.pkg&&o.value==='svc:'+s.name)?' selected':'')+'>'+o.label+'</option>'}).join('')+'</optgroup>'}).join('') +'</select></span>'+
+      '<span class="f'+(conf.length?' warn':'')+'"><select data-field="svc-staff" data-idx="'+idx+'"><option value="">Bỏ trống</option>'+state.config.staff.map(function(id){var c2=conflictsFor(id,sched[idx].st,sched[idx].en,d.apptId);return '<option value="'+id+'"'+(s.staffId===id?' selected':'')+'>'+staffName(id)+(c2.length?' (Có lịch '+fmt(c2[0].start)+'–'+fmt(c2[0].end)+')':'')+'</option>'}).join('')+'</select></span>'+
+      '<span class="f num" style="justify-content:center">'+(s.minutes||'—')+'</span><span class="rm" data-action="rm-svc" data-idx="'+idx+'">✕</span></div>';
+    }).join('');
+    var conflictAlerts=d.services.map(function(s,idx){ if(!s.staffId) return ''; var c=conflictsFor(s.staffId,sched[idx].st,sched[idx].en,d.apptId); return c.length? '<div class="alert"><span>Thợ <b>'+staffName(s.staffId)+'</b> đã có lịch <span class="num">'+fmt(c[0].start)+'–'+fmt(c[0].end)+'</span>. Vẫn có thể lưu.</span></div>' : ''; }).join('');
+    return '<div class="scrim" data-action="try-close-drawer"></div><div class="drawer">'+
+    '<div class="dh"><b>'+(d.mode==='create'?'Đặt lịch hẹn':'Sửa lịch hẹn')+'</b><span class="x" data-action="try-close-drawer">✕</span></div>'+
+    '<div class="db">'+custBlock+
+    '<div class="r2"><div><div class="lbl">Ngày hẹn <i>*</i></div><div class="field v num">'+d.date+'</div></div><div><div class="lbl">Giờ hẹn <i>*</i></div><div class="field'+(d.errors.time?' err':' v num')+'"><input type="time" data-field="time" value="'+d.time+'"></div>'+(d.errors.time?'<div class="etext">Vui lòng nhập giờ hẹn.</div>':'')+'</div></div>'+
+    '<div><div class="lbl">Dịch vụ đặt trước</div><div class="svc"><div class="r h"><span>Dịch vụ</span><span>Thợ</span><span>Phút</span><span></span></div>'+svcRows+'</div><div class="svc" style="border:0"><div class="add" data-action="add-svc">+ Thêm dịch vụ</div></div></div>'+
+    '<div class="r2"><div><div class="lbl">Thời lượng (phút)</div><div class="field v num">'+totalMin+'</div><div class="help">Tự cộng từ dịch vụ</div></div><div><div class="lbl">Tiền cọc</div><div class="field v num"><input type="number" min="0" data-field="deposit" value="'+d.deposit.amount+'"></div></div></div>'+
+    conflictAlerts+
+    '<div><div class="lbl">Ghi chú</div><div class="field v" style="height:56px;align-items:flex-start;padding-top:8px"><textarea rows="2" data-field="note">'+esc(d.note)+'</textarea></div></div>'+
+    '</div><div class="df"><button class="btn" data-action="try-close-drawer">Hủy bỏ</button><button class="btn" data-action="save-print">Lưu &amp; In</button><button class="btn primary" data-action="save-drawer">Lưu</button></div></div>';
+  }
+  function saveDrawer(printToo){
+    var d=state.drawer, err={};
+    if(d.addingNew){ if(!d.newName.trim())err.name=1; if(!/^0\d{9,10}$/.test(d.newPhone.trim()))err.phone=1; }
+    else if(!d.cust.name) err.cust=1;
+    if(!d.time) err.time=1;
+    d.errors=err;
+    if(Object.keys(err).length){ render(); return; }
+    if(d.addingNew){
+      var existing=state.customers.filter(function(c){return c.phone===d.newPhone.trim()})[0];
+      if(existing){ d.cust={id:existing.id,name:existing.name,phone:existing.phone}; }
+      else { var nc={id:'c'+uid(),name:d.newName.trim(),phone:d.newPhone.trim(),pkgs:[]}; state.customers.push(nc); d.cust={id:nc.id,name:nc.name,phone:nc.phone}; }
+    }
+    var start=parseHM(d.time);
+    var svcList=d.services.filter(function(s){return s.name;}).map(function(s){return {key:s.key,name:s.name,staffId:s.staffId||null,minutes:s.minutes||60,pkg:s.pkg||null};});
+    if(d.apptId){
+      var a=byId(d.apptId);
+      a.cust={id:d.cust.id,name:d.cust.name,phone:d.cust.phone}; a.start=start; a.services=svcList;
+      a.deposit=d.deposit.amount>0?{amount:+d.deposit.amount,method:d.deposit.method}:null; a.note=d.note;
+      a.status=computeStatus(a);
+    } else {
+      state.appointments.push({id:Date.now()+Math.random(),code:nextCode(),cust:{id:d.cust.id,name:d.cust.name,phone:d.cust.phone},start:start,
+        services:svcList, deposit:d.deposit.amount>0?{amount:+d.deposit.amount,method:d.deposit.method}:null, note:d.note, status: svcList.length&&svcList.every(function(s){return s.staffId}) ?'booked':'wait'});
+    }
+    state.drawer=null;
+    setToast(printToo?'Đã lưu lịch hẹn. Chưa in được phiếu.':'Đã lưu lịch hẹn.', printToo?'warn':'ok');
+  }
+
+  /* ---- sales (FL-05) ---- */
+  function priceOfIfNotPkg(a,s){ var c=state.customers.filter(function(x){return x.id===a.cust.id})[0]; if(s.pkg&&c&&c.pkgs.some(function(p){return p.name===s.pkg})) return 0; return priceOf(s.name); }
+  function viewSales(){
+    var a=byId(state.sales);
+    if(!a) { state.view='calendar'; return viewCalendar(); }
+    var cust=state.customers.filter(function(c){return c.id===a.cust.id})[0];
+    var lines=a.services.map(function(s){
+      var pkg = s.pkg && cust ? cust.pkgs.filter(function(p){return p.name===s.pkg})[0] : null;
+      var price = pkg? 0 : priceOf(s.name);
+      return '<div class="line num"><b>'+esc(s.name)+'</b><span class="pr">'+price.toLocaleString('vi-VN')+'</span><span class="meta"><em>NV thực hiện: '+(s.staffId?staffName(s.staffId):'chưa xếp')+'</em>'+(pkg?'<em class="pk">Trừ gói: '+pkg.name+' · còn '+pkg.remain+'/'+pkg.total+(a.status==='done'?'':' → '+(pkg.remain-1)+'/'+pkg.total)+'</em>':'')+'</span></div>';
+    }).join('');
+    var total=a.services.reduce(function(s,x){return s+priceOfIfNotPkg(a,x)},0);
+    var deposit=a.deposit?a.deposit.amount:0;
+    var payable=Math.max(0,total-deposit);
+    return '<div class="frame d"><div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha">'+esc(a.cust.name)+' · '+a.code+'</span></div></div>'+
+    '<div class="sales"><div class="cat">'+SERVICES.map(function(s){return '<div class="pc"><b>'+s.name+'</b><span>'+priceOf(s.name).toLocaleString('vi-VN')+'</span></div>';}).join('')+'</div>'+
+    '<div class="order"><div class="cust"><span class="av">'+a.cust.name[0]+'</span><div><b>'+esc(a.cust.name)+'</b><div class="num" style="color:var(--t2);font-size:12.5px">'+esc(a.cust.phone||'')+'</div></div><span style="margin-left:auto;color:var(--t2);cursor:pointer" data-action="back-calendar">✕</span></div>'+
+    '<div class="ref num">Từ lịch hẹn '+a.code+' · '+fmt(a.start)+' · '+(a.status==='done'?'Hoàn tất':'Đã đến')+'</div>'+lines+
+    '<div class="sum num"><div><span>Tổng tiền hàng</span><span>'+total.toLocaleString('vi-VN')+'</span></div>'+(deposit?'<div><span>Tiền cọc lịch hẹn</span><span>− '+deposit.toLocaleString('vi-VN')+'</span></div>':'')+'<div class="tot"><span>Khách cần trả</span><span>'+payable.toLocaleString('vi-VN')+'</span></div>'+
+    (a.status==='done' ? '<div class="alert" style="border-color:var(--ok-100);background:var(--ok-50)"><span>Đơn đã thanh toán. Lịch hẹn chuyển <b>Hoàn tất</b>.</span></div><div class="acts"><button class="btn" data-action="back-calendar">Quay lại lịch</button></div>'
+    : '<div class="acts"><button class="btn" data-action="cancel-order" data-id="'+a.id+'">Hủy đơn</button><button class="btn primary" data-action="pay" data-id="'+a.id+'">Thanh toán F9</button></div>')+
+    '</div></div></div>'+(state.toast?renderToast():'')+'</div>';
+  }
+  function openSales(id){ var a=byId(id); a.status='arrived'; state.sales=id; state.view='sales'; state.quick=null; render(); }
+  function viewOrder(id){ state.sales=id; state.view='sales'; state.quick=null; render(); }
+  function pay(id){
+    var a=byId(id);
+    var c=state.customers.filter(function(x){return x.id===a.cust.id})[0];
+    a.services.forEach(function(s){ if(s.pkg&&c){ var p=c.pkgs.filter(function(pp){return pp.name===s.pkg})[0]; if(p&&p.remain>0) p.remain--; } });
+    a.status='done';
+    setToast('Thanh toán thành công. Lịch hẹn chuyển Hoàn tất.');
+  }
+
+  /* ---- events (scoped to this instance's el) ---- */
+  el.addEventListener('click', function(e){
+    var t=e.target.closest('[data-action]');
+    var laneEl=e.target.closest('.lane');
+    if(!t && laneEl){
+      var rect=laneEl.getBoundingClientRect();
+      var pct=(e.clientX-rect.left)/rect.width;
+      var minutes=DAY_START+Math.round((pct*DAY_SPAN)/15)*15;
+      minutes=Math.max(DAY_START,Math.min(DAY_END-30,minutes));
+      if(opts.showCreate!==false) openCreate({time:minutes, staffId:laneEl.getAttribute('data-staff')});
+      return;
+    }
+    if(!t) return;
+    var act=t.getAttribute('data-action'), id=t.getAttribute('data-id'), idx=t.getAttribute('data-idx');
+    switch(act){
+      case 'reset': state=seedFn(); render(); break;
+      case 'open-create': openCreate(); break;
+      case 'lane-click': break;
+      case 'open-quick': state.quick=+id; state.menuOpen=null; render(); break;
+      case 'close-quick': state.quick=null; state.menuOpen=null; render(); break;
+      case 'open-edit': openEdit(+id); break;
+      case 'toggle-menu': state.menuOpen = state.menuOpen===+id? null: +id; render(); break;
+      case 'print': setToast('Đã in phiếu lịch hẹn.'); state.menuOpen=null; render(); break;
+      case 'open-cancel': state.confirm={type:'cancel',id:+id}; state.menuOpen=null; render(); break;
+      case 'do-cancel':
+        var a1=byId(+id); a1.status='cancel'; a1.note=(document.getElementById(elId+'-cancel-reason')||{}).value||a1.note;
+        state.confirm=null; state.quick=null;
+        setToast('Đã hủy lịch hẹn.'); render(); break;
+      case 'restore':
+        var a2=byId(+id);
+        a2.status = a2.services.length && a2.services.every(function(s){return s.staffId}) ? 'booked' : 'wait';
+        state.quick=null;
+        setToast('Đã khôi phục lịch hẹn.'); render(); break;
+      case 'close-confirm': state.confirm=null; render(); break;
+      case 'checkin': openSales(+id); break;
+      case 'vieworder': viewOrder(+id); break;
+      case 'back-calendar': state.sales=null; state.view='calendar'; render(); break;
+      case 'pay': pay(+id); render(); break;
+      case 'cancel-order': state.sales=null; state.view='calendar'; render(); break;
+      case 'advance-time': state.clock=Math.min(DAY_END,state.clock+15); render(); break;
+      case 'offboard': offboardStaff(id); render(); break;
+      case 'set-filter': state.filterStatus=id; render(); break;
+      case 'try-close-drawer':
+        if(state.drawer && state.drawer.dirty){ state.confirm={type:'exit'}; render(); } else { state.drawer=null; render(); }
+        break;
+      case 'force-close-drawer': state.drawer=null; state.confirm=null; render(); break;
+      case 'add-svc': state.drawer.services.push(svc('',null,60,null)); state.drawer.dirty=true; render(); break;
+      case 'rm-svc': state.drawer.services.splice(+idx,1); state.drawer.dirty=true; render(); break;
+      case 'pick-cust':
+        var cc=state.customers.filter(function(c){return c.id===id})[0];
+        state.drawer.cust={id:cc.id,name:cc.name,phone:cc.phone}; state.drawer.custQuery=''; state.drawer.dirty=true; render(); break;
+      case 'start-newcust': state.drawer.addingNew=true; state.drawer.newPhone=state.drawer.custQuery; state.drawer.dirty=true; render(); break;
+      case 'clear-cust': state.drawer.cust={id:null,name:'',phone:''}; state.drawer.addingNew=false; state.drawer.custQuery=''; render(); break;
+      case 'save-drawer': saveDrawer(false); render(); break;
+      case 'save-print': saveDrawer(true); render(); break;
+    }
+  });
+  el.addEventListener('input', function(e){
+    var f=e.target.getAttribute('data-field'); if(!f) return;
+    var idx=e.target.getAttribute('data-idx');
+    if(f==='search'){ state.search=e.target.value; render(); return; }
+    if(!state.drawer) return;
+    var d=state.drawer; d.dirty=true;
+    if(f==='custQuery'){ d.custQuery=e.target.value; render(); }
+    else if(f==='newName') d.newName=e.target.value;
+    else if(f==='newPhone') d.newPhone=e.target.value;
+    else if(f==='time'){ d.time=e.target.value; render(); }
+    else if(f==='deposit') d.deposit.amount=+e.target.value||0;
+    else if(f==='note') d.note=e.target.value;
+  });
+  el.addEventListener('change', function(e){
+    var f=e.target.getAttribute('data-field'); if(!f) return;
+    if(f==='filterStaff'){ state.filterStaff=e.target.value; render(); return; }
+    if(!state.drawer) return;
+    var d=state.drawer, idx=e.target.getAttribute('data-idx'); d.dirty=true;
+    if(f==='svc-name'){
+      var v=e.target.value, row=d.services[+idx];
+      if(!v){ row.name=''; row.pkg=null; }
+      else { var kind=v.split(':')[0], nm=v.slice(kind.length+1);
+        if(kind==='pkg'){ row.name=nm; row.pkg=nm; row.minutes=45; }
+        else { var sv2=SERVICES.filter(function(s){return s.name===nm})[0]; row.name=nm; row.pkg=null; row.minutes=sv2?sv2.minutes:60; } }
+    } else if(f==='svc-staff'){ d.services[+idx].staffId=e.target.value||null; }
+    render();
+  });
+
+  render();
+}
+
+/* ============ seeds per flow ============ */
+function custMai(){ return {id:'c1',name:'Chị Mai',phone:'0912345678',pkgs:[{name:'Đắp mặt nạ',remain:3,total:10}]}; }
+
+mountSettings('app-fl01');
+
+mountCalendar('app-fl02', function(){ return {
+  clock:615, config:{enabled:true,warn:60,hold:15,staff:['lan','hoa','mai']},
+  filterStatus:'all', filterStaff:'all', search:'',
+  customers:[custMai()], nextSeq:130,
+  appointments:[
+    {id:1,code:'LH000119',cust:{id:null,name:'Chị Ngọc',phone:'0909000001'},start:540,services:[svc('Cắt da','lan',20),svc('Sơn thường','lan',25)],deposit:null,note:'',status:'done'},
+    {id:2,code:'LH000120',cust:{id:null,name:'Chị Linh',phone:'0909000002'},start:720,services:[svc('Đắp mặt nạ collagen','lan',60)],deposit:null,note:'',status:'booked'},
+    {id:3,code:'LH000121',cust:{id:'c1',name:'Chị Mai',phone:'0912345678'},start:840,services:[svc('Sơn gel','lan',45),svc('Đắp mặt nạ','hoa',45,'Đắp mặt nạ')],deposit:{amount:100000,method:'Chuyển khoản'},note:'Màu hồng nude',status:'booked'},
+    {id:4,code:'LH000122',cust:{id:null,name:'Chị Vy',phone:'0909000003'},start:900,services:[svc('Gội đầu','lan',30)],deposit:null,note:'',status:'booked'},
+    {id:5,code:'LH000123',cust:{id:null,name:'Anh Tuấn',phone:'0987111222'},start:600,services:[svc('Gội dưỡng sinh','hoa',60)],deposit:null,note:'',status:'booked'},
+    {id:6,code:'LH000124',cust:{id:null,name:'Chị Phương',phone:'0909000004'},start:960,services:[svc('Nối mi','hoa',90)],deposit:null,note:'',status:'booked'},
+    {id:7,code:'LH000125',cust:{id:null,name:'Chị Hà',phone:'0977222333'},start:570,services:[svc('Gội đầu','mai',60)],deposit:null,note:'',status:'arrived'},
+    {id:8,code:'LH000126',cust:{id:null,name:'Chị Thu',phone:'0909000005'},start:660,services:[svc('Cắt da','mai',20)],deposit:null,note:'',status:'booked'},
+    {id:9,code:'LH000127',cust:{id:null,name:'Chị Hằng',phone:'0903456789'},start:660,services:[svc('Cắt da',null,20),svc('Sơn thường',null,25)],deposit:null,note:'',status:'wait'},
+    {id:10,code:'LH000128',cust:{id:null,name:'Anh Quân',phone:'0909000006'},start:1050,services:[svc('Gội dưỡng sinh',null,60)],deposit:null,note:'',status:'wait'}
+  ]
+};}, {showAdvance:false, showCreate:true});
+
+mountCalendar('app-fl03', function(){ var d={
+  clock:615, config:{enabled:true,warn:60,hold:15,staff:['lan','hoa','mai']},
+  filterStatus:'all', filterStaff:'all', search:'',
+  customers:[custMai()], nextSeq:130,
+  appointments:[
+    {id:1,code:'LH000121',cust:{id:null,name:'Chị Vy',phone:'0909000003'},start:900,services:[svc('Gội đầu','lan',30)],deposit:null,note:'',status:'booked'},
+    {id:2,code:'LH000122',cust:{id:null,name:'Chị Phương',phone:'0909000004'},start:960,services:[svc('Nối mi','hoa',90)],deposit:null,note:'',status:'booked'}
+  ]};
+  d.drawer={mode:'create',apptId:null,cust:{id:null,name:'',phone:''},custQuery:'',addingNew:false,newName:'',newPhone:'',date:'05/01/2027',time:'14:00',services:[svc('','lan',60,null)],deposit:{amount:0,method:'Tiền mặt'},note:'',dirty:false,errors:{}};
+  return d;
+}, {showAdvance:false, showCreate:true});
+
+mountCalendar('app-fl04', function(){ var d={
+  clock:615, config:{enabled:true,warn:60,hold:15,staff:['lan','hoa','mai']},
+  filterStatus:'all', filterStaff:'all', search:'',
+  customers:[], nextSeq:130,
+  appointments:[
+    {id:1,code:'LH000121',cust:{id:null,name:'Anh Tuấn',phone:'0987111222'},start:600,services:[svc('Gội dưỡng sinh','hoa',60)],deposit:null,note:'',status:'booked'},
+    {id:2,code:'LH000127',cust:{id:null,name:'Chị Hằng',phone:'0903456789'},start:660,services:[svc('Cắt da',null,20),svc('Sơn thường',null,25)],deposit:null,note:'',status:'wait'}
+  ]};
+  d.drawer={mode:'edit',apptId:2,cust:{id:null,name:'Chị Hằng',phone:'0903456789'},custQuery:'',addingNew:false,newName:'',newPhone:'',date:'05/01/2027',time:'11:00',
+    services:[svc('Cắt da',null,20),svc('Sơn thường',null,25)],deposit:{amount:0,method:'Tiền mặt'},note:'',dirty:false,errors:{}};
+  return d;
+}, {showAdvance:false, showCreate:true});
+
+mountCalendar('app-fl05', function(){ return {
+  clock:845, config:{enabled:true,warn:60,hold:15,staff:['lan','hoa','mai']},
+  filterStatus:'all', filterStaff:'all', search:'',
+  customers:[custMai()], nextSeq:130,
+  appointments:[
+    {id:1,code:'LH000121',cust:{id:'c1',name:'Chị Mai',phone:'0912345678'},start:840,services:[svc('Sơn gel','lan',45),svc('Đắp mặt nạ','hoa',45,'Đắp mặt nạ')],deposit:{amount:100000,method:'Chuyển khoản'},note:'Màu hồng nude',status:'booked'}
+  ]
+};}, {showAdvance:false, showCreate:false});
+
+mountCalendar('app-fl06', function(){ return {
+  clock:615, config:{enabled:true,warn:60,hold:15,staff:['lan','hoa','mai']},
+  filterStatus:'all', filterStaff:'all', search:'',
+  customers:[], nextSeq:130,
+  appointments:[
+    {id:1,code:'LH000121',cust:{id:null,name:'Anh Tuấn',phone:'0987111222'},start:600,services:[svc('Gội dưỡng sinh','hoa',60)],deposit:null,note:'',status:'booked'}
+  ]
+};}, {showAdvance:false, showCreate:false});
+
+mountCalendar('app-fl07', function(){ return {
+  clock:750, config:{enabled:true,warn:60,hold:15,staff:['lan','hoa','mai']},
+  filterStatus:'all', filterStaff:'all', search:'',
+  customers:[custMai()], nextSeq:130,
+  appointments:[
+    {id:1,code:'LH000121',cust:{id:'c1',name:'Chị Mai',phone:'0912345678'},start:840,services:[svc('Sơn gel','lan',45),svc('Đắp mặt nạ','hoa',45,'Đắp mặt nạ')],deposit:{amount:100000,method:'Chuyển khoản'},note:'',status:'booked'},
+    {id:2,code:'LH000122',cust:{id:null,name:'Chị Thu',phone:'0909000005'},start:1020,services:[svc('Gội đầu','mai',30)],deposit:null,note:'',status:'booked'}
+  ]
+};}, {showAdvance:true, showCreate:false, offboardId:'mai'});
+
+})();
+</script>
 </body>
 </html>

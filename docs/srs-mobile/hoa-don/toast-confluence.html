@@ -1,0 +1,583 @@
+<p>&gt; Nội dung được trích và hợp nhất từ SRS Mobile tương ứng (mục "Đề xuất Toast/Popup" của từng FR). Áp dụng đúng bộ quy tắc đã thống nhất cho các tài liệu Toast/Popup của công ty: giọng trang trọng, không gộp nhiều điều kiện lỗi khác nhau thành 1 câu chung chung, chuyển validate 1 ô trên form sang Inline FE khi phù hợp.</p>
+<h2>4.1. FR-01 — Danh sách hoá đơn, Tìm kiếm &amp; Bộ lọc</h2>
+<p>Mục này không có toast lỗi riêng (chỉ có nhãn trạng thái tĩnh) — không cần sửa.</p>
+<h2>4.2. FR-02 — Chi tiết hoá đơn, Xem PDF &amp; In</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Không tải hoặc giải mã được PDF</td>
+<td>"Không tìm thấy hoá đơn"</td>
+<td>"<strong>Không tìm thấy hoá đơn</strong>." (giữ nguyên)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Lấy dữ liệu in hoá đơn xăng dầu thất bại</td>
+<td>"Không tìm thấy hoá đơn, &lt;lỗi&gt;"</td>
+<td>"<strong>Không tải được mẫu in hoá đơn</strong>. Vui lòng <strong>thử lại</strong>." <em>(→ tách khỏi STT 1, không nên dùng chung vì nguyên nhân khác nhau — một bên là xem PDF, một bên là lấy dữ liệu in.)</em></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Không có quyền in</td>
+<td>"Bạn không có quyền truy cập chức năng này"</td>
+<td>"<strong>Không có quyền in hoá đơn</strong>. Vui lòng <strong>liên hệ quản trị viên</strong>."</td>
+</tr>
+</tbody>
+</table>
+<h2>4.3. FR-03 — Phát hành hoá đơn điện tử</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Phát hành 1 hoá đơn</td>
+<td>"Bạn có chắc chắn muốn phát hành hoá đơn đã chọn không?"</td>
+<td>"Xác nhận <strong>phát hành hoá đơn đã chọn</strong>?" (giữ ý, bỏ "Bạn")</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Phát hành nhiều hoá đơn</td>
+<td>"Bạn có chắc chắn muốn phát hành @amount hoá đơn đã chọn không?"</td>
+<td>"Xác nhận <strong>phát hành @amount hoá đơn đã chọn</strong>?"</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Có hoá đơn ngày tạo lập cũ hơn hôm nay</td>
+<td>"Tồn tại hoá đơn có ngày tạo lập nhỏ hơn ngày hiện tại. Bạn có muốn chuyển những hoá đơn này về ngày hiện tại không?"</td>
+<td>"Có hoá đơn <strong>ngày tạo lập cũ hơn hôm nay</strong>. Vui lòng xác nhận <strong>chuyển về ngày hiện tại</strong>?"</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Thiếu thông tin kết nối hoá đơn điện tử</td>
+<td>"Bạn chưa cấu hình hoá đơn điện tử. Vui lòng cấu hình hệ thống để tiếp tục phát hành hoá đơn nhé."</td>
+<td>"Không thể phát hành do <strong>chưa cấu hình hoá đơn điện tử</strong>." — Popup 2 nút: "Cấu hình ngay" (mở FR-07) / "Quay lại" (giữ popup có nút hành động, không chuyển toast)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Phát hành từ danh sách thành công</td>
+<td>"HĐ xử lý thành công"</td>
+<td>"<strong>Phát hành hoá đơn thành công</strong>."</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Phát hành từ danh sách thất bại</td>
+<td>"Có lỗi xảy ra, vui lòng thử lại sau!"</td>
+<td>"Phát hành hoá đơn không thành công. Vui lòng <strong>thử lại hoặc liên hệ tổng đài</strong>."</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Không có quyền phát hành</td>
+<td>"Bạn không có quyền truy cập chức năng này"</td>
+<td>"<strong>Không có quyền phát hành hoá đơn</strong>."</td>
+</tr>
+</tbody>
+</table>
+<h2>4.4. FR-04 — Sửa &amp; Xoá hoá đơn</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Lưu hoá đơn có tổng tiền thanh toán = 0</td>
+<td>"Hoá đơn chưa có giá trị [Tổng tiền thanh toán]. Bạn có muốn tiếp tục lưu hoá đơn không?"</td>
+<td>"Hoá đơn <strong>chưa có giá trị thanh toán</strong>. Xác nhận <strong>tiếp tục lưu</strong>?"</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Kết quả lưu (thành công/thất bại)</td>
+<td>nội dung máy chủ trả về</td>
+<td>"<strong>Lưu hoá đơn thành công</strong>." / nếu lỗi: "Lưu hoá đơn không thành công. Vui lòng <strong>thử lại hoặc liên hệ tổng đài</strong>." <em>(→ không dùng câu chung chung che hết nguyên nhân cho mọi lỗi lưu — nếu máy chủ trả lý do cụ thể [ví dụ hoá đơn đã bị khoá do đang xử lý ở nơi khác], hiển thị đúng lý do đó thay vì câu mặc định.)</em></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Xoá hoá đơn (chưa có nút gọi)</td>
+<td>"Bạn có chắc chắn muốn xoá hoá đơn này không?"</td>
+<td>Giữ nguyên nội dung — chờ bổ sung nút thao tác trước khi áp dụng.</td>
+</tr>
+</tbody>
+</table>
+<h2>4.5. FR-05 — Gửi hoá đơn qua Email</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Email sai định dạng</td>
+<td>"Email không hợp lệ"</td>
+<td>Inline FE — báo lỗi dưới ô nhập email, bỏ toast.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Bấm Gửi khi chưa có email</td>
+<td>"Địa chỉ email không được bỏ trống"</td>
+<td>Inline FE — báo lỗi dưới ô nhập email, bỏ toast.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Hướng dẫn dưới ô nhập</td>
+<td>"Nhấn [Space] hoặc [,] để thêm email"</td>
+<td>Giữ nguyên (đây là hướng dẫn thao tác, không phải lỗi).</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Gửi thành công</td>
+<td>"Đã gửi email thành công"</td>
+<td>"<strong>Gửi email thành công</strong>." (giữ ý)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Gửi thất bại</td>
+<td>nội dung máy chủ trả về</td>
+<td>"Gửi email không thành công. Vui lòng <strong>thử lại</strong>."</td>
+</tr>
+</tbody>
+</table>
+<h2>4.6. FR-06 — Đồng bộ hoá đơn từ EasyInvoice</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Nội dung hiện tại</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Kết quả đồng bộ</td>
+<td>nội dung máy chủ trả về</td>
+<td>"<strong>Đồng bộ hoá đơn thành công</strong>." / nếu lỗi: "Đồng bộ hoá đơn không thành công. Vui lòng <strong>thử lại</strong>."</td>
+</tr>
+</tbody>
+</table>
+<h2>4.7. FR-07 — Cấu hình hoá đơn điện tử</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Không có quyền xem/sửa/cập nhật</td>
+<td>"<strong>Không có quyền truy cập chức năng này</strong>."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Lưu khi chưa chọn mẫu số</td>
+<td>Inline FE — báo lỗi dưới ô Mẫu số, bỏ toast.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Viettel, chưa chọn ký hiệu</td>
+<td>Inline FE — báo lỗi dưới ô Ký hiệu, bỏ toast.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Loại hình không thuộc danh sách của mẫu số</td>
+<td>Inline FE — báo lỗi dưới ô Loại hình hoá đơn, bỏ toast.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Phát hành theo giờ, chưa chọn giờ</td>
+<td>Inline FE — báo lỗi dưới ô Thời gian, bỏ toast.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Thiếu thuế suất khi loại hình cần</td>
+<td>Inline FE — báo lỗi dưới ô Thuế suất GTGT, bỏ toast.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Có thuế TTĐB, chọn/lưu GTGT nhiều thuế</td>
+<td>"<strong>Thuế tiêu thụ đặc biệt không áp dụng với loại hình hoá đơn nhiều thuế</strong>." (giữ nguyên — đây là ràng buộc nghiệp vụ giữa 2 lựa chọn, không phải lỗi 1 ô đơn lẻ.)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Có thuế TTĐB, chọn/lưu hoá đơn bán hàng</td>
+<td>"<strong>Thuế tiêu thụ đặc biệt không áp dụng với loại hình hoá đơn bán hàng</strong>." (giữ nguyên, cùng lý do như STT 7.)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Vàng bạc chọn GTGT nhiều thuế</td>
+<td>"<strong>Không thể chọn cấu hình hoá đơn GTGT nhiều thuế với loại hình kinh doanh vàng bạc</strong>." (giữ nguyên)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Xăng dầu chọn mẫu bán hàng</td>
+<td>"<strong>Loại hình kinh doanh xăng dầu không thể chọn hoá đơn bán hàng</strong>." (giữ nguyên)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Vàng bạc (tiền công theo sản phẩm) chọn mẫu nhiều thuế</td>
+<td>"<strong>Tiền công theo từng sản phẩm không áp dụng loại hình hoá đơn GTGT nhiều thuế</strong>." (giữ nguyên)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Bấm phương thức phát hành đã chốt, không sửa được</td>
+<td>"<strong>Loại hình phát hành hoá đơn không được phép sửa</strong>. Vui lòng <strong>liên hệ hỗ trợ</strong>." (giữ nguyên)</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Lưu thành công</td>
+<td>"<strong>Lưu cấu hình hoá đơn thành công</strong>."</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Lưu thất bại</td>
+<td>"Lưu cấu hình không thành công. Vui lòng <strong>thử lại hoặc liên hệ tổng đài</strong>."</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Huỷ/đổi tab/thoát khi có thay đổi</td>
+<td>"Bạn có thay đổi chưa lưu. Xác nhận <strong>huỷ bỏ các thay đổi này</strong>?" (giữ ý, bỏ câu hỏi dạng khẳng định kép)</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Thoát khi cấu hình còn thiếu trường</td>
+<td>"Cấu hình hoá đơn điện tử còn thiếu <strong>@fields</strong> nên chưa thể thanh toán. Xác nhận <strong>thoát</strong>?"</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Tạo đơn/vào bán hàng khi thiếu cấu hình</td>
+<td>Popup 2 nút: "Không thể tạo đơn hàng vì thiếu <strong>@fields</strong>." — nút "Quay lại" / "Cấu hình ngay" (giữ popup có nút hành động)</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Thanh toán với mẫu máy tính tiền chưa có mã cơ quan thuế</td>
+<td>Popup 2 nút: "Không thể tạo đơn hàng vì chưa có <strong>mã Cơ quan Thuế</strong>." — nút "Quay lại" / "Cấu hình ngay"</td>
+</tr>
+</tbody>
+</table>
+<h2>4.8. FR-08 — Kết nối nhà cung cấp hoá đơn điện tử, gói hoá đơn &amp; cảnh báo</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Không có quyền kết nối/sửa thông báo</td>
+<td>"<strong>Không có quyền truy cập chức năng này</strong>."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Trống tài khoản</td>
+<td>Inline FE — báo lỗi dưới ô Tài khoản, bỏ toast.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Mật khẩu sai độ dài</td>
+<td>Inline FE — báo lỗi dưới ô Mật khẩu, bỏ toast.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Đường dẫn sai định dạng</td>
+<td>Inline FE — báo lỗi dưới ô Đường dẫn, bỏ toast.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Kết nối thành công</td>
+<td>"<strong>Kết nối thành công</strong>."</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Kết nối thất bại</td>
+<td>"Kết nối không thành công. Vui lòng <strong>kiểm tra lại tài khoản, mật khẩu</strong>."</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Popup sau kết nối thành công</td>
+<td>"Kết nối tài khoản hoá đơn điện tử thành công. Vui lòng <strong>cập nhật và kiểm tra lại cấu hình hoá đơn</strong>." (giữ, kèm nút "Cấu hình ngay")</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Thẻ Trang chủ: hết hoá đơn</td>
+<td>"Số lượng hoá đơn đã hết. Vui lòng <strong>liên hệ 1900 3369</strong> để gia hạn." (giữ ý)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Thẻ Trang chủ: sắp hết hoá đơn</td>
+<td>"Số lượng hoá đơn sắp hết. Vui lòng <strong>liên hệ 1900 3369</strong> để gia hạn." (giữ ý)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Lưu thông báo: mục bật chưa có người nhận</td>
+<td>Inline FE — báo lỗi ngay dưới mục thông báo tương ứng, bỏ toast.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Lưu thông báo: chưa chọn thời gian gửi</td>
+<td>Inline FE — báo lỗi ngay dưới mục thông báo tương ứng, bỏ toast.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Lưu thông báo thành công</td>
+<td>"<strong>Cập nhật cấu hình thông báo thành công</strong>."</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Lưu thông báo thất bại</td>
+<td>"Cập nhật cấu hình thông báo không thành công. Vui lòng <strong>thử lại</strong>."</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Email quá dài</td>
+<td>Inline FE — báo lỗi dưới ô Email, bỏ toast.</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Email có dấu</td>
+<td>Inline FE — báo lỗi dưới ô Email, bỏ toast.</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Email sai định dạng</td>
+<td>Inline FE — báo lỗi dưới ô Email, bỏ toast.</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Email trùng</td>
+<td>Inline FE — báo lỗi dưới ô Email, bỏ toast.</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Xoá email</td>
+<td>"Xác nhận <strong>xoá email này</strong>?" (giữ popup xác nhận)</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Đóng sheet email khi còn chữ chưa thêm</td>
+<td>"Email đang nhập <strong>chưa được lưu</strong>. Vui lòng <strong>thêm hoặc xoá</strong> trước khi đóng." (giữ ý)</td>
+</tr>
+</tbody>
+</table>
+<h2>4.9. FR-09 — Thông tin hoá đơn khi bán hàng &amp; thanh toán</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Thiếu trường kết nối/cấu hình khi mở Bán hàng hoặc Thanh toán</td>
+<td>Popup 2 nút: "Không thể tạo đơn hàng vì thiếu <strong>@fields</strong>." — "Quay lại" / "Cấu hình ngay" (giữ)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Mẫu máy tính tiền chưa có mã cơ quan thuế</td>
+<td>Popup 2 nút: "Không thể tạo đơn hàng vì chưa có <strong>mã Cơ quan Thuế</strong>." — "Quay lại" / "Cấu hình ngay" (giữ)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Ô phương thức thanh toán hoá đơn bắt buộc bị bỏ trống</td>
+<td>Inline FE — báo lỗi dưới ô Phương thức thanh toán hoá đơn, bỏ toast.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Taxi kiểu cũ thanh toán khi chưa chọn nguồn thanh toán</td>
+<td>Inline FE — báo lỗi dưới ô chọn nguồn thanh toán, bỏ toast.</td>
+</tr>
+</tbody>
+</table>
+<h2>4.10. FR-10 — Tính thuế trên hoá đơn</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Sửa tổng tiền thuế, chênh lệch ≤ 1 đơn vị</td>
+<td>"Chênh lệch tiền thuế là <strong>@difference đồng</strong>. Hệ thống sẽ <strong>tự điều chỉnh vào thuế của sản phẩm cuối cùng</strong>." (giữ, popup xác nhận)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Sửa tổng tiền thuế, chênh lệch &gt; 1 đơn vị</td>
+<td>"Chênh lệch tiền thuế là <strong>@difference đồng</strong>. Vui lòng <strong>chỉnh lại thuế của sản phẩm</strong> để khớp với thuế đơn." (giữ, popup xác nhận)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Thanh toán/gửi đơn khi thuế dòng hàng còn lệch thuế đơn</td>
+<td>"Chênh lệch tiền thuế là <strong>@difference đồng</strong>. Vui lòng <strong>chỉnh lại thuế của sản phẩm</strong> để khớp với thuế đơn." (giữ, chặn thanh toán — khác STT 2 ở chỗ đây là lỗi chặn không có lựa chọn tiếp tục)</td>
+</tr>
+</tbody>
+</table>
+<h2>4.11. FR-11 — Lý do thay thế / điều chỉnh hoá đơn</h2>
+<p>Không có toast lỗi riêng — chỉ có nhãn hiển thị ("Lý do thay thế", "Lý do điều chỉnh", "Chọn lý do thay thế/điều chỉnh"), không cần sửa.</p>
+<h2>4.12. FR-12 — Thao tác hoá đơn gắn với Đơn hàng</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Banner, có hoá đơn lỗi cả hôm qua và hôm nay</td>
+<td>"Ngày <strong>@yesterday và @today</strong> có <strong>@count hoá đơn lỗi</strong>." (giữ)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Banner, chỉ có hôm nay</td>
+<td>"Ngày <strong>@today</strong> có <strong>@count hoá đơn lỗi</strong>." (giữ)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Xem hoá đơn nháp khi chưa kết nối EasyInvoice</td>
+<td>"Không thể xem trước hoá đơn do <strong>chưa kết nối EasyInvoice</strong>."</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Trả hàng khi đã trả hết</td>
+<td>"Không thể trả hàng do <strong>sản phẩm đã được trả hết</strong> trước đó."</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Trả hàng khi còn nợ</td>
+<td>"Không thể trả hàng do <strong>đơn còn dư nợ</strong>. Vui lòng <strong>thanh toán trước</strong>."</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Thay thế khi còn nợ</td>
+<td>"Không thể thay thế do <strong>đơn còn dư nợ</strong>. Vui lòng <strong>thanh toán trước</strong>."</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Trả hàng, hoá đơn đã ký nhưng chưa hợp lệ</td>
+<td>"Hoá đơn của đơn này đang <strong>không hợp lệ</strong>. Xác nhận <strong>trả hàng và tạo đơn mới</strong>?"</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Trả hàng, hoá đơn chưa phát hành</td>
+<td>"Đơn này <strong>chưa được phát hành hoá đơn</strong>. Trả hàng sẽ <strong>huỷ đơn hiện tại</strong>. Xác nhận <strong>tiếp tục</strong>?"</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Trả hàng, hoá đơn mới tạo lập</td>
+<td>"Đơn này đang có <strong>hoá đơn mới tạo lập</strong>. Trả hàng sẽ <strong>huỷ đơn hiện tại</strong>. Xác nhận <strong>tiếp tục</strong>?"</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Huỷ đơn</td>
+<td>"Xác nhận <strong>huỷ đơn hàng này</strong>?"</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Đoạn nối thêm khi huỷ hoá đơn đã phát hành</td>
+<td>"Huỷ đơn sẽ <strong>huỷ cả hoá đơn đã phát hành</strong>. Vui lòng <strong>làm Thông báo sai sót</strong> trên hệ thống hoá đơn điện tử." (giữ)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Lưu thông báo sai sót khi chưa chọn tỉnh</td>
+<td>Inline FE — báo lỗi dưới ô Tỉnh/thành, bỏ toast.</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Xác nhận lưu thông báo sai sót</td>
+<td>"Xác nhận <strong>huỷ đơn hàng này</strong>? Hệ thống sẽ tự huỷ hoá đơn sau khi cơ quan thuế chấp thuận thông báo sai sót." (giữ)</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Kết quả gửi thông báo sai sót / huỷ đơn</td>
+<td>"<strong>Gửi thông báo sai sót thành công</strong>." / nếu lỗi: "Gửi thông báo sai sót không thành công. Vui lòng <strong>thử lại</strong>." <em>(→ tách rõ 2 trường hợp thay vì 1 câu chung "theo server trả về".)</em></td>
+</tr>
+</tbody>
+</table>
+<h2>4.13. FR-13 — Báo cáo &amp; Thống kê hoá đơn</h2>
+<p>Mục này chỉ có nhãn biểu đồ tĩnh (không phải toast lỗi) — không cần sửa.</p>
+<h2>4.14. FR-14 — Hoá đơn ở các màn khác</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Điều kiện kích hoạt</th>
+<th>Đề xuất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Lấy thông tin theo mã số thuế thành công</td>
+<td>"<strong>Lấy thông tin khách hàng thành công</strong>."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Không tìm thấy theo mã số thuế</td>
+<td>"<strong>Không tìm thấy thông tin khách hàng</strong>."</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Email sai định dạng</td>
+<td>Inline FE — báo lỗi dưới ô Email, bỏ toast.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Email trùng</td>
+<td>Inline FE — báo lỗi dưới ô Email, bỏ toast.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Hết hoá đơn / sắp hết hoá đơn</td>
+<td>Xem FR-08 STT 8, 9 (dùng chung câu).</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Xác nhận "Hoàn thành" đơn vận chuyển</td>
+<td>"Xác nhận <strong>hoàn thành đơn hàng này</strong>? Hệ thống sẽ <strong>tạo hoá đơn ngay</strong>." (giữ)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Chạm cảnh báo hoá đơn chưa hợp lệ ở đơn hoàn</td>
+<td>"Hoá đơn điện tử <strong>chưa hợp lệ hoặc đang kiểm tra</strong>. Chưa thể <strong>xác nhận hàng hoàn</strong> cho đến khi hoá đơn hợp lệ." (giữ)</td>
+</tr>
+</tbody>
+</table>
