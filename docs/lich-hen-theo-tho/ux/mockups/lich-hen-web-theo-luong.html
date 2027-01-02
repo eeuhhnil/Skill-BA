@@ -631,7 +631,7 @@ function mountCalendar(elId, seedFn, opts){
       case 'open-cancel': state.confirm={type:'cancel',id:+id,reason:(label(byId(+id)).k==='late'?'noshow':'cust')}; state.menuOpen=null; render(); break;
       case 'pick-reason': state.confirm.reason=id; render(); break;
       case 'dismiss-auto': e.preventDefault(); state.autoNotice=null; render(); break;
-      case 'call': var az=byId(+id); az.reminded=fmt(state.clock); setToast('Đã mở Zalo, đã đánh dấu nhắc khách.'); render(); break;
+      case 'call': setToast('Đã mở Zalo. Nhắn xong, tích Đã nhắc khách.'); render(); break;
       case 'do-remind': var am=byId(+id); am.reminded=fmt(state.clock); state.confirm=null; setToast('Đã đánh dấu nhắc khách.'); render(); break;
       case 'quick-assign': var aq=byId(+id); aq.services[0].staffId=idx; aq.status='booked'; state.quick=null; setToast('Đã xếp thợ '+staffName(idx)+'.'); render(); break;
       case 'toggle-remind': var ar=byId(+id); ar.reminded=ar.reminded?null:fmt(state.clock); setToast(ar.reminded?'Đã đánh dấu nhắc khách.':'Đã bỏ đánh dấu nhắc khách.'); render(); break;
