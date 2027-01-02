@@ -36,7 +36,7 @@ Không có màn cấu hình riêng (theo `flow.md`, BR-LH-01, BR-LH-13):
 | Thành phần | Mô tả |
 |---|---|
 | Bật / tắt | Luôn có sẵn cho loại hình Nail & Spa, không có công tắc |
-| ⚙ Thiết lập (trên màn Lịch hẹn) | Cảnh báo khách sắp đến trước (mặc định 60 phút) · Giữ lịch sau giờ hẹn (mặc định 15 phút) · Thợ hiện trên lịch (mặc định tất cả nhân viên đang hoạt động). Lưu chung theo chi nhánh |
+| ⚙ Thiết lập (trên màn Lịch hẹn) | Cảnh báo khách sắp đến trước (mặc định 60 phút) · Giữ lịch sau giờ hẹn (mặc định 15 phút) · Thợ hiện trên lịch (mặc định tất cả nhân viên đang hoạt động; nhân viên mới tự được tích). Lưu chung theo chi nhánh, một người chỉnh là áp dụng cho cả tiệm |
 
 ### 2.2 Màn Lịch hẹn
 

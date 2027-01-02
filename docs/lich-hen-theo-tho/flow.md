@@ -68,6 +68,7 @@ flowchart LR
 | AC-LH-01-02 | Đổi Lưới ↔ Danh sách | Giữ nguyên ngày, bộ lọc, từ khóa tìm |
 | AC-LH-01-03 | Lịch nhiều thợ | Lưới: hiện ở dòng từng thợ, đúng khoảng giờ dịch vụ của thợ đó, cùng mã lịch. Lọc theo một thợ: hiện lịch có ít nhất một dịch vụ của thợ đó |
 | AC-LH-01-04 | Bỏ tick thợ đang có lịch chưa diễn ra trong Thợ hiện trên lịch | Bấm Lưu → hỏi "Bỏ {n} thợ khỏi lịch? {m} lịch chưa diễn ra sẽ về Chờ xếp thợ." → Đồng ý: lưu, các lịch đó về Chờ xếp thợ (FL-06) · Đóng: giữ nguyên |
+| AC-LH-01-08 | Thêm nhân viên mới vào chi nhánh | Tự được tích vào Thợ hiện trên lịch, có dòng trên Lưới ngay; ai không làm dịch vụ (thu ngân, tạp vụ) thì bỏ tích trong ⚙ Thiết lập |
 | AC-LH-01-05 | Tick lại thợ đã bỏ | Dòng thợ hiện lại trên Lưới; lịch đã về Chờ xếp thợ **không** tự gán lại thợ |
 | AC-LH-01-06 | Lịch Đã đến / Hoàn tất của thợ không còn trên lịch | Danh sách vẫn hiện đủ; Lưới không có dòng của thợ đó |
 | AC-LH-01-07 | Bỏ tích Đã nhắc khách | Lịch trở lại Chưa nhắc, báo "Đã bỏ đánh dấu nhắc khách." |
@@ -263,7 +264,7 @@ flowchart LR
 | BR-LH-10 | Khách đến không có lịch: bán hàng bình thường, không bắt buộc tạo lịch |
 | BR-LH-11 | Dịch vụ có trường Thời lượng (phút), không bắt buộc; trống tính 60 phút; chỉ dùng xếp lịch, không đổi giá |
 | BR-LH-12 | Trùng giờ nhân viên giữa Lịch hẹn và Bán hàng: khung giờ bận của 1 người = [giờ bắt đầu dịch vụ, giờ bắt đầu + thời lượng dịch vụ] theo lịch (lịch hẹn, trừ Đã hủy; lịch Đã đến vẫn tính theo giờ trên lịch, không theo giờ khách đến thực tế) hoặc [giờ thêm dòng bán, giờ thêm dòng bán + thời lượng dịch vụ] (dòng bán không qua lịch hẹn, đơn chưa hủy/trả hết dòng đó). Hai khung giờ của cùng 1 người giao nhau — dù một bên là lịch hẹn, bên kia là dòng bán — đều **cảnh báo, không chặn**, cùng kiểu cảnh báo như BR-LH-03. Áp dụng cả khi xếp thợ cho lịch hẹn (FL-02/FL-03) lẫn khi chọn Nhân viên phục vụ trên dòng bán (màn Bán hàng, theo FR-06 Tính hoa hồng) |
-| BR-LH-13 | Thiết lập lịch hẹn nằm ngay trên màn Lịch hẹn (nút ⚙ Thiết lập), không có màn cấu hình riêng: Cảnh báo sắp đến trước (mặc định 60 phút), Giữ lịch sau giờ hẹn (mặc định 15 phút), Thợ hiện trên lịch (mặc định tất cả nhân viên đang hoạt động). Lưu chung theo chi nhánh, ai cũng chỉnh được (BR-LH-25) |
+| BR-LH-13 | Thiết lập lịch hẹn nằm ngay trên màn Lịch hẹn (nút ⚙ Thiết lập), không có màn cấu hình riêng: Cảnh báo sắp đến trước (mặc định 60 phút), Giữ lịch sau giờ hẹn (mặc định 15 phút), Thợ hiện trên lịch (mặc định tất cả nhân viên đang hoạt động). Lưu chung theo chi nhánh, ai cũng chỉnh được (BR-LH-25). Nhân viên mới thêm vào chi nhánh sau này **tự được tích** vào Thợ hiện trên lịch; nhân viên ngừng làm việc tự bỏ tích (FL-06) |
 | BR-LH-14 | Tiền cọc chỉ là thông tin trên lịch và đơn: không lập phiếu thu, không tự trừ vào đơn; hoàn / giữ cọc xử lý ngoài hệ thống |
 | BR-LH-15 | Gói chọn khi đặt lịch mà lúc Khách đến đã hết lượt / hết hạn → vào đơn dạng dịch vụ lẻ, giá bán thường |
 | BR-LH-16 | Kết thúc lịch không thành đơn lưu lý do: Hủy lịch hoặc Khách không đến |
