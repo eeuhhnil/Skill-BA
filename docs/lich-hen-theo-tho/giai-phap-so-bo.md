@@ -90,8 +90,8 @@ Nút **Lưu** / **Lưu & In**.
 
 | Chức năng | Ảnh hưởng |
 |---|---|
-| Danh mục sản phẩm (dịch vụ) | Thêm trường **Thời lượng (phút)**, không bắt buộc, chỉ dùng để xếp lịch, **không đổi cách tính giá** (khác thời gian tính tiền của loại Dịch vụ). Nhập / xuất Excel sản phẩm không thêm cột đợt này |
-| Khách hàng | Tạo khách mới từ lịch hẹn theo SĐT; SĐT trùng thì gắn khách có sẵn |
+| Danh mục sản phẩm (dịch vụ) | Thêm trường **Thời lượng (phút)**, không bắt buộc, chỉ dùng để xếp lịch, **không đổi cách tính giá** (khác thời gian tính tiền của loại Dịch vụ). Nhập / xuất Excel sản phẩm không thêm cột đợt này. Chặn xóa dịch vụ còn lịch chưa diễn ra, báo rõ từng lịch kèm link mở lịch đó |
+| Khách hàng | Tạo khách mới từ lịch hẹn theo SĐT; SĐT trùng thì gắn khách có sẵn. Chặn xóa khách còn lịch chưa diễn ra, báo rõ từng lịch kèm link mở lịch đó |
 | Nhân viên | Ngừng làm việc / bỏ khỏi lịch → lịch chưa diễn ra của thợ về Chờ xếp thợ |
 | Phân quyền | Không đổi: **không phân quyền riêng**, mọi người dùng chi nhánh đều dùng được Lịch hẹn |
 | Thiết lập in | Thêm mẫu in **Phiếu lịch hẹn** (khách, giờ, dịch vụ – thợ, cọc, ghi chú) |

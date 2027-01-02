@@ -283,13 +283,14 @@ flowchart LR
 | BR-LH-26 | Đơn tạo từ Khách đến bị hủy khi chưa thanh toán → lịch trở về Đã đặt (đủ thợ) hoặc Chờ xếp thợ, bỏ liên kết đơn; đơn đã thanh toán rồi hủy / trả hàng thì lịch giữ Hoàn tất (BR-LH-23) |
 | BR-LH-27 | 0h ngày hôm sau, lịch ngày cũ còn Đã đặt / Chờ xếp thợ tự ghi Khách không đến, nguồn Tự động, lưu thời điểm tự ghi. Cửa hàng thấy qua: thông báo đầu màn lần mở đầu tiên, nhãn "Không đến · Tự động", dòng giải thích ở xem nhanh. Không đụng tiền, đơn, gói |
 | BR-LH-28 | Đơn tạo từ Khách đến: được gộp với đơn khác (lịch đi theo đơn sau gộp), không được tách |
+| BR-LH-29 | Chặn xóa dịch vụ / khách hàng còn lịch chưa diễn ra (Đã đặt, Chờ xếp thợ). Hộp thông báo liệt kê từng lịch: mã lịch, ngày giờ, khách, dịch vụ; mỗi lịch là link mở màn Lịch hẹn đúng ngày đó và mở sẵn xem nhanh lịch đó. Quá 5 lịch: hiện 5 lịch gần nhất + "và {n} lịch khác" + link **Xem tất cả** (mở Danh sách lọc theo dịch vụ / khách đó). Xóa hàng loạt: mục bị chặn báo riêng, các mục khác vẫn xóa. Ngừng kinh doanh / ngừng hoạt động vẫn cho, lịch giữ nguyên |
 
 ## 4. Ảnh hưởng
 
 | Chức năng | Ảnh hưởng |
 |---|---|
-| Danh mục dịch vụ | **Thêm mới** trường Thời lượng (phút) trên màn thêm / sửa dịch vụ (hiện chưa có), không bắt buộc, chỉ dùng xếp lịch; dịch vụ cũ để trống = 60 phút; nhập / xuất Excel không thêm cột đợt này |
-| Khách hàng | Tạo khách mới từ lịch hẹn theo SĐT |
+| Danh mục dịch vụ | **Thêm mới** trường Thời lượng (phút) trên màn thêm / sửa dịch vụ (hiện chưa có), không bắt buộc, chỉ dùng xếp lịch; dịch vụ cũ để trống = 60 phút; nhập / xuất Excel không thêm cột đợt này. Xóa dịch vụ còn lịch chưa diễn ra → chặn, liệt kê lịch kèm link (BR-LH-29) |
+| Khách hàng | Tạo khách mới từ lịch hẹn theo SĐT. Xóa khách còn lịch chưa diễn ra → chặn, liệt kê lịch kèm link (BR-LH-29) |
 | Bán hàng | Gộp đơn: đơn từ Khách đến gộp được, lịch đi theo đơn sau gộp; tách đơn: chặn với đơn từ Khách đến (BR-LH-28). Hủy đơn chưa thanh toán tạo từ Khách đến → trả lịch về trước khi khách đến (BR-LH-26); nút Lịch hẹn + badge; đơn từ Khách đến mang sẵn khách, dịch vụ, thợ, gói; cọc chỉ hiện thông tin |
 | Phân quyền | Không đổi: không thêm quyền; mọi người dùng chi nhánh dùng được Lịch hẹn (BR-LH-25). Người thao tác được ghi trên lịch để tra cứu |
 | Thiết lập in | Thêm mẫu in Phiếu lịch hẹn |

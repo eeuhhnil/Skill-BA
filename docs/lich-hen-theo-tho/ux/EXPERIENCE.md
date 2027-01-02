@@ -70,6 +70,11 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Thông báo tự ghi không đến | Hệ thống đã tự ghi nhận khách không đến cho {n} lịch ngày {ngày} chưa được xử lý. |
 | Xem nhanh lịch tự ghi | Hệ thống ghi nhận khách không đến lúc {giờ} {ngày} vì lịch không có thao tác. |
 | Tách đơn từ lịch hẹn | Đơn từ lịch hẹn không tách được. |
+| Chặn xóa dịch vụ – tiêu đề | Không xóa được dịch vụ đang có lịch hẹn chưa diễn ra. |
+| Chặn xóa khách – tiêu đề | Không xóa được khách hàng đang có lịch hẹn chưa diễn ra. |
+| Chặn xóa – mô tả | Vui lòng xử lý các lịch dưới đây hoặc chọn Ngừng kinh doanh / Ngừng hoạt động. |
+| Chặn xóa – dòng lịch (link) | {mã lịch} · {ngày} {giờ} · {khách} · {dịch vụ} |
+| Chặn xóa – quá 5 lịch | và {n} lịch khác · Xem tất cả |
 | Hủy / khôi phục lỗi | Chưa cập nhật được lịch hẹn. Vui lòng thử lại. |
 | Thợ bị bỏ khỏi lịch | Thợ {tên} đã ngừng hiện trên lịch. {n} lịch chưa diễn ra đã chuyển về Chờ xếp thợ. |
 | Trùng lịch (Alert, không chặn) | Thợ **{tên}** đã có lịch {giờ bắt đầu}–{giờ kết thúc}. Vẫn có thể lưu. |
