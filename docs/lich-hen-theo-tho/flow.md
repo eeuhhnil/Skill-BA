@@ -29,6 +29,7 @@ flowchart LR
   E -- Hủy lịch --> X[Đã hủy]
   F -- Hủy lịch --> X
   X -- Khôi phục --> D
+  X -- Sửa: khách đã đến (lịch ngày cũ) --> H
 ```
 
 | Trạng thái | Nghĩa là | Làm được gì |
@@ -37,7 +38,7 @@ flowchart LR
 | Đã hẹn | Mọi dịch vụ đã có thợ | Khách đến · Gọi / Zalo · Sửa · In phiếu · Hủy lịch |
 | Đang làm | Đã bấm Khách đến, đơn đang mở | Xem đơn |
 | Xong | Đơn đã hoàn thành (kể cả ghi nợ) | Xem đơn |
-| Đã hủy | Hủy lịch, có lý do | Sửa lý do · Khôi phục (chỉ lịch từ hôm nay trở đi) |
+| Đã hủy | Hủy lịch, có lý do | Sửa kết quả · Khôi phục (chỉ lịch từ hôm nay trở đi) |
 
 Nhãn màu tự đổi theo giờ trên lịch Đã hẹn (không phải trạng thái): **Sắp đến** (vàng, trước giờ hẹn X phút) · **Quá giờ** (đỏ, sau giờ hẹn Y phút mà khách chưa đến). Lịch Đã hủy hiện **Đã hủy** hoặc **Không đến**; lịch hệ thống tự ghi không đến có thêm biểu tượng ⓘ, chạm vào xem giải thích. Màn lịch luôn có **chú thích màu** (BR-LH-33).
 
@@ -120,7 +121,8 @@ Nhãn màu tự đổi theo giờ trên lịch Đã hẹn (không phải trạng
 - Lịch có cọc → hộp xác nhận nhắc "Lịch có tiền cọc {số tiền}. Vui lòng đối chiếu với khách." Hoàn / giữ cọc xử lý ngoài hệ thống.
 - **0h hôm sau**, lịch ngày cũ chưa ai xử lý (còn Đã hẹn / Chưa có thợ) **tự hủy với lý do Khách không đến**, nhãn "Không đến" kèm ⓘ: "Hệ thống ghi nhận khách không đến lúc {giờ} {ngày} vì lịch không có thao tác."
 - Chỉ khôi phục lịch từ hôm nay trở đi ("Chỉ khôi phục được lịch từ hôm nay trở đi.").
-- **Sửa lý do** (mọi lịch Đã hủy, kể cả lịch hệ thống tự ghi): bấm Sửa lý do → chọn lại Khách không đến / Khách báo hủy / Khác, thêm ghi chú → Lưu, báo "Đã cập nhật lý do hủy." Lịch tự ghi sau khi sửa bỏ ⓘ, xem nhanh ghi "{người sửa} sửa lý do lúc {giờ} {ngày}". Báo cáo tỷ lệ không đến tính theo lý do mới.
+- **Sửa kết quả** (mọi lịch Đã hủy, kể cả lịch hệ thống tự ghi): bấm **Sửa** → chọn lại: Khách không đến / Khách báo hủy / Khác, hoặc **Khách đã đến** (chỉ lịch ngày đã qua) → Lưu, báo "Đã cập nhật kết quả lịch hẹn." Xem nhanh ghi "{người sửa} sửa lúc {giờ} {ngày} (trước đó: …)". Lịch tự ghi sau khi sửa bỏ ⓘ. Báo cáo tỷ lệ không đến tính theo kết quả mới.
+- **Khách đã đến (ghi bổ sung):** dùng khi khách có đến nhưng quên bấm Khách đến. Hệ thống hiện các đơn của khách đó trong ngày hẹn để **liên kết** (chọn một đơn, hoặc "Không có đơn") → lịch chuyển **Xong**, nhãn "Xong · ghi bổ sung". **Không tạo đơn mới, không đổi tiền, doanh thu, gói, hoa hồng** — đơn thật đã bán lúc đó vẫn giữ nguyên (BR-LH-36). Lịch hôm nay hủy nhầm mà khách đang ở tiệm thì dùng Khôi phục rồi bấm Khách đến như thường.
 - Lịch Đang làm / Xong không hủy được; khách bỏ về thì hủy đơn (FL-04).
 
 ### FL-06 — Hệ thống tự làm
@@ -169,6 +171,7 @@ Nhãn màu tự đổi theo giờ trên lịch Đã hẹn (không phải trạng
 | BR-LH-33 | Màn lịch luôn có chú thích màu; các chỗ dễ hiểu nhầm (cọc, trùng thợ, chưa có thợ, thiết lập) có câu giải thích ngay tại chỗ |
 | BR-LH-34 | Ngày chưa có lịch hiện hướng dẫn 3 bước + nút Đặt lịch |
 | BR-LH-35 | Thiết lập lịch hẹn có lối tắt **+ Thêm nhân viên**: mở màn Nhân viên với pop-up Thêm nhân viên mở sẵn (thêm nhân viên theo đúng luồng Nhân viên hiện có, không làm form riêng). Thay đổi chưa lưu trong Thiết lập → hỏi "Thoát mà không lưu thay đổi?" trước khi chuyển. Màn Nhân viên mở từ lối tắt này có nút Quay lại Lịch hẹn |
+| BR-LH-36 | Sửa lịch Đã hủy ngày cũ thành **Khách đã đến**: lịch chuyển Xong (ghi bổ sung), chỉ liên kết với đơn có sẵn của khách trong ngày hẹn (không bắt buộc); không tạo đơn, không đụng tiền, doanh thu, thuế, gói, hoa hồng. Một đơn chỉ liên kết một lịch |
 | BR-LH-30 | (Dự phòng) Nếu sau này cho đổi loại hình: rời Nail & Spa thì ẩn Lịch hẹn, giữ dữ liệu. Hiện chưa có chức năng đổi loại hình |
 
 **Đặt lịch, nhắc khách**
@@ -211,7 +214,7 @@ Nhãn màu tự đổi theo giờ trên lịch Đã hẹn (không phải trạng
 | Mã | Quy tắc |
 |---|---|
 | BR-LH-16 | Hủy lịch luôn có lý do, chọn sẵn: Khách không đến (lịch Quá giờ) / Khách báo hủy (còn lại) / Khác |
-| BR-LH-09 | Đã hủy chỉ sửa được **lý do và ghi chú** (không sửa giờ, thợ, dịch vụ); muốn đổi nội dung thì khôi phục (lịch từ hôm nay) rồi sửa. Sửa lý do được cả lịch ngày cũ và lịch hệ thống tự ghi; ghi người sửa, thời điểm |
+| BR-LH-09 | Đã hủy chỉ sửa được **kết quả và ghi chú** (không sửa giờ, thợ, dịch vụ); muốn đổi nội dung thì khôi phục (lịch từ hôm nay) rồi sửa. Sửa được cả lịch ngày cũ và lịch hệ thống tự ghi; ghi người sửa, thời điểm, kết quả trước đó |
 | BR-LH-08 | Sắp đến / Quá giờ là nhãn theo giờ; trong ngày không tự hủy |
 | BR-LH-27 | 0h hôm sau tự hủy lịch ngày cũ chưa xử lý, lý do Khách không đến (tự động); báo đầu màn + nhãn Không đến ⓘ. Cửa hàng sửa lại lý do được (BR-LH-09). Không đụng tiền, đơn, gói |
 

@@ -69,7 +69,7 @@ Nút **Lưu** / **Lưu & In**.
 | Xếp thợ | Chưa có thợ | Xem nhanh hiện danh sách thợ, thợ trống lên đầu → chạm một thợ là xong. Lịch nhiều dịch vụ mở form. Đổi thợ lịch Đã hẹn qua Sửa |
 | Nhắc khách | Chưa có thợ, Đã hẹn | Nút Gọi / Zalo trên xem nhanh → quay lại hỏi "Đánh dấu đã nhắc khách?" → lịch hiện "Đã nhắc {giờ}" |
 | **Khách đến** | Chưa có thợ, Đã hẹn (kể cả đang Sắp đến / Quá giờ) | Lịch → Đang làm; mở màn Bán hàng với đơn **có sẵn khách, dịch vụ, thợ thực hiện từng dòng** (dịch vụ chưa có thợ thì chọn thợ trên đơn), gói liệu trình đã chọn sẵn để trừ lượt. Tiền cọc hiện dạng thông tin "Khách đã cọc …" để thu ngân đối chiếu, **không tự trừ** vào tổng đơn |
-| Sửa lý do hủy | Đã hủy (cả lịch ngày cũ, lịch tự ghi) | Chọn lại lý do, thêm ghi chú; không sửa giờ, thợ, dịch vụ. Lịch tự ghi sau khi sửa bỏ ⓘ |
+| Sửa kết quả | Đã hủy (cả lịch ngày cũ, lịch tự ghi) | Chọn lại lý do, hoặc **Khách đã đến** (lịch ngày cũ: chuyển Xong · ghi bổ sung, liên kết đơn có sẵn của khách hôm đó, không tạo đơn, không đụng tiền). Không sửa giờ, thợ, dịch vụ. Ghi người sửa |
 | Tự ghi không đến | Lịch ngày cũ còn Đã hẹn / Chưa có thợ lúc 0h hôm sau | Tự chuyển Đã hủy, lý do Khách không đến, nhãn "Không đến · Tự động"; thông báo đầu màn lần mở đầu tiên kèm nút Xem |
 | Hủy lịch | Chưa có thợ, Đã hẹn | Chọn lý do: Khách không đến (mặc định khi Quá giờ) · Khách báo hủy · Khác → Đã hủy; khôi phục được khi khách đến lại (lịch từ hôm nay) |
 | Đánh dấu Đã nhắc khách | Chưa có thợ, Đã hẹn | Lễ tân gọi / nhắn nhắc xong thì tích; lịch hiện dấu đã nhắc. Khi có tin Zalo nhắc lịch (T2) gửi được thì tự đánh dấu |

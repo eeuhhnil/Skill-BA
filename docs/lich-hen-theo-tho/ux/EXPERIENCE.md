@@ -84,7 +84,9 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Ngày trống (hướng dẫn) | 1. Bấm ô trống để đặt lịch · 2. Khách tới, bấm Khách đến · 3. Thanh toán như bán hàng thường |
 | Lối tắt trong Thiết lập | + Thêm nhân viên |
 | Thêm nhân viên từ lịch – thành công | Đã thêm nhân viên {tên}. Nhân viên đã hiện trên Lịch hẹn. |
-| Sửa lý do hủy – thành công | Đã cập nhật lý do hủy. |
+| Sửa kết quả – thành công | Đã cập nhật kết quả lịch hẹn. |
+| Sửa kết quả – chọn đơn liên kết | Chọn đơn của khách ngày {ngày} · Không có đơn |
+| Nhãn ghi bổ sung | Xong · ghi bổ sung |
 | Hủy / khôi phục lỗi | Chưa cập nhật được lịch hẹn. Vui lòng thử lại. |
 | Thợ bị bỏ khỏi lịch | Thợ {tên} đã ngừng hiện trên lịch. {n} lịch chưa diễn ra đã chuyển về Chưa có thợ. |
 | Thiếu trường bắt buộc | Vui lòng nhập {tên trường}. |
