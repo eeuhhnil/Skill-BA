@@ -81,6 +81,7 @@ Nút **Lưu** / **Lưu & In**.
 - **Tiền cọc:** chỉ là thông tin trên lịch và trên đơn; không lập phiếu thu, không trừ tự động; hoàn / giữ cọc xử lý ngoài hệ thống (như F&B).
 - **Hoa hồng:** tính theo thợ trên đơn lúc thanh toán (như hiện tại); đổi thợ trên đơn thì hoa hồng theo thợ mới. Lịch chỉ giữ thợ chính; thợ phụ (UC-11) chọn trên đơn.
 - Lịch hẹn chỉ giữ chỗ, **chưa phát sinh đơn, chưa ghi doanh thu**; đơn chỉ phát sinh khi bấm Khách đến.
+- Đơn tạo từ Khách đến: **gộp** với đơn khác được (lịch đi theo đơn sau gộp), **không tách** được.
 - Lịch và danh sách thợ theo **chi nhánh** đang đăng nhập.
 - Khách đến không có lịch: bán hàng bình thường, không bắt buộc tạo lịch.
 - Thợ bị bỏ khỏi "Thợ hiện trên lịch" hoặc ngừng làm việc: lịch **chưa diễn ra** của thợ chuyển về Chờ xếp thợ.

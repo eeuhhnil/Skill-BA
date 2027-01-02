@@ -181,6 +181,7 @@ flowchart LR
 | AC-LH-04-04 | Lịch chưa có dịch vụ | Đơn mở chỉ có khách; thu ngân chọn dịch vụ như bán thường |
 | AC-LH-04-05 | Lưu đơn chưa thanh toán | Lịch giữ Đã đến; Xem đơn mở lại đơn đó |
 | AC-LH-04-06 | Thanh toán thiếu (ghi nợ) | Đơn hoàn thành theo luồng bán hàng → lịch Hoàn tất |
+| AC-LH-04-08 | Gộp đơn từ Khách đến với đơn khác (chưa thanh toán) | Cho gộp; lịch trỏ sang đơn sau gộp, Hoàn tất khi đơn đó hoàn thành. Gộp hai đơn cùng từ lịch hẹn → cả hai lịch trỏ sang đơn sau gộp (BR-LH-28) |
 | AC-LH-04-07 | Đơn đã thanh toán sau đó trả hàng / thay thế | Lịch giữ Hoàn tất; xử lý theo luồng hậu bán hàng hiện tại |
 
 #### Ngoại lệ
@@ -193,6 +194,8 @@ flowchart LR
 | EC-LH-04-04 | Gói hết lượt / hết hạn | Dòng vào đơn dạng dịch vụ lẻ, giá thường, báo "Gói {tên gói} đã hết lượt." |
 | EC-LH-04-05 | Dịch vụ đã ngừng kinh doanh | Không đưa dòng đó vào đơn, báo "Dịch vụ {tên} đã ngừng kinh doanh."; các dòng khác vẫn vào đơn |
 | EC-LH-04-06 | Thợ trên lịch đã ngừng làm việc | Dòng vào đơn với NV thực hiện để trống |
+| EC-LH-04-08 | Tách đơn từ Khách đến | Không cho tách, báo "Đơn từ lịch hẹn không tách được." (BR-LH-28) |
+| EC-LH-04-09 | Hủy đơn sau gộp khi chưa thanh toán | Mọi lịch trỏ tới đơn đó trở về trạng thái trước khi khách đến (BR-LH-26) |
 | EC-LH-04-07 | Hủy đơn trước khi thanh toán | Lịch trở về Đã đặt / Chờ xếp thợ, bỏ liên kết đơn đã hủy (BR-LH-26). Thợ trên lịch lấy lại theo lịch, không theo thợ đã đổi trên đơn |
 
 ### FL-05 — Hủy lịch, khách không đến, khôi phục
@@ -279,6 +282,7 @@ flowchart LR
 | BR-LH-25 | Lịch hẹn không phân quyền riêng: mọi người dùng đăng nhập chi nhánh (loại hình Nail & Spa) đều xem, tạo, sửa, xếp thợ, Khách đến, hủy, khôi phục được |
 | BR-LH-26 | Đơn tạo từ Khách đến bị hủy khi chưa thanh toán → lịch trở về Đã đặt (đủ thợ) hoặc Chờ xếp thợ, bỏ liên kết đơn; đơn đã thanh toán rồi hủy / trả hàng thì lịch giữ Hoàn tất (BR-LH-23) |
 | BR-LH-27 | 0h ngày hôm sau, lịch ngày cũ còn Đã đặt / Chờ xếp thợ tự ghi Khách không đến, nguồn Tự động, lưu thời điểm tự ghi. Cửa hàng thấy qua: thông báo đầu màn lần mở đầu tiên, nhãn "Không đến · Tự động", dòng giải thích ở xem nhanh. Không đụng tiền, đơn, gói |
+| BR-LH-28 | Đơn tạo từ Khách đến: được gộp với đơn khác (lịch đi theo đơn sau gộp), không được tách |
 
 ## 4. Ảnh hưởng
 
@@ -286,7 +290,7 @@ flowchart LR
 |---|---|
 | Danh mục dịch vụ | **Thêm mới** trường Thời lượng (phút) trên màn thêm / sửa dịch vụ (hiện chưa có), không bắt buộc, chỉ dùng xếp lịch; dịch vụ cũ để trống = 60 phút; nhập / xuất Excel không thêm cột đợt này |
 | Khách hàng | Tạo khách mới từ lịch hẹn theo SĐT |
-| Bán hàng | Hủy đơn chưa thanh toán tạo từ Khách đến → trả lịch về trước khi khách đến (BR-LH-26); nút Lịch hẹn + badge; đơn từ Khách đến mang sẵn khách, dịch vụ, thợ, gói; cọc chỉ hiện thông tin |
+| Bán hàng | Gộp đơn: đơn từ Khách đến gộp được, lịch đi theo đơn sau gộp; tách đơn: chặn với đơn từ Khách đến (BR-LH-28). Hủy đơn chưa thanh toán tạo từ Khách đến → trả lịch về trước khi khách đến (BR-LH-26); nút Lịch hẹn + badge; đơn từ Khách đến mang sẵn khách, dịch vụ, thợ, gói; cọc chỉ hiện thông tin |
 | Phân quyền | Không đổi: không thêm quyền; mọi người dùng chi nhánh dùng được Lịch hẹn (BR-LH-25). Người thao tác được ghi trên lịch để tra cứu |
 | Thiết lập in | Thêm mẫu in Phiếu lịch hẹn |
 | Tiền, sổ quỹ, kết ca, công nợ | Không đổi: cọc không lập phiếu thu |
