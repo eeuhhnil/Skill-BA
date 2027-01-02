@@ -7,6 +7,7 @@ sources:
 design: DESIGN.md
 mockups:
   - mockups/lich-hen-theo-tho.html
+  - mockups/lich-hen-web-theo-luong.html
 ---
 
 # EXPERIENCE.md — Lịch hẹn theo thợ
@@ -29,7 +30,7 @@ Nghiệp vụ theo `giai-phap-so-bo.md`. Tài liệu này chỉ nói **màn hìn
 | S3 · Xem nhanh lịch | Popover gắn khối lịch | Bottom Sheet | Thao tác theo trạng thái |
 | S4 · Tạo / sửa lịch | Drawer M bên phải, lưới vẫn thấy | Màn toàn màn hình | Ghi lịch khi khách gọi |
 | S5 · Xác nhận hủy | Confirm | Confirm căn giữa | Tránh hủy nhầm |
-| → Bán hàng | Bấm **Khách đến** mở màn Bán hàng với đơn có sẵn khách, dịch vụ, thợ, gói, cọc | như Desktop | Không nhập lại |
+| → Bán hàng | Bấm **Khách đến** mở màn Bán hàng với đơn có sẵn khách, dịch vụ, thợ, gói; cọc chỉ hiện để đối chiếu | như Desktop | Không nhập lại |
 
 ## Voice and Tone
 
@@ -41,6 +42,11 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Lưu & In thành công, in lỗi | Đã lưu lịch hẹn. Chưa in được phiếu. |
 | Hủy thành công | Đã hủy lịch hẹn. |
 | Khôi phục | Đã khôi phục lịch hẹn. |
+| Confirm khách không đến | Ghi nhận khách không đến? |
+| Khách không đến thành công | Đã ghi nhận khách không đến. |
+| Cọc trên đơn (Alert thông tin) | Khách đã cọc {số tiền} ({hình thức}). |
+| Gói hết lượt khi Khách đến | Gói {tên gói} đã hết lượt. |
+| Thợ bị bỏ khỏi lịch | Thợ {tên} đã ngừng hiện trên lịch. {n} lịch chưa diễn ra đã chuyển về Chờ xếp thợ. |
 | Trùng lịch (Alert, không chặn) | Thợ **{tên}** đã có lịch {giờ bắt đầu}–{giờ kết thúc}. Vẫn có thể lưu. |
 | Thiếu trường bắt buộc | Vui lòng nhập {tên trường}. |
 | SĐT sai định dạng | Số điện thoại chưa đúng định dạng. |
@@ -59,8 +65,8 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Lưới | Cột thợ = "Thợ hiện trên lịch". Mặc định cuộn tới giờ hiện tại. Bấm ô trống → S4 với giờ + thợ điền sẵn. Bấm khối → S3. Lịch nhiều thợ hiện ở dòng mỗi thợ, cùng mã lịch |
 | Panel Chờ xếp thợ | Danh sách theo giờ hẹn; bấm → S3 (nút chính "Xếp thợ" mở S4 tại trường Thợ). Thu gọn bằng icon, nhớ lựa chọn theo người dùng |
 | Bảng (S2 Desktop) | Cột: Giờ hẹn · Khách (tên + SĐT) · Dịch vụ · Thợ · Thời lượng · Cọc · Trạng thái · Thao tác ghim (Khách đến · Sửa · ⋮ [In phiếu, Hủy lịch / Khôi phục]) |
-| S3 Xem nhanh | Khách, SĐT, giờ, dịch vụ – thợ từng dòng, cọc, ghi chú, trạng thái. Nút theo trạng thái: **Đã đặt** → Khách đến (Primary) · Sửa · ⋮ Hủy lịch. **Chờ xếp thợ** → Xếp thợ (Primary) · Sửa · ⋮ Hủy lịch. **Đã hủy** → Khôi phục. **Đã đến/Hoàn tất** → Xem đơn |
-| S4 Form | Thứ tự: Khách hàng (combobox tìm tên/SĐT, "+ Thêm khách mới" cuối danh sách) → Ngày, giờ → Dịch vụ (mỗi dòng: dịch vụ/gói · thợ · thời lượng; "+ Thêm dịch vụ") → Thời lượng tổng (tự cộng, sửa tay được) → Tiền cọc, hình thức → Ghi chú. Footer: Hủy bỏ · Lưu & In · **Lưu** |
+| S3 Xem nhanh | Khách, SĐT, giờ, dịch vụ – thợ từng dòng, cọc, ghi chú, trạng thái. Nút theo trạng thái: **Đã đặt** → Khách đến (Primary) · Sửa · ⋮ Hủy lịch. **Chờ xếp thợ** → Xếp thợ (Primary) · Khách đến · ⋮ [Sửa, In phiếu, Hủy lịch]. **Quá giờ** → ⋮ thêm Khách không đến. **Đã hủy** → Khôi phục. **Đã đến/Hoàn tất** → Xem đơn |
+| S4 Form | Thứ tự: Khách hàng (combobox tìm tên/SĐT, "+ Thêm khách mới" cuối danh sách) → Ngày, giờ → Dịch vụ (mỗi dòng: dịch vụ/gói · thợ · giờ bắt đầu (tự nối tiếp, sửa được) · thời lượng; "+ Thêm dịch vụ") → Thời lượng tổng (tự cộng, sửa tay được) → Tiền cọc, hình thức → Ghi chú. Footer: Hủy bỏ · Lưu & In · **Lưu** |
 | Chọn dịch vụ | Combobox. Khách có gói còn lượt → nhóm "Gói của khách" lên đầu, hiện "còn 7/10 lượt" |
 | Chọn thợ | Select theo dòng dịch vụ; thợ đang có lịch chồng giờ vẫn chọn được, có chú thích "Có lịch 14:00–15:00" |
 | Trùng lịch | Alert Warning ngay trên footer drawer khi dữ liệu thay đổi, không chặn Lưu |
@@ -124,7 +130,7 @@ Chị Thảo, chủ tiệm nail ở Cầu Giấy, kiêm thu ngân, có 2 thợ L
 
 1. 13:30 khối chị Mai chuyển màu **Sắp đến**.
 2. 14:05 chị Mai đến; chị Thảo chạm khối → Popover → **Khách đến**.
-3. **Climax:** màn Bán hàng mở đơn có sẵn chị Mai, Sơn gel – Lan, Đắp mặt nạ – Hoa (gói chọn sẵn), cọc 100.000đ; lịch chuyển Đã đến.
+3. **Climax:** màn Bán hàng mở đơn có sẵn chị Mai, Sơn gel – Lan, Đắp mặt nạ – Hoa (gói chọn sẵn), dòng thông tin "Khách đã cọc 100.000đ (Chuyển khoản)." để đối chiếu; lịch chuyển Đã đến.
 
 ### F3 · Khách không đến (Mobile)
 

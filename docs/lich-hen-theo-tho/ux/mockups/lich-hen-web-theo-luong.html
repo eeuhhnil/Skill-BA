@@ -241,13 +241,13 @@ section.fl>p.cap{color:var(--t2);margin:0 0 12px}
 
   <section class="fl" id="fl05">
     <h2>FL-05 · Khách đến → đơn Bán hàng</h2>
-    <p class="cap">Bấm Khách đến trên lịch Đã đặt (kể cả Sắp đến / Quá giờ). Lịch chuyển Đã đến, màn Bán hàng mở đơn mới có sẵn khách, dịch vụ, thợ, gói, cọc. <b>Thử:</b> bấm vào lịch Chị Mai 14:00 → Khách đến → Thanh toán, xem trừ gói và trừ cọc.</p>
+    <p class="cap">Bấm Khách đến trên lịch Đã đặt (kể cả Sắp đến / Quá giờ) hoặc Chờ xếp thợ (thợ chọn trên đơn). Lịch chuyển Đã đến, màn Bán hàng mở đơn mới có sẵn khách, dịch vụ, thợ, gói. Tiền cọc chỉ hiện để đối chiếu, <b>không trừ</b> vào đơn (như Đặt bàn F&amp;B). Gói đã hết lượt → dòng tính giá thường. <b>Thử:</b> bấm vào lịch Chị Mai 14:00 → Khách đến → Thanh toán, xem trừ gói và dòng thông tin cọc.</p>
     <div id="app-fl05"></div>
   </section>
 
   <section class="fl" id="fl06">
     <h2>FL-06 · Hủy lịch, khách không đến, khôi phục</h2>
-    <p class="cap">Lịch Quá giờ: nhân viên chọn Khách đến (khách tới muộn) hoặc Hủy lịch. Hệ thống không tự hủy. <b>Thử:</b> lịch Anh Tuấn đang Quá giờ sẵn — bấm vào, mở ⋮ chọn Hủy lịch, nhập lý do; rồi lọc "Đã hủy" và bấm Khôi phục.</p>
+    <p class="cap">Lịch Quá giờ: nhân viên chọn Khách đến (khách tới muộn), Khách không đến, hoặc Hủy lịch. Hệ thống không tự hủy. <b>Thử:</b> lịch Anh Tuấn đang Quá giờ sẵn — bấm vào, mở ⋮ chọn Khách không đến (hoặc Hủy lịch, nhập lý do); rồi lọc "Đã hủy" và bấm Khôi phục.</p>
     <div id="app-fl06"></div>
   </section>
 
@@ -437,7 +437,7 @@ function mountCalendar(elId, seedFn, opts){
   function renderQuick(a){
     var lb=label(a);
     var acts='';
-    if(a.status==='wait') acts='<button class="btn primary" data-action="open-edit" data-id="'+a.id+'">Xếp thợ</button><button class="btn" data-action="open-edit" data-id="'+a.id+'">Sửa</button><span class="ibtn" data-action="toggle-menu" data-id="'+a.id+'">⋮</span>';
+    if(a.status==='wait') acts='<button class="btn primary" data-action="open-edit" data-id="'+a.id+'">Xếp thợ</button><button class="btn" data-action="checkin" data-id="'+a.id+'">Khách đến</button><span class="ibtn" data-action="toggle-menu" data-id="'+a.id+'">⋮</span>';
     else if(a.status==='booked') acts='<button class="btn primary" data-action="checkin" data-id="'+a.id+'">Khách đến</button><button class="btn" data-action="open-edit" data-id="'+a.id+'">Sửa</button><span class="ibtn" data-action="toggle-menu" data-id="'+a.id+'">⋮</span>';
     else if(a.status==='arrived') acts='<button class="btn primary" data-action="vieworder" data-id="'+a.id+'">Xem đơn</button>';
     else if(a.status==='done') acts='<button class="btn" data-action="vieworder" data-id="'+a.id+'">Xem đơn</button>';
@@ -445,8 +445,10 @@ function mountCalendar(elId, seedFn, opts){
     var svcHtml=a.services.length? a.services.map(function(s){return esc(s.name)+(s.staffId?' – '+staffName(s.staffId):' – <i style="color:var(--neu);font-style:normal">chưa xếp</i>')}).join('<br>') : '<i style="color:var(--neu);font-style:normal">chưa có dịch vụ</i>';
     var menu='';
     if(state.menuOpen===a.id){
-      menu='<div class="menu" style="right:14px;top:150px;width:160px">'+
+      menu='<div class="menu" style="right:14px;top:150px;width:170px">'+
+        (a.status==='wait'?'<div class="o" data-action="open-edit" data-id="'+a.id+'">Sửa</div>':'')+
         (a.status!=='cancel'?'<div class="o" data-action="print" data-id="'+a.id+'">In phiếu</div>':'')+
+        (a.status==='booked'&&lb.k==='late'?'<div class="o" data-action="open-noshow" data-id="'+a.id+'">Khách không đến</div>':'')+
         (a.status==='wait'||a.status==='booked'?'<div class="o danger" data-action="open-cancel" data-id="'+a.id+'">Hủy lịch</div>':'')+
       '</div>';
     }
@@ -457,9 +459,13 @@ function mountCalendar(elId, seedFn, opts){
   function renderConfirm(){
     var c=state.confirm;
     if(c.type==='cancel'){ var a=byId(c.id);
-      return '<div class="confirm"><div class="ic d">!</div><b>Hủy lịch hẹn?</b><p class="num">Lịch của '+esc(a.cust.name)+' lúc '+fmt(a.start)+' sẽ chuyển sang Đã hủy.</p>'+
+      return '<div class="confirm"><div class="ic d">!</div><b>Hủy lịch hẹn?</b><p class="num">Lịch của '+esc(a.cust.name)+' lúc '+fmt(a.start)+' sẽ chuyển sang Đã hủy.</p>'+(a.deposit?'<div class="alert" style="margin-bottom:12px"><span>Lịch có tiền cọc '+a.deposit.amount.toLocaleString('vi-VN')+'đ. Vui lòng đối chiếu với khách.</span></div>':'')+
       '<div class="lbl">Lý do (không bắt buộc)</div><div class="field v" style="margin-bottom:16px"><input type="text" id="'+elId+'-cancel-reason" placeholder="Nhập lý do"></div>'+
       '<div class="acts"><button class="btn" data-action="close-confirm">Đóng</button><button class="btn danger" data-action="do-cancel" data-id="'+a.id+'">Hủy lịch</button></div></div>';
+    }
+    if(c.type==='noshow'){ var an=byId(c.id);
+      return '<div class="confirm"><div class="ic w">!</div><b>Ghi nhận khách không đến?</b><p class="num">Lịch của '+esc(an.cust.name)+' lúc '+fmt(an.start)+' sẽ chuyển sang Đã hủy.</p>'+
+      '<div class="acts"><button class="btn" data-action="close-confirm">Đóng</button><button class="btn primary" data-action="do-noshow" data-id="'+an.id+'">Xác nhận</button></div></div>';
     }
     if(c.type==='exit'){
       return '<div class="confirm"><div class="ic w">?</div><b>Thoát mà không lưu thay đổi?</b><p>Thông tin vừa nhập sẽ không được lưu.</p><div class="acts"><button class="btn" data-action="close-confirm">Tiếp tục nhập</button><button class="btn primary" data-action="force-close-drawer">Thoát</button></div></div>';
@@ -556,24 +562,26 @@ function mountCalendar(elId, seedFn, opts){
   }
 
   /* ---- sales (FL-05) ---- */
-  function priceOfIfNotPkg(a,s){ var c=state.customers.filter(function(x){return x.id===a.cust.id})[0]; if(s.pkg&&c&&c.pkgs.some(function(p){return p.name===s.pkg})) return 0; return priceOf(s.name); }
+  function priceOfIfNotPkg(a,s){ var c=state.customers.filter(function(x){return x.id===a.cust.id})[0]; if(s.pkg&&c&&c.pkgs.some(function(p){return p.name===s.pkg&&(p.remain>0||a.status==='done')})) return 0; return priceOf(s.name); }
   function viewSales(){
     var a=byId(state.sales);
     if(!a) { state.view='calendar'; return viewCalendar(); }
     var cust=state.customers.filter(function(c){return c.id===a.cust.id})[0];
     var lines=a.services.map(function(s){
-      var pkg = s.pkg && cust ? cust.pkgs.filter(function(p){return p.name===s.pkg})[0] : null;
+      var pkg0 = s.pkg && cust ? cust.pkgs.filter(function(p){return p.name===s.pkg})[0] : null;
+      var out = pkg0 && pkg0.remain<=0 && a.status!=='done';
+      var pkg = out? null : pkg0;
       var price = pkg? 0 : priceOf(s.name);
-      return '<div class="line num"><b>'+esc(s.name)+'</b><span class="pr">'+price.toLocaleString('vi-VN')+'</span><span class="meta"><em>NV thực hiện: '+(s.staffId?staffName(s.staffId):'chưa xếp')+'</em>'+(pkg?'<em class="pk">Trừ gói: '+pkg.name+' · còn '+pkg.remain+'/'+pkg.total+(a.status==='done'?'':' → '+(pkg.remain-1)+'/'+pkg.total)+'</em>':'')+'</span></div>';
+      return '<div class="line num"><b>'+esc(s.name)+'</b><span class="pr">'+price.toLocaleString('vi-VN')+'</span><span class="meta"><em>NV thực hiện: '+(s.staffId?staffName(s.staffId):'chưa xếp')+'</em>'+(out?'<em style="color:var(--warn-700)">Gói '+pkg0.name+' đã hết lượt.</em>':'')+(pkg?'<em class="pk">Trừ gói: '+pkg.name+' · còn '+pkg.remain+'/'+pkg.total+(a.status==='done'?'':' → '+(pkg.remain-1)+'/'+pkg.total)+'</em>':'')+'</span></div>';
     }).join('');
     var total=a.services.reduce(function(s,x){return s+priceOfIfNotPkg(a,x)},0);
     var deposit=a.deposit?a.deposit.amount:0;
-    var payable=Math.max(0,total-deposit);
+    var payable=total;
     return '<div class="frame d"><div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha">'+esc(a.cust.name)+' · '+a.code+'</span></div></div>'+
     '<div class="sales"><div class="cat">'+SERVICES.map(function(s){return '<div class="pc"><b>'+s.name+'</b><span>'+priceOf(s.name).toLocaleString('vi-VN')+'</span></div>';}).join('')+'</div>'+
     '<div class="order"><div class="cust"><span class="av">'+a.cust.name[0]+'</span><div><b>'+esc(a.cust.name)+'</b><div class="num" style="color:var(--t2);font-size:12.5px">'+esc(a.cust.phone||'')+'</div></div><span style="margin-left:auto;color:var(--t2);cursor:pointer" data-action="back-calendar">✕</span></div>'+
-    '<div class="ref num">Từ lịch hẹn '+a.code+' · '+fmt(a.start)+' · '+(a.status==='done'?'Hoàn tất':'Đã đến')+'</div>'+lines+
-    '<div class="sum num"><div><span>Tổng tiền hàng</span><span>'+total.toLocaleString('vi-VN')+'</span></div>'+(deposit?'<div><span>Tiền cọc lịch hẹn</span><span>− '+deposit.toLocaleString('vi-VN')+'</span></div>':'')+'<div class="tot"><span>Khách cần trả</span><span>'+payable.toLocaleString('vi-VN')+'</span></div>'+
+    '<div class="ref num">Từ lịch hẹn '+a.code+' · '+fmt(a.start)+' · '+(a.status==='done'?'Hoàn tất':'Đã đến')+'</div>'+(deposit?'<div class="alert num" style="margin:8px 14px 0"><span>Khách đã cọc '+deposit.toLocaleString('vi-VN')+'đ ('+a.deposit.method+').</span></div>':'')+lines+
+    '<div class="sum num"><div><span>Tổng tiền hàng</span><span>'+total.toLocaleString('vi-VN')+'</span></div>'+'<div class="tot"><span>Khách cần trả</span><span>'+payable.toLocaleString('vi-VN')+'</span></div>'+
     (a.status==='done' ? '<div class="alert" style="border-color:var(--ok-100);background:var(--ok-50)"><span>Đơn đã thanh toán. Lịch hẹn chuyển <b>Hoàn tất</b>.</span></div><div class="acts"><button class="btn" data-action="back-calendar">Quay lại lịch</button></div>'
     : '<div class="acts"><button class="btn" data-action="cancel-order" data-id="'+a.id+'">Hủy đơn</button><button class="btn primary" data-action="pay" data-id="'+a.id+'">Thanh toán F9</button></div>')+
     '</div></div></div>'+(state.toast?renderToast():'')+'</div>';
@@ -612,6 +620,11 @@ function mountCalendar(elId, seedFn, opts){
       case 'toggle-menu': state.menuOpen = state.menuOpen===+id? null: +id; render(); break;
       case 'print': setToast('Đã in phiếu lịch hẹn.'); state.menuOpen=null; render(); break;
       case 'open-cancel': state.confirm={type:'cancel',id:+id}; state.menuOpen=null; render(); break;
+      case 'open-noshow': state.confirm={type:'noshow',id:+id}; state.menuOpen=null; render(); break;
+      case 'do-noshow':
+        var an1=byId(+id); an1.status='cancel'; an1.note='Khách không đến';
+        state.confirm=null; state.quick=null;
+        setToast('Đã ghi nhận khách không đến.'); render(); break;
       case 'do-cancel':
         var a1=byId(+id); a1.status='cancel'; a1.note=(document.getElementById(elId+'-cancel-reason')||{}).value||a1.note;
         state.confirm=null; state.quick=null;
