@@ -106,6 +106,6 @@ Nút **Lưu** / **Lưu & In**.
 
 ## 4. Câu hỏi mở
 
-- [ ] Đặt bàn F&B đã lên sản phẩm chưa? Tài liệu ngày 02/07/2026 ghi "Chưa triển khai". Chưa có → làm chung một lần cho cả F&B và Nail & Spa, công lớn hơn. (BA kiểm tra trên sản phẩm)
-- [ ] Dịch vụ đã có trường thời lượng chưa? (BA kiểm tra)
+- [x] Đặt bàn F&B đã lên sản phẩm → Lịch hẹn dựng trên nghiệp vụ Đặt bàn đang chạy, chỉ làm phần khác biệt. (PO xác nhận 02/01/2027)
+- [x] Dịch vụ **chưa có** trường thời lượng → thêm mới trường Thời lượng (phút) như mục 3. (PO xác nhận 02/01/2027)
 - [ ] Đơn mở từ Khách đến bị hủy trước khi thanh toán: lịch giữ Đã đến (như F&B) hay cho mở lại lịch? (dev xác nhận)

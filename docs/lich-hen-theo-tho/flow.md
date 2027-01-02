@@ -273,7 +273,7 @@ flowchart LR
 
 | Chức năng | Ảnh hưởng |
 |---|---|
-| Danh mục dịch vụ | Thêm trường Thời lượng (phút), chỉ dùng xếp lịch; nhập / xuất Excel không thêm cột đợt này |
+| Danh mục dịch vụ | **Thêm mới** trường Thời lượng (phút) trên màn thêm / sửa dịch vụ (hiện chưa có), không bắt buộc, chỉ dùng xếp lịch; dịch vụ cũ để trống = 60 phút; nhập / xuất Excel không thêm cột đợt này |
 | Khách hàng | Tạo khách mới từ lịch hẹn theo SĐT |
 | Bán hàng | Nút Lịch hẹn + badge; đơn từ Khách đến mang sẵn khách, dịch vụ, thợ, gói; cọc chỉ hiện thông tin |
 | Phân quyền | Không đổi: không thêm quyền; mọi người dùng chi nhánh dùng được Lịch hẹn (BR-LH-25). Người thao tác được ghi trên lịch để tra cứu |
@@ -288,7 +288,7 @@ flowchart LR
 
 ## 5. Câu hỏi mở
 
-- [ ] Đặt bàn F&B đã lên sản phẩm chưa? Chưa → làm chung cho F&B và Nail & Spa. (BA kiểm tra)
-- [ ] Dịch vụ đã có trường Thời lượng chưa? (BA kiểm tra)
+- [x] Đặt bàn F&B đã lên sản phẩm → dựng trên nghiệp vụ Đặt bàn đang chạy. (PO xác nhận 02/01/2027)
+- [x] Dịch vụ chưa có trường Thời lượng → thêm mới (BR-LH-11, mục 4). (PO xác nhận 02/01/2027)
 - [ ] Đơn mở từ Khách đến bị hủy trước khi thanh toán: lịch giữ Đã đến hay cho mở lại? (dev xác nhận)
 - [ ] Cảnh báo khách sắp đến trước / Thời gian giữ lịch sau giờ hẹn (FL-06) không còn màn cấu hình riêng — giá trị lấy từ đâu: cố định cứng 60/15 phút, hay đọc chung từ cấu hình trigger của tính năng chat (đang làm sau)? (PO quyết, chưa chốt)

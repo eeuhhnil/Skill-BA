@@ -40,6 +40,6 @@ BA đi trước dev 1 tuần: hạng mục dev tháng N thì BA xong giải phá
 
 ## 4. Cần chốt sớm
 
-- Đặt bàn F&B đã lên sản phẩm chưa → quyết định công làm Lịch hẹn (BA kiểm tra).
+- ~~Đặt bàn F&B đã lên sản phẩm chưa~~ → đã có, Lịch hẹn dựng trên Đặt bàn (chốt 02/01/2027).
 - Thẻ nạp tiền: doanh thu ghi lúc nạp hay lúc trừ; phần tặng có tính hoa hồng không (PO).
 - Trả gói đã dùng một phần: khấu trừ hoa hồng theo lượt chưa dùng hay toàn bộ (PO).
