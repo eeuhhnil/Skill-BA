@@ -253,7 +253,7 @@ flowchart LR
 |---|---|
 | BR-LH-01 | Chỉ loại hình Nail & Spa; mặc định bật sẵn cho mọi chi nhánh, không có công tắc bật/tắt riêng |
 | BR-LH-02 | Bắt buộc: tên khách, SĐT (đúng định dạng), ngày giờ hẹn, thời lượng > 0 |
-| BR-LH-03 | Trùng lịch thợ = cùng thợ, cùng chi nhánh, khoảng [giờ bắt đầu dịch vụ, giờ bắt đầu + thời lượng dịch vụ] giao nhau, trừ lịch Đã hủy → **cảnh báo, không chặn** |
+| BR-LH-03 | Trùng lịch thợ = cùng thợ, cùng chi nhánh, khoảng [giờ bắt đầu dịch vụ, giờ bắt đầu + thời lượng dịch vụ] giao nhau, trừ lịch Đã hủy → **cảnh báo, không chặn**. Khoảng giờ luôn tính theo giờ trên lịch, kể cả khi khách đến sớm / muộn (chốt T1, xem lại khi có phản hồi thực tế) |
 | BR-LH-04 | Một lịch nhiều dịch vụ, mỗi dịch vụ một thợ chính; giờ bắt đầu mặc định nối tiếp theo thứ tự dòng, sửa tay được; mỗi thợ hiện trên dòng của mình đúng khoảng giờ dịch vụ, cùng mã lịch |
 | BR-LH-05 | Gói liệu trình chọn khi đặt lịch chỉ ghi nhớ, **không trừ lượt**; trừ lượt khi thanh toán đơn |
 | BR-LH-06 | Lịch hẹn không phát sinh đơn, không ghi doanh thu; đơn phát sinh khi bấm Khách đến |
@@ -262,7 +262,7 @@ flowchart LR
 | BR-LH-09 | Đã hủy là trạng thái kết thúc, không sửa; chỉ Khôi phục |
 | BR-LH-10 | Khách đến không có lịch: bán hàng bình thường, không bắt buộc tạo lịch |
 | BR-LH-11 | Dịch vụ có trường Thời lượng (phút), không bắt buộc; trống tính 60 phút; chỉ dùng xếp lịch, không đổi giá |
-| BR-LH-12 | Trùng giờ nhân viên giữa Lịch hẹn và Bán hàng: khung giờ bận của 1 người = [giờ hẹn, giờ hẹn + thời lượng dịch vụ] (lịch hẹn, trừ Đã hủy) hoặc [giờ thêm dòng bán, giờ thêm dòng bán + thời lượng dịch vụ] (dòng bán không qua lịch hẹn, đơn chưa hủy/trả hết dòng đó). Hai khung giờ của cùng 1 người giao nhau — dù một bên là lịch hẹn, bên kia là dòng bán — đều **cảnh báo, không chặn**, cùng kiểu cảnh báo như BR-LH-03. Áp dụng cả khi xếp thợ cho lịch hẹn (FL-02/FL-03) lẫn khi chọn Nhân viên phục vụ trên dòng bán (màn Bán hàng, theo FR-06 Tính hoa hồng) |
+| BR-LH-12 | Trùng giờ nhân viên giữa Lịch hẹn và Bán hàng: khung giờ bận của 1 người = [giờ bắt đầu dịch vụ, giờ bắt đầu + thời lượng dịch vụ] theo lịch (lịch hẹn, trừ Đã hủy; lịch Đã đến vẫn tính theo giờ trên lịch, không theo giờ khách đến thực tế) hoặc [giờ thêm dòng bán, giờ thêm dòng bán + thời lượng dịch vụ] (dòng bán không qua lịch hẹn, đơn chưa hủy/trả hết dòng đó). Hai khung giờ của cùng 1 người giao nhau — dù một bên là lịch hẹn, bên kia là dòng bán — đều **cảnh báo, không chặn**, cùng kiểu cảnh báo như BR-LH-03. Áp dụng cả khi xếp thợ cho lịch hẹn (FL-02/FL-03) lẫn khi chọn Nhân viên phục vụ trên dòng bán (màn Bán hàng, theo FR-06 Tính hoa hồng) |
 | BR-LH-13 | Thiết lập lịch hẹn nằm ngay trên màn Lịch hẹn (nút ⚙ Thiết lập), không có màn cấu hình riêng: Cảnh báo sắp đến trước (mặc định 60 phút), Giữ lịch sau giờ hẹn (mặc định 15 phút), Thợ hiện trên lịch (mặc định tất cả nhân viên đang hoạt động). Lưu chung theo chi nhánh, ai cũng chỉnh được (BR-LH-25) |
 | BR-LH-14 | Tiền cọc chỉ là thông tin trên lịch và đơn: không lập phiếu thu, không tự trừ vào đơn; hoàn / giữ cọc xử lý ngoài hệ thống |
 | BR-LH-15 | Gói chọn khi đặt lịch mà lúc Khách đến đã hết lượt / hết hạn → vào đơn dạng dịch vụ lẻ, giá bán thường |
