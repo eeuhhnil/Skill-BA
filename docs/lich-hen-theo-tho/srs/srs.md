@@ -316,7 +316,7 @@ Drawer bên phải màn Lịch hẹn; lưới vẫn thấy phía sau.
 | BR-lichhen-016 | Mỗi dòng dịch vụ có tối đa một thợ chính; thợ phụ chọn trên đơn lúc thanh toán (như Tính hoa hồng hiện tại) |
 | BR-lichhen-017 | Giờ bắt đầu dòng đầu = giờ hẹn; dòng sau = giờ kết thúc dòng trước. Giờ kết thúc dòng = giờ bắt đầu + thời lượng dịch vụ (BR-lichhen-037). Người dùng sửa được giờ bắt đầu từng dòng |
 | BR-lichhen-018 | Kênh đặt không bắt buộc, mặc định Gọi điện; danh sách cố định Gọi điện, Zalo, Facebook, Đến trực tiếp, Khác; dùng cho báo cáo lịch hẹn |
-| BR-lichhen-019 | Thợ bận = khoảng giờ dịch vụ của thợ chồng lên khoảng giờ dịch vụ khác của cùng thợ trong chi nhánh (trừ lịch Đã hủy), hoặc chồng lên dòng bán của khách vào thẳng (BR-lichhen-030). Chỉ cảnh báo, không chặn. Lịch chưa xử lý tính theo giờ hẹn; từ lúc bấm Khách đến, giờ bận tính lại từ thời điểm bấm + thời lượng dịch vụ (khối lịch trên lưới dời theo) |
+| BR-lichhen-019 | Thợ bận = khoảng giờ dịch vụ của thợ chồng lên khoảng giờ dịch vụ khác của cùng thợ trong chi nhánh (trừ lịch Đã hủy), hoặc chồng lên dòng bán của khách vào thẳng (BR-lichhen-030). Chỉ cảnh báo, không chặn. Lịch chưa xử lý tính theo giờ hẹn; từ lúc bấm Khách đến, giờ bận tính lại từ thời điểm bấm + thời lượng dịch vụ (khối lịch trên lưới dời theo); chồng lịch hẹn khác của thợ thì cảnh báo trên đơn như FR-07. Hủy đơn mở lại lịch thì giờ bận quay về giờ hẹn cũ (BR-lichhen-028) |
 | BR-lichhen-020 | Tiền cọc chỉ là thông tin trên lịch và đơn: không lập phiếu thu, không tự trừ vào đơn; hoàn / giữ cọc xử lý ngoài hệ thống (như Đặt bàn trước hiện tại) |
 | BR-lichhen-021 | Gói chọn khi đặt lịch chỉ ghi nhớ, không trừ lượt; lượt trừ khi thanh toán đơn |
 
@@ -445,7 +445,7 @@ Drawer bên phải màn Lịch hẹn; lưới vẫn thấy phía sau.
 
 | Bước | Điều kiện | Phản hồi hệ thống |
 | :---- | :---- | :---- |
-| 1a | Khách đến sớm hoặc muộn trong ngày | Cho bấm bình thường; giờ bận của thợ tính lại từ lúc bấm (BR-lichhen-019) |
+| 1a | Khách đến sớm hoặc muộn trong ngày | Cho bấm bình thường; giờ bận của thợ tính lại từ lúc bấm (BR-lichhen-019). Nếu giờ mới chồng lịch hẹn khác của thợ, dòng dịch vụ trên đơn hiện "{Tên} có lịch hẹn {giờ}–{giờ} với {khách}." như FR-07; không chặn, thu ngân đổi thợ nếu cần |
 | 1i | Khách tới vào ngày khác ngày hẹn | Không có nút Khách đến; lễ tân Sửa ngày hẹn về hôm nay (FR-03) rồi bấm Khách đến. Lịch ngày cũ dùng Sửa kết quả (FR-09) |
 | 1b | Lịch Chưa có thợ | Dòng dịch vụ chưa có nhân viên phục vụ; thu ngân chọn trên đơn |
 | 1c | Lịch chưa có dịch vụ | Đơn chỉ có khách |
@@ -453,7 +453,7 @@ Drawer bên phải màn Lịch hẹn; lưới vẫn thấy phía sau.
 | 1e | Thợ trên lịch đã ngừng làm việc / bị gỡ khỏi chi nhánh / bị xóa | Dòng vào đơn với nhân viên phục vụ để trống |
 | 2a | Lưu đơn chưa thanh toán | Lịch giữ Đang làm; Xem đơn mở lại đơn đó |
 | 2b | Gộp đơn này với đơn khác | Cho gộp; lịch đi theo đơn sau gộp (BR-lichhen-029) |
-| 2c | Hủy đơn khi chưa thanh toán | Mở lại lịch (BR-lichhen-028), báo "Đã mở lại lịch hẹn." |
+| 2c | Hủy đơn khi chưa thanh toán | Mở lại lịch với giờ hẹn cũ (BR-lichhen-028), báo "Đã mở lại lịch hẹn." |
 | 2e | Hủy đơn chưa thanh toán vào ngày sau ngày hẹn | Lịch chuyển Đã hủy, lý do Khác (BR-lichhen-028) |
 | 3a | Thanh toán thiếu (ghi nợ) | Đơn hoàn thành theo Bán hàng hiện tại → lịch Xong |
 | 3b | Đơn đã thanh toán sau đó trả hàng / thay thế | Lịch giữ Xong |
@@ -473,7 +473,7 @@ Drawer bên phải màn Lịch hẹn; lưới vẫn thấy phía sau.
 | :---- | :---- |
 | BR-lichhen-026 | Lịch không sinh đơn, không ghi doanh thu; đơn chỉ sinh khi bấm Khách đến. Khách đến chỉ áp dụng cho lịch của hôm nay; lịch ngày khác vẫn sửa được. Đơn kế thừa khách, dịch vụ, nhân viên phục vụ theo thợ, gói đã chọn; gói hết lượt, hết hạn hoặc đã hủy / hoàn thì tính giá bán thường. Đơn từ lịch được thanh toán hoặc hủy trên bất kỳ thiết bị nào (kể cả Mobile) đều cập nhật trạng thái lịch |
 | BR-lichhen-027 | Đơn từ Khách đến hoàn thành (kể cả ghi nợ) → lịch Xong. Trả hàng / thay thế sau đó không đổi trạng thái lịch |
-| BR-lichhen-028 | Hủy đơn từ Khách đến khi chưa thanh toán → lịch về Đã hẹn (đủ thợ) hoặc Chưa có thợ, bỏ liên kết đơn; thợ lấy lại theo lịch, không theo thợ đã đổi trên đơn. Nếu ngày hẹn đã qua thì lịch chuyển Đã hủy, lý do Khác, ghi chú "Đơn đã hủy"; sửa lại được ở FR-09 |
+| BR-lichhen-028 | Hủy đơn từ Khách đến khi chưa thanh toán → lịch về Đã hẹn (đủ thợ) hoặc Chưa có thợ, bỏ liên kết đơn; thợ và giờ hẹn lấy lại theo lịch (giờ bận quay về giờ hẹn cũ, quá giờ thì hiện Quá giờ), không theo thợ đã đổi trên đơn hay lúc bấm Khách đến. Nếu ngày hẹn đã qua thì lịch chuyển Đã hủy, lý do Khác, ghi chú "Đơn đã hủy"; sửa lại được ở FR-09 |
 | BR-lichhen-029 | Đơn từ Khách đến: gộp với đơn khác được, lịch đi theo đơn sau gộp (gộp hai đơn từ lịch hẹn thì cả hai lịch theo đơn sau gộp; hủy đơn sau gộp khi chưa thanh toán thì các lịch đó cùng mở lại); không tách được |
 
 ### 4.7. FR-07 – Cảnh báo trùng giờ khi chọn nhân viên phục vụ ở Bán hàng
@@ -492,7 +492,7 @@ Bổ sung cho bước chọn Nhân viên phục vụ của SRS Tính hoa hồng 
 | Hạng mục | Mô tả |
 | :---- | :---- |
 | Mục đích UC | Giúp thu ngân không giao khách vào thẳng cho người sắp có khách hẹn |
-| Điều kiện kích hoạt | Chi nhánh Nail & Spa; chọn nhân viên phục vụ cho dòng bán không qua lịch hẹn; có mạng |
+| Điều kiện kích hoạt | Chi nhánh Nail & Spa; có mạng; chọn nhân viên phục vụ cho dòng bán không qua lịch hẹn, hoặc mở đơn từ Khách đến mà giờ làm chồng lịch hẹn khác của thợ |
 
 **Main flow – Luồng chính**
 
@@ -506,7 +506,7 @@ Bổ sung cho bước chọn Nhân viên phục vụ của SRS Tính hoa hồng 
 | Bước | Điều kiện | Phản hồi hệ thống |
 | :---- | :---- | :---- |
 | 2a | Chọn nhân viên không bận chồng giờ | Không cảnh báo |
-| 2b | Dòng thuộc đơn mở từ Khách đến | Không cảnh báo với chính lịch của đơn |
+| 2b | Dòng thuộc đơn mở từ Khách đến | Không cảnh báo với chính lịch của đơn; vẫn cảnh báo nếu chồng lịch hẹn khác của thợ (khách đến muộn) |
 | 2c | Nhân viên đang phục vụ dòng bán khách vào thẳng khác chồng giờ | Hiện "{Tên} đang phục vụ khách khác đến {giờ}."; không chặn (BR-lichhen-030) |
 | 2d | Đang bán offline | Không cảnh báo, bán như hiện tại |
 
