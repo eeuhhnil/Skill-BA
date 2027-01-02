@@ -68,6 +68,7 @@ Nút **Lưu** / **Lưu & In**.
 |---|---|---|
 | Xếp / đổi thợ | Chờ xếp thợ, Đã đặt | Có thợ → Đã đặt, lịch lên dòng của thợ |
 | **Khách đến** | Chờ xếp thợ, Đã đặt (kể cả đang Sắp đến / Quá giờ) | Lịch → Đã đến; mở màn Bán hàng với đơn **có sẵn khách, dịch vụ, thợ thực hiện từng dòng** (dịch vụ chưa có thợ thì chọn thợ trên đơn), gói liệu trình đã chọn sẵn để trừ lượt. Tiền cọc hiện dạng thông tin "Khách đã cọc …" để thu ngân đối chiếu, **không tự trừ** vào tổng đơn |
+| Tự ghi không đến | Lịch ngày cũ còn Đã đặt / Chờ xếp thợ lúc 0h hôm sau | Tự chuyển Đã hủy, lý do Khách không đến, nhãn "Không đến · Tự động"; thông báo đầu màn lần mở đầu tiên kèm nút Xem |
 | Khách không đến | Đã đặt đang Quá giờ | Đã hủy, lý do "Khách không đến" (dùng cho báo cáo tỷ lệ không đến); khôi phục được |
 | Hủy lịch | Chờ xếp thợ, Đã đặt | Đã hủy; khôi phục được khi khách đến lại |
 | Đánh dấu Đã nhắc khách | Chờ xếp thợ, Đã đặt | Lễ tân gọi / nhắn nhắc xong thì tích; lịch hiện dấu đã nhắc. Khi có tin Zalo nhắc lịch (T2) gửi được thì tự đánh dấu |
