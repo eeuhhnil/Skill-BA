@@ -28,7 +28,7 @@ BA đi trước dev 1 tuần: hạng mục dev tháng N thì BA xong giải phá
 | | Mobile | Lịch hẹn trên app (xem lịch theo thợ, nhận khách) | UC-17 |
 | **T3/2027** | Kho & quản trị | Định mức hóa chất, vật tư theo dịch vụ, tự trừ kho khi bán | UC-22 |
 | | | Báo cáo lịch hẹn: tỷ lệ khách không đến, lịch kín/trống theo thợ | Đề xuất |
-| | Khách tự phục vụ | Khách tự đặt lịch qua Zalo OA / link; giữ – hủy lịch ngay trong tin nhắn | Mở rộng UC-17, 04 |
+| | Khách tự phục vụ | Khách tự đặt lịch qua Zalo OA / link (cài đặt: thợ làm được dịch vụ nào, chặn lịch từng thợ khi nghỉ, ngày ngừng nhận đặt, tự xác nhận hay duyệt tay); giữ – hủy lịch ngay trong tin nhắn | Mở rộng UC-17, 04 |
 
 ## 3. Thứ tự và phụ thuộc
 

@@ -49,8 +49,9 @@ flowchart LR
 2. Bấm biểu tượng **Thợ hiện trên lịch** (cạnh bộ lọc thợ) → tick chọn nhân viên muốn hiện làm dòng trên Lưới, mặc định tất cả nhân viên đang hoạt động của chi nhánh được tích sẵn → **Lưu**.
    - Bỏ hết tick → báo "Vui lòng chọn ít nhất một thợ.", không lưu.
 3. Lọc theo ngày, thợ, trạng thái; tìm theo tên khách, SĐT, mã lịch. Đổi Lưới ↔ Danh sách giữ nguyên bộ lọc.
-4. Lịch Đã hủy chỉ hiện khi chọn lọc Đã hủy.
-5. Bấm vào một lịch → xem nhanh (khách, SĐT, giờ, dịch vụ – thợ, cọc, ghi chú) kèm thao tác theo trạng thái (bảng mục 1).
+4. Lịch Đã hủy chỉ hiện khi chọn lọc Đã hủy. Lọc **Không đến** hiện riêng các lịch hủy với lý do Khách không đến; lịch này mang nhãn "Không đến" thay cho "Đã hủy".
+5. Bấm vào một lịch → xem nhanh (khách, SĐT, giờ, dịch vụ – thợ, cọc, kênh đặt lịch, ghi chú) kèm thao tác theo trạng thái (bảng mục 1).
+   - Lịch Chờ xếp thợ / Đã đặt có ô **Đã nhắc khách**: lễ tân gọi / nhắn nhắc xong thì tích, lịch hiện dấu đã nhắc; bỏ tích được. Lịch chưa nhắc lọc được bằng "Chưa nhắc".
 6. Không có lịch → "Chưa có lịch hẹn trong ngày." + nút Đặt lịch. Không khớp bộ lọc → "Không tìm thấy lịch hẹn phù hợp."
 
 ### FL-02 — Tạo / sửa lịch hẹn
@@ -64,7 +65,7 @@ flowchart LR
    - Chọn **thợ chính** cho từng dịch vụ (có thể bỏ trống). Thợ phụ chọn trên đơn khi thanh toán.
    - **Giờ bắt đầu** từng dịch vụ tự tính nối tiếp theo thứ tự dòng (dòng đầu = giờ hẹn, dòng sau = giờ kết thúc dòng trước); sửa tay được khi hai thợ làm cùng lúc.
 4. **Thời lượng** mỗi dịch vụ lấy theo khai báo (chưa khai báo tính 60 phút); tổng thời lượng lịch tự tính (chưa có dịch vụ thì 60 phút); sửa tay được.
-5. Nhập **tiền cọc, hình thức cọc** (chỉ ghi nhận thông tin, không lập phiếu thu), **ghi chú** (không bắt buộc).
+5. Chọn **kênh đặt lịch** (Gọi điện · Zalo · Facebook · Đến trực tiếp · Khác; mặc định Gọi điện). Nhập **tiền cọc, hình thức cọc** (chỉ ghi nhận thông tin, không lập phiếu thu), **ghi chú** (không bắt buộc).
 6. Hệ thống kiểm tra **trùng lịch thợ** mỗi khi đổi giờ, thời lượng, thợ:
    - Khoảng giờ dịch vụ của thợ chồng lên dịch vụ khác của cùng thợ trong chi nhánh (trừ lịch Đã hủy) → cảnh báo "Thợ {tên} đã có lịch {giờ}–{giờ}. Vẫn có thể lưu." **Không chặn.**
    - Thợ đang có dòng bán walk-in (không qua lịch hẹn) chồng giờ (BR-LH-12) → cảnh báo tương tự, cũng không chặn.
@@ -138,6 +139,8 @@ flowchart LR
 | BR-LH-15 | Gói chọn khi đặt lịch mà lúc Khách đến đã hết lượt / hết hạn → vào đơn dạng dịch vụ lẻ, giá bán thường |
 | BR-LH-16 | Kết thúc lịch không thành đơn lưu lý do: Hủy lịch hoặc Khách không đến |
 | BR-LH-17 | Lịch và Thợ hiện trên lịch theo chi nhánh đang đăng nhập |
+| BR-LH-18 | Đã nhắc khách là đánh dấu tay trên lịch Chờ xếp thợ / Đã đặt, không gửi tin; khi có tin Zalo nhắc lịch (T2) gửi thành công thì tự đánh dấu |
+| BR-LH-19 | Kênh đặt lịch bắt buộc, danh sách cố định: Gọi điện, Zalo, Facebook, Đến trực tiếp, Khác; dùng cho báo cáo lịch hẹn |
 
 ## 4. Ảnh hưởng
 

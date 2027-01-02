@@ -46,6 +46,8 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Khách không đến thành công | Đã ghi nhận khách không đến. |
 | Cọc trên đơn (Alert thông tin) | Khách đã cọc {số tiền} ({hình thức}). |
 | Gói hết lượt khi Khách đến | Gói {tên gói} đã hết lượt. |
+| Tích Đã nhắc khách | Đã đánh dấu nhắc khách. |
+| Bỏ tích Đã nhắc khách | Đã bỏ đánh dấu nhắc khách. |
 | Thợ bị bỏ khỏi lịch | Thợ {tên} đã ngừng hiện trên lịch. {n} lịch chưa diễn ra đã chuyển về Chờ xếp thợ. |
 | Trùng lịch (Alert, không chặn) | Thợ **{tên}** đã có lịch {giờ bắt đầu}–{giờ kết thúc}. Vẫn có thể lưu. |
 | Thiếu trường bắt buộc | Vui lòng nhập {tên trường}. |

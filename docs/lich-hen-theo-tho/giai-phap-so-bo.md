@@ -42,7 +42,7 @@ Không có màn cấu hình riêng (theo `flow.md`, BR-LH-01, BR-LH-13):
 ### 2.2 Màn Lịch hẹn
 
 - **Dạng lưới:** trục ngang là giờ, trục dọc là **thợ**. Lịch đã có thợ nằm đúng dòng thợ, đúng khung giờ; lịch chưa có thợ nằm ở khu **"Lịch chờ xếp thợ"**.
-- **Dạng danh sách:** toàn bộ lịch, lọc theo trạng thái, theo thợ; tìm theo tên khách, SĐT, mã lịch hẹn.
+- **Dạng danh sách:** toàn bộ lịch, lọc theo trạng thái (có riêng **Không đến**, **Chưa nhắc**), theo thợ; tìm theo tên khách, SĐT, mã lịch hẹn.
 - Mặc định xem hôm nay, có đường giờ hiện tại; lịch Đã hủy chỉ hiện khi lọc.
 
 ### 2.3 Tạo / sửa lịch hẹn
@@ -58,6 +58,7 @@ Tạo từ nút **"Đặt lịch"** hoặc bấm ô trống trên lưới (tự 
 | Giờ bắt đầu từng dịch vụ | Có | Tự tính nối tiếp theo thứ tự dòng: dòng đầu = giờ hẹn, dòng sau = giờ kết thúc dòng trước; sửa tay được (vd hai thợ làm cùng lúc) |
 | Thời lượng | Có | Mỗi dịch vụ lấy thời lượng khai báo, chưa khai báo tính 60 phút; tổng thời lượng lịch tự tính; chưa chọn dịch vụ thì 60 phút; sửa tay được |
 | Tiền cọc, hình thức cọc | Không | Như Đặt bàn F&B: **chỉ ghi nhận thông tin** để đối chiếu, không lập phiếu thu |
+| Kênh đặt lịch | Có | Gọi điện · Zalo · Facebook · Đến trực tiếp · Khác; mặc định Gọi điện |
 | Ghi chú | Không | |
 
 Nút **Lưu** / **Lưu & In**.
@@ -70,6 +71,7 @@ Nút **Lưu** / **Lưu & In**.
 | **Khách đến** | Chờ xếp thợ, Đã đặt (kể cả đang Sắp đến / Quá giờ) | Lịch → Đã đến; mở màn Bán hàng với đơn **có sẵn khách, dịch vụ, thợ thực hiện từng dòng** (dịch vụ chưa có thợ thì chọn thợ trên đơn), gói liệu trình đã chọn sẵn để trừ lượt. Tiền cọc hiện dạng thông tin "Khách đã cọc …" để thu ngân đối chiếu, **không tự trừ** vào tổng đơn |
 | Khách không đến | Đã đặt đang Quá giờ | Đã hủy, lý do "Khách không đến" (dùng cho báo cáo tỷ lệ không đến); khôi phục được |
 | Hủy lịch | Chờ xếp thợ, Đã đặt | Đã hủy; khôi phục được khi khách đến lại |
+| Đánh dấu Đã nhắc khách | Chờ xếp thợ, Đã đặt | Lễ tân gọi / nhắn nhắc xong thì tích; lịch hiện dấu đã nhắc. Khi có tin Zalo nhắc lịch (T2) gửi được thì tự đánh dấu |
 
 ### 2.5 Quy tắc chính
 

@@ -330,7 +330,7 @@ function mountCalendar(elId, seedFn, opts){
     return hits;
   }
   function label(a){
-    if(a.status==='cancel')return{k:'cancel',t:'Đã hủy'};
+    if(a.status==='cancel')return{k:'cancel',t:a.noshow?'Không đến':'Đã hủy'};
     if(a.status==='done')return{k:'done',t:'Hoàn tất'};
     if(a.status==='arrived')return{k:'arrived',t:'Đã đến'};
     if(a.status==='wait')return{k:'wait',t:'Chờ xếp thợ'};
@@ -372,6 +372,8 @@ function mountCalendar(elId, seedFn, opts){
     var q=(state.search||'').trim().toLowerCase();
     return state.appointments.filter(function(a){
       if(state.filterStatus==='cancel'){ if(a.status!=='cancel')return false; }
+      else if(state.filterStatus==='noshow'){ if(!(a.status==='cancel'&&a.noshow))return false; }
+      else if(state.filterStatus==='unremind'){ if(!((a.status==='wait'||a.status==='booked')&&!a.reminded))return false; }
       else { if(a.status==='cancel')return false; if(state.filterStatus!=='all'){
           var lk=label(a).k;
           if(state.filterStatus==='wait'&&a.status!=='wait')return false;
@@ -403,7 +405,7 @@ function mountCalendar(elId, seedFn, opts){
         var lb=label(a);
         return scheduleOf(a).filter(function(sv){return sv.staffId===s.id;}).map(function(sv){
           var left=((sv.start-DAY_START)/DAY_SPAN)*100, w=((sv.end-sv.start)/DAY_SPAN)*100;
-          return '<div class="blk '+lb.k+'" style="left:'+left+'%;width:'+w+'%" data-action="open-quick" data-id="'+a.id+'"><b>'+esc(a.cust.name)+'</b><span class="t num">'+fmt(sv.start)+'–'+fmt(sv.end)+'</span><div class="s">'+esc(sv.name)+'</div></div>';
+          return '<div class="blk '+lb.k+'" style="left:'+left+'%;width:'+w+'%" data-action="open-quick" data-id="'+a.id+'"><b>'+esc(a.cust.name)+(a.reminded?' <span title="Đã nhắc khách" style="color:var(--ok)">✓</span>':'')+'</b><span class="t num">'+fmt(sv.start)+'–'+fmt(sv.end)+'</span><div class="s">'+esc(sv.name)+'</div></div>';
         }).join('');
       }).join('');
       return '<div class="g-row"><div class="who"><span class="av">'+s.name[0]+'</span><div>'+s.name+'<small>'+s.role+'</small></div></div><div class="lane" data-action="lane-click" data-staff="'+s.id+'">'+blocks+'</div></div>';
@@ -412,14 +414,14 @@ function mountCalendar(elId, seedFn, opts){
     var waitHtml = waits.length? waits.map(function(a){
       return '<div class="item" data-action="open-quick" data-id="'+a.id+'"><b class="num">'+fmt(a.start)+' · '+esc(a.cust.name)+'</b><small>'+(a.services.map(function(s){return s.name}).join(', ')||'Chưa có dịch vụ')+'</small></div>';
     }).join('') : '<div class="empty">Không có lịch chờ xếp thợ.</div>';
-    var totalVisible=state.appointments.filter(function(a){return a.status!=='cancel'||state.filterStatus==='cancel'});
+    var totalVisible=state.appointments.filter(function(a){return a.status!=='cancel'||state.filterStatus==='cancel'||state.filterStatus==='noshow'});
     var emptyOverlay = list.length===0 ? ('<div class="state" style="position:absolute;inset:34px 0 0;background:#fff;z-index:1">'+(totalVisible.length===0?'<div class="ico">▦</div><b>Chưa có lịch hẹn trong ngày.</b>'+(opts.showCreate!==false?'<button class="btn primary sm" data-action="open-create">+ Đặt lịch</button>':''):'<div class="ico">⌕</div><b>Không tìm thấy lịch hẹn phù hợp.</b>')+'</div>') : '';
     var staffOpt=rows.map(function(s){return '<option value="'+s.id+'"'+(state.filterStaff===s.id?' selected':'')+'>'+s.name+'</option>'}).join('');
     return '<div class="frame d'+(opts.short?' short':'')+'"><div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha">Lịch hẹn'+(soonCount()>0?' <span class="badge">'+soonCount()+'</span>':'')+'</span><span class="ha">Thảo Nail ▾</span></div></div>'+
     '<div class="ph"><h3>Lịch hẹn</h3><span class="sub">Thứ Ba, 05/01/2027 · giờ hiện tại <b class="num">'+fmt(state.clock)+'</b></span><div class="right">'+controlsBar()+(opts.showCreate!==false?'<button class="btn primary" data-action="open-create">+ Đặt lịch</button>':'')+'</div></div>'+
     '<div class="tb"><span class="field" style="width:240px"><input type="text" placeholder="⌕ Tìm tên khách, SĐT, mã lịch" value="'+esc(state.search||'')+'" data-field="search"></span>'+
     '<span class="field v" style="width:160px"><select data-field="filterStaff"><option value="all">Thợ: Tất cả</option>'+staffOpt+'</select></span>'+
-    ['all:Tất cả','wait:Chờ xếp thợ','booked:Đã đặt','soon:Sắp đến','late:Quá giờ','arrived:Đã đến','done:Hoàn tất','cancel:Đã hủy'].map(function(x){var p=x.split(':');return '<span class="chip'+(state.filterStatus===p[0]?' on':'')+'" data-action="set-filter" data-id="'+p[0]+'">'+p[1]+'</span>'}).join('')+
+    ['all:Tất cả','wait:Chờ xếp thợ','booked:Đã đặt','soon:Sắp đến','late:Quá giờ','arrived:Đã đến','done:Hoàn tất','unremind:Chưa nhắc','noshow:Không đến','cancel:Đã hủy'].map(function(x){var p=x.split(':');return '<span class="chip'+(state.filterStatus===p[0]?' on':'')+'" data-action="set-filter" data-id="'+p[0]+'">'+p[1]+'</span>'}).join('')+
     '</div>'+
     '<div class="body"><div class="panel"><div class="hd">Lịch chờ xếp thợ <span class="badge" style="background:var(--neu)">'+waits.length+'</span></div>'+waitHtml+'</div>'+
     '<div class="grid">'+emptyOverlay+'<div class="g-head num">'+heads+'</div><div class="now" style="left:'+nowLeft+'px"><span>'+fmt(state.clock)+'</span></div>'+gridRows+'</div></div>'+
@@ -453,7 +455,8 @@ function mountCalendar(elId, seedFn, opts){
       '</div>';
     }
     return '<div class="pop" style="left:10px;top:120px;z-index:7"><div class="hd"><b>'+esc(a.cust.name)+'</b><span class="st '+lb.k+'">'+lb.t+'</span><span class="x" data-action="close-quick">✕</span></div>'+
-    '<dl class="kv num"><dt>Mã lịch</dt><dd>'+a.code+'</dd><dt>SĐT</dt><dd>'+esc(a.cust.phone||'—')+'</dd><dt>Giờ hẹn</dt><dd>'+fmt(a.start)+'</dd><dt>Dịch vụ</dt><dd>'+svcHtml+'</dd>'+(a.deposit?'<dt>Tiền cọc</dt><dd>'+a.deposit.amount.toLocaleString('vi-VN')+'đ · '+a.deposit.method+'</dd>':'')+(a.note?'<dt>Ghi chú</dt><dd>'+esc(a.note)+'</dd>':'')+'</dl>'+
+    '<dl class="kv num"><dt>Mã lịch</dt><dd>'+a.code+'</dd><dt>SĐT</dt><dd>'+esc(a.cust.phone||'—')+'</dd><dt>Giờ hẹn</dt><dd>'+fmt(a.start)+'</dd><dt>Dịch vụ</dt><dd>'+svcHtml+'</dd>'+(a.deposit?'<dt>Tiền cọc</dt><dd>'+a.deposit.amount.toLocaleString('vi-VN')+'đ · '+a.deposit.method+'</dd>':'')+'<dt>Kênh đặt</dt><dd>'+(a.channel||'Gọi điện')+'</dd>'+(a.note?'<dt>Ghi chú</dt><dd>'+esc(a.note)+'</dd>':'')+'</dl>'+
+    (a.status==='wait'||a.status==='booked'?'<label style="display:flex;gap:8px;align-items:center;margin:4px 0 12px;cursor:pointer;font-size:13px" data-action="toggle-remind" data-id="'+a.id+'"><span class="cb'+(a.reminded?' on':'')+'"></span>Đã nhắc khách</label>':'')+
     '<div class="acts" style="position:relative">'+acts+menu+'</div></div>';
   }
   function renderConfirm(){
@@ -479,7 +482,7 @@ function mountCalendar(elId, seedFn, opts){
     state.drawer={mode:'create',apptId:null,cust:{id:null,name:'',phone:''},custQuery:'',addingNew:false,newName:'',newPhone:'',
       date:'05/01/2027',time: prefill&&prefill.time!==undefined? fmt(prefill.time) : '14:00',
       services: prefill&&prefill.staffId? [svc('',prefill.staffId,60,null)] : [],
-      deposit:{amount:0,method:'Tiền mặt'},note:'',dirty:false,errors:{}};
+      deposit:{amount:0,method:'Tiền mặt'},channel:'Gọi điện',note:'',dirty:false,errors:{}};
     state.quick=null; render();
   }
   function openEdit(id){
@@ -487,7 +490,7 @@ function mountCalendar(elId, seedFn, opts){
     state.drawer={mode:'edit',apptId:id,cust:{id:a.cust.id,name:a.cust.name,phone:a.cust.phone},custQuery:'',addingNew:false,newName:'',newPhone:'',
       date:'05/01/2027',time:fmt(a.start),
       services:a.services.map(function(s){return {key:s.key,name:s.name,staffId:s.staffId,minutes:s.minutes,pkg:s.pkg};}),
-      deposit:a.deposit?{amount:a.deposit.amount,method:a.deposit.method}:{amount:0,method:'Tiền mặt'},note:a.note||'',dirty:false,errors:{}};
+      deposit:a.deposit?{amount:a.deposit.amount,method:a.deposit.method}:{amount:0,method:'Tiền mặt'},channel:a.channel||'Gọi điện',note:a.note||'',dirty:false,errors:{}};
     state.quick=null; render();
   }
   function drawerCustMatches(){
@@ -531,6 +534,7 @@ function mountCalendar(elId, seedFn, opts){
     '<div><div class="lbl">Dịch vụ đặt trước</div><div class="svc"><div class="r h"><span>Dịch vụ</span><span>Thợ</span><span>Phút</span><span></span></div>'+svcRows+'</div><div class="svc" style="border:0"><div class="add" data-action="add-svc">+ Thêm dịch vụ</div></div></div>'+
     '<div class="r2"><div><div class="lbl">Thời lượng (phút)</div><div class="field v num">'+totalMin+'</div><div class="help">Tự cộng từ dịch vụ</div></div><div><div class="lbl">Tiền cọc</div><div class="field v num"><input type="number" min="0" data-field="deposit" value="'+d.deposit.amount+'"></div></div></div>'+
     conflictAlerts+
+    '<div><div class="lbl">Kênh đặt lịch <i>*</i></div><div class="field v"><select data-field="channel">'+['Gọi điện','Zalo','Facebook','Đến trực tiếp','Khác'].map(function(k){return '<option'+(d.channel===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select></div></div>'+
     '<div><div class="lbl">Ghi chú</div><div class="field v" style="height:56px;align-items:flex-start;padding-top:8px"><textarea rows="2" data-field="note">'+esc(d.note)+'</textarea></div></div>'+
     '</div><div class="df"><button class="btn" data-action="try-close-drawer">Hủy bỏ</button><button class="btn" data-action="save-print">Lưu &amp; In</button><button class="btn primary" data-action="save-drawer">Lưu</button></div></div>';
   }
@@ -551,11 +555,11 @@ function mountCalendar(elId, seedFn, opts){
     if(d.apptId){
       var a=byId(d.apptId);
       a.cust={id:d.cust.id,name:d.cust.name,phone:d.cust.phone}; a.start=start; a.services=svcList;
-      a.deposit=d.deposit.amount>0?{amount:+d.deposit.amount,method:d.deposit.method}:null; a.note=d.note;
+      a.deposit=d.deposit.amount>0?{amount:+d.deposit.amount,method:d.deposit.method}:null; a.note=d.note; a.channel=d.channel;
       a.status=computeStatus(a);
     } else {
       state.appointments.push({id:Date.now()+Math.random(),code:nextCode(),cust:{id:d.cust.id,name:d.cust.name,phone:d.cust.phone},start:start,
-        services:svcList, deposit:d.deposit.amount>0?{amount:+d.deposit.amount,method:d.deposit.method}:null, note:d.note, status: svcList.length&&svcList.every(function(s){return s.staffId}) ?'booked':'wait'});
+        services:svcList, deposit:d.deposit.amount>0?{amount:+d.deposit.amount,method:d.deposit.method}:null, note:d.note, channel:d.channel, status: svcList.length&&svcList.every(function(s){return s.staffId}) ?'booked':'wait'});
     }
     state.drawer=null;
     setToast(printToo?'Đã lưu lịch hẹn. Chưa in được phiếu.':'Đã lưu lịch hẹn.', printToo?'warn':'ok');
@@ -620,9 +624,10 @@ function mountCalendar(elId, seedFn, opts){
       case 'toggle-menu': state.menuOpen = state.menuOpen===+id? null: +id; render(); break;
       case 'print': setToast('Đã in phiếu lịch hẹn.'); state.menuOpen=null; render(); break;
       case 'open-cancel': state.confirm={type:'cancel',id:+id}; state.menuOpen=null; render(); break;
+      case 'toggle-remind': var ar=byId(+id); ar.reminded=!ar.reminded; setToast(ar.reminded?'Đã đánh dấu nhắc khách.':'Đã bỏ đánh dấu nhắc khách.'); render(); break;
       case 'open-noshow': state.confirm={type:'noshow',id:+id}; state.menuOpen=null; render(); break;
       case 'do-noshow':
-        var an1=byId(+id); an1.status='cancel'; an1.note='Khách không đến';
+        var an1=byId(+id); an1.status='cancel'; an1.noshow=true;
         state.confirm=null; state.quick=null;
         setToast('Đã ghi nhận khách không đến.'); render(); break;
       case 'do-cancel':
@@ -630,7 +635,7 @@ function mountCalendar(elId, seedFn, opts){
         state.confirm=null; state.quick=null;
         setToast('Đã hủy lịch hẹn.'); render(); break;
       case 'restore':
-        var a2=byId(+id);
+        var a2=byId(+id); a2.noshow=false;
         a2.status = a2.services.length && a2.services.every(function(s){return s.staffId}) ? 'booked' : 'wait';
         state.quick=null;
         setToast('Đã khôi phục lịch hẹn.'); render(); break;
@@ -670,6 +675,7 @@ function mountCalendar(elId, seedFn, opts){
     else if(f==='time'){ d.time=e.target.value; render(); }
     else if(f==='deposit') d.deposit.amount=+e.target.value||0;
     else if(f==='note') d.note=e.target.value;
+    else if(f==='channel') d.channel=e.target.value;
   });
   el.addEventListener('change', function(e){
     var f=e.target.getAttribute('data-field'); if(!f) return;
@@ -720,7 +726,7 @@ mountCalendar('app-fl03', function(){ var d={
     {id:1,code:'LH000121',cust:{id:null,name:'Chị Vy',phone:'0909000003'},start:900,services:[svc('Gội đầu','lan',30)],deposit:null,note:'',status:'booked'},
     {id:2,code:'LH000122',cust:{id:null,name:'Chị Phương',phone:'0909000004'},start:960,services:[svc('Nối mi','hoa',90)],deposit:null,note:'',status:'booked'}
   ]};
-  d.drawer={mode:'create',apptId:null,cust:{id:null,name:'',phone:''},custQuery:'',addingNew:false,newName:'',newPhone:'',date:'05/01/2027',time:'14:00',services:[svc('','lan',60,null)],deposit:{amount:0,method:'Tiền mặt'},note:'',dirty:false,errors:{}};
+  d.drawer={mode:'create',apptId:null,cust:{id:null,name:'',phone:''},custQuery:'',addingNew:false,newName:'',newPhone:'',date:'05/01/2027',time:'14:00',services:[svc('','lan',60,null)],deposit:{amount:0,method:'Tiền mặt'},channel:'Gọi điện',note:'',dirty:false,errors:{}};
   return d;
 }, {showAdvance:false, showCreate:true});
 
@@ -733,7 +739,7 @@ mountCalendar('app-fl04', function(){ var d={
     {id:2,code:'LH000127',cust:{id:null,name:'Chị Hằng',phone:'0903456789'},start:660,services:[svc('Cắt da',null,20),svc('Sơn thường',null,25)],deposit:null,note:'',status:'wait'}
   ]};
   d.drawer={mode:'edit',apptId:2,cust:{id:null,name:'Chị Hằng',phone:'0903456789'},custQuery:'',addingNew:false,newName:'',newPhone:'',date:'05/01/2027',time:'11:00',
-    services:[svc('Cắt da',null,20),svc('Sơn thường',null,25)],deposit:{amount:0,method:'Tiền mặt'},note:'',dirty:false,errors:{}};
+    services:[svc('Cắt da',null,20),svc('Sơn thường',null,25)],deposit:{amount:0,method:'Tiền mặt'},channel:'Gọi điện',note:'',dirty:false,errors:{}};
   return d;
 }, {showAdvance:false, showCreate:true});
 
