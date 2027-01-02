@@ -42,8 +42,7 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Lưu & In thành công, in lỗi | Đã lưu lịch hẹn. Chưa in được phiếu. |
 | Hủy thành công | Đã hủy lịch hẹn. |
 | Khôi phục | Đã khôi phục lịch hẹn. |
-| Confirm khách không đến | Ghi nhận khách không đến? |
-| Khách không đến thành công | Đã ghi nhận khách không đến. |
+| Confirm hủy – lý do | Khách không đến (mặc định khi Quá giờ) · Khách báo hủy (mặc định còn lại) · Khác |
 | Cọc trên đơn (Alert thông tin) | Khách đã cọc {số tiền} ({hình thức}). |
 | Gói hết lượt khi Khách đến | Gói {tên gói} đã hết lượt. |
 | Tích Đã nhắc khách | Đã đánh dấu nhắc khách. |
@@ -95,7 +94,7 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Lưới | Cột thợ = "Thợ hiện trên lịch". Mặc định cuộn tới giờ hiện tại. Bấm ô trống → S4 với giờ + thợ điền sẵn. Bấm khối → S3. Lịch nhiều thợ hiện ở dòng mỗi thợ, cùng mã lịch |
 | Panel Chờ xếp thợ | Danh sách theo giờ hẹn; bấm → S3 (nút chính "Xếp thợ" mở S4 tại trường Thợ). Thu gọn bằng icon, nhớ lựa chọn theo người dùng |
 | Bảng (S2 Desktop) | Cột: Giờ hẹn · Khách (tên + SĐT) · Dịch vụ · Thợ · Thời lượng · Cọc · Trạng thái · Thao tác ghim (Khách đến · Sửa · ⋮ [In phiếu, Hủy lịch / Khôi phục]) |
-| S3 Xem nhanh | Khách, SĐT, giờ, dịch vụ – thợ từng dòng, cọc, ghi chú, trạng thái. Nút theo trạng thái: **Đã đặt** → Khách đến (Primary) · Sửa · ⋮ Hủy lịch. **Chờ xếp thợ** → Xếp thợ (Primary) · Khách đến · ⋮ [Sửa, In phiếu, Hủy lịch]. **Quá giờ** → ⋮ thêm Khách không đến. **Đã hủy** → Khôi phục. **Đã đến/Hoàn tất** → Xem đơn |
+| S3 Xem nhanh | Khách, SĐT, giờ, dịch vụ – thợ từng dòng, cọc, ghi chú, trạng thái. Nút theo trạng thái: **Đã đặt** → Khách đến (Primary) · Sửa · ⋮ Hủy lịch. **Chờ xếp thợ** → Xếp thợ (Primary) · Khách đến · ⋮ [Sửa, In phiếu, Hủy lịch]. Hủy lịch luôn chọn lý do (Khách không đến / Khách báo hủy / Khác). **Đã hủy** → Khôi phục. **Đã đến/Hoàn tất** → Xem đơn |
 | S4 Form | Thứ tự: Khách hàng (combobox tìm tên/SĐT, "+ Thêm khách mới" cuối danh sách) → Ngày, giờ → Dịch vụ (mỗi dòng: dịch vụ/gói · thợ · giờ bắt đầu (tự nối tiếp, sửa được) · thời lượng; "+ Thêm dịch vụ") → Thời lượng tổng (tự cộng, sửa tay được) → Tiền cọc, hình thức → Ghi chú. Footer: Hủy bỏ · Lưu & In · **Lưu** |
 | Chọn dịch vụ | Combobox. Khách có gói còn lượt → nhóm "Gói của khách" lên đầu, hiện "còn 7/10 lượt" |
 | Chọn thợ | Select theo dòng dịch vụ; thợ đang có lịch chồng giờ vẫn chọn được, có chú thích "Có lịch 14:00–15:00" |

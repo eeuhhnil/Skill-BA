@@ -241,7 +241,7 @@ section.fl>p.cap{color:var(--t2);margin:0 0 12px}
 
   <section class="fl" id="fl05">
     <h2>FL-05 · Hủy lịch, khách không đến, khôi phục</h2>
-    <p class="cap">Lịch Quá giờ: nhân viên chọn Khách đến (khách tới muộn), Khách không đến, hoặc Hủy lịch. Trong ngày hệ thống không tự hủy; qua 0h, lịch ngày cũ chưa xử lý được <b>tự ghi Khách không đến</b>, có thông báo đầu màn và nhãn "Tự động" (thử: bấm Xem trên thông báo). <b>Thử:</b> lịch Anh Tuấn đang Quá giờ sẵn — bấm vào, mở ⋮ chọn Khách không đến (hoặc Hủy lịch, nhập lý do); rồi lọc "Đã hủy" và bấm Khôi phục.</p>
+    <p class="cap">Lịch Quá giờ: nhân viên chọn Khách đến (khách tới muộn) hoặc Hủy lịch — hộp xác nhận chọn lý do, mặc định <b>Khách không đến</b> khi lịch Quá giờ. Trong ngày hệ thống không tự hủy; qua 0h, lịch ngày cũ chưa xử lý được <b>tự ghi Khách không đến</b>, có thông báo đầu màn và nhãn "Tự động" (thử: bấm Xem trên thông báo). <b>Thử:</b> lịch Anh Tuấn đang Quá giờ sẵn — bấm vào, mở ⋮ chọn Hủy lịch (lý do mặc định Khách không đến); rồi lọc "Đã hủy" và bấm Khôi phục.</p>
     <div id="app-fl05"></div>
   </section>
 
@@ -416,7 +416,6 @@ function mountCalendar(elId, seedFn, opts){
       menu='<div class="menu" style="right:14px;top:150px;width:170px">'+
         (a.status==='wait'?'<div class="o" data-action="open-edit" data-id="'+a.id+'">Sửa</div>':'')+
         (a.status!=='cancel'?'<div class="o" data-action="print" data-id="'+a.id+'">In phiếu</div>':'')+
-        (a.status==='booked'&&lb.k==='late'?'<div class="o" data-action="open-noshow" data-id="'+a.id+'">Khách không đến</div>':'')+
         (a.status==='wait'||a.status==='booked'?'<div class="o danger" data-action="open-cancel" data-id="'+a.id+'">Hủy lịch</div>':'')+
       '</div>';
     }
@@ -430,12 +429,9 @@ function mountCalendar(elId, seedFn, opts){
     var c=state.confirm;
     if(c.type==='cancel'){ var a=byId(c.id);
       return '<div class="confirm"><div class="ic d">!</div><b>Hủy lịch hẹn?</b><p class="num">Lịch của '+esc(a.cust.name)+' lúc '+fmt(a.start)+' sẽ chuyển sang Đã hủy.</p>'+(a.deposit?'<div class="alert" style="margin-bottom:12px"><span>Lịch có tiền cọc '+a.deposit.amount.toLocaleString('vi-VN')+'đ. Vui lòng đối chiếu với khách.</span></div>':'')+
-      '<div class="lbl">Lý do (không bắt buộc)</div><div class="field v" style="margin-bottom:16px"><input type="text" id="'+elId+'-cancel-reason" placeholder="Nhập lý do"></div>'+
+      '<div class="lbl">Lý do</div>'+[['noshow','Khách không đến'],['cust','Khách báo hủy'],['other','Khác']].map(function(r){return '<label style="display:flex;gap:8px;align-items:center;padding:4px 0;cursor:pointer" data-action="pick-reason" data-id="'+r[0]+'"><span class="rd'+(c.reason===r[0]?' on':'')+'" style="width:16px;height:16px;border-radius:50%;border:2px solid '+(c.reason===r[0]?'var(--brand)':'var(--border)')+';box-shadow:inset 0 0 0 3px #fff;background:'+(c.reason===r[0]?'var(--brand)':'#fff')+'"></span>'+r[1]+'</label>';}).join('')+
+      (c.reason==='other'?'<div class="field v" style="margin:6px 0 0"><input type="text" id="'+elId+'-cancel-reason" placeholder="Nhập lý do"></div>':'')+'<div style="height:14px"></div>'+
       '<div class="acts"><button class="btn" data-action="close-confirm">Đóng</button><button class="btn danger" data-action="do-cancel" data-id="'+a.id+'">Hủy lịch</button></div></div>';
-    }
-    if(c.type==='noshow'){ var an=byId(c.id);
-      return '<div class="confirm"><div class="ic w">!</div><b>Ghi nhận khách không đến?</b><p class="num">Lịch của '+esc(an.cust.name)+' lúc '+fmt(an.start)+' sẽ chuyển sang Đã hủy.</p>'+
-      '<div class="acts"><button class="btn" data-action="close-confirm">Đóng</button><button class="btn primary" data-action="do-noshow" data-id="'+an.id+'">Xác nhận</button></div></div>';
     }
     if(c.type==='exit'){
       return '<div class="confirm"><div class="ic w">?</div><b>Thoát mà không lưu thay đổi?</b><p>Thông tin vừa nhập sẽ không được lưu.</p><div class="acts"><button class="btn" data-action="close-confirm">Tiếp tục nhập</button><button class="btn primary" data-action="force-close-drawer">Thoát</button></div></div>';
@@ -590,16 +586,12 @@ function mountCalendar(elId, seedFn, opts){
       case 'open-edit': openEdit(+id); break;
       case 'toggle-menu': state.menuOpen = state.menuOpen===+id? null: +id; render(); break;
       case 'print': setToast('Đã in phiếu lịch hẹn.'); state.menuOpen=null; render(); break;
-      case 'open-cancel': state.confirm={type:'cancel',id:+id}; state.menuOpen=null; render(); break;
+      case 'open-cancel': state.confirm={type:'cancel',id:+id,reason:(label(byId(+id)).k==='late'?'noshow':'cust')}; state.menuOpen=null; render(); break;
+      case 'pick-reason': state.confirm.reason=id; render(); break;
       case 'dismiss-auto': e.preventDefault(); state.autoNotice=null; render(); break;
       case 'toggle-remind': var ar=byId(+id); ar.reminded=!ar.reminded; setToast(ar.reminded?'Đã đánh dấu nhắc khách.':'Đã bỏ đánh dấu nhắc khách.'); render(); break;
-      case 'open-noshow': state.confirm={type:'noshow',id:+id}; state.menuOpen=null; render(); break;
-      case 'do-noshow':
-        var an1=byId(+id); an1.status='cancel'; an1.noshow=true;
-        state.confirm=null; state.quick=null;
-        setToast('Đã ghi nhận khách không đến.'); render(); break;
       case 'do-cancel':
-        var a1=byId(+id); a1.status='cancel'; a1.note=(document.getElementById(elId+'-cancel-reason')||{}).value||a1.note;
+        var a1=byId(+id), rs=state.confirm.reason; a1.status='cancel'; a1.noshow=(rs==='noshow'); if(rs==='other') a1.note=(document.getElementById(elId+'-cancel-reason')||{}).value||a1.note;
         state.confirm=null; state.quick=null;
         setToast('Đã hủy lịch hẹn.'); render(); break;
       case 'restore':
