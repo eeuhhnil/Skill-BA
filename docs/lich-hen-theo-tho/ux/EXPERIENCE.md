@@ -45,6 +45,7 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Confirm hủy – lý do | Khách không đến (mặc định khi Quá giờ) · Khách báo hủy (mặc định còn lại) · Khác |
 | Cọc trên đơn (Alert thông tin) | Khách đã cọc {số tiền} ({hình thức}). |
 | Gói hết lượt khi Khách đến | Gói {tên gói} đã hết lượt. |
+| Gói hết hạn khi Khách đến | Gói {tên gói} đã hết hạn. |
 | Tích Đã nhắc khách | Đã đánh dấu nhắc khách. |
 | Bỏ tích Đã nhắc khách | Đã bỏ đánh dấu nhắc khách. |
 | Tải lịch lỗi | Chưa tải được lịch hẹn. Vui lòng thử lại. |
@@ -52,7 +53,7 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Giờ hẹn đã qua | Giờ hẹn phải sau thời điểm hiện tại. |
 | Thời lượng sai | Thời lượng phải lớn hơn 0. |
 | Tiền cọc sai | Tiền cọc không hợp lệ. |
-| Confirm bỏ thợ khỏi lịch | Bỏ {n} thợ khỏi lịch? {m} lịch chưa diễn ra sẽ về Chưa có thợ. |
+| Confirm bỏ thợ khỏi lịch | Bỏ {n} thợ khỏi lịch? {m} lịch chưa xử lý sẽ về Chưa có thợ. |
 | Chi nhánh chưa có nhân viên | Chi nhánh chưa có nhân viên đang hoạt động. |
 | Thợ không còn trên lịch | Thợ {tên} không còn trên lịch. |
 | Tạo đơn lỗi | Chưa tạo được đơn. Vui lòng thử lại. |
@@ -63,12 +64,12 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Lưu thiết lập | Đã cập nhật thiết lập lịch hẹn. |
 | Thiếu thời gian cảnh báo | Vui lòng nhập thời gian cảnh báo. |
 | Thiếu thời gian giữ lịch | Vui lòng nhập thời gian giữ lịch. |
-| Thời gian sai | Thời gian phải là số nguyên dương. |
+| Thời gian sai | Thời gian phải từ 1 đến 1440 phút. |
 | Thông báo tự ghi không đến | {n} lịch ngày {ngày} chưa xử lý đã được ghi Khách không đến. |
 | Xem nhanh lịch tự ghi | Tự ghi Khách không đến lúc {giờ} {ngày} do lịch chưa được xử lý. |
 | Tách đơn từ lịch hẹn | Không tách được đơn tạo từ lịch hẹn. |
-| Chặn xóa dịch vụ – tiêu đề | Không xóa được dịch vụ đang có lịch hẹn chưa diễn ra. |
-| Chặn xóa khách – tiêu đề | Không xóa được khách hàng đang có lịch hẹn chưa diễn ra. |
+| Chặn xóa dịch vụ – tiêu đề | Không xóa được dịch vụ đang có lịch hẹn chưa xử lý. |
+| Chặn xóa khách – tiêu đề | Không xóa được khách hàng đang có lịch hẹn chưa xử lý. |
 | Chặn xóa – mô tả | Vui lòng xử lý các lịch dưới đây trước khi xóa. |
 | Chặn xóa – dòng lịch (link) | {mã lịch} · {ngày} {giờ} · {khách} · {dịch vụ} |
 | Chặn xóa – quá 5 lịch | và {n} lịch khác · Xem tất cả |
@@ -79,13 +80,12 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Helper giữ lịch | Quá {Y} phút khách chưa đến, lịch hiện màu đỏ. |
 | Helper thợ hiện trên lịch | Bỏ tích thu ngân, tạp vụ không làm dịch vụ. |
 | Xếp thợ một chạm | Đã xếp thợ {tên}. |
-| Sau khi bấm Gọi / Zalo | Đánh dấu đã nhắc khách? |
 | Dấu đã nhắc | Đã nhắc {giờ} |
 | Ngày trống (hướng dẫn) | 1. Bấm ô trống để đặt lịch · 2. Khách tới, bấm Khách đến · 3. Thanh toán như bán hàng thường |
 | Lối tắt trong Thiết lập | + Thêm nhân viên |
 | Thêm nhân viên từ lịch – thành công | Đã thêm nhân viên {tên}. |
 | Sửa kết quả – thành công | Đã cập nhật kết quả lịch hẹn. |
-| Sửa kết quả – chọn đơn liên kết | Chọn đơn của khách ngày {ngày} · Không có đơn |
+| Sửa kết quả – Khách đã đến | Chỉ ghi nhận, không tạo đơn, không thay đổi tiền. |
 | Nhãn ghi bổ sung | Xong · ghi bổ sung |
 | Bán hàng – danh sách nhân viên phục vụ | Trống · Có lịch hẹn {giờ}–{giờ} |
 | Bán hàng – chọn người có lịch hẹn (Alert) | {Tên} có lịch hẹn {giờ}–{giờ} với {khách}. |

@@ -85,7 +85,7 @@ Nút **Lưu** / **Lưu & In**.
 - Đơn tạo từ Khách đến: **gộp** với đơn khác được (lịch đi theo đơn sau gộp), **không tách** được.
 - Lịch và danh sách thợ theo **chi nhánh** đang đăng nhập.
 - Khách đến không có lịch: bán hàng bình thường, không bắt buộc tạo lịch.
-- Thợ bị bỏ khỏi "Thợ hiện trên lịch" hoặc ngừng làm việc: lịch **chưa diễn ra** của thợ chuyển về Chưa có thợ.
+- Thợ bị bỏ khỏi "Thợ hiện trên lịch" hoặc ngừng làm việc: lịch **chưa xử lý** của thợ chuyển về Chưa có thợ.
 
 - **Tên trạng thái** theo cách tiệm vẫn nói: Chưa có thợ · Đã hẹn · Đang làm · Xong · Đã hủy (tham khảo `doi-thu.md`: đối thủ dùng Checkin/Checkout khó hiểu).
 
@@ -93,9 +93,9 @@ Nút **Lưu** / **Lưu & In**.
 
 | Chức năng | Ảnh hưởng |
 |---|---|
-| Danh mục sản phẩm (dịch vụ) | Thêm trường **Thời lượng (phút)**, không bắt buộc, chỉ dùng để xếp lịch, **không đổi cách tính giá** (khác thời gian tính tiền của loại Dịch vụ). Nhập / xuất Excel sản phẩm không thêm cột đợt này. Chặn xóa dịch vụ còn lịch chưa diễn ra, báo rõ từng lịch kèm link mở lịch đó |
-| Khách hàng | Tạo khách mới từ lịch hẹn theo SĐT; SĐT trùng thì gắn khách có sẵn. Chặn xóa khách còn lịch chưa diễn ra, báo rõ từng lịch kèm link mở lịch đó |
-| Nhân viên | Ngừng làm việc / bỏ khỏi lịch → lịch chưa diễn ra của thợ về Chưa có thợ |
+| Danh mục sản phẩm (dịch vụ) | Thêm trường **Thời lượng (phút)**, không bắt buộc, chỉ dùng để xếp lịch, **không đổi cách tính giá** (khác thời gian tính tiền của loại Dịch vụ). Nhập / xuất Excel sản phẩm không thêm cột đợt này. Chặn xóa dịch vụ còn lịch chưa xử lý, báo rõ từng lịch kèm link mở lịch đó |
+| Khách hàng | Tạo khách mới từ lịch hẹn theo SĐT; SĐT trùng thì gắn khách có sẵn. Chặn xóa khách còn lịch chưa xử lý, báo rõ từng lịch kèm link mở lịch đó |
+| Nhân viên | Ngừng làm việc / bỏ khỏi lịch → lịch chưa xử lý của thợ về Chưa có thợ |
 | Phân quyền | Không đổi: **không phân quyền riêng**, mọi người dùng chi nhánh đều dùng được Lịch hẹn |
 | Thiết lập in | Thêm mẫu in **Phiếu lịch hẹn** (khách, giờ, dịch vụ – thợ, cọc, ghi chú) |
 | Bán hàng | Thêm nút Lịch hẹn; đơn tạo từ Khách đến mang sẵn khách, dịch vụ, thợ, gói; cọc chỉ hiện thông tin |
