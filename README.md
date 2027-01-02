@@ -29,7 +29,7 @@ Mỗi skill lấy **đầu ra của skill trước làm đầu vào**, nên ch�
 ```
  BƯỚC 1                                                            BƯỚC 3                         BƯỚC 5
  ──────────────────────────────────────────────────────────────    ────────────────────────────   ─────────
- brainstorming ─▶ deep-recon ─▶ product-brief ─▶ impact-analysis   ux ─▶ easypos-design           srs
+ brainstorming ─▶ deep-recon ─▶ product-brief ─▶ impact-analysis   ux ─▶ easypos-figma            srs
       │               │              │                 │              │             │              │
       ▼               ▼              ▼                 ▼              ▼             ▼              ▼
  brainstorm-     research.md     brief.md          impact.md     wireframe      màn Figma       srs.md
@@ -197,7 +197,7 @@ Có 2 cách, cả hai đều được:
 
 ```
  ① Tóm tắt thay đổi: đọc dữ liệu gì, ghi ra dữ liệu gì
- ② Quét Confluence space EP (chỉ đọc, không sửa trang nào)
+ ② Quét Confluence space của nhóm (chỉ đọc, không sửa trang nào)
  ③ Tìm các chức năng/màn hình/dữ liệu bị ảnh hưởng
  ④ Lập ma trận tác động + sơ đồ phụ thuộc
  ⑤ Chỉ ra MÂU THUẪN: giữa brief và Confluence, và giữa các trang Confluence với nhau
@@ -232,7 +232,7 @@ Có 2 cách, cả hai đều được:
                 │ Rồi
                 ▼
   ┌────────────────────────────┐
-  │ 3b. MÀN FIGMA CÓ MÀU       │   easypos-design
+  │ 3b. MÀN FIGMA CÓ MÀU       │   easypos-figma
   │     đúng design system     │   → frame trên Figma
   └─────────────┬──────────────┘
                 ▼
@@ -267,32 +267,33 @@ Có 2 cách, cả hai đều được:
 ```
 
 > 💡 Mở file `.excalidraw` bằng excalidraw.com hoặc extension Excalidraw trong VS Code để xem và chỉnh tay.
-> ⚠️ Ở bước này **chỉ lấy `EXPERIENCE.md` và wireframe**. Nếu skill đề nghị làm bảng màu, hướng thiết kế hay bản mock HTML thì **từ chối**, vì phần hình thức do `easypos-design` lo ở 3b.
+> ⚠️ Ở bước này **chỉ lấy `EXPERIENCE.md` và wireframe**. Nếu skill đề nghị làm bảng màu, hướng thiết kế hay bản mock HTML thì **từ chối**, vì phần hình thức do `easypos-figma` lo ở 3b.
 
-### 3b. Màn Figma có màu: `easypos-design`
+### 3b. Màn Figma có màu: `easypos-figma`
 
 | | |
 |---|---|
-| **Câu gọi mẫu** | `Chuyển wireframe docs/kiem-ke-kho/ux/wireframes/phieu-kiem-ke.excalidraw sang Figma: <link file Figma>` |
-| **Đầu vào** | File `.excalidraw` **đã chốt** + link Figma |
+| **Câu gọi mẫu** | `/easypos-figma` (để trống: skill tự tìm wireframe trong `docs/*/ux/`), hoặc `/easypos-figma Vẽ màn danh sách phiếu kiểm kê, web 1440` |
+| **Đầu vào** | File `.excalidraw` **đã chốt**, hoặc mô tả màn cần vẽ. Skill hỏi link file Figma đích, page và design system (kit trong `design-kits/`, mặc định `pos`) |
 | **Đầu ra** | Frame màu trên Figma + `docs/<nghiệp-vụ>/ux/figma/figma-log.md` |
+| **Cần có** | Figma Desktop đang mở file đích và chạy plugin **Reqwise Figma MCP** (xem Bước 8 trong `HUONG-DAN-CAI-DAT.md`) |
 
 **Skill sẽ làm gì:**
 - **Giữ đúng bố cục và nội dung của wireframe.** Skill không tự thêm hay bớt trường, nút hoặc bước.
-- **Chỉ dùng component và màu từ library EasyPOS**, không tự vẽ tay.
-- **Thành phần library chưa có** thì skill làm bản nháp, để ở page `Chờ duyệt` và báo lại cho designer.
-- **Ghi lại mọi thứ trong `figma-log.md`:** link từng màn, các giả định `[ASSUMPTION]`, câu hỏi mở.
+- **Chỉ dùng component và token trong design kit đã chọn**, ưu tiên clone màn tham chiếu cùng loại đã có trong file.
+- **Thành phần design system chưa có** thì skill liệt kê, ghi rõ phần nào phải tự ghép, và báo lại.
+- **Ghi lại mọi thứ trong `figma-log.md`:** file, page, kit đã chọn, node id từng màn, các giả định `[ASSUMPTION]`, câu hỏi mở.
 
-**Các chế độ khác của skill:**
-- `Kiểm tra màn Figma <link> theo design system`: chấm xem màn đã đúng chuẩn EasyPOS chưa.
-- `Cập nhật màn <tên> theo wireframe mới`: skill tạo phiên bản mới cạnh bản cũ, không sửa đè.
+**Việc khác skill làm được:**
+- Hỏi về design system: `design system có component X không`, `màn Y đang thế nào`.
+- Vẽ sơ đồ: chuyển sang các skill `/figma-userflow`, `/figma-state`… tương ứng.
 
 ### ✅ Checklist hoàn thành Bước 3
 
 - [ ] Luồng trong `EXPERIENCE.md` đã có đủ nhánh lỗi và trường hợp biên
 - [ ] Wireframe trắng đen đã được team đồng ý **trước khi** lên Figma
 - [ ] `figma-log.md` không còn `[ASSUMPTION]` hoặc câu hỏi mở chưa trả lời
-- [ ] Thành phần ở page `Chờ duyệt` đã báo cho designer
+- [ ] Các thành phần thiếu trong design system (mục 3 của `figma-log.md`) đã báo cho designer
 
 ---
 
@@ -341,11 +342,64 @@ Có 2 cách, cả hai đều được:
 
 > 💡 Sơ đồ luồng trong SRS được viết bằng `mermaid`.
 
+### Vẽ luồng màn hình theo FR: `figma-luong-man-hinh`
+
+Dùng **sau khi SRS đã có luồng xử lý và các màn đã có trên Figma**. Mỗi FR được vẽ thành một khung trên Figma: các màn thật xếp theo thứ tự bước, mũi tên nối từ chỗ bấm sang màn tiếp theo. Dev và QC nhìn là biết bấm gì → ra màn nào → hệ thống làm gì.
+
+Khung mẫu: [FR-01 · Luồng màn hình – Tab Tổng món](https://www.figma.com/design/sWkzUgnnhnNGnj94KXzim7/Pos?node-id=7260-163702).
+
+| | |
+|---|---|
+| **Câu gọi mẫu** | `/figma-luong-man-hinh`, hoặc `/figma-luong-man-hinh docs/qr-order/srs/srs.md vẽ tất cả luồng`, hoặc `Vẽ luồng màn hình FR-02 của SRS kiểm kê kho` |
+| **Đầu vào** | File SRS (mục Luồng xử lý của từng FR) + link file Figma và page muốn vẽ. Nghiệp vụ đã có `figma-log.md` thì skill lấy file, page và node id màn từ đó, chỉ hỏi xác nhận |
+| **Đầu ra** | Mỗi FR (và mỗi nền tảng nếu chọn) một khung `FR-xx · Luồng màn hình – <tên>` trên Figma, ghi thêm vào `docs/<nghiệp-vụ>/ux/figma/figma-log.md` |
+| **Cần có** | Figma Desktop đang mở file đích và chạy plugin **Reqwise Figma MCP** (xem Bước 8 trong `HUONG-DAN-CAI-DAT.md`). Các màn của nghiệp vụ **đã được vẽ** trên Figma (bằng `easypos-figma` hoặc do designer) |
+
+**Đọc khung như thế nào:**
+
+```
+   ┌────────────────────┐          ┌────────────────────┐
+   │ Ô chú thích trắng: │          │ Phản hồi hệ thống  │   ← cột "Phản hồi hệ thống"
+   │ phản hồi hệ thống  │          │ ở bước tiếp theo   │
+   └────────────────────┘          └────────────────────┘
+   ┌────────────────────┐          ┌────────────────────┐
+   │  Màn bước 1        │  Nhấn    │  Màn bước 2        │   ← HÀNG TRÊN: luồng chính
+   │        [▢ nút] ────┼─"Nhận"──▶│                    │     [▢] viền xanh = chỗ bấm
+   └────────────────────┘  đơn"    └────────────────────┘     nhãn xanh = hành động người dùng
+            │                                ▲
+            ▼                                ┆ nét đứt = Hủy / quay lại
+   ┌────────────────────┐          ┌────────────────────┐
+   │  Màn nhánh 3a      │          │  Màn lỗi 5d        │   ← HÀNG DƯỚI: luồng rẽ nhánh, luồng lỗi
+   └────────────────────┘          └────────────────────┘
+```
+
+**Skill sẽ làm gì:**
+
+```
+ ① Hỏi: link Figma + page, file SRS, FR nào (một / vài / tất cả), vẽ theo nền tảng nào
+ ② Kiểm tra plugin Figma đã kết nối, đúng file
+ ③ Đọc từng FR trong SRS:
+      Hành động người dùng → nhãn mũi tên + khung xanh chỗ bấm
+      Phản hồi hệ thống    → ô chú thích trên màn
+      Alternative / Exception flow → hàng dưới
+ ④ Tìm màn thật trên Figma (theo figma-log.md hoặc tên / mã màn)
+ ⑤ Trình bảng storyboard (bước → màn → mũi tên) để bạn DUYỆT
+ ⑥ Vẽ, tự kiểm tra bố cục, chụp ảnh kiểm tra
+ ⑦ Ghi figma-log.md, báo cáo bước thiếu màn và chỗ SRS lệch thiết kế
+```
+
+**Lưu ý:**
+- **Skill chỉ clone màn có sẵn, không tự vẽ UI mới** và không sửa màn gốc. Bước nào chưa có màn (toast, popup, phiếu in…) thì skill chỉ ghi vào chú thích và liệt kê trong báo cáo. Cần màn đó thì vẽ thêm bằng `/easypos-figma` rồi chạy lại.
+- **Duyệt kỹ bảng storyboard ở bước ⑤.** Thứ tự màn, nhánh nào ở hàng dưới, nhãn mũi tên đều chốt ở đây. Sửa trước khi vẽ thì nhanh hơn sửa trên Figma.
+- **Sau khi vẽ, màn kéo được nhưng mũi tên không tự chạy theo.** Muốn sắp lại thì kéo lại mũi tên, hoặc gọi lại skill và chọn **vẽ đè vào khung cũ** (giữ nguyên vị trí và comment trên khung).
+- SRS thay đổi luồng → chạy lại skill cho FR đó, chọn vẽ đè.
+
 ### ✅ Checklist hoàn thành Bước 5
 
 - [ ] Đã chạy `srs` ở chế độ Validate và sửa hết các lỗi
 - [ ] Không còn `[ASSUMPTION]`
 - [ ] Mỗi màn trong SRS khớp với màn Figma đã chốt ở Bước 4
+- [ ] (Nên có) Đã vẽ luồng màn hình cho từng FR bằng `figma-luong-man-hinh` và xử lý các bước thiếu màn trong báo cáo
 - [ ] Đã gửi SRS cho dev/QC trước buổi đào tạo
 
 ---
@@ -354,7 +408,7 @@ Có 2 cách, cả hai đều được:
 
 Skill **không đẩy tài liệu lên Confluence**. Mọi tài liệu chỉ lưu dạng file Markdown trong `docs/`.
 
-Skill chỉ **đọc** Confluence (space EP) khi cần:
+Skill chỉ **đọc** Confluence (space của nhóm, khai báo ở Bước 6.3 của `HUONG-DAN-CAI-DAT.md`) khi cần:
 - `impact-analysis` quét các trang có sẵn để tìm chức năng, dữ liệu bị ảnh hưởng.
 - `srs` kiểm tra nghiệp vụ đã có SRS trên Confluence chưa, hoặc tải một trang có sẵn về để cập nhật.
 
@@ -381,7 +435,7 @@ Mỗi nghiệp vụ có **một thư mục riêng** trong `docs/`, đặt theo t
      ├── ux/
      │   ├── EXPERIENCE.md                 ← 3a
      │   ├── wireframes/*.excalidraw       ← 3a  ⭐
-     │   └── figma/figma-log.md            ← 3b
+     │   └── figma/figma-log.md            ← 3b (+ khung luồng màn hình ở 5)
      └── srs/
          └── srs.md                        ← 5   ⭐
 ```
@@ -406,6 +460,7 @@ Lần đầu làm một nghiệp vụ, skill sẽ đề xuất tên thư mục v
 | Kiểm tra màn Figma | `Kiểm tra màn Figma <link> theo design system` | 3b |
 | Viết SRS | `Viết SRS cho …` | 5 |
 | Kiểm tra SRS | `Kiểm tra SRS …` | 5 |
+| Vẽ luồng màn hình từng FR lên Figma | `/figma-luong-man-hinh <file srs.md> vẽ tất cả luồng` | 5 |
 | Không biết bước tiếp theo | `/help` hoặc `Bước tiếp theo nên làm gì?` | — |
 
 ---
