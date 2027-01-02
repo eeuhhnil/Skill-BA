@@ -652,7 +652,7 @@ Không có màn riêng; kết quả hiện trên FR-01.
 | Bước | Điều kiện | Phản hồi hệ thống |
 | :---- | :---- | :---- |
 | 3a | Có lịch được tự ghi | Màn Lịch hẹn hiện suốt ngày "{n} lịch ngày {ngày} chưa xử lý đã được ghi Khách không đến." kèm Xem; lịch có nhãn "Không đến ⓘ", xem nhanh ghi "Tự ghi Khách không đến lúc {giờ} {ngày} do lịch chưa được xử lý." |
-| 4a | Thợ bị ngừng hoạt động ở nơi không có màn đang thao tác (HRM, app Mobile) | Không báo; lịch vẫn chuyển sang nhóm Chưa có thợ và có mốc lịch sử |
+| 4a | Thợ bị ngừng hoạt động ở nơi không có màn đang thao tác (ngừng nhân viên trên app Mobile) | Không báo; lịch vẫn chuyển sang nhóm Chưa có thợ và có mốc lịch sử |
 
 **Exception flow – Luồng lỗi**
 
@@ -784,7 +784,8 @@ Chưa có tài liệu phân tích ảnh hưởng riêng; mục này đi theo dan
 | Báo cáo | Doanh thu, lợi nhuận, theo nhân viên, hoa hồng, cuối ngày | Không đổi. Báo cáo lịch hẹn (tỷ lệ không đến, kênh đặt) làm T3, dùng lý do hủy và kênh đặt của đợt này |
 | Báo cáo | Báo cáo theo dịch vụ, theo khách hàng | Không đổi: số liệu lấy từ đơn; lịch chưa Khách đến không vào báo cáo |
 | Tích hợp | Zalo OA – Gửi tin tự động | Sự kiện tạo / đổi lịch, mốc nhắc (T2); gửi được thì tự đánh dấu đã nhắc |
-| Tích hợp | EasyBooks, EasyInvoice, HRM | Không đổi |
+| Tích hợp | EasyBooks, EasyInvoice | Không đổi |
+| Tích hợp | HRM | Không áp dụng: EasyPOS chưa tích hợp HRM |
 | Hệ thống | Nhật ký hệ thống | Ghi mọi thao tác lịch hẹn và thiết lập (người làm, thời điểm); nguồn cho mục Lịch sử |
 | Dữ liệu cũ | Cửa hàng Nail & Spa hiện có | Thiết lập mặc định 60 / 15 phút, mọi nhân viên đang hoạt động hiện trên lịch; dịch vụ cũ chưa có thời lượng tính 60 phút, tiệm nhập dần trên màn sửa dịch vụ; tạo sẵn mẫu Phiếu lịch hẹn |
 | Dữ liệu cũ | Đổi loại hình | Hiện chưa có chức năng đổi loại hình; nếu có: rời Nail & Spa thì ẩn Lịch hẹn, giữ dữ liệu |
