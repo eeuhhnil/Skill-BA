@@ -51,6 +51,7 @@ Nhãn màu tự đổi theo giờ trên lịch Đã hẹn (không phải trạng
 1. Màn Lịch hẹn mở **hôm nay**: **Lưới** thợ × giờ, bên trái là nhóm **Chưa có thợ** (gợi ý "Chọn thợ để lịch hiện trên lưới."). Dưới thanh lọc có chú thích màu. Tablet dọc xem dạng **Danh sách**.
 2. Lọc nhanh bằng 5 nút: **Tất cả · Chưa có thợ · Quá giờ · Chưa nhắc · Đã hủy**; chọn ngày, chọn thợ, tìm theo tên / SĐT / mã lịch.
 3. Bấm một lịch → **xem nhanh**: khách, giờ, dịch vụ – thợ, cọc, ghi chú, các nút theo trạng thái. Nút **Gọi** / **Zalo** để nhắc khách (FL-02b).
+   - Cuối xem nhanh là mục **Lịch sử** từ lúc tạo lịch: 3 mốc gần nhất (giờ ngày · người làm · việc đã làm), bấm "Xem thêm {n} mốc" để xem hết (BR-LH-37).
 4. **⚙ Thiết lập** (ai cũng chỉnh được, áp dụng cả chi nhánh), mỗi ô có câu ví dụ:
    - Cảnh báo sắp đến trước — mặc định 60 phút ("Lịch hiện màu vàng trước giờ hẹn 60 phút.")
    - Giữ lịch sau giờ hẹn — mặc định 15 phút ("Quá 15 phút khách chưa đến, lịch hiện màu đỏ.")
@@ -136,7 +137,7 @@ Nhãn màu tự đổi theo giờ trên lịch Đã hẹn (không phải trạng
 - Lịch có cọc → hộp xác nhận nhắc "Khách đã cọc {số tiền}." Hoàn / giữ cọc xử lý ngoài hệ thống.
 - **0h hôm sau**, lịch ngày cũ chưa ai xử lý (còn Đã hẹn / Chưa có thợ) **tự hủy với lý do Khách không đến**, nhãn "Không đến" kèm ⓘ: "Tự ghi Khách không đến lúc {giờ} {ngày} do lịch chưa được xử lý."
 - Chỉ khôi phục lịch từ hôm nay trở đi ("Chỉ khôi phục được lịch từ hôm nay trở đi.").
-- **Sửa kết quả** (mọi lịch Đã hủy, kể cả lịch hệ thống tự ghi): bấm **Sửa** → chọn lại: Khách không đến / Khách báo hủy / Khác, hoặc **Khách đã đến** (chỉ lịch ngày đã qua) → Lưu, báo "Đã cập nhật kết quả lịch hẹn." Xem nhanh có mục **Lịch sử**: mỗi lần đổi kết quả là một mốc (giờ ngày · người làm · kết quả), mốc mới nhất trên cùng; mốc do hệ thống tự ghi hiện người làm là "Hệ thống" (BR-LH-37). Lịch tự ghi sau khi sửa bỏ ⓘ. Báo cáo tỷ lệ không đến tính theo kết quả mới.
+- **Sửa kết quả** (mọi lịch Đã hủy, kể cả lịch hệ thống tự ghi): bấm **Sửa** → chọn lại: Khách không đến / Khách báo hủy / Khác, hoặc **Khách đã đến** (chỉ lịch ngày đã qua) → Lưu, báo "Đã cập nhật kết quả lịch hẹn." Lần sửa được thêm một mốc vào mục **Lịch sử** của lịch; mốc do hệ thống tự ghi hiện người làm là "Hệ thống" (BR-LH-37). Lịch tự ghi sau khi sửa bỏ ⓘ. Báo cáo tỷ lệ không đến tính theo kết quả mới.
 - **Khách đã đến (ghi bổ sung):** dùng khi khách có đến nhưng quên bấm Khách đến. Hệ thống hiện các đơn của khách đó trong ngày hẹn để **liên kết** (chọn một đơn, hoặc "Không có đơn") → lịch chuyển **Xong**, nhãn "Xong · ghi bổ sung". **Không tạo đơn mới, không đổi tiền, doanh thu, gói, hoa hồng** — đơn thật đã bán lúc đó vẫn giữ nguyên (BR-LH-36). Lịch hôm nay hủy nhầm mà khách đang ở tiệm thì dùng Khôi phục rồi bấm Khách đến như thường.
 - Lịch Đang làm / Xong không hủy được; khách bỏ về thì hủy đơn (FL-04).
 
@@ -188,7 +189,7 @@ Nhãn màu tự đổi theo giờ trên lịch Đã hẹn (không phải trạng
 | BR-LH-34 | Ngày chưa có lịch hiện hướng dẫn 3 bước + nút Đặt lịch |
 | BR-LH-35 | Thiết lập lịch hẹn có lối tắt **+ Thêm nhân viên**: mở màn Nhân viên với pop-up Thêm nhân viên mở sẵn (thêm nhân viên theo đúng luồng Nhân viên hiện có, không làm form riêng). Thay đổi chưa lưu trong Thiết lập → hỏi "Thoát mà không lưu thay đổi?" trước khi chuyển. Màn Nhân viên mở từ lối tắt này có nút Quay lại Lịch hẹn |
 | BR-LH-36 | Sửa lịch Đã hủy ngày cũ thành **Khách đã đến**: lịch chuyển Xong (ghi bổ sung), chỉ liên kết với đơn có sẵn của khách trong ngày hẹn (không bắt buộc); không tạo đơn, không đụng tiền, doanh thu, thuế, gói, hoa hồng. Một đơn chỉ liên kết một lịch |
-| BR-LH-37 | Lịch Đã hủy / Xong · ghi bổ sung có mục **Lịch sử** trong xem nhanh: mỗi lần đổi kết quả (hủy, tự ghi không đến, sửa kết quả, khôi phục) là một mốc gồm thời điểm, người làm (hoặc "Hệ thống"), kết quả và ghi chú / đơn liên kết nếu có; mới nhất trên cùng |
+| BR-LH-37 | Mọi lịch có mục **Lịch sử** trong xem nhanh, ghi **từ lúc tạo**: tạo lịch, sửa (giờ, thợ, dịch vụ, cọc), xếp thợ, nhắc khách, Khách đến, thanh toán xong, hủy đơn, hủy lịch, tự ghi không đến, sửa kết quả, khôi phục. Mỗi mốc: thời điểm · người làm (hoặc "Hệ thống") · việc đã làm (thay đổi chính, đơn liên kết, ghi chú nếu có). Mới nhất trên cùng; hiện 3 mốc gần nhất, còn lại bấm "Xem thêm {n} mốc". Chỉ xem, không sửa, không xóa |
 | BR-LH-30 | (Dự phòng) Nếu sau này cho đổi loại hình: rời Nail & Spa thì ẩn Lịch hẹn, giữ dữ liệu. Hiện chưa có chức năng đổi loại hình |
 
 **Đặt lịch, nhắc khách**

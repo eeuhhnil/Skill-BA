@@ -396,12 +396,14 @@ var STEPS=[
   '<div class="lbl" style="margin-top:10px">Chọn đơn của khách ngày 04/01/2027</div><div class="list"><div class="o"><span><span class="rd on"></span> DH000611 · 16:05 · Sơn gel – Lan</span><span>200.000</span></div><div class="o"><span><span class="rd"></span> Không có đơn</span><span></span></div></div>'+
   '<div class="help" style="margin:-4px 0 14px">Không tạo đơn mới, không thay đổi tiền.</div>'+
   '<div class="acts"><button class="btn">Đóng</button><button class="btn p" data-k="savr">Lưu</button></div></div>'})}},
-{g:'Hủy, không đến',t:'Đã sửa: lịch Xong · ghi bổ sung',x:'Lịch chị Lan chuyển "Xong · ghi bổ sung", liên kết đơn DH000611, bỏ ⓘ. Mục Lịch sử hiện 2 mốc: hệ thống tự ghi lúc 00:00, Thảo sửa lúc 08:12. Báo cáo tỷ lệ không đến không còn đếm lịch này.',y:'Ca sau mở ra vẫn hiểu chuyện gì đã xảy ra.',k:'hist',tip:'Lịch sử thay đổi',
+{g:'Hủy, không đến',t:'Đã sửa: lịch Xong · ghi bổ sung',x:'Lịch chị Lan chuyển "Xong · ghi bổ sung", liên kết đơn DH000611, bỏ ⓘ. Mục Lịch sử ghi từ lúc tạo: tạo lịch, đổi giờ, nhắc khách, hệ thống tự ghi không đến, Thảo sửa thành khách đã đến. Báo cáo tỷ lệ không đến không còn đếm lịch này.',y:'Ca sau mở ra vẫn hiểu chuyện gì đã xảy ra.',k:'hist',tip:'Lịch sử từ lúc tạo',
  s:function(){return cal({clock:'08:12',chip:'cancel',blocks:[],over:'<div class="pop" style="left:360px;top:230px;width:380px"><div class="hd"><b>Chị Lan</b><span class="st done">Xong · ghi bổ sung</span><span class="x">✕</span></div>'+
   '<dl class="kv"><dt>Giờ hẹn</dt><dd>04/01 · 16:00</dd><dt>Dịch vụ</dt><dd>Sơn gel – Lan</dd><dt>Đơn</dt><dd style="color:var(--brand);font-weight:600">DH000611 · 200.000</dd></dl>'+
   '<div data-k="hist" style="margin-bottom:12px"><div class="lbl" style="margin-bottom:6px">Lịch sử</div><div class="tl">'+
   '<div class="ti cur"><i></i><div><b>08:12 05/01/2027 · Thảo</b><span>Sửa thành Khách đã đến · liên kết DH000611</span></div></div>'+
-  '<div class="ti"><i></i><div><b>00:00 05/01/2027 · Hệ thống</b><span>Tự ghi Khách không đến</span></div></div></div></div>'+
+  '<div class="ti"><i></i><div><b>00:00 05/01/2027 · Hệ thống</b><span>Tự ghi Khách không đến</span></div></div>'+
+  '<div class="ti"><i></i><div><b>15:10 04/01/2027 · Thảo</b><span>Đã nhắc qua Zalo</span></div></div>'+
+  '</div><div style="color:var(--brand);font-weight:600;font-size:12.5px;margin:6px 0 0 20px">Xem thêm 2 mốc ▾ <span style="color:var(--t2);font-weight:400">(đổi giờ, tạo lịch 20:05 03/01)</span></div></div>'+
   '<div class="acts"><button class="btn">Xem đơn</button></div></div>'+toast('Đã cập nhật kết quả lịch hẹn.')})}}
 ];
 
