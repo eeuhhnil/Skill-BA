@@ -311,13 +311,13 @@ var STEPS=[
  s:function(){return salesScreen({badge:1})}},
 {g:'Bắt đầu',t:'Lần đầu mở: hướng dẫn 3 bước',x:'Ngày chưa có lịch, màn hiện ngay 3 bước dùng và nút Đặt lịch. Người mới không cần ai chỉ.',y:'Đọc 5 giây là biết dùng.',k:'empty',tip:'Hướng dẫn ngay trên màn trống',
  s:function(){return cal({clock:'08:30',blocks:[],empty:'<div class="state" data-k="empty"><div class="ico">▦</div><b>Chưa có lịch hẹn trong ngày.</b><div class="steps3">1. Bấm ô trống để đặt lịch<br>2. Khách tới, bấm <b>Khách đến</b><br>3. Thanh toán như bán hàng thường</div><button class="btn p sm">+ Đặt lịch</button></div>'})}},
-{g:'Bắt đầu',t:'Thiết lập ngay trên màn lịch',x:'Bấm ⚙ Thiết lập: thời gian báo Sắp đến, thời gian giữ lịch, thợ hiện trên lịch. Mặc định đã dùng được (60 / 15 phút, mọi nhân viên). Thiếu thợ thì bấm "+ Thêm nhân viên" — sang màn Nhân viên với pop-up thêm mở sẵn.',y:'Không phải tìm trong Cài đặt; mỗi ô có câu giải thích.',k:'addnv',tip:'Thêm thợ mới ngay từ đây',
+{g:'Bắt đầu',t:'Thiết lập ngay trên màn lịch',x:'Bấm ⚙ Thiết lập: thời gian báo Sắp đến, thời gian giữ lịch, thợ hiện trên lịch. Mặc định đã dùng được (60 / 15 phút, mọi nhân viên). Nhân viên mới thêm ở màn Nhân viên tự hiện trên lịch.',y:'Không phải tìm trong Cài đặt; mỗi ô có câu giải thích.',k:'staffl',tip:'Chọn thợ hiện trên lịch',
  s:function(){return cal({clock:'08:30',blocks:[],over:'<div class="settings" style="left:360px;top:150px"><b style="display:block;margin-bottom:10px">Thiết lập lịch hẹn</b>'+
   '<div class="lbl">Cảnh báo khách sắp đến trước <i>*</i></div><div style="display:flex;gap:6px;align-items:center"><span class="field v" style="width:80px">60</span>phút</div><div class="help">Lịch hiện màu vàng trước giờ hẹn 60 phút.</div>'+
   '<div class="lbl" style="margin-top:10px">Giữ lịch sau giờ hẹn <i>*</i></div><div style="display:flex;gap:6px;align-items:center"><span class="field v" style="width:80px">15</span>phút</div><div class="help">Quá 15 phút khách chưa đến, lịch hiện màu đỏ.</div>'+
-  '<div class="lbl" style="margin-top:10px">Thợ hiện trên lịch <i>*</i></div><div class="help" style="margin-bottom:4px">Bỏ tích thu ngân, tạp vụ không làm dịch vụ.</div>'+
+  '<div data-k="staffl"><div class="lbl" style="margin-top:10px">Thợ hiện trên lịch <i>*</i></div><div class="help" style="margin-bottom:4px">Bỏ tích thu ngân, tạp vụ không làm dịch vụ.</div>'+
   STAFF.map(function(s){return '<div style="padding:4px 0"><span class="cb on"></span> '+s.n+'</div>'}).join('')+
-  '<div data-k="addnv" style="color:var(--brand);font-weight:600;padding:6px 0;display:inline-block">+ Thêm nhân viên</div>'+
+  '</div>'+
   '<div class="acts" style="justify-content:flex-end;margin-top:6px"><button class="btn sm" style="flex:none">Hủy bỏ</button><button class="btn p sm" style="flex:none">Lưu</button></div></div>'})}},
 {g:'Đặt lịch',t:'Khách gọi: bấm ô trống trên lưới',x:'10:15 chị Mai gọi đặt 14:00 sơn gel + đắp mặt nạ. Chị Thảo nhìn lưới thấy Lan trống 14:00, bấm thẳng vào ô đó.',y:'Giờ và thợ được điền sẵn theo ô đã bấm.',k:'lane-lan',tip:'Bấm ô 14:00 dòng Lan',
  s:function(){return cal({now:615,blocks:B_MORNING.concat([{s:'lan',t:840,d:45,n:'Ô trống 14:00',sv:'',c:'ghost'}]),laneKey:'lan',waits:[{t:1050,n:'Anh Quân',sv:'Gội dưỡng sinh'}]})}},

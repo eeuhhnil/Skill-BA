@@ -7,8 +7,9 @@
 | :---- | :---- | :---- | :---- |
 | 02/01/2027 | Toàn bộ | BA | Tạo mới từ giải pháp sơ bộ, luồng nghiệp vụ và UX đã chốt ngày 02/01/2027 |
 | 02/01/2027 | 1.3, FR-01, 03, 05–12; BR-007, 013, 019, 020, 023, 026, 028, 030, 034, 035, 037, 038; mục 5 | BA | Sửa theo review PO: bỏ tiền cọc (tiệm không nhận cọc; BR-020 thành "không có tiền cọc"); Lịch sử có mốc bỏ thợ; nguồn khách trừ Khách lẻ; nhãn Sắp đến / Quá giờ cho cả Chưa có thợ; tìm kiếm mọi ngày từ hôm nay; khách có sẵn chưa có SĐT vẫn chọn được; giờ bận luôn theo giờ hẹn, kể cả khách đến sớm / muộn; hủy đơn sau ngày hẹn → Đã hủy; cảnh báo ở Bán hàng so cả lịch Đang làm, không so giữa các dòng bán; thợ gỡ khỏi chi nhánh như ngừng làm việc; Excel cột Thời lượng để đợt sau; chặn xóa liệt kê đủ lịch; Zalo chỉ mở Zalo, nhắn xong tích tay đã nhắc; lịch đã hủy một nút theo ngày |
-| 02/01/2027 | 1.4, FR-01, 02, 03, 05, 06, 08, 12; BR-007, 009, 012, 023, 024, 025, 027, 038; mục 5 | BA | Review lượt 5: lịch xếp thợ một phần hiện cả ở lưới và nhóm Chưa có thợ; hủy đơn đã hoàn thành giữ Xong; khôi phục khi khách / dịch vụ đã xóa; lối tắt Thêm nhân viên theo quyền; đổi ngày cũng bỏ dấu nhắc; thêm nút Sao chép tin nhắc, ghi người nhắc; chặn tách đơn từ lịch cho mọi nền tảng |
+| 02/01/2027 | 1.4, FR-01, 02, 03, 05, 06, 08, 12; BR-007, 009, 012, 023, 024, 025, 027, 038; mục 5 | BA | Review lượt 5: lịch xếp thợ một phần hiện cả ở lưới và nhóm Chưa có thợ; hủy đơn đã hoàn thành giữ Xong; khôi phục khi khách / dịch vụ đã xóa; bỏ lối tắt Thêm nhân viên; đổi ngày cũng bỏ dấu nhắc; thêm nút Sao chép tin nhắc, ghi người nhắc; chặn tách đơn từ lịch cho mọi nền tảng |
 | 02/01/2027 | FR-06; BR-029 | BA | Tách Hủy gộp (lịch về đơn gốc, vẫn Đang làm) với hủy hẳn đơn sau gộp (lịch mở lại) |
+| 02/01/2027 | FR-02, FR-06, FR-10; BR-012, 026; mục 5 | BA | Bỏ lối tắt Thêm nhân viên; bỏ các trường hợp Mobile (chưa có ứng dụng Mobile cho Nail & Spa) và HRM (chưa tích hợp) |
 
 
 ## 1. Tổng Quan
@@ -82,7 +83,7 @@ flowchart LR
 | FR-ID | Actor | Màn hình | Tên chức năng | Mô tả chức năng |
 | :---- | :---- | :---- | :---- | :---- |
 | FR-01 | Mọi người dùng | Lịch hẹn | Xem lịch hẹn | Lưới thợ × giờ, nhóm Chưa có thợ, lọc, tìm, xem nhanh, lịch sử |
-| FR-02 | Mọi người dùng | Lịch hẹn › Thiết lập | Thiết lập lịch hẹn | Thời gian cảnh báo, giữ lịch, thợ hiện trên lịch, lối tắt thêm nhân viên |
+| FR-02 | Mọi người dùng | Lịch hẹn › Thiết lập | Thiết lập lịch hẹn | Thời gian cảnh báo, giữ lịch, thợ hiện trên lịch |
 | FR-03 | Thu ngân, lễ tân | Lịch hẹn › Đặt / sửa lịch | Đặt lịch, sửa lịch | Chọn khách, giờ, dịch vụ + thợ; thông tin thêm; cảnh báo trùng thợ |
 | FR-04 | Thu ngân, lễ tân | Lịch hẹn › Xem nhanh | Xếp thợ | Chạm chọn thợ cho lịch chưa có thợ |
 | FR-05 | Thu ngân, lễ tân | Lịch hẹn › Xem nhanh | Nhắc khách | Mở Zalo nhắn khách, đánh dấu đã nhắc kèm giờ |
@@ -199,8 +200,7 @@ Popover mở từ nút ⚙ Thiết lập trên màn Lịch hẹn. Không có mà
 | 1 | Thiết lập | Cảnh báo khách sắp đến trước | Number (phút) | 60 | Có | Số nguyên 1–1440; chỉ chữ số. Helper: "Lịch hiện màu vàng trước giờ hẹn {X} phút." |
 | 2 | Thiết lập | Giữ lịch sau giờ hẹn | Number (phút) | 15 | Có | Số nguyên 1–1440; chỉ chữ số. Helper: "Quá {Y} phút khách chưa đến, lịch hiện màu đỏ." |
 | 3 | Thiết lập | Thợ hiện trên lịch | Checkbox list | Mọi nhân viên đang hoạt động của chi nhánh | Có (≥ 1) | Nguồn: nhân viên đang hoạt động của chi nhánh. Helper: "Bỏ tích thu ngân, tạp vụ không làm dịch vụ." |
-| 4 | Thiết lập | + Thêm nhân viên | Link | — | — | Lối tắt sang màn Nhân viên; ẩn khi không có quyền thêm nhân viên (BR-lichhen-012) |
-| 5 | Thiết lập | Hủy bỏ · Lưu | Button | — | — | |
+| 4 | Thiết lập | Hủy bỏ · Lưu | Button | — | — | |
 
 #### 4.2.2. Luồng xử lý
 
@@ -223,8 +223,6 @@ Popover mở từ nút ⚙ Thiết lập trên màn Lịch hẹn. Không có mà
 | 2a | Bỏ tích thợ đang có lịch chưa xử lý | Hỏi "Bỏ {n} thợ khỏi lịch? {m} lịch chưa xử lý sẽ về Chưa có thợ." · Đồng ý: lưu, các lịch đó bỏ thợ và về Chưa có thợ (BR-lichhen-035) · Đóng: quay lại popover |
 | 2b | Tích lại thợ đã bỏ | Dòng thợ hiện lại; lịch đã về Chưa có thợ không tự gán lại |
 | 2c | Bấm Hủy bỏ hoặc bấm ra ngoài | Đóng popover, không lưu |
-| 1a | Bấm + Thêm nhân viên (chỉ hiện khi người dùng có quyền thêm nhân viên) | Có thay đổi chưa lưu thì hỏi "Thoát mà không lưu thay đổi?"; rồi chuyển sang màn Nhân viên với pop-up Thêm nhân viên mở sẵn (BR-lichhen-012) |
-| 1b | Lưu nhân viên mới ở màn Nhân viên | Như Thêm nhân viên hiện tại; nhân viên mới tự được tích vào Thợ hiện trên lịch; nút "← Quay lại Lịch hẹn" đưa về màn Lịch hẹn |
 
 **Exception flow – Luồng lỗi**
 
@@ -242,7 +240,7 @@ Popover mở từ nút ⚙ Thiết lập trên màn Lịch hẹn. Không có mà
 | :---- | :---- |
 | BR-lichhen-010 | Thời gian cảnh báo và giữ lịch lưu chung theo chi nhánh, mặc định 60 / 15 phút; dùng cho nhãn Sắp đến, Quá giờ (BR-lichhen-034) |
 | BR-lichhen-011 | Thợ hiện trên lịch lưu chung theo chi nhánh; mặc định mọi nhân viên đang hoạt động. Nhân viên mới thêm vào chi nhánh tự được tích; nhân viên ngừng làm việc tự bỏ tích. Danh sách chọn thợ ở FR-03, FR-04 chỉ gồm thợ hiện trên lịch |
-| BR-lichhen-012 | Lối tắt + Thêm nhân viên mở màn Nhân viên với pop-up Thêm nhân viên mở sẵn; thêm nhân viên theo đúng luồng Nhân viên hiện tại, không làm form riêng. Màn Nhân viên mở từ lối tắt có nút Quay lại Lịch hẹn. Người dùng không có quyền thêm nhân viên (theo phân quyền Nhân viên hiện tại) thì không hiện lối tắt |
+| BR-lichhen-012 | Không có lối tắt thêm nhân viên từ Lịch hẹn; thêm nhân viên ở màn Nhân viên như hiện tại, nhân viên mới tự được tích vào Thợ hiện trên lịch (BR-lichhen-011) |
 
 ### 4.3. FR-03 – Đặt lịch, sửa lịch
 
@@ -474,7 +472,7 @@ Drawer bên phải màn Lịch hẹn; lưới vẫn thấy phía sau.
 
 | BR-ID | Quy tắc nghiệp vụ |
 | :---- | :---- |
-| BR-lichhen-026 | Lịch không sinh đơn, không ghi doanh thu; đơn chỉ sinh khi bấm Khách đến. Khách đến chỉ áp dụng cho lịch của hôm nay; lịch ngày khác vẫn sửa được. Đơn kế thừa khách, dịch vụ, nhân viên phục vụ theo thợ, gói đã chọn; gói hết lượt, hết hạn hoặc đã hủy / hoàn thì tính giá bán thường. Đơn từ lịch được thanh toán hoặc hủy trên bất kỳ thiết bị nào (kể cả Mobile) đều cập nhật trạng thái lịch |
+| BR-lichhen-026 | Lịch không sinh đơn, không ghi doanh thu; đơn chỉ sinh khi bấm Khách đến. Khách đến chỉ áp dụng cho lịch của hôm nay; lịch ngày khác vẫn sửa được. Đơn kế thừa khách, dịch vụ, nhân viên phục vụ theo thợ, gói đã chọn; gói hết lượt, hết hạn hoặc đã hủy / hoàn thì tính giá bán thường. |
 | BR-lichhen-027 | Đơn từ Khách đến hoàn thành (kể cả ghi nợ) → lịch Xong. Trả hàng, thay thế hoặc hủy đơn đã hoàn thành sau đó không đổi trạng thái lịch (lịch giữ Xong) |
 | BR-lichhen-028 | Hủy đơn từ Khách đến khi chưa thanh toán → lịch về Đã hẹn (đủ thợ) hoặc Chưa có thợ, bỏ liên kết đơn; thợ lấy lại theo lịch, không theo thợ đã đổi trên đơn; quá giờ thì hiện Quá giờ. Nếu ngày hẹn đã qua thì lịch chuyển Đã hủy, lý do Khác, ghi chú "Đơn đã hủy"; sửa lại được ở FR-09 |
 | BR-lichhen-029 | Đơn từ Khách đến: gộp với đơn khác được, lịch đi theo đơn sau gộp (gộp hai đơn từ lịch hẹn thì cả hai lịch theo đơn sau gộp. Hủy gộp: mỗi lịch về lại đơn gốc của nó, vẫn Đang làm; Hủy hẳn đơn sau gộp khi chưa thanh toán: các lịch đó cùng mở lại theo BR-lichhen-028); không tách được |
@@ -652,7 +650,6 @@ Không có màn riêng; kết quả hiện trên FR-01.
 | Bước | Điều kiện | Phản hồi hệ thống |
 | :---- | :---- | :---- |
 | 3a | Có lịch được tự ghi | Màn Lịch hẹn hiện suốt ngày "{n} lịch ngày {ngày} chưa xử lý đã được ghi Khách không đến." kèm Xem; lịch có nhãn "Không đến ⓘ", xem nhanh ghi "Tự ghi Khách không đến lúc {giờ} {ngày} do lịch chưa được xử lý." |
-| 4a | Thợ bị ngừng hoạt động ở nơi không có màn đang thao tác (ngừng nhân viên trên app Mobile) | Không báo; lịch vẫn chuyển sang nhóm Chưa có thợ và có mốc lịch sử |
 
 **Exception flow – Luồng lỗi**
 
@@ -767,13 +764,13 @@ Chưa có tài liệu phân tích ảnh hưởng riêng; mục này đi theo dan
 | Dữ liệu nền | Danh sách sản phẩm | Không đổi: Thời lượng chỉ hiện trong màn thêm / sửa dịch vụ, không thêm cột danh sách |
 | Dữ liệu nền | Khách hàng | Tạo khách mới từ lịch theo SĐT; chặn xóa khách còn lịch (FR-12) |
 | Dữ liệu nền | Đổi loại danh bạ, khách ngừng hoạt động | Đổi loại danh bạ: lịch giữ nguyên khách. Khách ngừng hoạt động: lịch giữ nguyên; bấm Khách đến xử lý như Bán hàng hiện tại với khách ngừng hoạt động |
-| Dữ liệu nền | Nhân viên | Nhân viên mới tự có trên lịch; ngừng làm việc, gỡ khỏi chi nhánh hoặc xóa nhân viên → lịch chưa xử lý về Chưa có thợ; nhận lối tắt Thêm nhân viên từ Lịch hẹn (FR-02) |
-| Dữ liệu nền | Phân quyền | Không thêm quyền, mọi người dùng chi nhánh dùng được Lịch hẹn. Lối tắt + Thêm nhân viên theo quyền Nhân viên hiện tại, không có quyền thì ẩn (BR-lichhen-012) |
+| Dữ liệu nền | Nhân viên | Nhân viên mới tự có trên lịch; ngừng làm việc, gỡ khỏi chi nhánh hoặc xóa nhân viên → lịch chưa xử lý về Chưa có thợ (BR-lichhen-012) |
+| Dữ liệu nền | Phân quyền | Không đổi: không thêm quyền, mọi người dùng chi nhánh dùng được Lịch hẹn |
 | Dữ liệu nền | Khuyến mại, voucher, thẻ thành viên, điểm | Không đổi: áp trên đơn như hiện tại; lịch không có giá trị tiền |
 | Dữ liệu nền | Liệu trình | Hiện gói còn lượt khi đặt lịch; trừ lượt vẫn theo thanh toán |
 | Giao dịch bán | Bán hàng | Nút Lịch hẹn + số Sắp đến; đơn từ Khách đến (FR-06); cảnh báo chọn nhân viên phục vụ (FR-07); hủy đơn chưa thanh toán trả lịch về; gộp được, không tách |
 | Giao dịch bán | Tính hoa hồng | Không đổi cách tính; nhân viên phục vụ lấy từ thợ trên lịch; thêm trạng thái có lịch hẹn ở bước chọn nhân viên (FR-07) |
-| Giao dịch bán | Bán hàng offline, Mobile | Offline không cảnh báo trùng giờ; màn Lịch hẹn trên Mobile làm T2. Ngay đợt này: đơn từ lịch thanh toán hoặc hủy trên Mobile vẫn cập nhật trạng thái lịch (BR-lichhen-026). Tách đơn tạo từ lịch (BR-lichhen-029) chặn ở hệ thống cho mọi nền tảng; app Mobile hiện tách được đơn chưa hoàn thành nên nhận thông báo lỗi chung khi tách đơn loại này. Gộp đơn chạy như nhau trên mọi nền tảng. Dev xác nhận app Mobile có cần sửa để hiện lỗi đúng không |
+| Giao dịch bán | Bán hàng offline, Mobile | Offline không cảnh báo trùng giờ. Chưa có ứng dụng Mobile cho Nail & Spa; Lịch hẹn trên Mobile làm đợt sau |
 | Giao dịch bán | Mẫu in | Thêm mẫu Phiếu lịch hẹn (khách, giờ, dịch vụ – thợ, ghi chú), tạo sẵn cho mọi cửa hàng Nail & Spa hiện có |
 | Giao dịch bán | Phụ thu | Không đổi: phụ thu áp trên đơn như hiện tại; lịch không có phụ thu |
 | Giao dịch bán | Đặt món QR, nhập Excel đơn, máy POS | Không đổi: không tạo được đơn từ lịch qua các kênh này; lịch hẹn chỉ dùng trên Web và máy tính bảng |

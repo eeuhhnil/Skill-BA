@@ -78,8 +78,6 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Xếp thợ một chạm | Đã xếp thợ {tên}. |
 | Dấu đã nhắc | Đã nhắc {giờ} |
 | Ngày trống (hướng dẫn) | 1. Bấm ô trống để đặt lịch · 2. Khách tới, bấm Khách đến · 3. Thanh toán như bán hàng thường |
-| Lối tắt trong Thiết lập | + Thêm nhân viên |
-| Thêm nhân viên từ lịch – thành công | Đã thêm nhân viên {tên}. |
 | Sửa kết quả – thành công | Đã cập nhật kết quả lịch hẹn. |
 | Sửa kết quả – Khách đã đến | Chỉ ghi nhận, không tạo đơn, không thay đổi tiền. |
 | Nhãn ghi bổ sung | Xong · ghi bổ sung |

@@ -406,7 +406,6 @@ function mountCalendar(elId, seedFn, opts){
       '<div class="lbl">Thợ hiện trên lịch <i>*</i></div><div class="help" style="margin-bottom:4px">Bỏ tích thu ngân, tạp vụ không làm dịch vụ.</div>'+
       STAFF_ALL.map(function(st){var on=pk.sel.indexOf(st.id)>-1;return '<label style="display:flex;gap:8px;align-items:center;padding:5px 0;cursor:pointer" data-action="pick-staff" data-id="'+st.id+'"><span class="cb'+(on?' on':'')+'"></span>'+st.name+'</label>';}).join('')+
       (er.staff?'<div class="etext">Vui lòng chọn ít nhất một thợ.</div>':'')+
-      '<div style="color:var(--brand);font-weight:600;font-size:13px;padding:6px 0;cursor:pointer" data-action="goto-add-staff">+ Thêm nhân viên</div>'+
       '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn sm" data-action="close-picker">Hủy bỏ</button><button class="btn primary sm" data-action="save-picker">Lưu</button></div></div>';
   }
   function overlaysHtml(){

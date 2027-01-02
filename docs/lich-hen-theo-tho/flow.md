@@ -55,7 +55,7 @@ Nhãn màu tự đổi theo giờ trên lịch Đã hẹn (không phải trạng
 4. **⚙ Thiết lập** (ai cũng chỉnh được, áp dụng cả chi nhánh), mỗi ô có câu ví dụ:
    - Cảnh báo sắp đến trước — mặc định 60 phút ("Lịch hiện màu vàng trước giờ hẹn 60 phút.")
    - Giữ lịch sau giờ hẹn — mặc định 15 phút ("Quá 15 phút khách chưa đến, lịch hiện màu đỏ.")
-   - Thợ hiện trên lịch — mặc định mọi nhân viên đang làm ("Bỏ tích thu ngân, tạp vụ không làm dịch vụ."). Dưới danh sách có **+ Thêm nhân viên** → chuyển sang màn **Cài đặt › Nhân viên** với pop-up Thêm nhân viên mở sẵn; lưu xong nhân viên mới tự hiện trên lịch, quay lại bằng nút **← Quay lại Lịch hẹn** (BR-LH-35).
+   - Thợ hiện trên lịch — mặc định mọi nhân viên đang làm ("Bỏ tích thu ngân, tạp vụ không làm dịch vụ."). Thêm nhân viên ở màn Nhân viên như hiện tại; nhân viên mới tự hiện trên lịch.
 
 **Cần biết**
 - **Lần đầu dùng / ngày trống:** màn hiện 3 bước "1. Bấm ô trống để đặt lịch · 2. Khách tới, bấm Khách đến · 3. Thanh toán như bán hàng thường" kèm nút **Đặt lịch** (BR-LH-34).
@@ -186,7 +186,7 @@ Nhãn màu tự đổi theo giờ trên lịch Đã hẹn (không phải trạng
 | BR-LH-32 | Bộ lọc nhanh 5 nút: Tất cả · Chưa có thợ · Quá giờ · Chưa nhắc · Đã hủy |
 | BR-LH-33 | Màn lịch luôn có chú thích màu; các chỗ dễ hiểu nhầm (trùng thợ, chưa có thợ, thiết lập) có câu giải thích ngay tại chỗ |
 | BR-LH-34 | Ngày chưa có lịch hiện hướng dẫn 3 bước + nút Đặt lịch |
-| BR-LH-35 | Thiết lập lịch hẹn có lối tắt **+ Thêm nhân viên**: mở màn Nhân viên với pop-up Thêm nhân viên mở sẵn (thêm nhân viên theo đúng luồng Nhân viên hiện có, không làm form riêng). Thay đổi chưa lưu trong Thiết lập → hỏi "Thoát mà không lưu thay đổi?" trước khi chuyển. Màn Nhân viên mở từ lối tắt này có nút Quay lại Lịch hẹn |
+| BR-LH-35 | Không có lối tắt thêm nhân viên từ Lịch hẹn; thêm ở màn Nhân viên như hiện tại |
 | BR-LH-36 | Sửa lịch Đã hủy ngày cũ thành **Khách đã đến**: lịch chuyển Xong (ghi bổ sung), chỉ ghi nhận, không tạo / liên kết đơn, không đụng tiền, doanh thu, thuế, gói, hoa hồng |
 | BR-LH-37 | Mọi lịch có mục **Lịch sử** trong xem nhanh, **thu gọn mặc định**: chỉ hiện một dòng "Sửa lần cuối {giờ} · {người làm} ▸", bấm mới mở toàn bộ. Ghi từ lúc tạo, chỉ các mốc cần truy vết: tạo lịch, đổi giờ / thợ / dịch vụ, Khách đến, hủy đơn, hủy lịch, tự ghi không đến, sửa kết quả, khôi phục (không ghi nhắc khách, thanh toán — đã hiện ở chỗ khác). Mỗi mốc: thời điểm · người làm (hoặc "Hệ thống") · việc đã làm. Mới nhất trên cùng; chỉ xem. Dữ liệu lấy từ Nhật ký hệ thống; phần hiển thị có thể dời T2 nếu thiếu công |
 | BR-LH-30 | (Dự phòng) Nếu sau này cho đổi loại hình: rời Nail & Spa thì ẩn Lịch hẹn, giữ dữ liệu. Hiện chưa có chức năng đổi loại hình |
@@ -248,7 +248,7 @@ Nhãn màu tự đổi theo giờ trên lịch Đã hẹn (không phải trạng
 | Danh mục dịch vụ | Thêm trường Thời lượng (phút) trên màn thêm / sửa dịch vụ, không bắt buộc; Excel chưa thêm cột. Chặn xóa dịch vụ còn lịch (BR-LH-29) |
 | Khách hàng | Tạo khách mới từ lịch theo SĐT. Chặn xóa khách còn lịch (BR-LH-29) |
 | Bán hàng | Nút Lịch hẹn + số Sắp đến; đơn từ Khách đến mang sẵn khách, dịch vụ, thợ, gói. Hủy đơn chưa thanh toán trả lịch về (BR-LH-26); gộp được, không tách (BR-LH-28). Cảnh báo trùng giờ khi chọn nhân viên phục vụ (BR-LH-12), offline không cảnh báo |
-| Nhân viên | Nhận lối tắt từ Lịch hẹn: mở màn Nhân viên với pop-up Thêm nhân viên mở sẵn, có nút Quay lại Lịch hẹn (BR-LH-35). Ngừng làm việc / xóa nhân viên → lịch chưa xử lý về Chưa có thợ; nhân viên mới tự có dòng trên lịch |
+| Nhân viên | Ngừng làm việc / xóa nhân viên → lịch chưa xử lý về Chưa có thợ; nhân viên mới tự có dòng trên lịch |
 | Liệu trình | Hiện gói còn lượt khi đặt lịch; trừ lượt vẫn theo thanh toán |
 | Tính hoa hồng | Không đổi cách tính |
 | Thiết lập in | Thêm mẫu Phiếu lịch hẹn, tạo sẵn cho mọi cửa hàng Nail & Spa hiện có |
