@@ -89,6 +89,8 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Nhãn ghi bổ sung | Xong · ghi bổ sung |
 | Bán hàng – danh sách nhân viên phục vụ | Trống · Có lịch hẹn {giờ}–{giờ} |
 | Bán hàng – chọn người có lịch hẹn (Alert) | {Tên} có lịch hẹn {giờ}–{giờ} với {khách}. |
+| Lịch sử – mốc sửa | {giờ} {ngày} · {người làm} — {kết quả} |
+| Lịch sử – mốc tự ghi | {giờ} {ngày} · Hệ thống — Tự ghi Khách không đến |
 | Hủy / khôi phục lỗi | Chưa cập nhật được lịch hẹn. Vui lòng thử lại. |
 | Thợ bị bỏ khỏi lịch | {n} lịch của thợ {tên} đã chuyển sang Chưa có thợ. |
 | Thiếu trường bắt buộc | Vui lòng nhập {tên trường}. |

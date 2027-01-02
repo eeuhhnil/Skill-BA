@@ -136,7 +136,7 @@ Nhãn màu tự đổi theo giờ trên lịch Đã hẹn (không phải trạng
 - Lịch có cọc → hộp xác nhận nhắc "Khách đã cọc {số tiền}." Hoàn / giữ cọc xử lý ngoài hệ thống.
 - **0h hôm sau**, lịch ngày cũ chưa ai xử lý (còn Đã hẹn / Chưa có thợ) **tự hủy với lý do Khách không đến**, nhãn "Không đến" kèm ⓘ: "Tự ghi Khách không đến lúc {giờ} {ngày} do lịch chưa được xử lý."
 - Chỉ khôi phục lịch từ hôm nay trở đi ("Chỉ khôi phục được lịch từ hôm nay trở đi.").
-- **Sửa kết quả** (mọi lịch Đã hủy, kể cả lịch hệ thống tự ghi): bấm **Sửa** → chọn lại: Khách không đến / Khách báo hủy / Khác, hoặc **Khách đã đến** (chỉ lịch ngày đã qua) → Lưu, báo "Đã cập nhật kết quả lịch hẹn." Xem nhanh ghi "{người sửa} sửa lúc {giờ} {ngày} (trước đó: …)". Lịch tự ghi sau khi sửa bỏ ⓘ. Báo cáo tỷ lệ không đến tính theo kết quả mới.
+- **Sửa kết quả** (mọi lịch Đã hủy, kể cả lịch hệ thống tự ghi): bấm **Sửa** → chọn lại: Khách không đến / Khách báo hủy / Khác, hoặc **Khách đã đến** (chỉ lịch ngày đã qua) → Lưu, báo "Đã cập nhật kết quả lịch hẹn." Xem nhanh có mục **Lịch sử**: mỗi lần đổi kết quả là một mốc (giờ ngày · người làm · kết quả), mốc mới nhất trên cùng; mốc do hệ thống tự ghi hiện người làm là "Hệ thống" (BR-LH-37). Lịch tự ghi sau khi sửa bỏ ⓘ. Báo cáo tỷ lệ không đến tính theo kết quả mới.
 - **Khách đã đến (ghi bổ sung):** dùng khi khách có đến nhưng quên bấm Khách đến. Hệ thống hiện các đơn của khách đó trong ngày hẹn để **liên kết** (chọn một đơn, hoặc "Không có đơn") → lịch chuyển **Xong**, nhãn "Xong · ghi bổ sung". **Không tạo đơn mới, không đổi tiền, doanh thu, gói, hoa hồng** — đơn thật đã bán lúc đó vẫn giữ nguyên (BR-LH-36). Lịch hôm nay hủy nhầm mà khách đang ở tiệm thì dùng Khôi phục rồi bấm Khách đến như thường.
 - Lịch Đang làm / Xong không hủy được; khách bỏ về thì hủy đơn (FL-04).
 
@@ -188,6 +188,7 @@ Nhãn màu tự đổi theo giờ trên lịch Đã hẹn (không phải trạng
 | BR-LH-34 | Ngày chưa có lịch hiện hướng dẫn 3 bước + nút Đặt lịch |
 | BR-LH-35 | Thiết lập lịch hẹn có lối tắt **+ Thêm nhân viên**: mở màn Nhân viên với pop-up Thêm nhân viên mở sẵn (thêm nhân viên theo đúng luồng Nhân viên hiện có, không làm form riêng). Thay đổi chưa lưu trong Thiết lập → hỏi "Thoát mà không lưu thay đổi?" trước khi chuyển. Màn Nhân viên mở từ lối tắt này có nút Quay lại Lịch hẹn |
 | BR-LH-36 | Sửa lịch Đã hủy ngày cũ thành **Khách đã đến**: lịch chuyển Xong (ghi bổ sung), chỉ liên kết với đơn có sẵn của khách trong ngày hẹn (không bắt buộc); không tạo đơn, không đụng tiền, doanh thu, thuế, gói, hoa hồng. Một đơn chỉ liên kết một lịch |
+| BR-LH-37 | Lịch Đã hủy / Xong · ghi bổ sung có mục **Lịch sử** trong xem nhanh: mỗi lần đổi kết quả (hủy, tự ghi không đến, sửa kết quả, khôi phục) là một mốc gồm thời điểm, người làm (hoặc "Hệ thống"), kết quả và ghi chú / đơn liên kết nếu có; mới nhất trên cùng |
 | BR-LH-30 | (Dự phòng) Nếu sau này cho đổi loại hình: rời Nail & Spa thì ẩn Lịch hẹn, giữ dữ liệu. Hiện chưa có chức năng đổi loại hình |
 
 **Đặt lịch, nhắc khách**

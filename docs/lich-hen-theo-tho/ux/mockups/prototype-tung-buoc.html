@@ -144,6 +144,14 @@ body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
 @keyframes pulse{0%,100%{outline-color:rgba(240,123,34,1)}50%{outline-color:rgba(240,123,34,.35)}}
 .tip{position:absolute;z-index:20;background:#1A2230;color:#fff;font-size:12.5px;border-radius:8px;padding:7px 10px;max-width:260px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 .tip.side::after{left:-6px;top:12px;border:6px solid transparent;border-left:0;border-right-color:#1A2230}
+.tl{position:relative;padding-left:4px}
+.ti{display:flex;gap:10px;position:relative;padding-bottom:10px;font-size:12.5px}
+.ti:last-child{padding-bottom:0}
+.ti i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--border);margin-top:4px;position:relative;z-index:1}
+.ti.cur i{background:var(--brand)}
+.ti:not(:last-child)::before{content:"";position:absolute;left:4px;top:14px;bottom:0;width:2px;background:var(--faint)}
+.ti b{display:block;font-weight:600}
+.ti span{color:var(--t2)}
 .tip::after{content:"";position:absolute;left:16px;top:-6px;border:6px solid transparent;border-top:0;border-bottom-color:#1A2230}
 .nav{position:fixed;left:280px;right:0;bottom:0;background:#fff;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:12px 28px;z-index:30}
 .nav .dots{display:flex;gap:5px;flex:1;justify-content:center}
@@ -388,10 +396,12 @@ var STEPS=[
   '<div class="lbl" style="margin-top:10px">Chọn đơn của khách ngày 04/01/2027</div><div class="list"><div class="o"><span><span class="rd on"></span> DH000611 · 16:05 · Sơn gel – Lan</span><span>200.000</span></div><div class="o"><span><span class="rd"></span> Không có đơn</span><span></span></div></div>'+
   '<div class="help" style="margin:-4px 0 14px">Không tạo đơn mới, không thay đổi tiền.</div>'+
   '<div class="acts"><button class="btn">Đóng</button><button class="btn p" data-k="savr">Lưu</button></div></div>'})}},
-{g:'Hủy, không đến',t:'Đã sửa: lịch Xong · ghi bổ sung',x:'Lịch chị Lan chuyển "Xong · ghi bổ sung", liên kết đơn DH000611, bỏ ⓘ. Xem nhanh ghi ai sửa, lúc nào, trước đó là gì. Báo cáo tỷ lệ không đến không còn đếm lịch này.',y:'Ca sau mở ra vẫn hiểu chuyện gì đã xảy ra.',k:'hist',tip:'Ghi rõ người sửa',
+{g:'Hủy, không đến',t:'Đã sửa: lịch Xong · ghi bổ sung',x:'Lịch chị Lan chuyển "Xong · ghi bổ sung", liên kết đơn DH000611, bỏ ⓘ. Mục Lịch sử hiện 2 mốc: hệ thống tự ghi lúc 00:00, Thảo sửa lúc 08:12. Báo cáo tỷ lệ không đến không còn đếm lịch này.',y:'Ca sau mở ra vẫn hiểu chuyện gì đã xảy ra.',k:'hist',tip:'Lịch sử thay đổi',
  s:function(){return cal({clock:'08:12',chip:'cancel',blocks:[],over:'<div class="pop" style="left:360px;top:230px;width:380px"><div class="hd"><b>Chị Lan</b><span class="st done">Xong · ghi bổ sung</span><span class="x">✕</span></div>'+
   '<dl class="kv"><dt>Giờ hẹn</dt><dd>04/01 · 16:00</dd><dt>Dịch vụ</dt><dd>Sơn gel – Lan</dd><dt>Đơn</dt><dd style="color:var(--brand);font-weight:600">DH000611 · 200.000</dd></dl>'+
-  '<div class="alert i" data-k="hist" style="margin-bottom:12px"><span>Thảo sửa lúc 08:12 05/01/2027 (trước đó: hệ thống tự ghi Khách không đến).</span></div>'+
+  '<div data-k="hist" style="margin-bottom:12px"><div class="lbl" style="margin-bottom:6px">Lịch sử</div><div class="tl">'+
+  '<div class="ti cur"><i></i><div><b>08:12 05/01/2027 · Thảo</b><span>Sửa thành Khách đã đến · liên kết DH000611</span></div></div>'+
+  '<div class="ti"><i></i><div><b>00:00 05/01/2027 · Hệ thống</b><span>Tự ghi Khách không đến</span></div></div></div></div>'+
   '<div class="acts"><button class="btn">Xem đơn</button></div></div>'+toast('Đã cập nhật kết quả lịch hẹn.')})}}
 ];
 
