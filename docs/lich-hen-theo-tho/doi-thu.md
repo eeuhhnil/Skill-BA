@@ -49,3 +49,19 @@
 - **Kênh đặt lịch** (BR-LH-19).
 - Cài đặt khách tự đặt online (chuyên môn thợ, chặn lịch thợ, ngày ngừng nhận, tự xác nhận / duyệt) → lộ trình T3.
 - Để sau Q1: màu trạng thái phòng theo thời gian còn lại (khi làm giữ chỗ theo phòng / giường).
+
+## Giao diện màn đặt lịch (xem ảnh chụp trong hướng dẫn, ảnh năm 2022)
+
+**EasySalon** (easysalon.vn/huong-dan-su-dung/lich-hen/tao-va-nhan-lich-hen · …/theo-doi-lich-hen)
+- Form: popup 2 cột, không thu gọn. Trái: SĐT, tên, gói khả dụng; ngày, giờ, nguồn khách, kênh đặt, số khách, trạng thái, ghi chú (trường phụ nằm phẳng → form dài). Phải: từng dòng nhóm dịch vụ · dịch vụ · nhân viên; tự cộng tổng tiền, tổng phút. Ghi chú từng khách ẩn / hiện bằng công tắc. Trường bắt buộc: không rõ.
+- Gán thợ: chỉ trong form, theo từng dòng dịch vụ. Không thấy chọn nhanh trên lịch.
+- Bộ lọc: 3 tab Danh sách / Hôm nay / 7 ngày đến + ô tìm tên / SĐT + ô Trạng thái + ô nhân viên.
+- Nhắc lịch: cột "Nhắc lịch" có ô tích kèm giờ đã nhắc; badge đỏ / xanh trên menu.
+- Trạng thái: Mới, Đã xác nhận, Checkin, Checkout, Không đến, Đã hủy. Chế độ Hôm nay là lưới giờ × thẻ lịch, **không chia cột theo thợ**.
+
+**Salo** (salo.vn/huong-dan-su-dung/dat-lich-hen-thong-ke-bao-cao/)
+- Form: chỉ **2 trường bắt buộc** (Dịch vụ, Khách hàng); một ô Kỹ thuật viên cho cả lịch; mặc định dài 1 giờ. Đầu popup có nút gọi **Tel** và **Zalo**.
+- Bộ lọc: ngày, thời gian, cửa hàng; nút Ngày / Tuần / Danh sách, Hôm nay.
+- Chú thích màu theo **thời lượng** (15–30', 30'–1h, 1–2h, >2h). Trạng thái chữ đời thường: Đã đến / Chưa đến / Không đến. Chế độ Ngày có cột theo tên kỹ thuật viên.
+
+**Không đối thủ nào có:** xếp thợ nhanh ngoài form, câu giải thích tại chỗ, hướng dẫn lần đầu.
