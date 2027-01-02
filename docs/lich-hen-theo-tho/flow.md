@@ -115,7 +115,7 @@ Nhãn màu tự đổi theo giờ trên lịch Đã hẹn (không phải trạng
 
 Áp dụng khi bán cho khách **không qua lịch hẹn** (BR-LH-12).
 
-1. Thu ngân thêm dịch vụ vào đơn, bấm chọn **Nhân viên phục vụ** như hiện tại.
+1. Thu ngân thêm dịch vụ vào đơn, chọn **Nhân viên phục vụ** như hiện tại (SRS Tính hoa hồng, FR-06): chọn nhanh ở ô 👤 ngay dưới tên dịch vụ trên dòng bán, hoặc trong drawer Chi tiết sản phẩm. Cả hai chỗ hiện giống nhau.
 2. Danh sách nhân viên ghi ngay cạnh tên: **"Trống"** hoặc **"Có lịch hẹn {giờ}–{giờ}"**; người trống lên đầu.
 3. Chọn người đang có lịch hẹn chồng giờ → dưới dòng dịch vụ hiện cảnh báo vàng: **"{Tên} có lịch hẹn {giờ}–{giờ} với {khách}. Vẫn chọn được."** **Không chặn**; thu ngân đổi người khác hoặc giữ nguyên.
 
@@ -265,4 +265,4 @@ Nhãn màu tự đổi theo giờ trên lịch Đã hẹn (không phải trạng
 - Gộp được, không tách (BR-LH-28). Chặn xóa dịch vụ / khách còn lịch, báo kèm link (BR-LH-29). Không phân quyền (BR-LH-25).
 - Gọn cho người dùng (tham khảo EasySalon, Salo): một nút Hủy lịch có lý do chọn sẵn; form chỉ bắt buộc khách + giờ, phần phụ thu gọn; xếp thợ một chạm; 5 nút lọc; một loại cảnh báo; tên trạng thái đời thường; chú thích màu + câu giải thích + hướng dẫn lần đầu; nút Gọi / Zalo nhắc khách, lưu giờ nhắc.
 
-**Còn cần xác nhận:** BA gắn link SRS Tính hoa hồng cho bước chọn nhân viên phục vụ (BR-LH-12).
+- Bước chọn nhân viên phục vụ ở BR-LH-12 / FL-04b là FR-06 "Chọn nhân viên thực hiện khi bán hàng" của [SRS Tính hoa hồng](https://confluence-sds.softdreams.vn:8090/spaces/EP/pages/60555704) (đã đối chiếu 02/01/2027).
