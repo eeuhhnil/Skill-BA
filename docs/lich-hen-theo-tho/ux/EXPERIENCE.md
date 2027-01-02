@@ -48,6 +48,21 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Gói hết lượt khi Khách đến | Gói {tên gói} đã hết lượt. |
 | Tích Đã nhắc khách | Đã đánh dấu nhắc khách. |
 | Bỏ tích Đã nhắc khách | Đã bỏ đánh dấu nhắc khách. |
+| Tải lịch lỗi | Chưa tải được lịch hẹn. Vui lòng thử lại. |
+| Lịch đã bị người khác đổi | Lịch hẹn đã được cập nhật. Vui lòng tải lại. |
+| Giờ hẹn đã qua | Giờ hẹn phải sau thời điểm hiện tại. |
+| Thời lượng sai | Thời lượng phải lớn hơn 0. |
+| Tiền cọc sai | Tiền cọc không hợp lệ. |
+| Khách trùng lịch (Alert) | Khách đã có lịch {giờ}–{giờ}. |
+| Gói đặt quá lượt (Alert) | Gói {tên gói} còn {n} lượt, đã có {m} lịch chờ dùng. |
+| Confirm bỏ thợ khỏi lịch | Bỏ {n} thợ khỏi lịch? {m} lịch chưa diễn ra sẽ về Chờ xếp thợ. |
+| Chi nhánh chưa có nhân viên | Chi nhánh chưa có nhân viên đang hoạt động. |
+| Thợ không còn trên lịch | Thợ {tên} không còn trên lịch. |
+| Tạo đơn lỗi | Chưa tạo được đơn. Vui lòng thử lại. |
+| Dịch vụ ngừng kinh doanh | Dịch vụ {tên} đã ngừng kinh doanh. |
+| Khôi phục lịch ngày đã qua | Chỉ khôi phục được lịch từ hôm nay trở đi. |
+| Cọc khi hủy (Alert) | Lịch có tiền cọc {số tiền}. Vui lòng đối chiếu với khách. |
+| Hủy / khôi phục lỗi | Chưa cập nhật được lịch hẹn. Vui lòng thử lại. |
 | Thợ bị bỏ khỏi lịch | Thợ {tên} đã ngừng hiện trên lịch. {n} lịch chưa diễn ra đã chuyển về Chờ xếp thợ. |
 | Trùng lịch (Alert, không chặn) | Thợ **{tên}** đã có lịch {giờ bắt đầu}–{giờ kết thúc}. Vẫn có thể lưu. |
 | Thiếu trường bắt buộc | Vui lòng nhập {tên trường}. |

@@ -54,6 +54,28 @@ flowchart LR
    - Lịch Chờ xếp thợ / Đã đặt có ô **Đã nhắc khách**: lễ tân gọi / nhắn nhắc xong thì tích, lịch hiện dấu đã nhắc; bỏ tích được. Lịch chưa nhắc lọc được bằng "Chưa nhắc".
 6. Không có lịch → "Chưa có lịch hẹn trong ngày." + nút Đặt lịch. Không khớp bộ lọc → "Không tìm thấy lịch hẹn phù hợp."
 
+#### Luồng thay thế
+
+| Mã | Tình huống | Xử lý |
+|---|---|---|
+| AC-LH-01-01 | Đổi ngày (‹ › hoặc chọn ngày) | Hiện lịch của ngày đã chọn, giữ bộ lọc. Ngày đã qua chỉ xem, ô trống không mở form tạo |
+| AC-LH-01-02 | Đổi Lưới ↔ Danh sách | Giữ nguyên ngày, bộ lọc, từ khóa tìm |
+| AC-LH-01-03 | Lịch nhiều thợ | Lưới: hiện ở dòng từng thợ, đúng khoảng giờ dịch vụ của thợ đó, cùng mã lịch. Lọc theo một thợ: hiện lịch có ít nhất một dịch vụ của thợ đó |
+| AC-LH-01-04 | Bỏ tick thợ đang có lịch chưa diễn ra trong Thợ hiện trên lịch | Bấm Lưu → hỏi "Bỏ {n} thợ khỏi lịch? {m} lịch chưa diễn ra sẽ về Chờ xếp thợ." → Đồng ý: lưu, các lịch đó về Chờ xếp thợ (FL-06) · Đóng: giữ nguyên |
+| AC-LH-01-05 | Tick lại thợ đã bỏ | Dòng thợ hiện lại trên Lưới; lịch đã về Chờ xếp thợ **không** tự gán lại thợ |
+| AC-LH-01-06 | Lịch Đã đến / Hoàn tất của thợ không còn trên lịch | Danh sách vẫn hiện đủ; Lưới không có dòng của thợ đó |
+| AC-LH-01-07 | Bỏ tích Đã nhắc khách | Lịch trở lại Chưa nhắc, báo "Đã bỏ đánh dấu nhắc khách." |
+
+#### Ngoại lệ
+
+| Mã | Tình huống | Xử lý |
+|---|---|---|
+| EC-LH-01-01 | Tải lịch không thành công | "Chưa tải được lịch hẹn. Vui lòng thử lại." + nút Thử lại; không hiện dữ liệu cũ như dữ liệu mới |
+| EC-LH-01-02 | Người dùng không có quyền Lịch hẹn › Xem | Không hiện nút Lịch hẹn ở Bán hàng và lối tắt Trang chủ |
+| EC-LH-01-03 | Chi nhánh chưa có nhân viên đang hoạt động | Lưới không có dòng, hiện "Chi nhánh chưa có nhân viên đang hoạt động."; Danh sách và Đặt lịch vẫn dùng được, lịch mới vào Chờ xếp thợ |
+| EC-LH-01-04 | Bỏ hết tick Thợ hiện trên lịch rồi Lưu | "Vui lòng chọn ít nhất một thợ.", không lưu |
+| EC-LH-01-05 | Thao tác trên lịch (xem nhanh, tích Đã nhắc) trong khi người khác vừa đổi lịch đó | "Lịch hẹn đã được cập nhật. Vui lòng tải lại.", không ghi thao tác, tải lại lịch |
+
 ### FL-02 — Tạo / sửa lịch hẹn
 
 **Ai:** Thu ngân, lễ tân, quản lý (quyền Lịch hẹn › Tạo / sửa) · **Mở từ:** nút **Đặt lịch**, bấm ô trống trên lưới (điền sẵn giờ + thợ), hoặc **Sửa** trên một lịch
@@ -77,12 +99,58 @@ flowchart LR
 9. Đóng form khi đã sửa mà chưa lưu → hỏi "Thoát mà không lưu thay đổi?".
 10. Lịch **Đã đến, Hoàn tất, Đã hủy** không mở được form sửa.
 
+#### Luồng thay thế
+
+| Mã | Tình huống | Xử lý |
+|---|---|---|
+| AC-LH-02-01 | Tạo từ ô trống trên Lưới | Điền sẵn ngày, giờ = mốc 15 phút của ô, thợ của dòng cho dòng dịch vụ đầu |
+| AC-LH-02-02 | Tạo từ nút Đặt lịch | Ngày đang xem; giờ = mốc 15 phút kế tiếp (hôm nay) hoặc 09:00 (ngày sau); chưa có thợ |
+| AC-LH-02-03 | Nhập SĐT mới trùng khách có sẵn | Tự gắn khách có sẵn, hiện tên khách; không tạo khách trùng |
+| AC-LH-02-04 | Khách có nhiều gói còn lượt chứa cùng dịch vụ | Mỗi gói là một lựa chọn riêng (tên gói · còn x/y lượt), người dùng chọn gói nào trừ |
+| AC-LH-02-05 | Số lịch chưa thanh toán đang chọn cùng một gói ≥ số lượt còn lại | Cảnh báo "Gói {tên gói} còn {n} lượt, đã có {m} lịch chờ dùng." **Không chặn** |
+| AC-LH-02-06 | Sửa giờ bắt đầu một dòng cho hai thợ làm cùng lúc | Các dòng sau không tự dời; tổng thời lượng lịch = từ giờ hẹn tới giờ kết thúc muộn nhất |
+| AC-LH-02-07 | Cùng khách đã có lịch khác chồng giờ (trừ Đã hủy) | Cảnh báo "Khách đã có lịch {giờ}–{giờ}." **Không chặn** |
+| AC-LH-02-08 | Sửa lịch Đã đặt, bỏ thợ khỏi một dịch vụ | Lưu → lịch về Chờ xếp thợ |
+| AC-LH-02-09 | Sửa giờ lịch đang Quá giờ sang giờ sau | Nhãn Sắp đến / Quá giờ tính lại theo giờ mới |
+| AC-LH-02-10 | Bấm Lưu & In | Lưu xong mới in phiếu lịch hẹn; in không được vẫn giữ lịch đã lưu (bước 7) |
+
+#### Ngoại lệ
+
+| Mã | Tình huống | Xử lý |
+|---|---|---|
+| EC-LH-02-01 | Thiếu tên khách / SĐT / ngày / giờ / kênh đặt lịch | "Vui lòng nhập {tên trường}." tại trường, focus trường lỗi đầu tiên, giữ dữ liệu |
+| EC-LH-02-02 | SĐT sai định dạng | "Số điện thoại chưa đúng định dạng.", không lưu |
+| EC-LH-02-03 | Tạo mới hoặc đổi giờ sang thời điểm đã qua | "Giờ hẹn phải sau thời điểm hiện tại.", không lưu. Sửa nội dung khác của lịch đang Quá giờ mà giữ nguyên giờ vẫn lưu được |
+| EC-LH-02-04 | Thời lượng ≤ 0 hoặc không phải số | "Thời lượng phải lớn hơn 0.", không lưu |
+| EC-LH-02-05 | Tiền cọc âm hoặc không phải số | "Tiền cọc không hợp lệ.", không lưu |
+| EC-LH-02-06 | Dịch vụ trên lịch đã ngừng kinh doanh khi mở sửa | Dòng hiện nhãn "Ngừng kinh doanh", vẫn lưu được; danh sách chọn dịch vụ mới không còn dịch vụ đó |
+| EC-LH-02-07 | Gói đã hết lượt / hết hạn khi mở sửa | Dòng hiện "Gói {tên gói} đã hết lượt."; người dùng đổi sang dịch vụ lẻ hoặc gói khác, không chặn lưu |
+| EC-LH-02-08 | Lịch bị người khác đổi trạng thái (Khách đến, Hủy) trong lúc đang sửa | Bấm Lưu → "Lịch hẹn đã được cập nhật. Vui lòng tải lại.", không lưu, đóng form |
+| EC-LH-02-09 | Lưu không thành công | "Chưa lưu được lịch hẹn. Vui lòng thử lại.", giữ form và dữ liệu |
+| EC-LH-02-10 | Không có quyền Tạo / sửa | Ẩn nút Đặt lịch, Sửa; ô trống trên Lưới không mở form |
+
 ### FL-03 — Xếp thợ / đổi thợ
 
 1. Từ **Lịch chờ xếp thợ** (hoặc lịch Đã đặt cần đổi) bấm **Xếp thợ** / **Sửa** → mở form tại phần dịch vụ.
 2. Chọn thợ cho từng dịch vụ; danh sách là **Thợ hiện trên lịch**, thợ đang có lịch chồng giờ vẫn chọn được, kèm ghi chú "Có lịch {giờ}–{giờ}".
 3. Lưu → mọi dịch vụ có thợ thì chuyển **Đã đặt**, lịch lên dòng của từng thợ. Bỏ hết thợ → về **Chờ xếp thợ**.
 4. Xếp thợ chỉ giữ chỗ, chưa phát sinh đơn, chưa ghi doanh thu.
+
+#### Luồng thay thế
+
+| Mã | Tình huống | Xử lý |
+|---|---|---|
+| AC-LH-03-01 | Xếp thợ cho một phần dịch vụ | Lưu được; còn dịch vụ chưa có thợ → lịch vẫn Chờ xếp thợ |
+| AC-LH-03-02 | Đổi thợ lịch Đã đặt | Lịch chuyển sang dòng thợ mới; phát sinh sự kiện đổi lịch cho tin Zalo (T2) |
+| AC-LH-03-03 | Chọn thợ đang có lịch / dòng bán chồng giờ | Chọn được, cảnh báo như FL-02 bước 6 |
+
+#### Ngoại lệ
+
+| Mã | Tình huống | Xử lý |
+|---|---|---|
+| EC-LH-03-01 | Lịch đã được người khác xếp thợ, Khách đến hoặc Hủy | "Lịch hẹn đã được cập nhật. Vui lòng tải lại.", không lưu |
+| EC-LH-03-02 | Thợ được chọn vừa bị bỏ khỏi lịch / ngừng làm việc | "Thợ {tên} không còn trên lịch.", bỏ chọn thợ đó, không lưu |
+| EC-LH-03-03 | Lưu không thành công | "Chưa lưu được lịch hẹn. Vui lòng thử lại.", giữ lựa chọn |
 
 ### FL-04 — Khách đến
 
@@ -98,6 +166,30 @@ flowchart LR
 4. **Thanh toán** như bán hàng bình thường → trừ lượt gói, tính hoa hồng theo thợ trên đơn; lịch chuyển **Hoàn tất**. Cọc thu ngân tự đối chiếu với khách (như Đặt bàn F&B).
 5. Hủy đơn trước khi thanh toán → lịch giữ **Đã đến** (theo luồng hủy đơn hiện tại).
 
+#### Luồng thay thế
+
+| Mã | Tình huống | Xử lý |
+|---|---|---|
+| AC-LH-04-01 | Khách đến sớm trước giờ hẹn | Cho Khách đến bình thường; giờ đến thực tế là thời điểm bấm |
+| AC-LH-04-02 | Khách đến muộn (Quá giờ) | Cho Khách đến bình thường, không chặn |
+| AC-LH-04-03 | Lịch Chờ xếp thợ | Đơn mở có dòng dịch vụ với NV thực hiện để trống; thu ngân chọn trên đơn |
+| AC-LH-04-04 | Lịch chưa có dịch vụ | Đơn mở chỉ có khách; thu ngân chọn dịch vụ như bán thường |
+| AC-LH-04-05 | Lưu đơn chưa thanh toán | Lịch giữ Đã đến; Xem đơn mở lại đơn đó |
+| AC-LH-04-06 | Thanh toán thiếu (ghi nợ) | Đơn hoàn thành theo luồng bán hàng → lịch Hoàn tất |
+| AC-LH-04-07 | Đơn đã thanh toán sau đó trả hàng / thay thế | Lịch giữ Hoàn tất; xử lý theo luồng hậu bán hàng hiện tại |
+
+#### Ngoại lệ
+
+| Mã | Tình huống | Xử lý |
+|---|---|---|
+| EC-LH-04-01 | Tạo đơn không thành công | Lịch giữ trạng thái cũ, "Chưa tạo được đơn. Vui lòng thử lại." |
+| EC-LH-04-02 | Lịch đã được người khác bấm Khách đến | "Lịch hẹn đã được cập nhật. Vui lòng tải lại."; lịch hiện nút Xem đơn, không tạo đơn thứ hai |
+| EC-LH-04-03 | Lịch đã bị người khác hủy | "Lịch hẹn đã được cập nhật. Vui lòng tải lại.", không tạo đơn |
+| EC-LH-04-04 | Gói hết lượt / hết hạn | Dòng vào đơn dạng dịch vụ lẻ, giá thường, báo "Gói {tên gói} đã hết lượt." |
+| EC-LH-04-05 | Dịch vụ đã ngừng kinh doanh | Không đưa dòng đó vào đơn, báo "Dịch vụ {tên} đã ngừng kinh doanh."; các dòng khác vẫn vào đơn |
+| EC-LH-04-06 | Thợ trên lịch đã ngừng làm việc | Dòng vào đơn với NV thực hiện để trống |
+| EC-LH-04-07 | Hủy đơn trước khi thanh toán | Lịch giữ Đã đến (câu hỏi mở mục 5) |
+
 ### FL-05 — Hủy lịch, khách không đến, khôi phục
 
 **Ai:** quyền Lịch hẹn › Hủy / khôi phục
@@ -106,6 +198,27 @@ flowchart LR
 2. **Khách không đến:** lịch hiện **Quá giờ** → nhân viên chọn **Khách đến** (khách tới muộn) hoặc **Khách không đến** → xác nhận "Ghi nhận khách không đến?" → **Đã hủy**, lý do kết thúc "Khách không đến", báo "Đã ghi nhận khách không đến." Hệ thống không tự hủy.
 3. **Khôi phục:** lọc Đã hủy → **Khôi phục** → về Đã đặt (đủ thợ) hoặc Chờ xếp thợ; kiểm tra lại trùng lịch như FL-02 bước 6. Báo "Đã khôi phục lịch hẹn."
 4. Tiền cọc của lịch hủy: giữ thông tin trên lịch để tra cứu; hộp xác nhận hủy nhắc số tiền cọc để đối chiếu; hoàn / giữ cọc xử lý ngoài hệ thống (như Đặt bàn F&B).
+
+#### Luồng thay thế
+
+| Mã | Tình huống | Xử lý |
+|---|---|---|
+| AC-LH-05-01 | Hủy lịch nhiều thợ | Lịch rời khỏi dòng của mọi thợ |
+| AC-LH-05-02 | Khôi phục lịch Khách không đến | Bỏ lý do Khách không đến; về Đã đặt hoặc Chờ xếp thợ |
+| AC-LH-05-03 | Khôi phục khi thợ trên lịch đã bỏ khỏi lịch / ngừng làm việc | Dịch vụ của thợ đó bỏ thợ → lịch về Chờ xếp thợ |
+| AC-LH-05-04 | Khôi phục mà thợ đã có lịch khác chồng giờ | Cảnh báo như FL-02 bước 6, vẫn khôi phục |
+| AC-LH-05-05 | Khôi phục lịch hôm nay đã quá giờ hẹn + giữ lịch | Khôi phục được, lịch hiện Quá giờ |
+
+#### Ngoại lệ
+
+| Mã | Tình huống | Xử lý |
+|---|---|---|
+| EC-LH-05-01 | Lịch đã được người khác Khách đến / hủy / khôi phục | "Lịch hẹn đã được cập nhật. Vui lòng tải lại.", không ghi thao tác |
+| EC-LH-05-02 | Khôi phục lịch của ngày đã qua | "Chỉ khôi phục được lịch từ hôm nay trở đi.", không khôi phục |
+| EC-LH-05-03 | Lịch có tiền cọc khi hủy / ghi nhận khách không đến | Hộp xác nhận hiện "Lịch có tiền cọc {số tiền}. Vui lòng đối chiếu với khách." |
+| EC-LH-05-04 | Lịch chưa Quá giờ | Không có thao tác Khách không đến (chỉ Hủy lịch) |
+| EC-LH-05-05 | Lịch Đã đến / Hoàn tất | Không có Hủy lịch; dừng dịch vụ xử lý bằng hủy đơn |
+| EC-LH-05-06 | Hủy / khôi phục không thành công | "Chưa cập nhật được lịch hẹn. Vui lòng thử lại.", lịch giữ trạng thái cũ |
 
 ### FL-06 — Tự động theo giờ
 
@@ -117,6 +230,16 @@ flowchart LR
 | Tới giờ nhắc (khi bật tin Zalo, T2) | Gửi tin nhắc lịch cho lịch còn Đã đặt; lịch Đã hủy / Đã đến không gửi |
 
 > Thời gian cảnh báo / giữ lịch dùng ở bảng trên không còn có màn cấu hình riêng (xem câu hỏi mở mục 5) — sẽ cấu hình chung với tính năng nhắc/gửi tin (chat, lộ trình T2).
+
+#### Luồng thay thế / ngoại lệ
+
+| Mã | Tình huống | Xử lý |
+|---|---|---|
+| AC-LH-06-01 | Giờ trên máy người dùng lệch | Nhãn Sắp đến / Quá giờ tính theo giờ hệ thống, không theo giờ máy |
+| AC-LH-06-02 | Thợ ngừng làm việc có lịch Đã đến / Hoàn tất | Không đổi các lịch đó; chỉ lịch chưa diễn ra về Chờ xếp thợ |
+| AC-LH-06-03 | Lịch đổi giờ sau khi đã nhắc | Bỏ dấu Đã nhắc khách; tới mốc nhắc mới thì gửi lại (T2) |
+| EC-LH-06-01 | Gửi tin Zalo nhắc lịch không thành công / khách chưa có Zalo (T2) | Không đánh dấu Đã nhắc; lịch vẫn hiện trong lọc Chưa nhắc để lễ tân gọi |
+| EC-LH-06-02 | Lịch bị hủy / Khách đến trước mốc nhắc | Không gửi tin nhắc |
 
 ## 3. Quy tắc nghiệp vụ
 
@@ -141,6 +264,11 @@ flowchart LR
 | BR-LH-17 | Lịch và Thợ hiện trên lịch theo chi nhánh đang đăng nhập |
 | BR-LH-18 | Đã nhắc khách là đánh dấu tay trên lịch Chờ xếp thợ / Đã đặt, không gửi tin; khi có tin Zalo nhắc lịch (T2) gửi thành công thì tự đánh dấu |
 | BR-LH-19 | Kênh đặt lịch bắt buộc, danh sách cố định: Gọi điện, Zalo, Facebook, Đến trực tiếp, Khác; dùng cho báo cáo lịch hẹn |
+| BR-LH-20 | Không tạo mới hoặc đổi giờ lịch hẹn sang thời điểm đã qua; khôi phục chỉ áp dụng lịch từ hôm nay trở đi |
+| BR-LH-21 | Cùng khách có hai lịch chồng giờ, hoặc số lịch chưa thanh toán dùng cùng một gói ≥ lượt còn lại → cảnh báo, không chặn |
+| BR-LH-22 | Thao tác trên lịch đã bị người khác đổi trạng thái → không ghi, yêu cầu tải lại; một lịch chỉ sinh một đơn |
+| BR-LH-23 | Lịch chuyển Hoàn tất khi đơn từ Khách đến hoàn thành theo luồng bán hàng (kể cả ghi nợ); trả hàng / thay thế sau đó không đổi trạng thái lịch |
+| BR-LH-24 | Đổi giờ lịch bỏ dấu Đã nhắc khách |
 
 ## 4. Ảnh hưởng
 
