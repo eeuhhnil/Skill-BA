@@ -8,6 +8,7 @@
 | 02/01/2027 | Toàn bộ | BA | Tạo mới từ giải pháp sơ bộ, luồng nghiệp vụ và UX đã chốt ngày 02/01/2027 |
 | 02/01/2027 | 1.3, FR-01, 03, 05–12; BR-007, 013, 019, 020, 023, 026, 028, 030, 034, 035, 037, 038; mục 5 | BA | Sửa theo review PO: bỏ tiền cọc (tiệm không nhận cọc; BR-020 thành "không có tiền cọc"); Lịch sử có mốc bỏ thợ; nguồn khách trừ Khách lẻ; nhãn Sắp đến / Quá giờ cho cả Chưa có thợ; tìm kiếm mọi ngày từ hôm nay; khách có sẵn chưa có SĐT vẫn chọn được; giờ bận luôn theo giờ hẹn, kể cả khách đến sớm / muộn; hủy đơn sau ngày hẹn → Đã hủy; cảnh báo ở Bán hàng so cả lịch Đang làm, không so giữa các dòng bán; thợ gỡ khỏi chi nhánh như ngừng làm việc; Excel cột Thời lượng để đợt sau; chặn xóa liệt kê đủ lịch; Zalo chỉ mở Zalo, nhắn xong tích tay đã nhắc; lịch đã hủy một nút theo ngày |
 | 02/01/2027 | 1.4, FR-01, 02, 03, 05, 06, 08, 12; BR-007, 009, 012, 023, 024, 025, 027, 038; mục 5 | BA | Review lượt 5: lịch xếp thợ một phần hiện cả ở lưới và nhóm Chưa có thợ; hủy đơn đã hoàn thành giữ Xong; khôi phục khi khách / dịch vụ đã xóa; lối tắt Thêm nhân viên theo quyền; đổi ngày cũng bỏ dấu nhắc; thêm nút Sao chép tin nhắc, ghi người nhắc; chặn tách đơn từ lịch cho mọi nền tảng |
+| 02/01/2027 | FR-06; BR-029 | BA | Tách Hủy gộp (lịch về đơn gốc, vẫn Đang làm) với hủy hẳn đơn sau gộp (lịch mở lại) |
 
 
 ## 1. Tổng Quan
@@ -456,6 +457,7 @@ Drawer bên phải màn Lịch hẹn; lưới vẫn thấy phía sau.
 | 2b | Gộp đơn này với đơn khác | Cho gộp; lịch đi theo đơn sau gộp (BR-lichhen-029) |
 | 2c | Hủy đơn khi chưa thanh toán | Mở lại lịch (BR-lichhen-028), báo "Đã mở lại lịch hẹn." |
 | 2e | Hủy đơn chưa thanh toán vào ngày sau ngày hẹn | Lịch chuyển Đã hủy, lý do Khác (BR-lichhen-028) |
+| 2f | Hủy gộp đơn | Lịch về lại đơn gốc của nó, vẫn Đang làm (BR-lichhen-029) |
 | 3a | Thanh toán thiếu (ghi nợ) | Đơn hoàn thành theo Bán hàng hiện tại → lịch Xong |
 | 3b | Đơn đã thanh toán sau đó trả hàng, thay thế hoặc hủy đơn | Lịch giữ Xong (BR-lichhen-027) |
 
@@ -475,7 +477,7 @@ Drawer bên phải màn Lịch hẹn; lưới vẫn thấy phía sau.
 | BR-lichhen-026 | Lịch không sinh đơn, không ghi doanh thu; đơn chỉ sinh khi bấm Khách đến. Khách đến chỉ áp dụng cho lịch của hôm nay; lịch ngày khác vẫn sửa được. Đơn kế thừa khách, dịch vụ, nhân viên phục vụ theo thợ, gói đã chọn; gói hết lượt, hết hạn hoặc đã hủy / hoàn thì tính giá bán thường. Đơn từ lịch được thanh toán hoặc hủy trên bất kỳ thiết bị nào (kể cả Mobile) đều cập nhật trạng thái lịch |
 | BR-lichhen-027 | Đơn từ Khách đến hoàn thành (kể cả ghi nợ) → lịch Xong. Trả hàng, thay thế hoặc hủy đơn đã hoàn thành sau đó không đổi trạng thái lịch (lịch giữ Xong) |
 | BR-lichhen-028 | Hủy đơn từ Khách đến khi chưa thanh toán → lịch về Đã hẹn (đủ thợ) hoặc Chưa có thợ, bỏ liên kết đơn; thợ lấy lại theo lịch, không theo thợ đã đổi trên đơn; quá giờ thì hiện Quá giờ. Nếu ngày hẹn đã qua thì lịch chuyển Đã hủy, lý do Khác, ghi chú "Đơn đã hủy"; sửa lại được ở FR-09 |
-| BR-lichhen-029 | Đơn từ Khách đến: gộp với đơn khác được, lịch đi theo đơn sau gộp (gộp hai đơn từ lịch hẹn thì cả hai lịch theo đơn sau gộp; hủy đơn sau gộp khi chưa thanh toán thì các lịch đó cùng mở lại); không tách được |
+| BR-lichhen-029 | Đơn từ Khách đến: gộp với đơn khác được, lịch đi theo đơn sau gộp (gộp hai đơn từ lịch hẹn thì cả hai lịch theo đơn sau gộp. Hủy gộp: mỗi lịch về lại đơn gốc của nó, vẫn Đang làm; Hủy hẳn đơn sau gộp khi chưa thanh toán: các lịch đó cùng mở lại theo BR-lichhen-028); không tách được |
 
 ### 4.7. FR-07 – Cảnh báo trùng giờ khi chọn nhân viên phục vụ ở Bán hàng
 
