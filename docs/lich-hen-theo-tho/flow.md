@@ -1,7 +1,7 @@
 # Luồng nghiệp vụ — Đặt lịch hẹn theo thợ (Spa · Nail · Salon)
 
-> Nguồn: `giai-phap-so-bo.md` (cùng thư mục), nghiệp vụ gốc [Đặt bàn trước – Web](https://confluence-sds.softdreams.vn:8090/spaces/EP/pages/50698265), UX `ux/EXPERIENCE.md`, mock `ux/mockups/lich-hen-theo-tho.html`.
-> Phạm vi: loại hình Nail & Spa, Web · Tablet · Mobile. Điều gì không nêu thì giữ như Đặt bàn F&B.
+> Nguồn: `giai-phap-so-bo.md` (cùng thư mục), nghiệp vụ gốc [Đặt bàn trước – Web](https://confluence-sds.softdreams.vn:8090/spaces/EP/pages/50698265), UX `ux/EXPERIENCE.md`, mock `ux/mockups/lich-hen-web-theo-luong.html`.
+> Phạm vi: loại hình Nail & Spa, Web · Tablet (Mobile làm T2, cùng nghiệp vụ). Điều gì không nêu thì giữ như Đặt bàn F&B.
 
 ## 1. Tổng quan
 
@@ -33,8 +33,8 @@ flowchart LR
 | Chờ xếp thợ | Có lịch, còn dịch vụ chưa có thợ | Sửa, Xếp thợ, Khách đến, Hủy |
 | Đã đặt | Mọi dịch vụ đã có thợ | Sửa, Đổi thợ, Khách đến, In phiếu, Hủy; khi Quá giờ thêm Khách không đến |
 | Đã đến | Đã bấm Khách đến, đơn bán hàng đã mở | Xem đơn. Đơn bị hủy trước thanh toán → lịch tự trở về Đã đặt / Chờ xếp thợ |
-| Hoàn tất | Đơn đã thanh toán | Xem đơn |
-| Đã hủy | Hủy, hoặc Khách không đến (lưu lý do kết thúc) | Khôi phục |
+| Hoàn tất | Đơn từ Khách đến đã hoàn thành (kể cả ghi nợ, BR-LH-23) | Xem đơn |
+| Đã hủy | Hủy, hoặc Khách không đến (lưu lý do kết thúc; nhãn hiển thị "Đã hủy" / "Không đến" / "Không đến · Tự động") | Khôi phục (trừ lịch ngày cũ, BR-LH-20) |
 
 **Sắp đến** và **Quá giờ** là nhãn tính theo giờ trên lịch Đã đặt, không phải trạng thái riêng.
 
@@ -135,6 +135,8 @@ flowchart LR
 | EC-LH-02-09 | Lưu không thành công | "Chưa lưu được lịch hẹn. Vui lòng thử lại.", giữ form và dữ liệu |
 
 ### FL-03 — Xếp thợ / đổi thợ
+
+**Ai:** mọi người dùng của chi nhánh
 
 1. Từ **Lịch chờ xếp thợ** (hoặc lịch Đã đặt cần đổi) bấm **Xếp thợ** / **Sửa** → mở form tại phần dịch vụ.
 2. Chọn thợ cho từng dịch vụ; danh sách là **Thợ hiện trên lịch**, thợ đang có lịch chồng giờ vẫn chọn được, kèm ghi chú "Có lịch {giờ}–{giờ}".
@@ -256,7 +258,7 @@ flowchart LR
 | Mã | Quy tắc |
 |---|---|
 | BR-LH-01 | Chỉ loại hình Nail & Spa; mặc định bật sẵn cho mọi chi nhánh, không có công tắc bật/tắt riêng |
-| BR-LH-02 | Bắt buộc: tên khách, SĐT (đúng định dạng), ngày giờ hẹn, thời lượng > 0 |
+| BR-LH-02 | Bắt buộc: tên khách, SĐT (đúng định dạng), ngày giờ hẹn, kênh đặt lịch, thời lượng > 0 |
 | BR-LH-03 | Trùng lịch thợ = cùng thợ, cùng chi nhánh, khoảng [giờ bắt đầu dịch vụ, giờ bắt đầu + thời lượng dịch vụ] giao nhau, trừ lịch Đã hủy → **cảnh báo, không chặn**. Khoảng giờ luôn tính theo giờ trên lịch, kể cả khi khách đến sớm / muộn (chốt T1, xem lại khi có phản hồi thực tế) |
 | BR-LH-04 | Một lịch nhiều dịch vụ, mỗi dịch vụ một thợ chính; giờ bắt đầu mặc định nối tiếp theo thứ tự dòng, sửa tay được; mỗi thợ hiện trên dòng của mình đúng khoảng giờ dịch vụ, cùng mã lịch |
 | BR-LH-05 | Gói liệu trình chọn khi đặt lịch chỉ ghi nhớ, **không trừ lượt**; trừ lượt khi thanh toán đơn |
@@ -284,6 +286,7 @@ flowchart LR
 | BR-LH-27 | 0h ngày hôm sau, lịch ngày cũ còn Đã đặt / Chờ xếp thợ tự ghi Khách không đến, nguồn Tự động, lưu thời điểm tự ghi. Cửa hàng thấy qua: thông báo đầu màn lần mở đầu tiên, nhãn "Không đến · Tự động", dòng giải thích ở xem nhanh. Không đụng tiền, đơn, gói |
 | BR-LH-28 | Đơn tạo từ Khách đến: được gộp với đơn khác (lịch đi theo đơn sau gộp), không được tách |
 | BR-LH-29 | Chặn xóa dịch vụ / khách hàng còn lịch chưa diễn ra (Đã đặt, Chờ xếp thợ). Hộp thông báo liệt kê từng lịch: mã lịch, ngày giờ, khách, dịch vụ; mỗi lịch là link mở màn Lịch hẹn đúng ngày đó và mở sẵn xem nhanh lịch đó. Quá 5 lịch: hiện 5 lịch gần nhất + "và {n} lịch khác" + link **Xem tất cả** (mở Danh sách lọc theo dịch vụ / khách đó). Xóa hàng loạt: mục bị chặn báo riêng, các mục khác vẫn xóa. Ngừng kinh doanh / ngừng hoạt động vẫn cho, lịch giữ nguyên |
+| BR-LH-30 | (Dự phòng) Cửa hàng đổi khỏi loại hình Nail & Spa: ẩn Lịch hẹn, giữ nguyên dữ liệu; đổi lại thì hiện như cũ. Hiện EasyPOS chưa có chức năng đổi loại hình |
 
 ## 4. Ảnh hưởng
 
@@ -293,7 +296,10 @@ flowchart LR
 | Khách hàng | Tạo khách mới từ lịch hẹn theo SĐT. Xóa khách còn lịch chưa diễn ra → chặn, liệt kê lịch kèm link (BR-LH-29) |
 | Bán hàng | Gộp đơn: đơn từ Khách đến gộp được, lịch đi theo đơn sau gộp; tách đơn: chặn với đơn từ Khách đến (BR-LH-28). Hủy đơn chưa thanh toán tạo từ Khách đến → trả lịch về trước khi khách đến (BR-LH-26); nút Lịch hẹn + badge; đơn từ Khách đến mang sẵn khách, dịch vụ, thợ, gói; cọc chỉ hiện thông tin |
 | Phân quyền | Không đổi: không thêm quyền; mọi người dùng chi nhánh dùng được Lịch hẹn (BR-LH-25). Người thao tác được ghi trên lịch để tra cứu |
-| Thiết lập in | Thêm mẫu in Phiếu lịch hẹn |
+| Thiết lập in | Thêm mẫu in Phiếu lịch hẹn; tạo sẵn mẫu mặc định cho mọi cửa hàng Nail & Spa hiện có |
+| Nhật ký hệ thống | Ghi tạo, sửa, xếp thợ, Khách đến, hủy, khôi phục, khách không đến (cả tự động), đổi thiết lập lịch hẹn; kèm người thao tác, thời điểm |
+| Bán hàng offline / Mobile | Cảnh báo trùng giờ nhân viên (BR-LH-12) chỉ ở Bán hàng Web / Tablet khi có mạng; offline không cảnh báo; Mobile làm T2 |
+| Loại hình kinh doanh | Hiện không có chức năng đổi loại hình. Nếu sau này có: đổi khỏi Nail & Spa thì ẩn Lịch hẹn, giữ nguyên dữ liệu, cảnh báo trước "Còn {n} lịch hẹn chưa diễn ra. Đổi loại hình sẽ ẩn Lịch hẹn." (BR-LH-30) |
 | Tiền, sổ quỹ, kết ca, công nợ | Không đổi: cọc không lập phiếu thu |
 | Hóa đơn, thuế, báo cáo doanh thu, EasyBooks | Không đổi: lịch không sinh chứng từ |
 | Liệu trình | Hiện gói còn lượt khi đặt lịch; trừ lượt vẫn theo thanh toán |
