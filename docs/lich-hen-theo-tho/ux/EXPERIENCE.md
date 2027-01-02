@@ -87,6 +87,8 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Sửa kết quả – thành công | Đã cập nhật kết quả lịch hẹn. |
 | Sửa kết quả – chọn đơn liên kết | Chọn đơn của khách ngày {ngày} · Không có đơn |
 | Nhãn ghi bổ sung | Xong · ghi bổ sung |
+| Bán hàng – danh sách nhân viên phục vụ | Trống · Có lịch hẹn {giờ}–{giờ} |
+| Bán hàng – chọn người có lịch hẹn (Alert) | {Tên} có lịch hẹn {giờ}–{giờ} với {khách}. Vẫn chọn được. |
 | Hủy / khôi phục lỗi | Chưa cập nhật được lịch hẹn. Vui lòng thử lại. |
 | Thợ bị bỏ khỏi lịch | Thợ {tên} đã ngừng hiện trên lịch. {n} lịch chưa diễn ra đã chuyển về Chưa có thợ. |
 | Thiếu trường bắt buộc | Vui lòng nhập {tên trường}. |

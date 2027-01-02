@@ -111,6 +111,21 @@ Nhãn màu tự đổi theo giờ trên lịch Đã hẹn (không phải trạng
 - Đơn này **gộp** với đơn khác được (lịch đi theo đơn sau gộp); **không tách** được ("Đơn từ lịch hẹn không tách được.").
 - Đơn đã thanh toán rồi mới trả hàng / thay thế → lịch vẫn Xong.
 
+### FL-04b — Khách vào thẳng: chọn nhân viên ở màn Bán hàng
+
+Áp dụng khi bán cho khách **không qua lịch hẹn** (BR-LH-12).
+
+1. Thu ngân thêm dịch vụ vào đơn, bấm chọn **Nhân viên phục vụ** như hiện tại.
+2. Danh sách nhân viên ghi ngay cạnh tên: **"Trống"** hoặc **"Có lịch hẹn {giờ}–{giờ}"**; người trống lên đầu.
+3. Chọn người đang có lịch hẹn chồng giờ → dưới dòng dịch vụ hiện cảnh báo vàng: **"{Tên} có lịch hẹn {giờ}–{giờ} với {khách}. Vẫn chọn được."** **Không chặn**; thu ngân đổi người khác hoặc giữ nguyên.
+
+**Cần biết**
+- Giờ bận của dòng bán = từ lúc thêm dòng + thời lượng dịch vụ (dịch vụ chưa khai báo tính 60 phút). Ví dụ 13:50 thêm Massage chân 45 phút cho Lan → Lan bận 13:50–14:35, chồng lịch chị Mai 14:00.
+- Chỉ so với lịch Đã hẹn / Chưa có thợ chưa diễn ra của ngày hôm nay; lịch Đã hủy không tính.
+- Chiều ngược lại đã có ở FL-02: đặt lịch cho thợ đang làm khách vào thẳng cũng hiện "Thợ {tên} đang có khách…".
+- Chỉ có ở Bán hàng Web / Tablet khi có mạng; offline không cảnh báo, vẫn bán bình thường.
+- Đơn mở từ Khách đến không tự cảnh báo với chính lịch của nó.
+
 ### FL-05 — Hủy lịch, khách không đến, khôi phục
 
 1. Bấm **Hủy lịch** → lý do đã chọn sẵn: **Khách không đến** (khi lịch Quá giờ) hoặc **Khách báo hủy** (còn lại); đổi sang **Khác** nếu cần → **Xác nhận**.
@@ -155,6 +170,7 @@ Nhãn màu tự đổi theo giờ trên lịch Đã hẹn (không phải trạng
 | Thiết lập: 0, số âm, số lẻ | Thời gian phải là số nguyên dương. | Không |
 | Thiết lập: bỏ hết thợ | Vui lòng chọn ít nhất một thợ. | Không |
 | Thợ đang có khách giờ đó | Thợ {tên} đang có khách {giờ}–{giờ}. Vẫn lưu được nếu tiệm làm kịp. | Có |
+| Bán hàng: chọn nhân viên phục vụ đang có lịch hẹn | {Tên} có lịch hẹn {giờ}–{giờ} với {khách}. Vẫn chọn được. | Có |
 
 ## 6. Quy tắc nghiệp vụ
 
