@@ -37,12 +37,12 @@ Không có token mới. Tone trạng thái lịch hẹn ánh xạ vào Tone sẵ
 
 | Trạng thái | Tone EasyDS | Ghi chú |
 |---|---|---|
-| Chờ xếp thợ | Neutral | |
-| Đã đặt | Brand | |
+| Chưa có thợ | Neutral | |
+| Đã hẹn | Brand | |
 | Sắp đến (nhãn) | Warning | Tính theo thời gian cảnh báo trước giờ hẹn |
 | Quá giờ (nhãn) | Error | Sau giờ hẹn + thời gian giữ lịch |
-| Đã đến | Success | |
-| Hoàn tất | Neutral | |
+| Đang làm | Success | |
+| Xong | Neutral | |
 | Đã hủy | Neutral, chữ gạch | Chỉ hiện khi lọc |
 
 ## Typography
@@ -57,7 +57,7 @@ Text Style gốc EasyDS theo mode thiết bị. Giờ trên trục lưới và t
 | Tablet | 1024 × 768 (kiểm thêm 1280, dọc) | Touch | Dùng chung khung Desktop |
 | Mobile | 393 × 852 (kiểm thêm 320 × 640) | Touch | `Page Container / Mobile` |
 
-Desktop/Tablet: Header → Toolbar → [Panel "Lịch chờ xếp thợ" 280 px | Lưới hoặc Bảng (Fill)]. Panel thu gọn được.
+Desktop/Tablet: Header → Toolbar → [Panel "nhóm Chưa có thợ" 280 px | Lưới hoặc Bảng (Fill)]. Panel thu gọn được.
 
 ## Elevation & Depth
 
@@ -80,7 +80,7 @@ Theo EasyDS. `appointment-block` dùng radius của Card S.
 | Lọc trạng thái | Quick Filter Group / V2 · 11617:2586 | Quick Filter Group / Mobile / Wrap · 12530:1486 |
 | Lưới thợ × giờ | **appointment-grid** (mới) | — |
 | Khối lịch | **appointment-block** (mới) | List Item / Mobile / Full-bleed · 12525:1939 |
-| Lịch chờ xếp thợ | List / Flexible + List Item / Flexible · 11931:847 | Nhóm riêng đầu danh sách |
+| nhóm Chưa có thợ | List / Flexible + List Item / Flexible · 11931:847 | Nhóm riêng đầu danh sách |
 | Danh sách | Table V2 / Web · Pinned Actions · 12811:6290 | List / Mobile / Full-bleed · 12525:1965 |
 | Xem nhanh lịch | Popover / Flexible · 11402:8853 | Bottom Sheet / Mobile / App · 12528:3829 |
 | Tạo / sửa lịch | Overlay V2 / Drawer · Slots · 11322:493, **M 680 px** | Page Container / Mobile (Full-screen) + Action Footer / Flexible · 11938:2201 |

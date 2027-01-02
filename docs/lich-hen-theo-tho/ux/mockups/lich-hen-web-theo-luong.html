@@ -210,14 +210,14 @@ section.fl>p.cap{color:var(--t2);margin:0 0 12px}
 <div class="wrap">
   <h1>Lịch hẹn theo thợ — Web, demo sống FL-01 → FL-06</h1>
   <p class="lead">Mỗi mục dưới đây là 1 demo <b>sống</b> riêng theo EasyDS — click nút/ô lưới/dòng bảng thật, dữ liệu đổi thật — chứ không phải ảnh tĩnh. Mục nào xem mục đó, không cần đi tuần tự. Nghiệp vụ: <code>flow.md</code>. Tiệm mẫu <b>Thảo Nail</b>, thợ Lan · Hoa · Mai.</p>
-  <div class="legend"><span class="st wait">Chờ xếp thợ</span><span class="st booked">Đã đặt</span><span class="st soon">Sắp đến</span><span class="st late">Quá giờ</span><span class="st arrived">Đã đến</span><span class="st done">Hoàn tất</span><span class="st cancel">Đã hủy</span></div>
+  <div class="legend"><span class="st wait">Chưa có thợ</span><span class="st booked">Đã hẹn</span><span class="st soon">Sắp đến</span><span class="st late">Quá giờ</span><span class="st arrived">Đang làm</span><span class="st done">Xong</span><span class="st cancel">Đã hủy</span></div>
   <nav class="toc">
     <a href="#fl01">FL-01 Xem lịch</a><a href="#fl02">FL-02 Tạo / sửa</a><a href="#fl03">FL-03 Xếp thợ</a><a href="#fl04">FL-04 Khách đến</a><a href="#fl05">FL-05 Hủy / khôi phục</a><a href="#fl06">FL-06 Tự động theo giờ</a>
   </nav>
 
   <section class="fl" id="fl01">
     <h2>FL-01 · Xem lịch</h2>
-    <p class="cap">Mở từ nút Lịch hẹn trên header Bán hàng (badge = số lịch Sắp đến). Luôn có sẵn cho Nail &amp; Spa, không có màn cấu hình. Bấm <b>⚙ Thiết lập</b> để chỉnh thời gian cảnh báo Sắp đến, thời gian giữ lịch (mặc định 60 / 15 phút) và <b>Thợ hiện trên lịch</b> (bỏ hết → "Vui lòng chọn ít nhất một thợ."; bỏ một thợ → lịch chưa diễn ra của thợ đó về Chờ xếp thợ). <b>Thử:</b> lọc theo trạng thái/thợ, tìm theo tên/SĐT, bấm vào 1 khối hoặc dòng "Chờ xếp thợ" để xem nhanh.</p>
+    <p class="cap">Mở từ nút Lịch hẹn trên header Bán hàng (badge = số lịch Sắp đến). Luôn có sẵn cho Nail &amp; Spa, không có màn cấu hình. Bấm <b>⚙ Thiết lập</b> để chỉnh thời gian cảnh báo Sắp đến, thời gian giữ lịch (mặc định 60 / 15 phút) và <b>Thợ hiện trên lịch</b> (bỏ hết → "Vui lòng chọn ít nhất một thợ."; bỏ một thợ → lịch chưa diễn ra của thợ đó về Chưa có thợ). <b>Thử:</b> lọc theo trạng thái/thợ, tìm theo tên/SĐT, bấm vào 1 khối hoặc dòng "Chưa có thợ" để xem nhanh.</p>
     <div id="app-fl01"></div>
   </section>
 
@@ -229,25 +229,25 @@ section.fl>p.cap{color:var(--t2);margin:0 0 12px}
 
   <section class="fl" id="fl03">
     <h2>FL-03 · Xếp thợ / đổi thợ</h2>
-    <p class="cap">Từ panel Lịch chờ xếp thợ bấm Xếp thợ → mở form tại phần dịch vụ. Thợ có lịch chồng giờ vẫn chọn được, chỉ cảnh báo. <b>Thử:</b> form đang mở sẵn cho lịch Chị Hằng 11:00 — chọn thợ Hoa (đang bận 10:00–11:00, xem cảnh báo) hoặc Mai (rảnh) rồi Lưu.</p>
+    <p class="cap">Lịch 1 dịch vụ: bấm lịch ở nhóm Chưa có thợ → chạm một thợ trong danh sách (thợ trống lên đầu) là xong. Lịch nhiều dịch vụ: bấm Xếp thợ mở form. Thợ đang có khách vẫn chọn được, chỉ cảnh báo. <b>Thử:</b> form đang mở sẵn cho lịch Chị Hằng 11:00 — chọn thợ Hoa (đang bận 10:00–11:00, xem cảnh báo) hoặc Mai (rảnh) rồi Lưu.</p>
     <div id="app-fl03"></div>
   </section>
 
   <section class="fl" id="fl04">
     <h2>FL-04 · Khách đến → đơn Bán hàng</h2>
-    <p class="cap">Bấm Khách đến trên lịch Đã đặt (kể cả Sắp đến / Quá giờ) hoặc Chờ xếp thợ (thợ chọn trên đơn). Lịch chuyển Đã đến, màn Bán hàng mở đơn mới có sẵn khách, dịch vụ, thợ, gói. Tiền cọc chỉ hiện để đối chiếu, <b>không trừ</b> vào đơn (như Đặt bàn F&amp;B). Gói đã hết lượt → dòng tính giá thường. <b>Thử:</b> bấm vào lịch Chị Mai 14:00 → Khách đến → Thanh toán, xem trừ gói và dòng thông tin cọc.</p>
+    <p class="cap">Bấm Khách đến trên lịch Đã hẹn (kể cả Sắp đến / Quá giờ) hoặc Chưa có thợ (thợ chọn trên đơn). Lịch chuyển Đang làm, màn Bán hàng mở đơn mới có sẵn khách, dịch vụ, thợ, gói. Tiền cọc chỉ hiện để đối chiếu, <b>không trừ</b> vào đơn (như Đặt bàn F&amp;B). Gói đã hết lượt → dòng tính giá thường. <b>Thử:</b> bấm vào lịch Chị Mai 14:00 → Khách đến → Thanh toán, xem trừ gói và dòng thông tin cọc.</p>
     <div id="app-fl04"></div>
   </section>
 
   <section class="fl" id="fl05">
     <h2>FL-05 · Hủy lịch, khách không đến, khôi phục</h2>
-    <p class="cap">Lịch Quá giờ: nhân viên chọn Khách đến (khách tới muộn) hoặc Hủy lịch — hộp xác nhận chọn lý do, mặc định <b>Khách không đến</b> khi lịch Quá giờ. Trong ngày hệ thống không tự hủy; qua 0h, lịch ngày cũ chưa xử lý được <b>tự ghi Khách không đến</b>, có thông báo đầu màn và nhãn "Tự động" (thử: bấm Xem trên thông báo). <b>Thử:</b> lịch Anh Tuấn đang Quá giờ sẵn — bấm vào, mở ⋮ chọn Hủy lịch (lý do mặc định Khách không đến); rồi lọc "Đã hủy" và bấm Khôi phục.</p>
+    <p class="cap">Lịch Quá giờ: nhân viên chọn Khách đến (khách tới muộn) hoặc Hủy lịch — hộp xác nhận chọn lý do, mặc định <b>Khách không đến</b> khi lịch Quá giờ. Trong ngày hệ thống không tự hủy; qua 0h, lịch ngày cũ chưa xử lý được <b>tự ghi Khách không đến</b>, có thông báo đầu màn và nhãn "Không đến ⓘ" (thử: bấm Xem trên thông báo). <b>Thử:</b> lịch Anh Tuấn đang Quá giờ sẵn — bấm vào, mở ⋮ chọn Hủy lịch (lý do mặc định Khách không đến); rồi lọc "Đã hủy" và bấm Khôi phục.</p>
     <div id="app-fl05"></div>
   </section>
 
   <section class="fl" id="fl06">
     <h2>FL-06 · Tự động theo giờ</h2>
-    <p class="cap">Nhãn Sắp đến / Quá giờ tự đổi theo đồng hồ, không cần tải lại; thợ nghỉ việc thì lịch chưa diễn ra về Chờ xếp thợ. <b>Thử:</b> bấm "+15 phút" nhiều lần xem lịch Chị Mai đổi nhãn; bấm "NV Mai nghỉ việc" xem lịch Chị Thu (đang gán Mai) rơi về Chờ xếp thợ.</p>
+    <p class="cap">Nhãn Sắp đến / Quá giờ tự đổi theo đồng hồ, không cần tải lại; thợ nghỉ việc thì lịch chưa diễn ra về Chưa có thợ. <b>Thử:</b> bấm "+15 phút" nhiều lần xem lịch Chị Mai đổi nhãn; bấm "NV Mai nghỉ việc" xem lịch Chị Thu (đang gán Mai) rơi về Chưa có thợ.</p>
     <div id="app-fl06"></div>
   </section>
 </div>
@@ -283,14 +283,14 @@ function mountCalendar(elId, seedFn, opts){
     return hits;
   }
   function label(a){
-    if(a.status==='cancel')return{k:'cancel',t:a.noshow?(a.auto?'Không đến · Tự động':'Không đến'):'Đã hủy'};
-    if(a.status==='done')return{k:'done',t:'Hoàn tất'};
-    if(a.status==='arrived')return{k:'arrived',t:'Đã đến'};
-    if(a.status==='wait')return{k:'wait',t:'Chờ xếp thợ'};
+    if(a.status==='cancel')return{k:'cancel',t:a.noshow?(a.auto?'Không đến ⓘ':'Không đến'):'Đã hủy'};
+    if(a.status==='done')return{k:'done',t:'Xong'};
+    if(a.status==='arrived')return{k:'arrived',t:'Đang làm'};
+    if(a.status==='wait')return{k:'wait',t:'Chưa có thợ'};
     var warn=state.config.warn||0, hold=state.config.hold||0;
     if(state.clock>=a.start+hold)return{k:'late',t:'Quá giờ'};
     if(state.clock>=a.start-warn)return{k:'soon',t:'Sắp đến'};
-    return{k:'booked',t:'Đã đặt'};
+    return{k:'booked',t:'Đã hẹn'};
   }
   function computeStatus(a){
     if(a.status==='arrived'||a.status==='done'||a.status==='cancel')return a.status;
@@ -313,7 +313,7 @@ function mountCalendar(elId, seedFn, opts){
       }
     });
     state.config.staff=state.config.staff.filter(function(x){return x!==id});
-    if(touched>0) setToast('Thợ '+nm+' đã ngừng hiện trên lịch. '+touched+' lịch chưa diễn ra đã chuyển về Chờ xếp thợ.','warn');
+    if(touched>0) setToast('Thợ '+nm+' đã ngừng hiện trên lịch. '+touched+' lịch chưa diễn ra đã chuyển về Chưa có thợ.','warn');
     else setToast('Thợ '+nm+' đã ngừng hiện trên lịch.','warn');
   }
 
@@ -324,7 +324,7 @@ function mountCalendar(elId, seedFn, opts){
   function filtered(){
     var q=(state.search||'').trim().toLowerCase();
     return state.appointments.filter(function(a){
-      if(state.filterStatus==='cancel'){ if(a.status!=='cancel')return false; }
+      if(state.filterStatus==='cancel'||state.filterStatus==='noshow'){ if(a.status!=='cancel')return false; }
       else if(state.filterStatus==='noshow'){ if(!(a.status==='cancel'&&a.noshow))return false; }
       else if(state.filterStatus==='unremind'){ if(!((a.status==='wait'||a.status==='booked')&&!a.reminded))return false; }
       else { if(a.status==='cancel')return false; if(state.filterStatus!=='all'){
@@ -366,9 +366,9 @@ function mountCalendar(elId, seedFn, opts){
     var waits=waitList();
     var waitHtml = waits.length? waits.map(function(a){
       return '<div class="item" data-action="open-quick" data-id="'+a.id+'"><b class="num">'+fmt(a.start)+' · '+esc(a.cust.name)+'</b><small>'+(a.services.map(function(s){return s.name}).join(', ')||'Chưa có dịch vụ')+'</small></div>';
-    }).join('') : '<div class="empty">Không có lịch chờ xếp thợ.</div>';
+    }).join('') : '<div class="empty">Không có lịch chưa có thợ.</div>';
     var totalVisible=state.appointments.filter(function(a){return a.status!=='cancel'||state.filterStatus==='cancel'||state.filterStatus==='noshow'});
-    var emptyOverlay = list.length===0 ? ('<div class="state" style="position:absolute;inset:34px 0 0;background:#fff;z-index:1">'+(totalVisible.length===0?'<div class="ico">▦</div><b>Chưa có lịch hẹn trong ngày.</b>'+(opts.showCreate!==false?'<button class="btn primary sm" data-action="open-create">+ Đặt lịch</button>':''):'<div class="ico">⌕</div><b>Không tìm thấy lịch hẹn phù hợp.</b>')+'</div>') : '';
+    var emptyOverlay = list.length===0 ? ('<div class="state" style="position:absolute;inset:34px 0 0;background:#fff;z-index:1">'+(totalVisible.length===0?'<div class="ico">▦</div><b>Chưa có lịch hẹn trong ngày.</b><div style="color:var(--t2);font-size:13px;line-height:1.7;margin:6px 0 10px;text-align:left">1. Bấm ô trống để đặt lịch<br>2. Khách tới, bấm <b>Khách đến</b><br>3. Thanh toán như bán hàng thường</div>'+(opts.showCreate!==false?'<button class="btn primary sm" data-action="open-create">+ Đặt lịch</button>':''):'<div class="ico">⌕</div><b>Không tìm thấy lịch hẹn phù hợp.</b>')+'</div>') : '';
     var staffOpt=rows.map(function(s){return '<option value="'+s.id+'"'+(state.filterStaff===s.id?' selected':'')+'>'+s.name+'</option>'}).join('');
     return '<div class="frame d'+(opts.short?' short':'')+'"><div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha">Lịch hẹn'+(soonCount()>0?' <span class="badge">'+soonCount()+'</span>':'')+'</span><span class="ha">Thảo Nail ▾</span></div></div>'+
     '<div class="ph"><h3>Lịch hẹn</h3><span class="sub">Thứ Ba, 05/01/2027 · giờ hiện tại <b class="num">'+fmt(state.clock)+'</b></span><div class="right">'+controlsBar()+(opts.showCreate!==false?'<button class="btn primary" data-action="open-create">+ Đặt lịch</button>':'')+'</div></div>'+
@@ -376,9 +376,10 @@ function mountCalendar(elId, seedFn, opts){
     '<div class="tb"><span class="field" style="width:240px"><input type="text" placeholder="⌕ Tìm tên khách, SĐT, mã lịch" value="'+esc(state.search||'')+'" data-field="search"></span>'+
     '<span class="field v" style="width:160px"><select data-field="filterStaff"><option value="all">Thợ: Tất cả</option>'+staffOpt+'</select></span>'+
     '<span style="position:relative"><button class="btn sm" data-action="open-picker">⚙ Thiết lập</button>'+(state.picker?renderPicker():'')+'</span>'+
-    ['all:Tất cả','wait:Chờ xếp thợ','booked:Đã đặt','soon:Sắp đến','late:Quá giờ','arrived:Đã đến','done:Hoàn tất','unremind:Chưa nhắc','noshow:Không đến','cancel:Đã hủy'].map(function(x){var p=x.split(':');return '<span class="chip'+(state.filterStatus===p[0]?' on':'')+'" data-action="set-filter" data-id="'+p[0]+'">'+p[1]+'</span>'}).join('')+
+    ['all:Tất cả','wait:Chưa có thợ','late:Quá giờ','unremind:Chưa nhắc','cancel:Đã hủy'].map(function(x){var p=x.split(':');return '<span class="chip'+(state.filterStatus===p[0]?' on':'')+'" data-action="set-filter" data-id="'+p[0]+'">'+p[1]+'</span>'}).join('')+
     '</div>'+
-    '<div class="body"><div class="panel"><div class="hd">Lịch chờ xếp thợ <span class="badge" style="background:var(--neu)">'+waits.length+'</span></div>'+waitHtml+'</div>'+
+    '<div style="display:flex;gap:14px;align-items:center;padding:0 20px 8px;font-size:12px;color:var(--t2)">Chú thích: <span class="st wait">Chưa có thợ</span><span class="st booked">Đã hẹn</span><span class="st soon">Sắp đến</span><span class="st late">Quá giờ</span><span class="st arrived">Đang làm</span><span class="st done">Xong</span></div>'+
+    '<div class="body"><div class="panel"><div class="hd">Chưa có thợ <span class="badge" style="background:var(--neu)">'+waits.length+'</span></div>'+(waits.length?'<div style="padding:0 12px 6px;font-size:12px;color:var(--t2)">Chọn thợ để lịch hiện trên lưới.</div>':'')+waitHtml+'</div>'+
     '<div class="grid">'+emptyOverlay+'<div class="g-head num">'+heads+'</div><div class="now" style="left:'+nowLeft+'px"><span>'+fmt(state.clock)+'</span></div>'+gridRows+'</div></div>'+
     overlaysHtml()+
     '</div>';
@@ -387,9 +388,9 @@ function mountCalendar(elId, seedFn, opts){
     var pk=state.picker, er=pk.err||{};
     function num(f,label,help){ return '<div style="margin-bottom:10px"><div class="lbl">'+label+' <i>*</i></div><div style="display:flex;gap:6px;align-items:center"><span class="field'+(er[f]?' err':' v')+'" style="width:90px"><input type="number" min="1" data-field="pk-'+f+'" value="'+(pk[f]==null?'':pk[f])+'"></span><span>phút</span></div>'+(er[f]?'<div class="etext">'+er[f]+'</div>':'<div class="help">'+help+'</div>')+'</div>'; }
     return '<div class="menu" style="left:0;top:40px;width:300px;padding:12px 14px;z-index:8"><b style="display:block;margin-bottom:10px">Thiết lập lịch hẹn</b>'+
-      num('warn','Cảnh báo khách sắp đến trước','Lịch hiện nhãn Sắp đến')+
-      num('hold','Giữ lịch sau giờ hẹn','Quá thời gian này lịch hiện nhãn Quá giờ')+
-      '<div class="lbl">Thợ hiện trên lịch <i>*</i></div>'+
+      num('warn','Cảnh báo khách sắp đến trước','Lịch hiện màu vàng trước giờ hẹn '+(pk.warn||60)+' phút.')+
+      num('hold','Giữ lịch sau giờ hẹn','Quá '+(pk.hold||15)+' phút khách chưa đến, lịch hiện màu đỏ.')+
+      '<div class="lbl">Thợ hiện trên lịch <i>*</i></div><div class="help" style="margin-bottom:4px">Bỏ tích thu ngân, tạp vụ không làm dịch vụ.</div>'+
       STAFF_ALL.map(function(st){var on=pk.sel.indexOf(st.id)>-1;return '<label style="display:flex;gap:8px;align-items:center;padding:5px 0;cursor:pointer" data-action="pick-staff" data-id="'+st.id+'"><span class="cb'+(on?' on':'')+'"></span>'+st.name+'</label>';}).join('')+
       (er.staff?'<div class="etext">Vui lòng chọn ít nhất một thợ.</div>':'')+
       '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn sm" data-action="close-picker">Hủy bỏ</button><button class="btn primary sm" data-action="save-picker">Lưu</button></div></div>';
@@ -405,7 +406,12 @@ function mountCalendar(elId, seedFn, opts){
   function renderQuick(a){
     var lb=label(a);
     var acts='';
-    if(a.status==='wait') acts='<button class="btn primary" data-action="open-edit" data-id="'+a.id+'">Xếp thợ</button><button class="btn" data-action="checkin" data-id="'+a.id+'">Khách đến</button><span class="ibtn" data-action="toggle-menu" data-id="'+a.id+'">⋮</span>';
+    var assign='';
+    if(a.status==='wait' && a.services.length===1){ var sv=scheduleOf(a)[0];
+      var lst=state.config.staff.map(function(id){return {id:id,c:conflictsFor(id,sv.start,sv.end,a.id)};}).sort(function(x,y){return x.c.length-y.c.length;});
+      assign='<div class="lbl" style="margin-top:4px">Chạm để xếp thợ</div><div style="border:1px solid var(--border);border-radius:8px;margin-bottom:12px">'+lst.map(function(x){return '<div class="o" style="display:flex;justify-content:space-between;padding:8px 10px;cursor:pointer;border-bottom:1px solid var(--faint)" data-action="quick-assign" data-id="'+a.id+'" data-idx="'+x.id+'"><span>'+staffName(x.id)+'</span>'+(x.c.length?'<span style="color:var(--warn-700);font-size:12px">Có khách '+fmt(x.c[0].start)+'–'+fmt(x.c[0].end)+'</span>':'<span style="color:var(--ok);font-size:12px">Trống</span>')+'</div>';}).join('')+'</div>';
+    }
+    if(a.status==='wait') acts=(a.services.length===1?'':'<button class="btn primary" data-action="open-edit" data-id="'+a.id+'">Xếp thợ</button>')+'<button class="btn'+(a.services.length===1?' primary':'')+'" data-action="checkin" data-id="'+a.id+'">Khách đến</button><span class="ibtn" data-action="toggle-menu" data-id="'+a.id+'">⋮</span>';
     else if(a.status==='booked') acts='<button class="btn primary" data-action="checkin" data-id="'+a.id+'">Khách đến</button><button class="btn" data-action="open-edit" data-id="'+a.id+'">Sửa</button><span class="ibtn" data-action="toggle-menu" data-id="'+a.id+'">⋮</span>';
     else if(a.status==='arrived') acts='<button class="btn primary" data-action="vieworder" data-id="'+a.id+'">Xem đơn</button>';
     else if(a.status==='done') acts='<button class="btn" data-action="vieworder" data-id="'+a.id+'">Xem đơn</button>';
@@ -421,8 +427,9 @@ function mountCalendar(elId, seedFn, opts){
     }
     return '<div class="pop" style="left:10px;top:120px;z-index:7"><div class="hd"><b>'+esc(a.cust.name)+'</b><span class="st '+lb.k+'">'+lb.t+'</span><span class="x" data-action="close-quick">✕</span></div>'+
     '<dl class="kv num"><dt>Mã lịch</dt><dd>'+a.code+'</dd><dt>SĐT</dt><dd>'+esc(a.cust.phone||'—')+'</dd><dt>Giờ hẹn</dt><dd>'+fmt(a.start)+'</dd><dt>Dịch vụ</dt><dd>'+svcHtml+'</dd>'+(a.deposit?'<dt>Tiền cọc</dt><dd>'+a.deposit.amount.toLocaleString('vi-VN')+'đ · '+a.deposit.method+'</dd>':'')+'<dt>Kênh đặt</dt><dd>'+(a.channel||'Gọi điện')+'</dd>'+(a.note?'<dt>Ghi chú</dt><dd>'+esc(a.note)+'</dd>':'')+'</dl>'+
-    (a.status==='wait'||a.status==='booked'?'<label style="display:flex;gap:8px;align-items:center;margin:4px 0 12px;cursor:pointer;font-size:13px" data-action="toggle-remind" data-id="'+a.id+'"><span class="cb'+(a.reminded?' on':'')+'"></span>Đã nhắc khách</label>':'')+
-    (a.auto?'<div class="alert" style="margin:0 0 12px"><span><b>Tự động:</b> hệ thống ghi nhận khách không đến lúc '+a.auto.at+' vì lịch ngày '+a.auto.day+' không có thao tác.</span></div>':'')+
+    assign+
+    (a.status==='wait'||a.status==='booked'?'<div style="display:flex;gap:8px;align-items:center;margin:4px 0 12px;font-size:13px"><button class="btn sm" data-action="call" data-id="'+a.id+'">📞 Gọi</button><button class="btn sm" data-action="call" data-id="'+a.id+'">Zalo</button><label style="display:flex;gap:6px;align-items:center;margin-left:auto;cursor:pointer" data-action="toggle-remind" data-id="'+a.id+'"><span class="cb'+(a.reminded?' on':'')+'"></span>'+(a.reminded?'Đã nhắc '+a.reminded:'Đã nhắc khách')+'</label></div>':'')+
+    (a.auto?'<div class="alert" style="margin:0 0 12px"><span>ⓘ Hệ thống ghi nhận khách không đến lúc '+a.auto.at+' vì lịch ngày '+a.auto.day+' không có thao tác.</span></div>':'')+
     '<div class="acts" style="position:relative">'+acts+menu+'</div></div>';
   }
   function renderConfirm(){
@@ -432,6 +439,9 @@ function mountCalendar(elId, seedFn, opts){
       '<div class="lbl">Lý do</div>'+[['noshow','Khách không đến'],['cust','Khách báo hủy'],['other','Khác']].map(function(r){return '<label style="display:flex;gap:8px;align-items:center;padding:4px 0;cursor:pointer" data-action="pick-reason" data-id="'+r[0]+'"><span class="rd'+(c.reason===r[0]?' on':'')+'" style="width:16px;height:16px;border-radius:50%;border:2px solid '+(c.reason===r[0]?'var(--brand)':'var(--border)')+';box-shadow:inset 0 0 0 3px #fff;background:'+(c.reason===r[0]?'var(--brand)':'#fff')+'"></span>'+r[1]+'</label>';}).join('')+
       (c.reason==='other'?'<div class="field v" style="margin:6px 0 0"><input type="text" id="'+elId+'-cancel-reason" placeholder="Nhập lý do"></div>':'')+'<div style="height:14px"></div>'+
       '<div class="acts"><button class="btn" data-action="close-confirm">Đóng</button><button class="btn danger" data-action="do-cancel" data-id="'+a.id+'">Hủy lịch</button></div></div>';
+    }
+    if(c.type==='remind'){
+      return '<div class="confirm"><div class="ic w">?</div><b>Đánh dấu đã nhắc khách?</b><p>Lịch sẽ hiện giờ đã nhắc để ca sau không gọi trùng.</p><div class="acts"><button class="btn" data-action="close-confirm">Không</button><button class="btn primary" data-action="do-remind" data-id="'+c.id+'">Có</button></div></div>';
     }
     if(c.type==='exit'){
       return '<div class="confirm"><div class="ic w">?</div><b>Thoát mà không lưu thay đổi?</b><p>Thông tin vừa nhập sẽ không được lưu.</p><div class="acts"><button class="btn" data-action="close-confirm">Tiếp tục nhập</button><button class="btn primary" data-action="force-close-drawer">Thoát</button></div></div>';
@@ -487,18 +497,20 @@ function mountCalendar(elId, seedFn, opts){
       var conf = s.staffId? conflictsFor(s.staffId, sched[idx].st, sched[idx].en, d.apptId) : [];
       return '<div class="r"><span class="f'+(!s.name?' ph':'')+'"><select data-field="svc-name" data-idx="'+idx+'">'+ (!s.name?'<option value="">Chọn dịch vụ</option>':'') + ['Gói của khách','Dịch vụ'].map(function(g){return '<optgroup label="'+g+'">'+opts2.filter(function(o){return o.group===g}).map(function(o){return '<option value="'+o.value+'"'+((s.pkg&&o.value==='pkg:'+s.pkg)||(!s.pkg&&o.value==='svc:'+s.name)?' selected':'')+'>'+o.label+'</option>'}).join('')+'</optgroup>'}).join('') +'</select></span>'+
       '<span class="f'+(conf.length?' warn':'')+'"><select data-field="svc-staff" data-idx="'+idx+'"><option value="">Bỏ trống</option>'+state.config.staff.map(function(id){var c2=conflictsFor(id,sched[idx].st,sched[idx].en,d.apptId);return '<option value="'+id+'"'+(s.staffId===id?' selected':'')+'>'+staffName(id)+(c2.length?' (Có lịch '+fmt(c2[0].start)+'–'+fmt(c2[0].end)+')':'')+'</option>'}).join('')+'</select></span>'+
-      '<span class="f num" style="justify-content:center">'+(s.minutes||'—')+'</span><span class="rm" data-action="rm-svc" data-idx="'+idx+'">✕</span></div>';
+      '<span class="num" style="font-size:12px;color:var(--t2);text-align:center;cursor:pointer" title="Bấm để chỉnh giờ (hai thợ làm cùng lúc)">'+fmt(sched[idx].st)+'–'+fmt(sched[idx].en)+'</span><span class="rm" data-action="rm-svc" data-idx="'+idx+'">✕</span></div>';
     }).join('');
-    var conflictAlerts=d.services.map(function(s,idx){ if(!s.staffId) return ''; var c=conflictsFor(s.staffId,sched[idx].st,sched[idx].en,d.apptId); return c.length? '<div class="alert"><span>Thợ <b>'+staffName(s.staffId)+'</b> đã có lịch <span class="num">'+fmt(c[0].start)+'–'+fmt(c[0].end)+'</span>. Vẫn có thể lưu.</span></div>' : ''; }).join('');
+    var conflictAlerts=d.services.map(function(s,idx){ if(!s.staffId) return ''; var c=conflictsFor(s.staffId,sched[idx].st,sched[idx].en,d.apptId); return c.length? '<div class="alert"><span>Thợ <b>'+staffName(s.staffId)+'</b> đang có khách <span class="num">'+fmt(c[0].start)+'–'+fmt(c[0].end)+'</span>. Vẫn lưu được nếu tiệm làm kịp.</span></div>' : ''; }).join('');
     return '<div class="scrim" data-action="try-close-drawer"></div><div class="drawer">'+
     '<div class="dh"><b>'+(d.mode==='create'?'Đặt lịch hẹn':'Sửa lịch hẹn')+'</b><span class="x" data-action="try-close-drawer">✕</span></div>'+
     '<div class="db">'+custBlock+
     '<div class="r2"><div><div class="lbl">Ngày hẹn <i>*</i></div><div class="field v num">'+d.date+'</div></div><div><div class="lbl">Giờ hẹn <i>*</i></div><div class="field'+(d.errors.time?' err':' v num')+'"><input type="time" data-field="time" value="'+d.time+'"></div>'+(d.errors.time?'<div class="etext">Vui lòng nhập giờ hẹn.</div>':'')+'</div></div>'+
-    '<div><div class="lbl">Dịch vụ đặt trước</div><div class="svc"><div class="r h"><span>Dịch vụ</span><span>Thợ</span><span>Phút</span><span></span></div>'+svcRows+'</div><div class="svc" style="border:0"><div class="add" data-action="add-svc">+ Thêm dịch vụ</div></div></div>'+
-    '<div class="r2"><div><div class="lbl">Thời lượng (phút)</div><div class="field v num">'+totalMin+'</div><div class="help">Tự cộng từ dịch vụ</div></div><div><div class="lbl">Tiền cọc</div><div class="field v num"><input type="number" min="0" data-field="deposit" value="'+d.deposit.amount+'"></div></div></div>'+
+    '<div><div class="lbl">Dịch vụ đặt trước</div><div class="svc"><div class="r h"><span>Dịch vụ</span><span>Thợ</span><span>Giờ</span><span></span></div>'+svcRows+'</div><div class="svc" style="border:0"><div class="add" data-action="add-svc">+ Thêm dịch vụ</div></div></div>'+
+    '<div class="help" style="margin-top:-6px">Tổng '+totalMin+' phút · giờ từng dịch vụ tự xếp nối tiếp</div>'+
     conflictAlerts+
-    '<div><div class="lbl">Kênh đặt lịch <i>*</i></div><div class="field v"><select data-field="channel">'+['Gọi điện','Zalo','Facebook','Đến trực tiếp','Khác'].map(function(k){return '<option'+(d.channel===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select></div></div>'+
-    '<div><div class="lbl">Ghi chú</div><div class="field v" style="height:56px;align-items:flex-start;padding-top:8px"><textarea rows="2" data-field="note">'+esc(d.note)+'</textarea></div></div>'+
+    '<div class="add" style="color:var(--brand);font-weight:600;font-size:13px;cursor:pointer" data-action="toggle-more">'+(d.more?'▾':'▸')+' Thêm thông tin (kênh đặt, tiền cọc, ghi chú)</div>'+
+    (d.more?'<div><div class="lbl">Tiền cọc</div><div class="field v num"><input type="number" min="0" data-field="deposit" value="'+d.deposit.amount+'"></div><div class="help">Chỉ ghi để nhớ, không tính vào tiền thu.</div></div>'+
+    '<div><div class="lbl">Kênh đặt lịch</div><div class="field v"><select data-field="channel">'+['Gọi điện','Zalo','Facebook','Đến trực tiếp','Khác'].map(function(k){return '<option'+(d.channel===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select></div></div>'+
+    '<div><div class="lbl">Ghi chú</div><div class="field v" style="height:56px;align-items:flex-start;padding-top:8px"><textarea rows="2" data-field="note">'+esc(d.note)+'</textarea></div></div>':'')+
     '</div><div class="df"><button class="btn" data-action="try-close-drawer">Hủy bỏ</button><button class="btn" data-action="save-print">Lưu &amp; In</button><button class="btn primary" data-action="save-drawer">Lưu</button></div></div>';
   }
   function saveDrawer(printToo){
@@ -589,7 +601,10 @@ function mountCalendar(elId, seedFn, opts){
       case 'open-cancel': state.confirm={type:'cancel',id:+id,reason:(label(byId(+id)).k==='late'?'noshow':'cust')}; state.menuOpen=null; render(); break;
       case 'pick-reason': state.confirm.reason=id; render(); break;
       case 'dismiss-auto': e.preventDefault(); state.autoNotice=null; render(); break;
-      case 'toggle-remind': var ar=byId(+id); ar.reminded=!ar.reminded; setToast(ar.reminded?'Đã đánh dấu nhắc khách.':'Đã bỏ đánh dấu nhắc khách.'); render(); break;
+      case 'call': state.confirm={type:'remind',id:+id}; render(); break;
+      case 'do-remind': var am=byId(+id); am.reminded=fmt(state.clock); state.confirm=null; setToast('Đã đánh dấu nhắc khách.'); render(); break;
+      case 'quick-assign': var aq=byId(+id); aq.services[0].staffId=idx; aq.status='booked'; state.quick=null; setToast('Đã xếp thợ '+staffName(idx)+'.'); render(); break;
+      case 'toggle-remind': var ar=byId(+id); ar.reminded=ar.reminded?null:fmt(state.clock); setToast(ar.reminded?'Đã đánh dấu nhắc khách.':'Đã bỏ đánh dấu nhắc khách.'); render(); break;
       case 'do-cancel':
         var a1=byId(+id), rs=state.confirm.reason; a1.status='cancel'; a1.noshow=(rs==='noshow'); if(rs==='other') a1.note=(document.getElementById(elId+'-cancel-reason')||{}).value||a1.note;
         state.confirm=null; state.quick=null;
@@ -625,6 +640,7 @@ function mountCalendar(elId, seedFn, opts){
         if(state.drawer && state.drawer.dirty){ state.confirm={type:'exit'}; render(); } else { state.drawer=null; render(); }
         break;
       case 'force-close-drawer': state.drawer=null; state.confirm=null; render(); break;
+      case 'toggle-more': state.drawer.more=!state.drawer.more; render(); break;
       case 'add-svc': state.drawer.services.push(svc('',null,60,null)); state.drawer.dirty=true; render(); break;
       case 'rm-svc': state.drawer.services.splice(+idx,1); state.drawer.dirty=true; render(); break;
       case 'pick-cust':

@@ -25,8 +25,8 @@ Nghiệp vụ theo `giai-phap-so-bo.md`. Tài liệu này chỉ nói **màn hìn
 | Bề mặt | Desktop / Tablet | Mobile | Đáp ứng |
 |---|---|---|---|
 | Lối vào | Nút "Lịch hẹn" trên header Bán hàng, badge = số lịch Sắp đến | Lối tắt "Lịch hẹn" ở Trang chủ | Mở lịch nhanh khi khách gọi |
-| S1 · Lịch hẹn – Lưới | Mặc định. Panel "Lịch chờ xếp thợ" bên trái + lưới thợ × giờ | — | Xem thợ nào trống, giờ nào kín |
-| S2 · Lịch hẹn – Danh sách | Bảng, cùng bộ lọc với Lưới | Mặc định (duy nhất), nhóm theo giờ, nhóm "Chờ xếp thợ" ở đầu | Rà soát, tìm khách |
+| S1 · Lịch hẹn – Lưới | Mặc định. Panel "nhóm Chưa có thợ" bên trái + lưới thợ × giờ | — | Xem thợ nào trống, giờ nào kín |
+| S2 · Lịch hẹn – Danh sách | Bảng, cùng bộ lọc với Lưới | Mặc định (duy nhất), nhóm theo giờ, nhóm "Chưa có thợ" ở đầu | Rà soát, tìm khách |
 | S3 · Xem nhanh lịch | Popover gắn khối lịch | Bottom Sheet | Thao tác theo trạng thái |
 | S4 · Tạo / sửa lịch | Drawer M bên phải, lưới vẫn thấy | Màn toàn màn hình | Ghi lịch khi khách gọi |
 | S5 · Xác nhận hủy | Confirm | Confirm căn giữa | Tránh hủy nhầm |
@@ -52,9 +52,7 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Giờ hẹn đã qua | Giờ hẹn phải sau thời điểm hiện tại. |
 | Thời lượng sai | Thời lượng phải lớn hơn 0. |
 | Tiền cọc sai | Tiền cọc không hợp lệ. |
-| Khách trùng lịch (Alert) | Khách đã có lịch {giờ}–{giờ}. |
-| Gói đặt quá lượt (Alert) | Gói {tên gói} còn {n} lượt, đã có {m} lịch chờ dùng. |
-| Confirm bỏ thợ khỏi lịch | Bỏ {n} thợ khỏi lịch? {m} lịch chưa diễn ra sẽ về Chờ xếp thợ. |
+| Confirm bỏ thợ khỏi lịch | Bỏ {n} thợ khỏi lịch? {m} lịch chưa diễn ra sẽ về Chưa có thợ. |
 | Chi nhánh chưa có nhân viên | Chi nhánh chưa có nhân viên đang hoạt động. |
 | Thợ không còn trên lịch | Thợ {tên} không còn trên lịch. |
 | Tạo đơn lỗi | Chưa tạo được đơn. Vui lòng thử lại. |
@@ -74,9 +72,18 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Chặn xóa – mô tả | Vui lòng xử lý các lịch dưới đây hoặc chọn Ngừng kinh doanh / Ngừng hoạt động. |
 | Chặn xóa – dòng lịch (link) | {mã lịch} · {ngày} {giờ} · {khách} · {dịch vụ} |
 | Chặn xóa – quá 5 lịch | và {n} lịch khác · Xem tất cả |
+| Trùng thợ (Alert, thay câu cũ) | Thợ {tên} đang có khách {giờ}–{giờ}. Vẫn lưu được nếu tiệm làm kịp. |
+| Gợi ý nhóm Chưa có thợ | Chọn thợ để lịch hiện trên lưới. |
+| Helper ô cọc | Chỉ ghi để nhớ, không tính vào tiền thu. |
+| Helper cảnh báo trước | Lịch hiện màu vàng trước giờ hẹn {X} phút. |
+| Helper giữ lịch | Quá {Y} phút khách chưa đến, lịch hiện màu đỏ. |
+| Helper thợ hiện trên lịch | Bỏ tích thu ngân, tạp vụ không làm dịch vụ. |
+| Xếp thợ một chạm | Đã xếp thợ {tên}. |
+| Sau khi bấm Gọi / Zalo | Đánh dấu đã nhắc khách? |
+| Dấu đã nhắc | Đã nhắc {giờ} |
+| Ngày trống (hướng dẫn) | 1. Bấm ô trống để đặt lịch · 2. Khách tới, bấm Khách đến · 3. Thanh toán như bán hàng thường |
 | Hủy / khôi phục lỗi | Chưa cập nhật được lịch hẹn. Vui lòng thử lại. |
-| Thợ bị bỏ khỏi lịch | Thợ {tên} đã ngừng hiện trên lịch. {n} lịch chưa diễn ra đã chuyển về Chờ xếp thợ. |
-| Trùng lịch (Alert, không chặn) | Thợ **{tên}** đã có lịch {giờ bắt đầu}–{giờ kết thúc}. Vẫn có thể lưu. |
+| Thợ bị bỏ khỏi lịch | Thợ {tên} đã ngừng hiện trên lịch. {n} lịch chưa diễn ra đã chuyển về Chưa có thợ. |
 | Thiếu trường bắt buộc | Vui lòng nhập {tên trường}. |
 | SĐT sai định dạng | Số điện thoại chưa đúng định dạng. |
 | Confirm hủy – tiêu đề | Hủy lịch hẹn? |
@@ -90,11 +97,11 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 
 | Pattern | Hành vi |
 |---|---|
-| Toolbar | Ngày (‹ Hôm nay ›) · Tìm (tên, SĐT, mã) · Lọc thợ · Lọc trạng thái nhanh (Tất cả, Chờ xếp thợ, Đã đặt, Sắp đến, Quá giờ, Đã đến). Đổi Lưới/Danh sách giữ nguyên bộ lọc. Đã hủy chỉ hiện khi chọn trong lọc trạng thái |
+| Toolbar | Ngày (‹ Hôm nay ›) · Tìm (tên, SĐT, mã) · Lọc thợ · Lọc trạng thái nhanh (Tất cả, Chưa có thợ, Đã hẹn, Sắp đến, Quá giờ, Đang làm). Đổi Lưới/Danh sách giữ nguyên bộ lọc. Đã hủy chỉ hiện khi chọn trong lọc trạng thái |
 | Lưới | Cột thợ = "Thợ hiện trên lịch". Mặc định cuộn tới giờ hiện tại. Bấm ô trống → S4 với giờ + thợ điền sẵn. Bấm khối → S3. Lịch nhiều thợ hiện ở dòng mỗi thợ, cùng mã lịch |
-| Panel Chờ xếp thợ | Danh sách theo giờ hẹn; bấm → S3 (nút chính "Xếp thợ" mở S4 tại trường Thợ). Thu gọn bằng icon, nhớ lựa chọn theo người dùng |
+| Panel Chưa có thợ | Danh sách theo giờ hẹn; bấm → S3 (nút chính "Xếp thợ" mở S4 tại trường Thợ). Thu gọn bằng icon, nhớ lựa chọn theo người dùng |
 | Bảng (S2 Desktop) | Cột: Giờ hẹn · Khách (tên + SĐT) · Dịch vụ · Thợ · Thời lượng · Cọc · Trạng thái · Thao tác ghim (Khách đến · Sửa · ⋮ [In phiếu, Hủy lịch / Khôi phục]) |
-| S3 Xem nhanh | Khách, SĐT, giờ, dịch vụ – thợ từng dòng, cọc, ghi chú, trạng thái. Nút theo trạng thái: **Đã đặt** → Khách đến (Primary) · Sửa · ⋮ Hủy lịch. **Chờ xếp thợ** → Xếp thợ (Primary) · Khách đến · ⋮ [Sửa, In phiếu, Hủy lịch]. Hủy lịch luôn chọn lý do (Khách không đến / Khách báo hủy / Khác). **Đã hủy** → Khôi phục. **Đã đến/Hoàn tất** → Xem đơn |
+| S3 Xem nhanh | Khách, SĐT, giờ, dịch vụ – thợ từng dòng, cọc, ghi chú, trạng thái. Nút theo trạng thái: **Đã hẹn** → Khách đến (Primary) · Sửa · ⋮ Hủy lịch. **Chưa có thợ** → Xếp thợ (Primary) · Khách đến · ⋮ [Sửa, In phiếu, Hủy lịch]. Hủy lịch luôn chọn lý do (Khách không đến / Khách báo hủy / Khác). **Đã hủy** → Khôi phục. **Đang làm/Xong** → Xem đơn |
 | S4 Form | Thứ tự: Khách hàng (combobox tìm tên/SĐT, "+ Thêm khách mới" cuối danh sách) → Ngày, giờ → Dịch vụ (mỗi dòng: dịch vụ/gói · thợ · giờ bắt đầu (tự nối tiếp, sửa được) · thời lượng; "+ Thêm dịch vụ") → Thời lượng tổng (tự cộng, sửa tay được) → Tiền cọc, hình thức → Ghi chú. Footer: Hủy bỏ · Lưu & In · **Lưu** |
 | Chọn dịch vụ | Combobox. Khách có gói còn lượt → nhóm "Gói của khách" lên đầu, hiện "còn 7/10 lượt" |
 | Chọn thợ | Select theo dòng dịch vụ; thợ đang có lịch chồng giờ vẫn chọn được, có chú thích "Có lịch 14:00–15:00" |
@@ -136,7 +143,7 @@ Kéo thả khối lịch để đổi giờ/thợ để sau (rủi ro thao tác 
 
 ## Responsive & Platform
 
-- **Desktop 1440:** panel Chờ xếp thợ mặc định thu gọn; lưới hiện 6 giờ, cuộn ngang phần còn lại.
+- **Desktop 1440:** panel Chưa có thợ mặc định thu gọn; lưới hiện 6 giờ, cuộn ngang phần còn lại.
 - **Tablet ngang:** khung Desktop, Sizing Touch; panel thu gọn mặc định; lưới ~5 giờ. **Tablet dọc:** mở mặc định Danh sách.
 - **Mobile:** chỉ Danh sách; lọc thợ qua Bottom Sheet; Form toàn màn, Action Footer cố định ngoài vùng cuộn, bàn phím không che nút Lưu.
 
@@ -151,14 +158,14 @@ Chị Thảo, chủ tiệm nail ở Cầu Giấy, kiêm thu ngân, có 2 thợ L
 3. Chị bấm ô 14:00 dòng Lan → Drawer mở, giờ 14:00 và thợ Lan điền sẵn.
 4. Gõ "0912" → chọn chị Mai có sẵn; nhóm "Gói của khách" hiện "Gói đắp mặt nạ – còn 3/10 lượt".
 5. Thêm Sơn gel (Lan) và Đắp mặt nạ từ gói (chọn Hoa). Thời lượng tự lên 90 phút.
-6. Đổi thợ Đắp mặt nạ sang Lan → **Alert**: "Thợ Lan đã có lịch 15:00–15:30. Vẫn có thể lưu." Chị đổi lại Hoa.
+6. Đổi thợ Đắp mặt nạ sang Lan → **Alert**: "Thợ Lan đang có khách 15:00–15:30. Vẫn lưu được nếu tiệm làm kịp." Chị đổi lại Hoa.
 7. **Climax:** bấm Lưu → Toast "Đã lưu lịch hẹn."; khối lịch chị Mai hiện ở dòng Lan 14:00 và dòng Hoa 14:45, cùng mã. Chị Mai nhận tin Zalo xác nhận (khi bật hành động Zalo).
 
 ### F2 · Khách đến, tạo đơn không nhập lại (Tablet)
 
 1. 13:30 khối chị Mai chuyển màu **Sắp đến**.
 2. 14:05 chị Mai đến; chị Thảo chạm khối → Popover → **Khách đến**.
-3. **Climax:** màn Bán hàng mở đơn có sẵn chị Mai, Sơn gel – Lan, Đắp mặt nạ – Hoa (gói chọn sẵn), dòng thông tin "Khách đã cọc 100.000đ (Chuyển khoản)." để đối chiếu; lịch chuyển Đã đến.
+3. **Climax:** màn Bán hàng mở đơn có sẵn chị Mai, Sơn gel – Lan, Đắp mặt nạ – Hoa (gói chọn sẵn), dòng thông tin "Khách đã cọc 100.000đ (Chuyển khoản)." để đối chiếu; lịch chuyển Đang làm.
 
 ### F3 · Khách không đến (Mobile)
 

@@ -1,27 +1,30 @@
 # Luồng nghiệp vụ — Đặt lịch hẹn theo thợ (Spa · Nail · Salon)
 
-> Nguồn: `giai-phap-so-bo.md`, nghiệp vụ gốc [Đặt bàn trước – Web](https://confluence-sds.softdreams.vn:8090/spaces/EP/pages/50698265) (đã chạy trên sản phẩm), UX `ux/EXPERIENCE.md`, mock `ux/mockups/lich-hen-web-theo-luong.html`.
+> Nguồn: `giai-phap-so-bo.md`, nghiệp vụ gốc [Đặt bàn trước – Web](https://confluence-sds.softdreams.vn:8090/spaces/EP/pages/50698265) (đã chạy trên sản phẩm), UX `ux/EXPERIENCE.md`, mock `ux/mockups/lich-hen-web-theo-luong.html`, tham khảo `doi-thu.md`.
 > Phạm vi: loại hình Nail & Spa, Web · Tablet (Mobile làm T2, cùng nghiệp vụ). Điều gì không nêu thì giữ như Đặt bàn F&B.
 
 ## 1. Tóm tắt
 
 - Tiệm ghi lịch khách đặt **theo thợ**: nhìn lưới là biết thợ nào trống, giờ nào kín.
-- Lịch chỉ **giữ chỗ**: không sinh đơn, không thu tiền, không trừ gói. Tiền cọc chỉ ghi để đối chiếu.
+- Đặt lịch chỉ cần **khách, giờ, dịch vụ + thợ**; phần còn lại hệ thống tự điền.
+- Lịch chỉ **giữ chỗ**: không sinh đơn, không thu tiền, không trừ gói. Tiền cọc chỉ ghi để nhớ.
 - Khách tới → bấm **Khách đến** → màn Bán hàng mở đơn có sẵn khách, dịch vụ, thợ, gói. Thanh toán như bán hàng thường.
-- Trùng lịch chỉ **cảnh báo**, không chặn (tiệm nhỏ hay làm chồng).
-- Không có màn cấu hình riêng, không phân quyền: mọi người dùng chi nhánh đều dùng được; thiết lập nằm ngay trên màn Lịch hẹn.
+- Thợ trùng giờ chỉ **cảnh báo**, không chặn (tiệm nhỏ hay làm chồng).
+- Không có màn cấu hình riêng, không phân quyền: mọi người dùng chi nhánh đều dùng được.
 
 ## 2. Trạng thái lịch
+
+Tên trạng thái dùng đúng cách tiệm vẫn nói (BR-LH-31).
 
 ```mermaid
 flowchart LR
   C[Tạo lịch] --> D{Mọi dịch vụ đã có thợ?}
-  D -- Chưa --> E[Chờ xếp thợ]
-  D -- Rồi --> F[Đã đặt]
+  D -- Chưa --> E[Chưa có thợ]
+  D -- Rồi --> F[Đã hẹn]
   E -- Xếp thợ --> F
-  E -- Khách đến --> G[Đã đến: đơn Bán hàng mở]
+  E -- Khách đến --> G[Đang làm: đơn Bán hàng mở]
   F -- Khách đến --> G
-  G -- Thanh toán xong --> H[Hoàn tất]
+  G -- Thanh toán xong --> H[Xong]
   G -- Hủy đơn chưa thanh toán --> D
   E -- Hủy lịch --> X[Đã hủy]
   F -- Hủy lịch --> X
@@ -30,13 +33,13 @@ flowchart LR
 
 | Trạng thái | Nghĩa là | Làm được gì |
 |---|---|---|
-| Chờ xếp thợ | Còn dịch vụ chưa có thợ (hoặc chưa có dịch vụ) | Xếp thợ · Khách đến · Sửa · Hủy lịch |
-| Đã đặt | Mọi dịch vụ đã có thợ | Khách đến · Sửa · In phiếu · Hủy lịch |
-| Đã đến | Đã bấm Khách đến, đơn đang mở | Xem đơn |
-| Hoàn tất | Đơn đã hoàn thành (kể cả ghi nợ) | Xem đơn |
-| Đã hủy | Hủy lịch, lưu lý do | Khôi phục (chỉ lịch từ hôm nay trở đi) |
+| Chưa có thợ | Còn dịch vụ chưa chọn thợ (hoặc chưa có dịch vụ) | Xếp thợ · Khách đến · Sửa · Hủy lịch |
+| Đã hẹn | Mọi dịch vụ đã có thợ | Khách đến · Gọi / Zalo · Sửa · In phiếu · Hủy lịch |
+| Đang làm | Đã bấm Khách đến, đơn đang mở | Xem đơn |
+| Xong | Đơn đã hoàn thành (kể cả ghi nợ) | Xem đơn |
+| Đã hủy | Hủy lịch, có lý do | Khôi phục (chỉ lịch từ hôm nay trở đi) |
 
-Nhãn tự đổi theo giờ trên lịch Đã đặt (không phải trạng thái): **Sắp đến** (trước giờ hẹn X phút) · **Quá giờ** (sau giờ hẹn Y phút, khách chưa đến). Lịch Đã hủy hiện nhãn theo lý do: **Đã hủy** / **Không đến** / **Không đến · Tự động**.
+Nhãn màu tự đổi theo giờ trên lịch Đã hẹn (không phải trạng thái): **Sắp đến** (vàng, trước giờ hẹn X phút) · **Quá giờ** (đỏ, sau giờ hẹn Y phút mà khách chưa đến). Lịch Đã hủy hiện **Đã hủy** hoặc **Không đến**; lịch hệ thống tự ghi không đến có thêm biểu tượng ⓘ, chạm vào xem giải thích. Màn lịch luôn có **chú thích màu** (BR-LH-33).
 
 ## 3. Luồng
 
@@ -44,77 +47,90 @@ Nhãn tự đổi theo giờ trên lịch Đã đặt (không phải trạng th�
 
 **Mở từ:** nút **Lịch hẹn** trên màn Bán hàng (có số lịch Sắp đến).
 
-1. Màn Lịch hẹn mở **hôm nay** của chi nhánh đang đăng nhập: **Lưới** thợ × giờ, bên trái là **Lịch chờ xếp thợ**. Tablet dọc xem dạng **Danh sách**.
-2. Lọc theo ngày, thợ, trạng thái (có **Chưa nhắc**, **Không đến**); tìm theo tên khách, SĐT, mã lịch.
-3. Bấm một lịch → **xem nhanh** (khách, giờ, dịch vụ – thợ, cọc, kênh đặt, ghi chú) và các nút theo trạng thái. Gọi nhắc khách xong thì tích **Đã nhắc khách**.
-4. **⚙ Thiết lập** (ai cũng chỉnh được, áp dụng cho cả chi nhánh): Cảnh báo sắp đến trước (mặc định 60 phút) · Giữ lịch sau giờ hẹn (mặc định 15 phút) · Thợ hiện trên lịch (mặc định mọi nhân viên đang làm). Bấm Lưu.
+1. Màn Lịch hẹn mở **hôm nay**: **Lưới** thợ × giờ, bên trái là nhóm **Chưa có thợ** (gợi ý "Chọn thợ để lịch hiện trên lưới."). Dưới thanh lọc có chú thích màu. Tablet dọc xem dạng **Danh sách**.
+2. Lọc nhanh bằng 5 nút: **Tất cả · Chưa có thợ · Quá giờ · Chưa nhắc · Đã hủy**; chọn ngày, chọn thợ, tìm theo tên / SĐT / mã lịch.
+3. Bấm một lịch → **xem nhanh**: khách, giờ, dịch vụ – thợ, cọc, ghi chú, các nút theo trạng thái. Nút **Gọi** / **Zalo** để nhắc khách (FL-02b).
+4. **⚙ Thiết lập** (ai cũng chỉnh được, áp dụng cả chi nhánh), mỗi ô có câu ví dụ:
+   - Cảnh báo sắp đến trước — mặc định 60 phút ("Lịch hiện màu vàng trước giờ hẹn 60 phút.")
+   - Giữ lịch sau giờ hẹn — mặc định 15 phút ("Quá 15 phút khách chưa đến, lịch hiện màu đỏ.")
+   - Thợ hiện trên lịch — mặc định mọi nhân viên đang làm ("Bỏ tích thu ngân, tạp vụ không làm dịch vụ.")
 
 **Cần biết**
+- **Lần đầu dùng / ngày trống:** màn hiện 3 bước "1. Bấm ô trống để đặt lịch · 2. Khách tới, bấm Khách đến · 3. Thanh toán như bán hàng thường" kèm nút **Đặt lịch** (BR-LH-34).
 - Lịch nhiều thợ hiện ở dòng của từng thợ, đúng khoảng giờ thợ đó làm.
-- Nhân viên mới tự có dòng trên lịch; thu ngân, tạp vụ thì bỏ tích trong Thiết lập.
-- Bỏ tích một thợ đang có lịch → hỏi "Bỏ {n} thợ khỏi lịch? {m} lịch chưa diễn ra sẽ về Chờ xếp thợ." Tích lại thì dòng hiện lại nhưng lịch không tự gán lại.
-- Sáng hôm sau, nếu hệ thống đã tự ghi không đến cho lịch hôm trước (FL-05), đầu màn hiện "Hệ thống đã tự ghi nhận khách không đến cho {n} lịch ngày {ngày} chưa được xử lý." kèm **Xem** / **Đóng**.
+- Nhân viên mới tự có dòng trên lịch. Bỏ tích một thợ đang có lịch → hỏi "Bỏ {n} thợ khỏi lịch? {m} lịch chưa diễn ra sẽ về Chưa có thợ."
+- Sáng hôm sau, nếu hệ thống đã tự ghi không đến (FL-05), đầu màn hiện "Hệ thống đã tự ghi nhận khách không đến cho {n} lịch ngày {ngày} chưa được xử lý." kèm **Xem** / **Đóng**.
 - Ngày đã qua chỉ xem, không tạo lịch.
 
 ### FL-02 — Đặt lịch / sửa lịch
 
 **Mở từ:** nút **Đặt lịch**, bấm ô trống trên lưới (điền sẵn giờ + thợ), hoặc **Sửa**.
 
-1. Chọn **khách**: gõ tên / SĐT để tìm; chưa có thì nhập tên + SĐT là tạo khách mới (SĐT đã có thì tự lấy khách đó).
-2. Chọn **ngày, giờ** và **kênh đặt** (mặc định Gọi điện).
-3. Thêm **dịch vụ** (không bắt buộc), mỗi dịch vụ chọn một **thợ chính** (bỏ trống được). Khách có gói còn lượt thì gói hiện đầu danh sách, kèm số lượt còn.
-4. Thời lượng và giờ bắt đầu từng dịch vụ **tự tính** (nối tiếp nhau, dịch vụ chưa khai báo tính 60 phút); sửa tay khi hai thợ làm cùng lúc. Nhập cọc, ghi chú nếu có.
-5. Bấm **Lưu** (hoặc **Lưu & In**) → đủ thợ thì **Đã đặt**, thiếu thợ thì **Chờ xếp thợ**. Báo "Đã lưu lịch hẹn."
+1. **Khách:** gõ SĐT hoặc tên để tìm; chưa có thì nhập tên + SĐT là tạo khách mới (SĐT đã có thì tự lấy khách đó).
+2. **Ngày, giờ:** điền sẵn theo ô đã bấm (hoặc mốc 15 phút kế tiếp).
+3. **Dịch vụ + thợ** (không bắt buộc): mỗi dòng chọn dịch vụ và thợ chính. Khách có gói còn lượt thì gói hiện đầu danh sách, kèm số lượt còn. Giờ từng dịch vụ hệ thống tự xếp nối tiếp, hiện dạng chữ "14:00–14:45"; bấm vào mới chỉnh (khi hai thợ làm cùng lúc).
+4. **Thêm thông tin** (thu gọn, không bắt buộc): kênh đặt (mặc định Gọi điện), tiền cọc ("Chỉ ghi để nhớ, không tính vào tiền thu."), ghi chú.
+5. Bấm **Lưu** (hoặc **Lưu & In**) → đủ thợ thì **Đã hẹn**, thiếu thợ thì **Chưa có thợ**. Báo "Đã lưu lịch hẹn."
 
 **Cần biết**
-- Hệ thống **cảnh báo nhưng vẫn cho lưu** khi: thợ đã có lịch / đang làm khách khác chồng giờ · khách đã có lịch chồng giờ · số lịch đang giữ một gói nhiều hơn số lượt còn.
+- Thợ đã có khách giờ đó (lịch khác hoặc đang làm khách vào thẳng) → cảnh báo ngay dưới dòng: "Thợ {tên} đang có khách {giờ}–{giờ}. Vẫn lưu được nếu tiệm làm kịp." **Không chặn.** Đây là cảnh báo duy nhất (BR-LH-03, BR-LH-12).
 - Thợ phụ không chọn ở lịch, chọn trên đơn khi thanh toán.
-- Lịch Đã đến / Hoàn tất / Đã hủy không sửa được.
+- Lịch Đang làm / Xong / Đã hủy không sửa được.
 - Lưu & In mà in lỗi thì lịch vẫn lưu, báo "Đã lưu lịch hẹn. Chưa in được phiếu."
-- Đổi giờ thì bỏ dấu Đã nhắc khách.
+
+### FL-02b — Nhắc khách
+
+1. Ở xem nhanh lịch Đã hẹn / Chưa có thợ, bấm **Gọi** (gọi SĐT khách) hoặc **Zalo** (mở Zalo tới SĐT khách).
+2. Quay lại màn lịch → hỏi "Đánh dấu đã nhắc khách?" → **Có** → lịch hiện **"Đã nhắc {giờ}"**.
+
+**Cần biết**
+- Nhắc bằng cách khác (nhắn tin ngoài) thì tích ô **Đã nhắc khách** trực tiếp; bỏ tích được.
+- Nút lọc **Chưa nhắc** để lễ tân gọi lần lượt. Đổi giờ hẹn thì lịch quay về Chưa nhắc.
 
 ### FL-03 — Xếp thợ
 
-1. Ở **Lịch chờ xếp thợ**, bấm lịch → **Xếp thợ** (hoặc **Sửa** lịch Đã đặt để đổi thợ).
-2. Chọn thợ cho từng dịch vụ. Thợ đang bận giờ đó vẫn chọn được, có ghi "Có lịch {giờ}–{giờ}".
-3. Lưu → đủ thợ thì lịch lên dòng của thợ (Đã đặt); còn thiếu thì vẫn ở Chờ xếp thợ.
+1. Bấm một lịch trong nhóm **Chưa có thợ** → xem nhanh hiện danh sách thợ: **thợ trống giờ đó lên đầu** ("Trống"), thợ bận ghi "Có khách {giờ}–{giờ}".
+2. **Chạm một thợ** → xong: lịch lên dòng của thợ (Đã hẹn), báo "Đã xếp thợ {tên}."
+
+**Cần biết**
+- Lịch có nhiều dịch vụ → bấm **Xếp thợ** mở form để chọn thợ từng dịch vụ.
+- Đổi thợ cho lịch Đã hẹn → **Sửa**.
 
 ### FL-04 — Khách đến
 
-1. Bấm **Khách đến** trên lịch (Đã đặt, kể cả Sắp đến / Quá giờ; hoặc Chờ xếp thợ).
+1. Bấm **Khách đến** trên lịch (Đã hẹn, kể cả Sắp đến / Quá giờ; hoặc Chưa có thợ).
 2. Màn **Bán hàng** mở đơn có sẵn: khách, dịch vụ kèm thợ thực hiện, gói chọn sẵn để trừ lượt, dòng "Khách đã cọc {số tiền} ({hình thức})." để đối chiếu (**không** trừ vào tổng).
-3. Thu ngân thêm / bớt dịch vụ, đổi thợ nếu cần, rồi **thanh toán** như thường → trừ lượt gói, tính hoa hồng theo thợ trên đơn, lịch **Hoàn tất**.
+3. Thu ngân thêm / bớt dịch vụ, đổi thợ nếu cần, rồi **thanh toán** như thường → trừ lượt gói, tính hoa hồng theo thợ trên đơn, lịch **Xong**.
 
 **Cần biết**
 - Khách đến sớm hay muộn đều bấm được.
 - Dịch vụ chưa có thợ → chọn thợ ngay trên đơn.
 - Gói đã hết lượt / hết hạn → dòng đó tính giá thường, báo "Gói {tên gói} đã hết lượt." Dịch vụ đã ngừng kinh doanh → không đưa vào đơn, báo "Dịch vụ {tên} đã ngừng kinh doanh."
-- **Hủy đơn khi chưa thanh toán** → lịch quay về như trước khi bấm Khách đến, báo "Lịch hẹn đã trở về trạng thái trước khi khách đến." Bấm Khách đến lại được.
+- **Hủy đơn khi chưa thanh toán** → lịch quay về như trước khi bấm Khách đến, báo "Lịch hẹn đã trở về trạng thái trước khi khách đến."
 - Đơn này **gộp** với đơn khác được (lịch đi theo đơn sau gộp); **không tách** được ("Đơn từ lịch hẹn không tách được.").
-- Đơn đã thanh toán rồi mới trả hàng / thay thế → lịch vẫn Hoàn tất.
+- Đơn đã thanh toán rồi mới trả hàng / thay thế → lịch vẫn Xong.
 
 ### FL-05 — Hủy lịch, khách không đến, khôi phục
 
-1. Bấm **Hủy lịch** → chọn lý do: **Khách không đến** (mặc định khi lịch Quá giờ) · **Khách báo hủy** (mặc định còn lại) · **Khác** (nhập ghi chú) → **Xác nhận**.
+1. Bấm **Hủy lịch** → lý do đã chọn sẵn: **Khách không đến** (khi lịch Quá giờ) hoặc **Khách báo hủy** (còn lại); đổi sang **Khác** nếu cần → **Xác nhận**.
 2. Lịch chuyển **Đã hủy**, rời lưới, thợ trống giờ đó. Báo "Đã hủy lịch hẹn."
-3. Khách quay lại → lọc Đã hủy → **Khôi phục** → lịch về Đã đặt (hoặc Chờ xếp thợ nếu thiếu thợ). Báo "Đã khôi phục lịch hẹn."
+3. Khách quay lại → lọc Đã hủy → **Khôi phục** → lịch về Đã hẹn (hoặc Chưa có thợ). Báo "Đã khôi phục lịch hẹn."
 
 **Cần biết**
 - Lịch có cọc → hộp xác nhận nhắc "Lịch có tiền cọc {số tiền}. Vui lòng đối chiếu với khách." Hoàn / giữ cọc xử lý ngoài hệ thống.
-- **0h hôm sau**, lịch của ngày cũ chưa ai xử lý (còn Đã đặt / Chờ xếp thợ) **tự hủy với lý do Khách không đến**, nhãn "Không đến · Tự động", xem nhanh ghi rõ "Hệ thống ghi nhận khách không đến lúc {giờ} {ngày} vì lịch không có thao tác." Cửa hàng được báo ở đầu màn (FL-01).
+- **0h hôm sau**, lịch ngày cũ chưa ai xử lý (còn Đã hẹn / Chưa có thợ) **tự hủy với lý do Khách không đến**, nhãn "Không đến" kèm ⓘ: "Hệ thống ghi nhận khách không đến lúc {giờ} {ngày} vì lịch không có thao tác."
 - Chỉ khôi phục lịch từ hôm nay trở đi ("Chỉ khôi phục được lịch từ hôm nay trở đi.").
-- Khôi phục mà thợ đã nghỉ / bỏ khỏi lịch → lịch về Chờ xếp thợ. Thợ đã bận giờ đó → cảnh báo, vẫn khôi phục.
-- Lịch Đã đến / Hoàn tất không hủy được; khách bỏ về thì hủy đơn (FL-04).
+- Lịch Đang làm / Xong không hủy được; khách bỏ về thì hủy đơn (FL-04).
 
 ### FL-06 — Hệ thống tự làm
 
 | Khi nào | Hệ thống làm |
 |---|---|
-| Trước giờ hẹn X phút (Thiết lập) | Lịch Đã đặt hiện **Sắp đến**; nút Lịch hẹn ở Bán hàng đếm số lịch này |
-| Sau giờ hẹn Y phút, khách chưa đến | Hiện **Quá giờ** |
-| 0h hôm sau | Lịch ngày cũ còn Đã đặt / Chờ xếp thợ → tự hủy, lý do Khách không đến (Tự động) |
-| Thợ bị bỏ khỏi lịch / ngừng làm việc | Lịch chưa diễn ra của thợ đó bỏ thợ, về **Chờ xếp thợ** (lịch Đã đến / Hoàn tất giữ nguyên) |
-| Tới giờ nhắc (khi có tin Zalo, T2) | Gửi tin nhắc cho lịch còn Đã đặt; gửi được thì tự tích Đã nhắc. Gửi lỗi / khách chưa có Zalo → để ở lọc Chưa nhắc cho lễ tân gọi |
+| Trước giờ hẹn X phút | Lịch Đã hẹn hiện **Sắp đến** (vàng); nút Lịch hẹn ở Bán hàng đếm số lịch này |
+| Sau giờ hẹn Y phút, khách chưa đến | Hiện **Quá giờ** (đỏ) |
+| 0h hôm sau | Lịch ngày cũ còn Đã hẹn / Chưa có thợ → tự hủy, lý do Khách không đến (tự động) |
+| Thợ bị bỏ khỏi lịch / ngừng làm việc | Lịch chưa diễn ra của thợ đó bỏ thợ, về **Chưa có thợ** |
+| Tới giờ nhắc (khi có tin Zalo, T2) | Gửi tin nhắc cho lịch còn Đã hẹn; gửi được thì tự ghi "Đã nhắc {giờ}". Gửi lỗi / khách chưa có Zalo → để ở lọc Chưa nhắc |
 
 ## 4. Quy tắc chung cho mọi thao tác
 
@@ -128,19 +144,18 @@ Nhãn tự đổi theo giờ trên lịch Đã đặt (không phải trạng th�
 
 | Trường hợp | Thông báo | Lưu? |
 |---|---|---|
-| Thiếu tên khách, SĐT, ngày, giờ, kênh đặt | Vui lòng nhập {tên trường}. | Không |
+| Thiếu tên khách, SĐT, ngày, giờ | Vui lòng nhập {tên trường}. | Không |
 | SĐT sai định dạng | Số điện thoại chưa đúng định dạng. | Không |
 | Giờ hẹn đã qua (tạo mới / đổi giờ) | Giờ hẹn phải sau thời điểm hiện tại. | Không |
-| Thời lượng ≤ 0 | Thời lượng phải lớn hơn 0. | Không |
 | Tiền cọc âm / không phải số | Tiền cọc không hợp lệ. | Không |
 | Thiết lập: trống thời gian | Vui lòng nhập thời gian cảnh báo. / Vui lòng nhập thời gian giữ lịch. | Không |
 | Thiết lập: 0, số âm, số lẻ | Thời gian phải là số nguyên dương. | Không |
 | Thiết lập: bỏ hết thợ | Vui lòng chọn ít nhất một thợ. | Không |
-| Thợ / khách trùng lịch, gói đặt quá lượt | Thợ {tên} đã có lịch {giờ}–{giờ}. Vẫn có thể lưu. (tương tự cho khách, gói) | Có |
+| Thợ đang có khách giờ đó | Thợ {tên} đang có khách {giờ}–{giờ}. Vẫn lưu được nếu tiệm làm kịp. | Có |
 
 ## 6. Quy tắc nghiệp vụ
 
-**Phạm vi, quyền, thiết lập**
+**Phạm vi, quyền, thiết lập, hiển thị**
 
 | Mã | Quy tắc |
 |---|---|
@@ -148,19 +163,23 @@ Nhãn tự đổi theo giờ trên lịch Đã đặt (không phải trạng th�
 | BR-LH-25 | Không phân quyền riêng: mọi người dùng chi nhánh làm được mọi thao tác |
 | BR-LH-13 | Thiết lập ngay trên màn Lịch hẹn: cảnh báo trước (60'), giữ lịch (15'), thợ hiện trên lịch (mọi nhân viên đang làm; nhân viên mới tự có, ngừng làm việc tự bỏ). Lưu chung theo chi nhánh |
 | BR-LH-17 | Lịch và thợ theo chi nhánh đang đăng nhập |
+| BR-LH-31 | Tên trạng thái hiển thị: Chưa có thợ · Đã hẹn · Đang làm · Xong · Đã hủy; nhãn Sắp đến (vàng) · Quá giờ (đỏ) · Không đến |
+| BR-LH-32 | Bộ lọc nhanh 5 nút: Tất cả · Chưa có thợ · Quá giờ · Chưa nhắc · Đã hủy |
+| BR-LH-33 | Màn lịch luôn có chú thích màu; các chỗ dễ hiểu nhầm (cọc, trùng thợ, chưa có thợ, thiết lập) có câu giải thích ngay tại chỗ |
+| BR-LH-34 | Ngày chưa có lịch hiện hướng dẫn 3 bước + nút Đặt lịch |
 | BR-LH-30 | (Dự phòng) Nếu sau này cho đổi loại hình: rời Nail & Spa thì ẩn Lịch hẹn, giữ dữ liệu. Hiện chưa có chức năng đổi loại hình |
 
-**Đặt lịch**
+**Đặt lịch, nhắc khách**
 
 | Mã | Quy tắc |
 |---|---|
-| BR-LH-02 | Bắt buộc: tên khách, SĐT, ngày giờ, kênh đặt, thời lượng > 0 |
-| BR-LH-19 | Kênh đặt: Gọi điện, Zalo, Facebook, Đến trực tiếp, Khác |
-| BR-LH-04 | Mỗi dịch vụ một thợ chính; giờ bắt đầu nối tiếp theo thứ tự, sửa tay được |
+| BR-LH-02 | Bắt buộc: tên khách, SĐT, ngày giờ. Dịch vụ, thợ, kênh, cọc, ghi chú không bắt buộc |
+| BR-LH-19 | Kênh đặt: Gọi điện (mặc định), Zalo, Facebook, Đến trực tiếp, Khác; nằm trong "Thêm thông tin" |
+| BR-LH-04 | Mỗi dịch vụ một thợ chính; giờ từng dịch vụ tự xếp nối tiếp, hiện dạng chữ, bấm vào mới chỉnh |
 | BR-LH-11 | Dịch vụ có trường Thời lượng (phút, mới), trống tính 60; chỉ để xếp lịch, không đổi giá |
 | BR-LH-20 | Không đặt / đổi giờ về quá khứ; chỉ khôi phục lịch từ hôm nay |
-| BR-LH-18 | Đã nhắc khách: tích tay; tin Zalo (T2) gửi được thì tự tích |
-| BR-LH-24 | Đổi giờ thì bỏ dấu Đã nhắc |
+| BR-LH-18 | Nhắc khách: nút Gọi / Zalo trên xem nhanh, xong hỏi đánh dấu; hoặc tích tay. Lưu giờ nhắc, hiện "Đã nhắc {giờ}". Tin Zalo (T2) gửi được thì tự ghi |
+| BR-LH-24 | Đổi giờ hẹn thì bỏ dấu đã nhắc |
 
 **Trùng lịch (chỉ cảnh báo, không chặn)**
 
@@ -168,7 +187,7 @@ Nhãn tự đổi theo giờ trên lịch Đã đặt (không phải trạng th�
 |---|---|
 | BR-LH-03 | Cùng thợ, khoảng giờ dịch vụ chồng nhau (trừ lịch Đã hủy). Luôn tính theo giờ trên lịch, kể cả khách đến sớm / muộn |
 | BR-LH-12 | Lịch hẹn và dòng bán của khách vào thẳng cùng tính giờ bận của thợ: dòng bán bận từ lúc thêm dòng + thời lượng dịch vụ. Cảnh báo cả khi xếp thợ ở lịch lẫn khi chọn nhân viên phục vụ ở Bán hàng (Web / Tablet khi có mạng) |
-| BR-LH-21 | Khách có hai lịch chồng giờ, hoặc số lịch chưa thanh toán dùng cùng gói ≥ lượt còn |
+| BR-LH-21 | (Bỏ 02/01/2027) Không cảnh báo khách trùng lịch, không cảnh báo đặt quá lượt gói — chỉ giữ một loại cảnh báo thợ trùng giờ |
 
 **Khách đến, đơn, tiền**
 
@@ -180,7 +199,7 @@ Nhãn tự đổi theo giờ trên lịch Đã đặt (không phải trạng th�
 | BR-LH-14 | Cọc chỉ là thông tin: không phiếu thu, không tự trừ; hoàn / giữ cọc ngoài hệ thống |
 | BR-LH-07 | Hoa hồng theo thợ trên đơn lúc thanh toán |
 | BR-LH-22 | Lịch đã bị người khác đổi → không ghi thao tác; một lịch một đơn |
-| BR-LH-23 | Đơn hoàn thành (kể cả ghi nợ) → lịch Hoàn tất; trả hàng / thay thế sau đó không đổi lịch |
+| BR-LH-23 | Đơn hoàn thành (kể cả ghi nợ) → lịch Xong; trả hàng / thay thế sau đó không đổi lịch |
 | BR-LH-26 | Hủy đơn chưa thanh toán → lịch về trạng thái trước Khách đến |
 | BR-LH-28 | Đơn từ Khách đến gộp được (lịch theo đơn sau gộp), không tách được |
 | BR-LH-10 | Khách không đặt lịch vẫn bán bình thường |
@@ -189,10 +208,10 @@ Nhãn tự đổi theo giờ trên lịch Đã đặt (không phải trạng th�
 
 | Mã | Quy tắc |
 |---|---|
-| BR-LH-16 | Hủy lịch luôn có lý do: Khách không đến / Khách báo hủy / Khác |
+| BR-LH-16 | Hủy lịch luôn có lý do, chọn sẵn: Khách không đến (lịch Quá giờ) / Khách báo hủy (còn lại) / Khác |
 | BR-LH-09 | Đã hủy không sửa, chỉ khôi phục |
 | BR-LH-08 | Sắp đến / Quá giờ là nhãn theo giờ; trong ngày không tự hủy |
-| BR-LH-27 | 0h hôm sau tự hủy lịch ngày cũ chưa xử lý, lý do Khách không đến, nguồn Tự động; báo đầu màn + nhãn + dòng giải thích. Không đụng tiền, đơn, gói |
+| BR-LH-27 | 0h hôm sau tự hủy lịch ngày cũ chưa xử lý, lý do Khách không đến (tự động); báo đầu màn + nhãn Không đến ⓘ. Không đụng tiền, đơn, gói |
 
 **Dữ liệu liên quan**
 
@@ -207,7 +226,7 @@ Nhãn tự đổi theo giờ trên lịch Đã đặt (không phải trạng th�
 | Danh mục dịch vụ | Thêm trường Thời lượng (phút) trên màn thêm / sửa dịch vụ, không bắt buộc; Excel chưa thêm cột. Chặn xóa dịch vụ còn lịch (BR-LH-29) |
 | Khách hàng | Tạo khách mới từ lịch theo SĐT. Chặn xóa khách còn lịch (BR-LH-29) |
 | Bán hàng | Nút Lịch hẹn + số Sắp đến; đơn từ Khách đến mang sẵn khách, dịch vụ, thợ, gói, dòng thông tin cọc. Hủy đơn chưa thanh toán trả lịch về (BR-LH-26); gộp được, không tách (BR-LH-28). Cảnh báo trùng giờ khi chọn nhân viên phục vụ (BR-LH-12), offline không cảnh báo |
-| Nhân viên | Ngừng làm việc → lịch chưa diễn ra về Chờ xếp thợ; nhân viên mới tự có dòng trên lịch |
+| Nhân viên | Ngừng làm việc → lịch chưa diễn ra về Chưa có thợ; nhân viên mới tự có dòng trên lịch |
 | Liệu trình | Hiện gói còn lượt khi đặt lịch; trừ lượt vẫn theo thanh toán |
 | Tính hoa hồng | Không đổi cách tính |
 | Thiết lập in | Thêm mẫu Phiếu lịch hẹn, tạo sẵn cho mọi cửa hàng Nail & Spa hiện có |
@@ -223,6 +242,6 @@ Nhãn tự đổi theo giờ trên lịch Đã đặt (không phải trạng th�
 - Hủy đơn chưa thanh toán → lịch quay về (BR-LH-26). Thời gian cảnh báo / giữ lịch → Thiết lập trên màn lịch (BR-LH-13).
 - 0h tự ghi không đến, có báo (BR-LH-27). Trùng giờ tính theo giờ trên lịch (BR-LH-03). Thiết lập lưu chung chi nhánh (BR-LH-13).
 - Gộp được, không tách (BR-LH-28). Chặn xóa dịch vụ / khách còn lịch, báo kèm link (BR-LH-29). Không phân quyền (BR-LH-25).
-- Gộp Hủy lịch và Khách không đến thành một nút Hủy lịch có chọn lý do (BR-LH-16).
+- Gọn cho người dùng (tham khảo EasySalon, Salo): một nút Hủy lịch có lý do chọn sẵn; form chỉ bắt buộc khách + giờ, phần phụ thu gọn; xếp thợ một chạm; 5 nút lọc; một loại cảnh báo; tên trạng thái đời thường; chú thích màu + câu giải thích + hướng dẫn lần đầu; nút Gọi / Zalo nhắc khách, lưu giờ nhắc.
 
 **Còn cần xác nhận:** BA gắn link SRS Tính hoa hồng cho bước chọn nhân viên phục vụ (BR-LH-12).
