@@ -398,15 +398,15 @@ var STEPS=[
   '<div class="lbl">Kết quả</div><div style="padding:3px 0"><span class="rd on"></span> <b>Khách đã đến</b></div><div style="padding:3px 0"><span class="rd"></span> Khách không đến</div><div style="padding:3px 0"><span class="rd"></span> Khách báo hủy</div><div style="padding:3px 0"><span class="rd"></span> Khác</div>'+
     '<div class="help" style="margin:8px 0 14px">Chỉ ghi nhận, không tạo đơn, không thay đổi tiền.</div>'+
   '<div class="acts"><button class="btn">Đóng</button><button class="btn p" data-k="savr">Lưu</button></div></div>'})}},
-{g:'Hủy, không đến',t:'Đã sửa: lịch Xong · ghi bổ sung',x:'Lịch chị Lan chuyển "Xong · ghi bổ sung", bỏ ⓘ. Mặc định chỉ có dòng "Sửa lần cuối 08:12 · Thảo ▸"; bấm vào thì mở Lịch sử từ lúc tạo (như hình): tạo lịch, đổi giờ, hệ thống tự ghi không đến, Thảo sửa thành khách đã đến. Báo cáo tỷ lệ không đến không còn đếm lịch này.',y:'Ca sau mở ra vẫn hiểu chuyện gì đã xảy ra.',k:'hist',tip:'Lịch sử sau khi bấm mở',
+{g:'Hủy, không đến',t:'Đã sửa: lịch Xong · ghi bổ sung',x:'Lịch chị Lan chuyển "Xong · ghi bổ sung", bỏ ⓘ. Mặc định chỉ có dòng "Cập nhật lần cuối 08:12 · Thảo ▸"; bấm vào thì mở Lịch sử từ lúc tạo (như hình): tạo lịch, đổi giờ, hệ thống tự ghi không đến, Thảo sửa thành khách đã đến. Báo cáo tỷ lệ không đến không còn đếm lịch này.',y:'Ca sau mở ra vẫn hiểu chuyện gì đã xảy ra.',k:'hist',tip:'Lịch sử sau khi bấm mở',
  s:function(){return cal({clock:'08:12',chip:'cancel',blocks:[],over:'<div class="pop" style="left:360px;top:230px;width:380px"><div class="hd"><b>Chị Lan</b><span class="st done">Xong · ghi bổ sung</span><span class="x">✕</span></div>'+
   '<dl class="kv"><dt>Giờ hẹn</dt><dd>04/01 · 16:00</dd><dt>Dịch vụ</dt><dd>Sơn gel – Lan</dd></dl>'+
-  '<div data-k="hist" style="margin-bottom:12px"><div style="color:var(--t2);font-size:12.5px;margin-bottom:8px">Sửa lần cuối 08:12 · Thảo <b style="color:var(--brand)">▾</b></div><div class="tl">'+
-  '<div class="ti cur"><i></i><div><b>08:12 05/01/2027 · Thảo</b><span>Sửa thành Khách đã đến</span></div></div>'+
-  '<div class="ti"><i></i><div><b>00:00 05/01/2027 · Hệ thống</b><span>Tự ghi Khách không đến</span></div></div>'+
+  '<div data-k="hist" style="margin-bottom:12px"><div style="color:var(--t2);font-size:12.5px;margin-bottom:8px">Cập nhật lần cuối 08:12 05/01/2027 · Thảo <b style="color:var(--brand)">▾</b></div><div class="tl">'+
+  '<div class="ti cur"><i></i><div><b>08:12 05/01/2027 · Thảo</b><span>Sửa kết quả: Khách không đến → Khách đã đến</span></div></div>'+
+  '<div class="ti"><i></i><div><b>00:00 05/01/2027 · Hệ thống</b><span>Tự ghi Khách không đến (lịch chưa được xử lý)</span></div></div>'+
   '<div class="ti"><i></i><div><b>09:40 04/01/2027 · Thảo</b><span>Đổi giờ 15:00 → 16:00</span></div></div>'+
   '<div class="ti"><i></i><div><b>20:05 03/01/2027 · Thảo</b><span>Tạo lịch 04/01 15:00 · Sơn gel – Lan</span></div></div></div></div>'+
-  '<div class="acts"><button class="btn">Xem đơn</button></div></div>'+toast('Đã cập nhật kết quả lịch hẹn.')})}}
+  '<div class="acts"><button class="btn">Sửa kết quả</button></div></div>'+toast('Đã cập nhật kết quả lịch hẹn.')})}}
 ];
 
 /* ---------- player ---------- */
