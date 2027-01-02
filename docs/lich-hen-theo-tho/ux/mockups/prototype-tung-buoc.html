@@ -309,10 +309,21 @@ var STEPS=[
 {g:'Hủy, không đến',t:'Quên xử lý? Sáng hôm sau hệ thống tự ghi',x:'Tối qua chị Lan hẹn 16:00 không đến, lễ tân quên bấm. 0h hệ thống tự ghi "Khách không đến". Sáng mở Lịch hẹn thấy ngay thông báo kèm nút Xem; lịch đó có nhãn "Không đến ⓘ", chạm ⓘ đọc lý do.',y:'Không lịch nào treo mãi; cửa hàng luôn biết hệ thống đã tự làm gì.',k:'notice',tip:'Bấm Xem để kiểm tra',
  s:function(){return cal({clock:'08:10',blocks:[],notice:'<div class="alert i" data-k="notice" style="margin:12px 18px 0"><span>Hệ thống đã tự ghi nhận khách không đến cho <b>1 lịch</b> ngày 04/01/2027 chưa được xử lý. <b style="color:var(--brand)">Xem</b> · <span style="color:var(--t2)">Đóng</span></span></div>',
   empty:'<div class="state"><div class="ico">▦</div><b>Chưa có lịch hẹn trong ngày.</b><div class="steps3">1. Bấm ô trống để đặt lịch<br>2. Khách tới, bấm <b>Khách đến</b><br>3. Thanh toán như bán hàng thường</div></div>'})}},
-{g:'Hủy, không đến',t:'Xem lịch tự ghi',x:'Lọc Đã hủy: lịch chị Lan mang nhãn "Không đến ⓘ". Dòng giải thích ghi rõ hệ thống ghi lúc nào và vì sao. Lịch ngày cũ không khôi phục — chỉ để tra cứu và tính tỷ lệ bỏ hẹn.',y:'Rõ ràng, không ai phải đoán.',k:'auto',tip:'Giải thích ngay trên lịch',
+{g:'Hủy, không đến',t:'Xem lịch tự ghi',x:'Lọc Đã hủy: lịch chị Lan mang nhãn "Không đến ⓘ". Dòng giải thích ghi rõ hệ thống ghi lúc nào và vì sao. Nếu thực tế khác (vd khách đã nhắn báo hủy), bấm Sửa lý do.',y:'Hệ thống tự ghi nhưng cửa hàng vẫn sửa lại được.',k:'editr',tip:'Sửa lại lý do nếu cần',
  s:function(){return cal({clock:'08:11',chip:'cancel',blocks:[],over:'<div class="pop" style="left:360px;top:230px;width:380px"><div class="hd"><b>Chị Lan</b><span class="st cancel">Không đến ⓘ</span><span class="x">✕</span></div>'+
   '<dl class="kv"><dt>Giờ hẹn</dt><dd>04/01 · 16:00</dd><dt>Dịch vụ</dt><dd>Sơn gel – Lan</dd></dl>'+
-  '<div class="alert i" data-k="auto"><span>Hệ thống ghi nhận khách không đến lúc 00:00 05/01/2027 vì lịch ngày 04/01/2027 không có thao tác.</span></div></div>'})}}
+  '<div class="alert i" style="margin-bottom:12px"><span>Hệ thống ghi nhận khách không đến lúc 00:00 05/01/2027 vì lịch ngày 04/01/2027 không có thao tác.</span></div>'+
+  '<div class="acts"><button class="btn p" data-k="editr">Sửa lý do</button></div></div>'})}},
+{g:'Hủy, không đến',t:'Sửa lý do hủy',x:'Chọn lại lý do (Khách không đến / Khách báo hủy / Khác) và thêm ghi chú rồi Lưu. Chỉ sửa lý do và ghi chú — giờ, thợ, dịch vụ giữ nguyên. Hệ thống ghi ai sửa, lúc nào; báo cáo tỷ lệ không đến tính theo lý do mới.',y:'Dữ liệu đúng thực tế, vẫn truy vết được.',k:'savr',tip:'Lưu lý do mới',
+ s:function(){return cal({clock:'08:12',chip:'cancel',blocks:[],over:'<div class="scrim" style="top:0"></div><div class="confirm"><b class="t">Sửa lý do hủy</b><p>Lịch của Chị Lan lúc 16:00 ngày 04/01/2027.</p>'+
+  '<div class="lbl">Lý do</div><div style="padding:3px 0"><span class="rd"></span> Khách không đến</div><div style="padding:3px 0"><span class="rd on"></span> Khách báo hủy</div><div style="padding:3px 0"><span class="rd"></span> Khác</div>'+
+  '<div class="lbl" style="margin-top:8px">Ghi chú</div><div class="field v" style="margin-bottom:14px">Khách nhắn Zalo báo hủy lúc 14:00, lễ tân quên ghi</div>'+
+  '<div class="acts"><button class="btn">Đóng</button><button class="btn p" data-k="savr">Lưu</button></div></div>'})}},
+{g:'Hủy, không đến',t:'Đã sửa: nhãn và lịch sử rõ ràng',x:'Lịch chuyển nhãn "Đã hủy" (lý do Khách báo hủy), bỏ ⓘ. Xem nhanh ghi ai sửa, lúc nào.',y:'Ca sau mở ra vẫn hiểu chuyện gì đã xảy ra.',k:'hist',tip:'Ghi rõ người sửa',
+ s:function(){return cal({clock:'08:12',chip:'cancel',blocks:[],over:'<div class="pop" style="left:360px;top:230px;width:380px"><div class="hd"><b>Chị Lan</b><span class="st cancel">Đã hủy</span><span class="x">✕</span></div>'+
+  '<dl class="kv"><dt>Giờ hẹn</dt><dd>04/01 · 16:00</dd><dt>Dịch vụ</dt><dd>Sơn gel – Lan</dd><dt>Lý do</dt><dd>Khách báo hủy</dd><dt>Ghi chú</dt><dd>Khách nhắn Zalo báo hủy lúc 14:00, lễ tân quên ghi</dd></dl>'+
+  '<div class="alert i" data-k="hist" style="margin-bottom:12px"><span>Thảo sửa lý do lúc 08:12 05/01/2027 (trước đó: hệ thống tự ghi Khách không đến).</span></div>'+
+  '<div class="acts"><button class="btn">Sửa lý do</button></div></div>'+toast('Đã cập nhật lý do hủy.')})}}
 ];
 
 /* ---------- player ---------- */
