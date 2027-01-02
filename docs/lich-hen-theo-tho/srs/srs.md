@@ -180,7 +180,7 @@ Máy tính bảng dựng đứng: hiện dạng Danh sách theo giờ, nhóm Ch�
 | BR-lichhen-004 | Lọc nhanh: Tất cả (mọi lịch trừ Đã hủy) · Chưa có thợ · Quá giờ · Chưa nhắc (lịch Chưa có thợ / Đã hẹn chưa đánh dấu nhắc) · Đã hủy |
 | BR-lichhen-005 | Tên trạng thái hiển thị: Chưa có thợ · Đã hẹn · Đang làm · Xong · Đã hủy. Màn lịch luôn có chú thích màu |
 | BR-lichhen-006 | Ngày chưa có lịch hiện: "Chưa có lịch hẹn trong ngày." kèm 3 bước "1. Bấm Đặt lịch · 2. Khách tới, bấm Khách đến · 3. Thanh toán như bán hàng thường" và nút Đặt lịch; dùng chung cho Lưới và Danh sách |
-| BR-lichhen-007 | Mọi lịch có Lịch sử, thu gọn mặc định một dòng "Cập nhật lần cuối {giờ} · {người làm} ▸". Ghi từ lúc tạo các mốc: tạo lịch, đổi giờ / thợ / dịch vụ, Khách đến, hủy đơn, hủy lịch, tự ghi không đến, sửa kết quả, khôi phục. Mỗi mốc: thời điểm · người làm (mốc tự động ghi "Hệ thống") · việc đã làm. Mới nhất trên cùng; chỉ xem. Nguồn là Nhật ký hệ thống |
+| BR-lichhen-007 | Mọi lịch có Lịch sử, thu gọn mặc định một dòng "Cập nhật lần cuối {giờ} · {người làm} ▸". Ghi từ lúc tạo các mốc: tạo lịch, đổi giờ / thợ / dịch vụ, Khách đến, hủy đơn, hủy lịch, tự ghi không đến, bỏ thợ khỏi lịch (BR-lichhen-035, ghi "Bỏ thợ {tên} do {lý do}": bỏ khỏi lịch / ngừng làm việc / gỡ khỏi chi nhánh / bị xóa; người làm là người bỏ tích hoặc "Hệ thống"), sửa kết quả, khôi phục. Mỗi mốc: thời điểm · người làm (mốc tự động ghi "Hệ thống") · việc đã làm. Mới nhất trên cùng; chỉ xem. Nguồn là Nhật ký hệ thống |
 | BR-lichhen-008 | Thao tác trên lịch vừa bị người khác thay đổi (trạng thái hoặc nội dung) thì không ghi, yêu cầu tải lại. Một lịch chỉ sinh một đơn |
 | BR-lichhen-009 | Lịch nhiều dịch vụ hiện ở dòng của từng thợ, theo khoảng giờ của dịch vụ thợ đó làm, cùng mã lịch |
 
@@ -248,7 +248,7 @@ Drawer bên phải màn Lịch hẹn; lưới vẫn thấy phía sau.
 
 | STT | Thành phần | Tên trường | Loại control | Giá trị mặc định | Bắt buộc | Mô tả |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| 1 | Khách | Khách hàng | Combobox tìm kiếm | Trống | Có | Tìm theo tên hoặc SĐT, từ 2 ký tự, tối đa 100 ký tự; mọi ký tự. Kết quả hiện tên · SĐT · gói còn lượt. Cuối danh sách "+ Thêm khách mới" |
+| 1 | Khách | Khách hàng | Combobox tìm kiếm | Trống | Có | Nguồn: danh bạ loại Khách hàng / Khách hàng và Nhà cung cấp, trừ khách mặc định Khách lẻ. Tìm theo tên hoặc SĐT, từ 2 ký tự, tối đa 100 ký tự; mọi ký tự. Kết quả hiện tên · SĐT · gói còn lượt. Cuối danh sách "+ Thêm khách mới" |
 | 2 | Khách (khi thêm mới) | Tên khách | Textbox | Trống | Có | Như Thêm khách hàng hiện tại |
 | 3 | Khách (khi thêm mới) | Số điện thoại | Textbox | Trống | Có | Như Thêm khách hàng hiện tại; trùng khách có sẵn thì tự gắn khách đó (BR-lichhen-013) |
 | 4 | Thời gian | Ngày hẹn | Date picker | Ngày đang xem; ngày đang xem đã qua thì hôm nay | Có | DD/MM/YYYY; từ hôm nay trở đi (BR-lichhen-015) |
@@ -424,7 +424,7 @@ Drawer bên phải màn Lịch hẹn; lưới vẫn thấy phía sau.
 | 2 | Đơn | Tab đơn | Tab | — | — | "{Tên khách} · {mã lịch}" |
 | 3 | Đơn | Khách hàng | Như Bán hàng hiện tại | Khách của lịch | — | |
 | 4 | Đơn | Nhãn nguồn | Nhãn | — | — | "Từ lịch hẹn {mã lịch} · {giờ hẹn} · Đang làm" |
-| 5 | Đơn | Thông tin cọc | Alert | Ẩn nếu không cọc | — | "Khách đã cọc {số tiền} ({hình thức})." |
+| 5 | Đơn | Thông tin cọc | Alert | Ẩn nếu không cọc | — | "Khách đã cọc {số tiền} ({hình thức}). Phần cọc ghi theo hình thức đã cọc." |
 | 6 | Đơn | Dòng dịch vụ | Như Bán hàng hiện tại | Dịch vụ của lịch | — | Nhân viên phục vụ điền sẵn theo thợ; dòng thuộc gói hiện "Trừ gói {tên gói}: còn x/y → x−1/y" |
 
 #### 4.6.2. Luồng xử lý
@@ -642,13 +642,14 @@ Không có màn riêng; kết quả hiện trên FR-01.
 | 1 | Trước giờ hẹn X phút | Lịch chưa xử lý hiện nhãn Sắp đến (vàng); nút Lịch hẹn ở Bán hàng đếm số lịch này (BR-lichhen-034) |
 | 2 | Sau giờ hẹn Y phút, chưa bấm Khách đến | Hiện nhãn Quá giờ (đỏ); không tự hủy trong ngày (BR-lichhen-034) |
 | 3 | 0h ngày hôm sau | Tự ghi Khách không đến cho lịch ngày cũ chưa xử lý (BR-lichhen-036) |
-| 4 | Thợ bị bỏ khỏi Thợ hiện trên lịch / ngừng làm việc / bị gỡ khỏi chi nhánh / bị xóa | Bỏ thợ khỏi lịch chưa xử lý của thợ đó (BR-lichhen-035); màn đang thao tác (Lịch hẹn hoặc Nhân viên) báo "{n} lịch của thợ {tên} đã chuyển sang Chưa có thợ." |
+| 4 | Thợ bị bỏ khỏi Thợ hiện trên lịch / ngừng làm việc / bị gỡ khỏi chi nhánh / bị xóa | Bỏ thợ khỏi lịch chưa xử lý của thợ đó (BR-lichhen-035), ghi mốc lịch sử (BR-lichhen-007); màn đang thao tác (Lịch hẹn hoặc Nhân viên) báo "{n} lịch của thợ {tên} đã chuyển sang Chưa có thợ." |
 
 **Alternative flow – Luồng rẽ nhánh**
 
 | Bước | Điều kiện | Phản hồi hệ thống |
 | :---- | :---- | :---- |
 | 3a | Có lịch được tự ghi | Màn Lịch hẹn hiện suốt ngày "{n} lịch ngày {ngày} chưa xử lý đã được ghi Khách không đến." kèm Xem; lịch có nhãn "Không đến ⓘ", xem nhanh ghi "Tự ghi Khách không đến lúc {giờ} {ngày} do lịch chưa được xử lý." |
+| 4a | Thợ bị ngừng hoạt động ở nơi không có màn đang thao tác (HRM, app Mobile) | Không báo; lịch vẫn chuyển sang nhóm Chưa có thợ và có mốc lịch sử |
 
 **Exception flow – Luồng lỗi**
 
@@ -785,4 +786,4 @@ Chưa có tài liệu phân tích ảnh hưởng riêng; mục này đi theo dan
 | Dữ liệu cũ | Cửa hàng Nail & Spa hiện có | Thiết lập mặc định 60 / 15 phút, mọi nhân viên đang hoạt động hiện trên lịch; dịch vụ cũ chưa có thời lượng tính 60 phút, tiệm nhập dần trên màn sửa dịch vụ; tạo sẵn mẫu Phiếu lịch hẹn |
 | Dữ liệu cũ | Đổi loại hình | Hiện chưa có chức năng đổi loại hình; nếu có: rời Nail & Spa thì ẩn Lịch hẹn, giữ dữ liệu |
 | Khác | Đặt bàn F&B | Không đổi |
-| Khác | CSKH, triển khai | Cần hướng dẫn sử dụng Lịch hẹn và câu trả lời mẫu (tiền cọc chỉ là thông tin, tự ghi không đến lúc 0h, sửa kết quả không tạo đơn) trước khi ra mắt |
+| Khác | CSKH, triển khai | Cần hướng dẫn sử dụng Lịch hẹn và câu trả lời mẫu (tiền cọc chỉ là thông tin, tự ghi không đến lúc 0h, sửa kết quả không tạo đơn) trước khi ra mắt. Câu mẫu về cọc tiền mặt: cọc không lập phiếu thu nên két ca nhận cọc thừa và ca thanh toán thiếu đúng số cọc; đối chiếu bằng thông tin cọc trên lịch / đơn, khuyến khích nhận cọc bằng chuyển khoản |
