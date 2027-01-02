@@ -56,7 +56,7 @@ Tạo từ nút **"Đặt lịch"** hoặc bấm ô trống trên lưới (tự 
 | Thợ | Không | Chọn theo từng dịch vụ, chỉ chọn thợ chính. Bỏ trống → Chưa có thợ |
 | Giờ từng dịch vụ | Tự xếp | Nối tiếp theo thứ tự dòng, hiện dạng chữ "14:00–14:45"; bấm vào mới chỉnh (hai thợ làm cùng lúc) |
 | Thời lượng | Tự tính | Theo thời lượng khai báo của dịch vụ, chưa khai báo tính 60 phút |
-| Tiền cọc, hình thức cọc | Không | Như Đặt bàn F&B: **chỉ ghi nhận thông tin** để đối chiếu, không lập phiếu thu. Câu giải thích ngay ô: "Chỉ ghi để nhớ, không tính vào tiền thu." |
+| Tiền cọc, hình thức cọc | Không | Như Đặt bàn F&B: **chỉ ghi nhận thông tin** để đối chiếu, không lập phiếu thu. Câu giải thích ngay ô: "Chỉ để đối chiếu, không tính vào tiền thu." |
 | Kênh đặt lịch | Không | Trong mục "Thêm thông tin" thu gọn (cùng cọc, ghi chú); mặc định Gọi điện |
 | Ghi chú | Không | |
 

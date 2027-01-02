@@ -58,23 +58,23 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Tạo đơn lỗi | Chưa tạo được đơn. Vui lòng thử lại. |
 | Dịch vụ ngừng kinh doanh | Dịch vụ {tên} đã ngừng kinh doanh. |
 | Khôi phục lịch ngày đã qua | Chỉ khôi phục được lịch từ hôm nay trở đi. |
-| Cọc khi hủy (Alert) | Lịch có tiền cọc {số tiền}. Vui lòng đối chiếu với khách. |
-| Hủy đơn từ Khách đến | Lịch hẹn đã trở về trạng thái trước khi khách đến. |
+| Cọc khi hủy (Alert) | Khách đã cọc {số tiền}. |
+| Hủy đơn từ Khách đến | Đã mở lại lịch hẹn. |
 | Lưu thiết lập | Đã cập nhật thiết lập lịch hẹn. |
 | Thiếu thời gian cảnh báo | Vui lòng nhập thời gian cảnh báo. |
 | Thiếu thời gian giữ lịch | Vui lòng nhập thời gian giữ lịch. |
 | Thời gian sai | Thời gian phải là số nguyên dương. |
-| Thông báo tự ghi không đến | Hệ thống đã tự ghi nhận khách không đến cho {n} lịch ngày {ngày} chưa được xử lý. |
-| Xem nhanh lịch tự ghi | Hệ thống ghi nhận khách không đến lúc {giờ} {ngày} vì lịch không có thao tác. |
-| Tách đơn từ lịch hẹn | Đơn từ lịch hẹn không tách được. |
+| Thông báo tự ghi không đến | {n} lịch ngày {ngày} chưa xử lý đã được ghi Khách không đến. |
+| Xem nhanh lịch tự ghi | Tự ghi Khách không đến lúc {giờ} {ngày} do lịch chưa được xử lý. |
+| Tách đơn từ lịch hẹn | Không tách được đơn tạo từ lịch hẹn. |
 | Chặn xóa dịch vụ – tiêu đề | Không xóa được dịch vụ đang có lịch hẹn chưa diễn ra. |
 | Chặn xóa khách – tiêu đề | Không xóa được khách hàng đang có lịch hẹn chưa diễn ra. |
-| Chặn xóa – mô tả | Vui lòng xử lý các lịch dưới đây hoặc chọn Ngừng kinh doanh / Ngừng hoạt động. |
+| Chặn xóa – mô tả | Vui lòng xử lý các lịch dưới đây trước khi xóa. |
 | Chặn xóa – dòng lịch (link) | {mã lịch} · {ngày} {giờ} · {khách} · {dịch vụ} |
 | Chặn xóa – quá 5 lịch | và {n} lịch khác · Xem tất cả |
-| Trùng thợ (Alert, thay câu cũ) | Thợ {tên} đang có khách {giờ}–{giờ}. Vẫn lưu được nếu tiệm làm kịp. |
+| Trùng thợ (Alert) | Thợ {tên} bận {giờ}–{giờ}. |
 | Gợi ý nhóm Chưa có thợ | Chọn thợ để lịch hiện trên lưới. |
-| Helper ô cọc | Chỉ ghi để nhớ, không tính vào tiền thu. |
+| Helper ô cọc | Chỉ để đối chiếu, không tính vào tiền thu. |
 | Helper cảnh báo trước | Lịch hiện màu vàng trước giờ hẹn {X} phút. |
 | Helper giữ lịch | Quá {Y} phút khách chưa đến, lịch hiện màu đỏ. |
 | Helper thợ hiện trên lịch | Bỏ tích thu ngân, tạp vụ không làm dịch vụ. |
@@ -83,14 +83,14 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Dấu đã nhắc | Đã nhắc {giờ} |
 | Ngày trống (hướng dẫn) | 1. Bấm ô trống để đặt lịch · 2. Khách tới, bấm Khách đến · 3. Thanh toán như bán hàng thường |
 | Lối tắt trong Thiết lập | + Thêm nhân viên |
-| Thêm nhân viên từ lịch – thành công | Đã thêm nhân viên {tên}. Nhân viên đã hiện trên Lịch hẹn. |
+| Thêm nhân viên từ lịch – thành công | Đã thêm nhân viên {tên}. |
 | Sửa kết quả – thành công | Đã cập nhật kết quả lịch hẹn. |
 | Sửa kết quả – chọn đơn liên kết | Chọn đơn của khách ngày {ngày} · Không có đơn |
 | Nhãn ghi bổ sung | Xong · ghi bổ sung |
 | Bán hàng – danh sách nhân viên phục vụ | Trống · Có lịch hẹn {giờ}–{giờ} |
-| Bán hàng – chọn người có lịch hẹn (Alert) | {Tên} có lịch hẹn {giờ}–{giờ} với {khách}. Vẫn chọn được. |
+| Bán hàng – chọn người có lịch hẹn (Alert) | {Tên} có lịch hẹn {giờ}–{giờ} với {khách}. |
 | Hủy / khôi phục lỗi | Chưa cập nhật được lịch hẹn. Vui lòng thử lại. |
-| Thợ bị bỏ khỏi lịch | Thợ {tên} đã ngừng hiện trên lịch. {n} lịch chưa diễn ra đã chuyển về Chưa có thợ. |
+| Thợ bị bỏ khỏi lịch | {n} lịch của thợ {tên} đã chuyển sang Chưa có thợ. |
 | Thiếu trường bắt buộc | Vui lòng nhập {tên trường}. |
 | SĐT sai định dạng | Số điện thoại chưa đúng định dạng. |
 | Confirm hủy – tiêu đề | Hủy lịch hẹn? |
@@ -165,7 +165,7 @@ Chị Thảo, chủ tiệm nail ở Cầu Giấy, kiêm thu ngân, có 2 thợ L
 3. Chị bấm ô 14:00 dòng Lan → Drawer mở, giờ 14:00 và thợ Lan điền sẵn.
 4. Gõ "0912" → chọn chị Mai có sẵn; nhóm "Gói của khách" hiện "Gói đắp mặt nạ – còn 3/10 lượt".
 5. Thêm Sơn gel (Lan) và Đắp mặt nạ từ gói (chọn Hoa). Thời lượng tự lên 90 phút.
-6. Đổi thợ Đắp mặt nạ sang Lan → **Alert**: "Thợ Lan đang có khách 15:00–15:30. Vẫn lưu được nếu tiệm làm kịp." Chị đổi lại Hoa.
+6. Đổi thợ Đắp mặt nạ sang Lan → **Alert**: "Thợ Lan bận 15:00–15:30." Chị đổi lại Hoa.
 7. **Climax:** bấm Lưu → Toast "Đã lưu lịch hẹn."; khối lịch chị Mai hiện ở dòng Lan 14:00 và dòng Hoa 14:45, cùng mã. Chị Mai nhận tin Zalo xác nhận (khi bật hành động Zalo).
 
 ### F2 · Khách đến, tạo đơn không nhập lại (Tablet)
