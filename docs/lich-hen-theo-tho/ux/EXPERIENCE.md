@@ -89,8 +89,8 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Nhãn ghi bổ sung | Xong · ghi bổ sung |
 | Bán hàng – danh sách nhân viên phục vụ | Trống · Có lịch hẹn {giờ}–{giờ} |
 | Bán hàng – chọn người có lịch hẹn (Alert) | {Tên} có lịch hẹn {giờ}–{giờ} với {khách}. |
-| Lịch sử – mốc | {giờ} {ngày} · {người làm} — {việc đã làm} (vd: Tạo lịch 04/01 16:00 · Sơn gel – Lan · Zalo; Đổi giờ 15:00 → 16:00; Xếp thợ Lan; Đã nhắc qua Zalo; Khách đến · mở DH000611; Thanh toán xong) |
-| Lịch sử – xem thêm | Xem thêm {n} mốc |
+| Lịch sử – dòng thu gọn | Sửa lần cuối {giờ} · {người làm} ▸ |
+| Lịch sử – mốc | {giờ} {ngày} · {người làm} — {việc đã làm} (vd: Tạo lịch 04/01 15:00 · Sơn gel – Lan; Đổi giờ 15:00 → 16:00; Khách đến · mở DH000611; Hủy lịch · Khách báo hủy) |
 | Lịch sử – mốc tự ghi | {giờ} {ngày} · Hệ thống — Tự ghi Khách không đến |
 | Hủy / khôi phục lỗi | Chưa cập nhật được lịch hẹn. Vui lòng thử lại. |
 | Thợ bị bỏ khỏi lịch | {n} lịch của thợ {tên} đã chuyển sang Chưa có thợ. |
