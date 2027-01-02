@@ -19,6 +19,7 @@ flowchart LR
   F1 --> G
   F2 --> G
   G --> H[Thanh toán: trừ lượt gói, tính hoa hồng theo thợ]
+  G -- Hủy đơn trước thanh toán --> D
   H --> I[Hoàn tất]
   E -- Hủy --> X[Đã hủy]
   F -- Hủy / Khách không đến --> X
@@ -31,7 +32,7 @@ flowchart LR
 |---|---|---|
 | Chờ xếp thợ | Có lịch, còn dịch vụ chưa có thợ | Sửa, Xếp thợ, Khách đến, Hủy |
 | Đã đặt | Mọi dịch vụ đã có thợ | Sửa, Đổi thợ, Khách đến, In phiếu, Hủy; khi Quá giờ thêm Khách không đến |
-| Đã đến | Đã bấm Khách đến, đơn bán hàng đã mở | Xem đơn |
+| Đã đến | Đã bấm Khách đến, đơn bán hàng đã mở | Xem đơn. Đơn bị hủy trước thanh toán → lịch tự trở về Đã đặt / Chờ xếp thợ |
 | Hoàn tất | Đơn đã thanh toán | Xem đơn |
 | Đã hủy | Hủy, hoặc Khách không đến (lưu lý do kết thúc) | Khôi phục |
 
@@ -162,7 +163,7 @@ flowchart LR
    - Tiền cọc → hiện dòng thông tin "Khách đã cọc {số tiền} ({hình thức})." để thu ngân đối chiếu; **không tự trừ** vào tổng đơn.
 3. Thu ngân thêm/bớt dịch vụ, đổi thợ như bán hàng bình thường.
 4. **Thanh toán** như bán hàng bình thường → trừ lượt gói, tính hoa hồng theo thợ trên đơn; lịch chuyển **Hoàn tất**. Cọc thu ngân tự đối chiếu với khách (như Đặt bàn F&B).
-5. Hủy đơn trước khi thanh toán → lịch giữ **Đã đến** (theo luồng hủy đơn hiện tại).
+5. Hủy đơn trước khi thanh toán → lịch **trở về trạng thái trước khi bấm Khách đến**: Đã đặt (đủ thợ) hoặc Chờ xếp thợ; bỏ liên kết với đơn đã hủy; báo "Lịch hẹn đã trở về trạng thái trước khi khách đến." Từ đây bấm Khách đến lại (tạo đơn mới), hủy lịch hoặc ghi nhận khách không đến như bình thường.
 
 #### Luồng thay thế
 
@@ -186,7 +187,7 @@ flowchart LR
 | EC-LH-04-04 | Gói hết lượt / hết hạn | Dòng vào đơn dạng dịch vụ lẻ, giá thường, báo "Gói {tên gói} đã hết lượt." |
 | EC-LH-04-05 | Dịch vụ đã ngừng kinh doanh | Không đưa dòng đó vào đơn, báo "Dịch vụ {tên} đã ngừng kinh doanh."; các dòng khác vẫn vào đơn |
 | EC-LH-04-06 | Thợ trên lịch đã ngừng làm việc | Dòng vào đơn với NV thực hiện để trống |
-| EC-LH-04-07 | Hủy đơn trước khi thanh toán | Lịch giữ Đã đến (câu hỏi mở mục 5) |
+| EC-LH-04-07 | Hủy đơn trước khi thanh toán | Lịch trở về Đã đặt / Chờ xếp thợ, bỏ liên kết đơn đã hủy (BR-LH-26). Thợ trên lịch lấy lại theo lịch, không theo thợ đã đổi trên đơn |
 
 ### FL-05 — Hủy lịch, khách không đến, khôi phục
 
@@ -268,6 +269,7 @@ flowchart LR
 | BR-LH-23 | Lịch chuyển Hoàn tất khi đơn từ Khách đến hoàn thành theo luồng bán hàng (kể cả ghi nợ); trả hàng / thay thế sau đó không đổi trạng thái lịch |
 | BR-LH-24 | Đổi giờ lịch bỏ dấu Đã nhắc khách |
 | BR-LH-25 | Lịch hẹn không phân quyền riêng: mọi người dùng đăng nhập chi nhánh (loại hình Nail & Spa) đều xem, tạo, sửa, xếp thợ, Khách đến, hủy, khôi phục được |
+| BR-LH-26 | Đơn tạo từ Khách đến bị hủy khi chưa thanh toán → lịch trở về Đã đặt (đủ thợ) hoặc Chờ xếp thợ, bỏ liên kết đơn; đơn đã thanh toán rồi hủy / trả hàng thì lịch giữ Hoàn tất (BR-LH-23) |
 
 ## 4. Ảnh hưởng
 
@@ -275,7 +277,7 @@ flowchart LR
 |---|---|
 | Danh mục dịch vụ | **Thêm mới** trường Thời lượng (phút) trên màn thêm / sửa dịch vụ (hiện chưa có), không bắt buộc, chỉ dùng xếp lịch; dịch vụ cũ để trống = 60 phút; nhập / xuất Excel không thêm cột đợt này |
 | Khách hàng | Tạo khách mới từ lịch hẹn theo SĐT |
-| Bán hàng | Nút Lịch hẹn + badge; đơn từ Khách đến mang sẵn khách, dịch vụ, thợ, gói; cọc chỉ hiện thông tin |
+| Bán hàng | Hủy đơn chưa thanh toán tạo từ Khách đến → trả lịch về trước khi khách đến (BR-LH-26); nút Lịch hẹn + badge; đơn từ Khách đến mang sẵn khách, dịch vụ, thợ, gói; cọc chỉ hiện thông tin |
 | Phân quyền | Không đổi: không thêm quyền; mọi người dùng chi nhánh dùng được Lịch hẹn (BR-LH-25). Người thao tác được ghi trên lịch để tra cứu |
 | Thiết lập in | Thêm mẫu in Phiếu lịch hẹn |
 | Tiền, sổ quỹ, kết ca, công nợ | Không đổi: cọc không lập phiếu thu |
@@ -290,5 +292,5 @@ flowchart LR
 
 - [x] Đặt bàn F&B đã lên sản phẩm → dựng trên nghiệp vụ Đặt bàn đang chạy. (PO xác nhận 02/01/2027)
 - [x] Dịch vụ chưa có trường Thời lượng → thêm mới (BR-LH-11, mục 4). (PO xác nhận 02/01/2027)
-- [ ] Đơn mở từ Khách đến bị hủy trước khi thanh toán: lịch giữ Đã đến hay cho mở lại? (dev xác nhận)
+- [x] Đơn mở từ Khách đến bị hủy trước khi thanh toán → lịch trở về trạng thái trước khi khách đến (BR-LH-26). (PO chốt 02/01/2027; khác Đặt bàn F&B, làm trong phạm vi Lịch hẹn)
 - [ ] Cảnh báo khách sắp đến trước / Thời gian giữ lịch sau giờ hẹn (FL-06) không còn màn cấu hình riêng — giá trị lấy từ đâu: cố định cứng 60/15 phút, hay đọc chung từ cấu hình trigger của tính năng chat (đang làm sau)? (PO quyết, chưa chốt)

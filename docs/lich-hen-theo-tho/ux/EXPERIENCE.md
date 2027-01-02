@@ -62,6 +62,7 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Dịch vụ ngừng kinh doanh | Dịch vụ {tên} đã ngừng kinh doanh. |
 | Khôi phục lịch ngày đã qua | Chỉ khôi phục được lịch từ hôm nay trở đi. |
 | Cọc khi hủy (Alert) | Lịch có tiền cọc {số tiền}. Vui lòng đối chiếu với khách. |
+| Hủy đơn từ Khách đến | Lịch hẹn đã trở về trạng thái trước khi khách đến. |
 | Hủy / khôi phục lỗi | Chưa cập nhật được lịch hẹn. Vui lòng thử lại. |
 | Thợ bị bỏ khỏi lịch | Thợ {tên} đã ngừng hiện trên lịch. {n} lịch chưa diễn ra đã chuyển về Chờ xếp thợ. |
 | Trùng lịch (Alert, không chặn) | Thợ **{tên}** đã có lịch {giờ bắt đầu}–{giờ kết thúc}. Vẫn có thể lưu. |

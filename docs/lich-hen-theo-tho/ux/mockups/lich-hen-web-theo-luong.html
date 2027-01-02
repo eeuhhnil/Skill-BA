@@ -605,7 +605,7 @@ function mountCalendar(elId, seedFn, opts){
       case 'vieworder': viewOrder(+id); break;
       case 'back-calendar': state.sales=null; state.view='calendar'; render(); break;
       case 'pay': pay(+id); render(); break;
-      case 'cancel-order': state.sales=null; state.view='calendar'; render(); break;
+      case 'cancel-order': var ac=byId(+id); if(ac){ ac.status='booked'; ac.status=computeStatus(ac); } state.sales=null; state.view='calendar'; setToast('Lịch hẹn đã trở về trạng thái trước khi khách đến.'); render(); break;
       case 'advance-time': state.clock=Math.min(DAY_END,state.clock+15); render(); break;
       case 'offboard': offboardStaff(id); render(); break;
       case 'open-picker': state.picker=state.picker?null:{sel:state.config.staff.slice(),err:false}; render(); break;
