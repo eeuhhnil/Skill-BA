@@ -29,7 +29,7 @@ Dùng lại toàn bộ nghiệp vụ **Đặt bàn trước F&B**, đổi đối
 
 Điều gì không nêu dưới đây thì làm đúng như Đặt bàn F&B (trạng thái, lưới / danh sách, tìm kiếm, cọc, in phiếu, hủy, khôi phục).
 
-### 2.1 Cấu hình
+### 2.1 Bật tính năng, thợ trên lịch
 
 Không có màn cấu hình riêng (theo `flow.md`, BR-LH-01, BR-LH-13):
 

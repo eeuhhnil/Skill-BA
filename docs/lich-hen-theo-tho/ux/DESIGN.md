@@ -39,7 +39,7 @@ Không có token mới. Tone trạng thái lịch hẹn ánh xạ vào Tone sẵ
 |---|---|---|
 | Chờ xếp thợ | Neutral | |
 | Đã đặt | Brand | |
-| Sắp đến (nhãn) | Warning | Tính theo cấu hình cảnh báo |
+| Sắp đến (nhãn) | Warning | Tính theo thời gian cảnh báo trước giờ hẹn |
 | Quá giờ (nhãn) | Error | Sau giờ hẹn + thời gian giữ lịch |
 | Đã đến | Success | |
 | Hoàn tất | Neutral | |

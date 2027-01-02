@@ -16,7 +16,7 @@ Nghiệp vụ theo `giai-phap-so-bo.md`. Tài liệu này chỉ nói **màn hìn
 
 ## Foundation
 
-- Loại hình Nail & Spa; chỉ hiện khi công tắc Lịch hẹn bật.
+- Loại hình Nail & Spa; luôn có sẵn, không có màn cấu hình. Thợ hiện trên lịch chọn ngay trên màn Lịch hẹn (nút 👥 cạnh bộ lọc thợ).
 - Desktop (chuột, phím), Tablet (chạm, không hover), Mobile (chạm, một tay).
 - UI system: EasyDS; hình thức xem `DESIGN.md`.
 

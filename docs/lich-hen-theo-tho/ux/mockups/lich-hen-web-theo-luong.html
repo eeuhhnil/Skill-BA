@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lịch hẹn Web</title>
 <style>
-/* Governs: flow.md (FL-01 → FL-07), EXPERIENCE.md, DESIGN.md. Web Desktop, EasyDS.
+/* Governs: flow.md (FL-01 → FL-06), EXPERIENCE.md, DESIGN.md. Web Desktop, EasyDS.
    Màu xấp xỉ EasyDS để minh họa — Figma EasyDS thắng khi lệch.
    Mỗi FL là 1 demo sống độc lập (click thật, dữ liệu đổi thật), xem riêng từng mục qua TOC. */
 :root{
@@ -208,53 +208,47 @@ section.fl>p.cap{color:var(--t2);margin:0 0 12px}
 </head>
 <body>
 <div class="wrap">
-  <h1>Lịch hẹn theo thợ — Web, demo sống FL-01 → FL-07</h1>
+  <h1>Lịch hẹn theo thợ — Web, demo sống FL-01 → FL-06</h1>
   <p class="lead">Mỗi mục dưới đây là 1 demo <b>sống</b> riêng theo EasyDS — click nút/ô lưới/dòng bảng thật, dữ liệu đổi thật — chứ không phải ảnh tĩnh. Mục nào xem mục đó, không cần đi tuần tự. Nghiệp vụ: <code>flow.md</code>. Tiệm mẫu <b>Thảo Nail</b>, thợ Lan · Hoa · Mai.</p>
   <div class="legend"><span class="st wait">Chờ xếp thợ</span><span class="st booked">Đã đặt</span><span class="st soon">Sắp đến</span><span class="st late">Quá giờ</span><span class="st arrived">Đã đến</span><span class="st done">Hoàn tất</span><span class="st cancel">Đã hủy</span></div>
   <nav class="toc">
-    <a href="#fl01">FL-01 Cấu hình</a><a href="#fl02">FL-02 Xem lịch</a><a href="#fl03">FL-03 Tạo / sửa</a><a href="#fl04">FL-04 Xếp thợ</a><a href="#fl05">FL-05 Khách đến</a><a href="#fl06">FL-06 Hủy / khôi phục</a><a href="#fl07">FL-07 Tự động theo giờ</a>
+    <a href="#fl01">FL-01 Xem lịch</a><a href="#fl02">FL-02 Tạo / sửa</a><a href="#fl03">FL-03 Xếp thợ</a><a href="#fl04">FL-04 Khách đến</a><a href="#fl05">FL-05 Hủy / khôi phục</a><a href="#fl06">FL-06 Tự động theo giờ</a>
   </nav>
 
   <section class="fl" id="fl01">
-    <h2>FL-01 · Cấu hình Lịch hẹn</h2>
-    <p class="cap">Quản lý vào Thiết lập chung › Bán hàng. Nhóm Lịch hẹn chỉ hiện với loại hình Nail &amp; Spa. <b>Thử:</b> bấm Cập nhật khi chưa điền gì để xem lỗi, rồi bật công tắc, điền 60 / 15, chọn thợ, Cập nhật lại.</p>
+    <h2>FL-01 · Xem lịch</h2>
+    <p class="cap">Mở từ nút Lịch hẹn trên header Bán hàng (badge = số lịch Sắp đến). Luôn có sẵn cho Nail &amp; Spa, không có màn cấu hình. Bấm 👥 cạnh bộ lọc thợ để chọn <b>Thợ hiện trên lịch</b> (bỏ hết → "Vui lòng chọn ít nhất một thợ."; bỏ một thợ → lịch chưa diễn ra của thợ đó về Chờ xếp thợ). <b>Thử:</b> lọc theo trạng thái/thợ, tìm theo tên/SĐT, bấm vào 1 khối hoặc dòng "Chờ xếp thợ" để xem nhanh.</p>
     <div id="app-fl01"></div>
   </section>
 
   <section class="fl" id="fl02">
-    <h2>FL-02 · Xem lịch</h2>
-    <p class="cap">Mở từ nút Lịch hẹn trên header Bán hàng (badge = số lịch Sắp đến). <b>Thử:</b> lọc theo trạng thái/thợ, tìm theo tên/SĐT, bấm vào 1 khối hoặc dòng "Chờ xếp thợ" để xem nhanh.</p>
+    <h2>FL-02 · Tạo / sửa lịch hẹn</h2>
+    <p class="cap">Mở từ + Đặt lịch, click ô trống trên lưới (điền sẵn giờ + thợ) hoặc Sửa. <b>Thử:</b> form đang mở sẵn ở ô 14:00 dòng Lan — gõ SĐT 0912 chọn Chị Mai, thêm dịch vụ Sơn gel (Lan, trùng giờ Chị Vy → cảnh báo không chặn) và gói Đắp mặt nạ (Hoa), đặt cọc rồi Lưu.</p>
     <div id="app-fl02"></div>
   </section>
 
   <section class="fl" id="fl03">
-    <h2>FL-03 · Tạo / sửa lịch hẹn</h2>
-    <p class="cap">Mở từ + Đặt lịch, click ô trống trên lưới (điền sẵn giờ + thợ) hoặc Sửa. <b>Thử:</b> form đang mở sẵn ở ô 14:00 dòng Lan — gõ SĐT 0912 chọn Chị Mai, thêm dịch vụ Sơn gel (Lan, trùng giờ Chị Vy → cảnh báo không chặn) và gói Đắp mặt nạ (Hoa), đặt cọc rồi Lưu.</p>
+    <h2>FL-03 · Xếp thợ / đổi thợ</h2>
+    <p class="cap">Từ panel Lịch chờ xếp thợ bấm Xếp thợ → mở form tại phần dịch vụ. Thợ có lịch chồng giờ vẫn chọn được, chỉ cảnh báo. <b>Thử:</b> form đang mở sẵn cho lịch Chị Hằng 11:00 — chọn thợ Hoa (đang bận 10:00–11:00, xem cảnh báo) hoặc Mai (rảnh) rồi Lưu.</p>
     <div id="app-fl03"></div>
   </section>
 
   <section class="fl" id="fl04">
-    <h2>FL-04 · Xếp thợ / đổi thợ</h2>
-    <p class="cap">Từ panel Lịch chờ xếp thợ bấm Xếp thợ → mở form tại phần dịch vụ. Thợ có lịch chồng giờ vẫn chọn được, chỉ cảnh báo. <b>Thử:</b> form đang mở sẵn cho lịch Chị Hằng 11:00 — chọn thợ Hoa (đang bận 10:00–11:00, xem cảnh báo) hoặc Mai (rảnh) rồi Lưu.</p>
+    <h2>FL-04 · Khách đến → đơn Bán hàng</h2>
+    <p class="cap">Bấm Khách đến trên lịch Đã đặt (kể cả Sắp đến / Quá giờ) hoặc Chờ xếp thợ (thợ chọn trên đơn). Lịch chuyển Đã đến, màn Bán hàng mở đơn mới có sẵn khách, dịch vụ, thợ, gói. Tiền cọc chỉ hiện để đối chiếu, <b>không trừ</b> vào đơn (như Đặt bàn F&amp;B). Gói đã hết lượt → dòng tính giá thường. <b>Thử:</b> bấm vào lịch Chị Mai 14:00 → Khách đến → Thanh toán, xem trừ gói và dòng thông tin cọc.</p>
     <div id="app-fl04"></div>
   </section>
 
   <section class="fl" id="fl05">
-    <h2>FL-05 · Khách đến → đơn Bán hàng</h2>
-    <p class="cap">Bấm Khách đến trên lịch Đã đặt (kể cả Sắp đến / Quá giờ) hoặc Chờ xếp thợ (thợ chọn trên đơn). Lịch chuyển Đã đến, màn Bán hàng mở đơn mới có sẵn khách, dịch vụ, thợ, gói. Tiền cọc chỉ hiện để đối chiếu, <b>không trừ</b> vào đơn (như Đặt bàn F&amp;B). Gói đã hết lượt → dòng tính giá thường. <b>Thử:</b> bấm vào lịch Chị Mai 14:00 → Khách đến → Thanh toán, xem trừ gói và dòng thông tin cọc.</p>
+    <h2>FL-05 · Hủy lịch, khách không đến, khôi phục</h2>
+    <p class="cap">Lịch Quá giờ: nhân viên chọn Khách đến (khách tới muộn), Khách không đến, hoặc Hủy lịch. Hệ thống không tự hủy. <b>Thử:</b> lịch Anh Tuấn đang Quá giờ sẵn — bấm vào, mở ⋮ chọn Khách không đến (hoặc Hủy lịch, nhập lý do); rồi lọc "Đã hủy" và bấm Khôi phục.</p>
     <div id="app-fl05"></div>
   </section>
 
   <section class="fl" id="fl06">
-    <h2>FL-06 · Hủy lịch, khách không đến, khôi phục</h2>
-    <p class="cap">Lịch Quá giờ: nhân viên chọn Khách đến (khách tới muộn), Khách không đến, hoặc Hủy lịch. Hệ thống không tự hủy. <b>Thử:</b> lịch Anh Tuấn đang Quá giờ sẵn — bấm vào, mở ⋮ chọn Khách không đến (hoặc Hủy lịch, nhập lý do); rồi lọc "Đã hủy" và bấm Khôi phục.</p>
-    <div id="app-fl06"></div>
-  </section>
-
-  <section class="fl" id="fl07">
-    <h2>FL-07 · Tự động theo giờ</h2>
+    <h2>FL-06 · Tự động theo giờ</h2>
     <p class="cap">Nhãn Sắp đến / Quá giờ tự đổi theo đồng hồ, không cần tải lại; thợ nghỉ việc thì lịch chưa diễn ra về Chờ xếp thợ. <b>Thử:</b> bấm "+15 phút" nhiều lần xem lịch Chị Mai đổi nhãn; bấm "NV Mai nghỉ việc" xem lịch Chị Thu (đang gán Mai) rơi về Chờ xếp thợ.</p>
-    <div id="app-fl07"></div>
+    <div id="app-fl06"></div>
   </section>
 </div>
 <script>
@@ -274,48 +268,7 @@ function esc(s){return (s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;'
 function svc(name,staffId,minutes,pkg){return {key:uid(),name:name,staffId:staffId||null,minutes:minutes,pkg:pkg||null}}
 function priceOf(name){return PRICE[name]||100000}
 
-/* ============ FL-01: settings-only demo ============ */
-function mountSettings(elId){
-  var el=document.getElementById(elId);
-  var seed=function(){return {config:{enabled:false,warn:null,hold:null,staff:[]},err:{},toast:null}};
-  var state=seed();
-  function toastHtml(){ return state.toast? '<div class="toast'+(state.toast.kind==='warn'?' warn':'')+'">'+esc(state.toast.text)+'</div>' : ''; }
-  function render(){
-    var c=state.config;
-    var staffRows=STAFF_ALL.map(function(s){var on=c.staff.indexOf(s.id)>-1;
-      return '<label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer"><span class="cb'+(on?' on':'')+'" data-action="staff" data-id="'+s.id+'"></span>'+s.name+' <small style="color:var(--t2)">· '+s.role+'</small></label>';
-    }).join('');
-    el.innerHTML='<div class="frame d short"><div class="topbar"><span class="logo">EasyPOS</span><div class="act"><span class="ha">Bán hàng</span><span class="ha">Thảo Nail ▾</span></div></div>'+
-    '<div class="mgmt"><div class="side"><div class="grp">Thiết lập chung</div><div class="it">Cửa hàng</div><div class="it on">Bán hàng</div><div class="it">In ấn</div><div class="it">Phân quyền</div></div>'+
-    '<div class="content"><div style="display:flex;align-items:center;margin-bottom:12px"><h3 style="margin:0;font-size:18px">Bán hàng</h3><div style="margin-left:auto;display:flex;gap:8px"><button class="btn ghost sm" data-action="reset">↺ Reset</button><button class="btn primary" data-action="save">Cập nhật</button></div></div>'+
-    '<div class="card"><div class="sec-h">Lịch hẹn</div>'+
-    '<div class="set-row"><div class="k"><b>Lịch hẹn</b><small>Cho phép đặt lịch hẹn theo thợ (chỉ Nail &amp; Spa)</small></div><div><span class="sw'+(c.enabled?'':' off')+'" data-action="toggle"></span></div></div>'+
-    '<div class="set-row"><div class="k"><b>Cảnh báo khách sắp đến trước <i>*</i></b><small>Lịch hiện nhãn Sắp đến</small></div><div class="unit"><span class="field'+(state.err.warn?' err':' v')+'" style="width:140px"><input type="number" min="1" placeholder="Phút" value="'+(c.warn||'')+'" data-field="warn"></span><span style="align-self:center;color:var(--t2)">phút</span></div>'+(state.err.warn?'<div class="etext">Vui lòng nhập thời gian cảnh báo.</div>':'')+'</div>'+
-    '<div class="set-row"><div class="k"><b>Thời gian giữ lịch sau giờ hẹn <i>*</i></b><small>Quá thời gian này lịch hiện nhãn Quá giờ</small></div><div class="unit"><span class="field'+(state.err.hold?' err':' v')+'" style="width:140px"><input type="number" min="1" placeholder="Phút" value="'+(c.hold||'')+'" data-field="hold"></span><span style="align-self:center;color:var(--t2)">phút</span></div>'+(state.err.hold?'<div class="etext">Vui lòng nhập thời gian giữ lịch.</div>':'')+'</div>'+
-    '<div class="set-row"><div class="k"><b>Thợ hiện trên lịch <i>*</i></b><small>Nhân viên không làm dịch vụ có thể bỏ ra</small></div><div>'+staffRows+(state.err.staff?'<div class="etext">Vui lòng chọn ít nhất một thợ.</div>':'')+'</div></div>'+
-    '</div></div></div>'+toastHtml()+'</div>';
-  }
-  el.addEventListener('click', function(e){
-    var t=e.target.closest('[data-action]'); if(!t) return;
-    var a=t.getAttribute('data-action'), id=t.getAttribute('data-id');
-    if(a==='toggle') state.config.enabled=!state.config.enabled;
-    else if(a==='staff'){ var i=state.config.staff.indexOf(id); if(i>-1)state.config.staff.splice(i,1); else state.config.staff.push(id); }
-    else if(a==='reset'){ state=seed(); }
-    else if(a==='save'){
-      var err={}; if(!state.config.warn)err.warn=1; if(!state.config.hold)err.hold=1; if(state.config.staff.length===0)err.staff=1;
-      state.err=err;
-      if(!Object.keys(err).length){ state.toast={text:'Cập nhật cấu hình thành công.'}; setTimeout(function(){state.toast=null;render();},2600); }
-    }
-    render();
-  });
-  el.addEventListener('input', function(e){
-    var f=e.target.getAttribute('data-field'); if(!f) return;
-    state.config[f]=+e.target.value||null;
-  });
-  render();
-}
-
-/* ============ Calendar-based demo factory (FL-02..FL-07) ============ */
+/* ============ Calendar-based demo factory (FL-01..FL-06) ============ */
 function mountCalendar(elId, seedFn, opts){
   opts=opts||{};
   var el=document.getElementById(elId);
@@ -421,12 +374,20 @@ function mountCalendar(elId, seedFn, opts){
     '<div class="ph"><h3>Lịch hẹn</h3><span class="sub">Thứ Ba, 05/01/2027 · giờ hiện tại <b class="num">'+fmt(state.clock)+'</b></span><div class="right">'+controlsBar()+(opts.showCreate!==false?'<button class="btn primary" data-action="open-create">+ Đặt lịch</button>':'')+'</div></div>'+
     '<div class="tb"><span class="field" style="width:240px"><input type="text" placeholder="⌕ Tìm tên khách, SĐT, mã lịch" value="'+esc(state.search||'')+'" data-field="search"></span>'+
     '<span class="field v" style="width:160px"><select data-field="filterStaff"><option value="all">Thợ: Tất cả</option>'+staffOpt+'</select></span>'+
+    '<span style="position:relative"><span class="ibtn" title="Thợ hiện trên lịch" data-action="open-picker">👥</span>'+(state.picker?renderPicker():'')+'</span>'+
     ['all:Tất cả','wait:Chờ xếp thợ','booked:Đã đặt','soon:Sắp đến','late:Quá giờ','arrived:Đã đến','done:Hoàn tất','unremind:Chưa nhắc','noshow:Không đến','cancel:Đã hủy'].map(function(x){var p=x.split(':');return '<span class="chip'+(state.filterStatus===p[0]?' on':'')+'" data-action="set-filter" data-id="'+p[0]+'">'+p[1]+'</span>'}).join('')+
     '</div>'+
     '<div class="body"><div class="panel"><div class="hd">Lịch chờ xếp thợ <span class="badge" style="background:var(--neu)">'+waits.length+'</span></div>'+waitHtml+'</div>'+
     '<div class="grid">'+emptyOverlay+'<div class="g-head num">'+heads+'</div><div class="now" style="left:'+nowLeft+'px"><span>'+fmt(state.clock)+'</span></div>'+gridRows+'</div></div>'+
     overlaysHtml()+
     '</div>';
+  }
+  function renderPicker(){
+    var pk=state.picker;
+    return '<div class="menu" style="left:0;top:40px;width:240px;padding:10px 12px;z-index:8"><b style="display:block;margin-bottom:6px">Thợ hiện trên lịch</b>'+
+      STAFF_ALL.map(function(st){var on=pk.sel.indexOf(st.id)>-1;return '<label style="display:flex;gap:8px;align-items:center;padding:6px 0;cursor:pointer" data-action="pick-staff" data-id="'+st.id+'"><span class="cb'+(on?' on':'')+'"></span>'+st.name+'</label>';}).join('')+
+      (pk.err?'<div class="etext">Vui lòng chọn ít nhất một thợ.</div>':'')+
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn sm" data-action="close-picker">Hủy bỏ</button><button class="btn primary sm" data-action="save-picker">Lưu</button></div></div>';
   }
   function overlaysHtml(){
     var out='';
@@ -477,7 +438,7 @@ function mountCalendar(elId, seedFn, opts){
   }
   function renderToast(){ return '<div class="toast'+(state.toast.kind==='warn'?' warn':'')+'">'+esc(state.toast.text)+'</div>'; }
 
-  /* ---- drawer (FL-03 create / FL-04 assign / sửa) ---- */
+  /* ---- drawer (FL-02 create / FL-03 assign / sửa) ---- */
   function openCreate(prefill){
     state.drawer={mode:'create',apptId:null,cust:{id:null,name:'',phone:''},custQuery:'',addingNew:false,newName:'',newPhone:'',
       date:'05/01/2027',time: prefill&&prefill.time!==undefined? fmt(prefill.time) : '14:00',
@@ -647,6 +608,14 @@ function mountCalendar(elId, seedFn, opts){
       case 'cancel-order': state.sales=null; state.view='calendar'; render(); break;
       case 'advance-time': state.clock=Math.min(DAY_END,state.clock+15); render(); break;
       case 'offboard': offboardStaff(id); render(); break;
+      case 'open-picker': state.picker=state.picker?null:{sel:state.config.staff.slice(),err:false}; render(); break;
+      case 'close-picker': state.picker=null; render(); break;
+      case 'pick-staff': var ps=state.picker.sel, pi=ps.indexOf(id); if(pi>-1)ps.splice(pi,1); else ps.push(id); state.picker.err=false; render(); break;
+      case 'save-picker':
+        var sel=state.picker.sel; if(!sel.length){ state.picker.err=true; render(); break; }
+        state.config.staff.filter(function(x){return sel.indexOf(x)===-1}).forEach(function(x){offboardStaff(x);});
+        state.config.staff=STAFF_ALL.map(function(x){return x.id}).filter(function(x){return sel.indexOf(x)>-1});
+        state.picker=null; if(!state.toast) setToast('Đã cập nhật thợ hiện trên lịch.'); render(); break;
       case 'set-filter': state.filterStatus=id; render(); break;
       case 'try-close-drawer':
         if(state.drawer && state.drawer.dirty){ state.confirm={type:'exit'}; render(); } else { state.drawer=null; render(); }
@@ -698,9 +667,8 @@ function mountCalendar(elId, seedFn, opts){
 /* ============ seeds per flow ============ */
 function custMai(){ return {id:'c1',name:'Chị Mai',phone:'0912345678',pkgs:[{name:'Đắp mặt nạ',remain:3,total:10}]}; }
 
-mountSettings('app-fl01');
 
-mountCalendar('app-fl02', function(){ return {
+mountCalendar('app-fl01', function(){ return {
   clock:615, config:{enabled:true,warn:60,hold:15,staff:['lan','hoa','mai']},
   filterStatus:'all', filterStaff:'all', search:'',
   customers:[custMai()], nextSeq:130,
@@ -718,7 +686,7 @@ mountCalendar('app-fl02', function(){ return {
   ]
 };}, {showAdvance:false, showCreate:true});
 
-mountCalendar('app-fl03', function(){ var d={
+mountCalendar('app-fl02', function(){ var d={
   clock:615, config:{enabled:true,warn:60,hold:15,staff:['lan','hoa','mai']},
   filterStatus:'all', filterStaff:'all', search:'',
   customers:[custMai()], nextSeq:130,
@@ -730,7 +698,7 @@ mountCalendar('app-fl03', function(){ var d={
   return d;
 }, {showAdvance:false, showCreate:true});
 
-mountCalendar('app-fl04', function(){ var d={
+mountCalendar('app-fl03', function(){ var d={
   clock:615, config:{enabled:true,warn:60,hold:15,staff:['lan','hoa','mai']},
   filterStatus:'all', filterStaff:'all', search:'',
   customers:[], nextSeq:130,
@@ -743,7 +711,7 @@ mountCalendar('app-fl04', function(){ var d={
   return d;
 }, {showAdvance:false, showCreate:true});
 
-mountCalendar('app-fl05', function(){ return {
+mountCalendar('app-fl04', function(){ return {
   clock:845, config:{enabled:true,warn:60,hold:15,staff:['lan','hoa','mai']},
   filterStatus:'all', filterStaff:'all', search:'',
   customers:[custMai()], nextSeq:130,
@@ -752,7 +720,7 @@ mountCalendar('app-fl05', function(){ return {
   ]
 };}, {showAdvance:false, showCreate:false});
 
-mountCalendar('app-fl06', function(){ return {
+mountCalendar('app-fl05', function(){ return {
   clock:615, config:{enabled:true,warn:60,hold:15,staff:['lan','hoa','mai']},
   filterStatus:'all', filterStaff:'all', search:'',
   customers:[], nextSeq:130,
@@ -761,7 +729,7 @@ mountCalendar('app-fl06', function(){ return {
   ]
 };}, {showAdvance:false, showCreate:false});
 
-mountCalendar('app-fl07', function(){ return {
+mountCalendar('app-fl06', function(){ return {
   clock:750, config:{enabled:true,warn:60,hold:15,staff:['lan','hoa','mai']},
   filterStatus:'all', filterStaff:'all', search:'',
   customers:[custMai()], nextSeq:130,
