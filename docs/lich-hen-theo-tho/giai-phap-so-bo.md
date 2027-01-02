@@ -27,7 +27,7 @@ Dùng lại toàn bộ nghiệp vụ **Đặt bàn trước F&B**, đổi đối
 | Thời lượng nhập tay | **Tự tính** từ tổng thời lượng dịch vụ, cho sửa tay |
 | Nhận bàn | **Khách đến** |
 
-Điều gì không nêu dưới đây thì làm đúng như Đặt bàn F&B (trạng thái, lưới / danh sách, tìm kiếm, cọc, in phiếu, hủy, khôi phục).
+Điều gì không nêu dưới đây thì làm đúng như Đặt bàn F&B (trạng thái, lưới / danh sách, tìm kiếm, in phiếu, hủy, khôi phục). Không có tiền cọc: tiệm nail, spa, salon không nhận cọc khi đặt lịch.
 
 ### 2.1 Bật tính năng, thợ trên lịch
 
@@ -56,8 +56,7 @@ Tạo từ nút **"Đặt lịch"** hoặc bấm ô trống trên lưới (tự 
 | Thợ | Không | Chọn theo từng dịch vụ, chỉ chọn thợ chính. Bỏ trống → Chưa có thợ |
 | Giờ từng dịch vụ | Tự xếp | Nối tiếp theo thứ tự dòng, hiện dạng chữ "14:00–14:45"; bấm vào mới chỉnh (hai thợ làm cùng lúc) |
 | Thời lượng | Tự tính | Theo thời lượng khai báo của dịch vụ, chưa khai báo tính 60 phút |
-| Tiền cọc, hình thức cọc | Không | Như Đặt bàn F&B: **chỉ ghi nhận thông tin** để đối chiếu, không lập phiếu thu. Câu giải thích ngay ô: "Chỉ để đối chiếu, không tính vào tiền thu." |
-| Kênh đặt lịch | Không | Trong mục "Thêm thông tin" thu gọn (cùng cọc, ghi chú); mặc định Gọi điện |
+| Kênh đặt lịch | Không | Trong mục "Thêm thông tin" thu gọn (cùng ghi chú); mặc định Gọi điện |
 | Ghi chú | Không | |
 
 Nút **Lưu** / **Lưu & In**.
@@ -68,7 +67,7 @@ Nút **Lưu** / **Lưu & In**.
 |---|---|---|
 | Xếp thợ | Chưa có thợ | Xem nhanh hiện danh sách thợ, thợ trống lên đầu → chạm một thợ là xong. Lịch nhiều dịch vụ mở form. Đổi thợ lịch Đã hẹn qua Sửa |
 | Nhắc khách | Chưa có thợ, Đã hẹn | Nút Gọi / Zalo trên xem nhanh → quay lại hỏi "Đánh dấu đã nhắc khách?" → lịch hiện "Đã nhắc {giờ}" |
-| **Khách đến** | Chưa có thợ, Đã hẹn (kể cả đang Sắp đến / Quá giờ) | Lịch → Đang làm; mở màn Bán hàng với đơn **có sẵn khách, dịch vụ, thợ thực hiện từng dòng** (dịch vụ chưa có thợ thì chọn thợ trên đơn), gói liệu trình đã chọn sẵn để trừ lượt. Tiền cọc hiện dạng thông tin "Khách đã cọc …" để thu ngân đối chiếu, **không tự trừ** vào tổng đơn |
+| **Khách đến** | Chưa có thợ, Đã hẹn (kể cả đang Sắp đến / Quá giờ) | Lịch → Đang làm; mở màn Bán hàng với đơn **có sẵn khách, dịch vụ, thợ thực hiện từng dòng** (dịch vụ chưa có thợ thì chọn thợ trên đơn), gói liệu trình đã chọn sẵn để trừ lượt. |
 | Sửa kết quả | Đã hủy (cả lịch ngày cũ, lịch tự ghi) | Chọn lại lý do, hoặc **Khách đã đến** (lịch ngày cũ: chuyển Xong · ghi bổ sung, liên kết đơn có sẵn của khách hôm đó, không tạo đơn, không đụng tiền). Không sửa giờ, thợ, dịch vụ. Ghi người sửa |
 | Tự ghi không đến | Lịch ngày cũ còn Đã hẹn / Chưa có thợ lúc 0h hôm sau | Tự chuyển Đã hủy, lý do Khách không đến, nhãn "Không đến · Tự động"; thông báo đầu màn lần mở đầu tiên kèm nút Xem |
 | Hủy lịch | Chưa có thợ, Đã hẹn | Chọn lý do: Khách không đến (mặc định khi Quá giờ) · Khách báo hủy · Khác → Đã hủy; khôi phục được khi khách đến lại (lịch từ hôm nay) |
@@ -79,7 +78,6 @@ Nút **Lưu** / **Lưu & In**.
 - **Trùng lịch thợ:** khoảng giờ của dịch vụ thợ đó làm chồng lên khoảng giờ dịch vụ khác của cùng thợ (trừ lịch Đã hủy) → cảnh báo tên khách và giờ của lịch trùng, **vẫn cho lưu** (như F&B; tiệm nhỏ thường làm chồng). Chỉ kiểm trong chi nhánh hiện tại. Đây là cảnh báo duy nhất khi đặt lịch (không cảnh báo khách trùng lịch, gói đặt quá lượt).
 - **Một lịch nhiều thợ:** mỗi dịch vụ một thợ; mặc định làm nối tiếp → mỗi thợ hiện trên dòng của mình đúng khoảng giờ dịch vụ của thợ đó.
 - **Gói liệu trình:** chọn khi đặt lịch chỉ để ghi nhớ, **chưa trừ lượt**; lượt chỉ trừ khi thanh toán đơn. Lúc Khách đến mà gói đã hết lượt / hết hạn → dòng đó vào đơn dạng dịch vụ lẻ, giá bán thường, báo "Gói {tên gói} đã hết lượt."
-- **Tiền cọc:** chỉ là thông tin trên lịch và trên đơn; không lập phiếu thu, không trừ tự động; hoàn / giữ cọc xử lý ngoài hệ thống (như F&B).
 - **Hoa hồng:** tính theo thợ trên đơn lúc thanh toán (như hiện tại); đổi thợ trên đơn thì hoa hồng theo thợ mới. Lịch chỉ giữ thợ chính; thợ phụ (UC-11) chọn trên đơn.
 - Lịch hẹn chỉ giữ chỗ, **chưa phát sinh đơn, chưa ghi doanh thu**; đơn chỉ phát sinh khi bấm Khách đến.
 - Đơn tạo từ Khách đến: **gộp** với đơn khác được (lịch đi theo đơn sau gộp), **không tách** được.
@@ -97,16 +95,16 @@ Nút **Lưu** / **Lưu & In**.
 | Khách hàng | Tạo khách mới từ lịch hẹn theo SĐT; SĐT trùng thì gắn khách có sẵn. Chặn xóa khách còn lịch chưa xử lý, báo rõ từng lịch kèm link mở lịch đó |
 | Nhân viên | Ngừng làm việc / bỏ khỏi lịch → lịch chưa xử lý của thợ về Chưa có thợ |
 | Phân quyền | Không đổi: **không phân quyền riêng**, mọi người dùng chi nhánh đều dùng được Lịch hẹn |
-| Thiết lập in | Thêm mẫu in **Phiếu lịch hẹn** (khách, giờ, dịch vụ – thợ, cọc, ghi chú) |
-| Bán hàng | Thêm nút Lịch hẹn; đơn tạo từ Khách đến mang sẵn khách, dịch vụ, thợ, gói; cọc chỉ hiện thông tin |
+| Thiết lập in | Thêm mẫu in **Phiếu lịch hẹn** (khách, giờ, dịch vụ – thợ, ghi chú) |
+| Bán hàng | Thêm nút Lịch hẹn; đơn tạo từ Khách đến mang sẵn khách, dịch vụ, thợ, gói |
 | Liệu trình | Chọn gói khi đặt lịch; trừ lượt vẫn theo thanh toán như hiện tại |
 | Tính hoa hồng | Không đổi cách tính; thợ lấy từ đơn |
-| Tiền, sổ quỹ, kết ca, công nợ | Không đổi: cọc chỉ là thông tin, không lập phiếu thu |
+| Tiền, sổ quỹ, kết ca, công nợ | Không đổi: lịch không sinh chứng từ, không có tiền cọc |
 | Hóa đơn, thuế, báo cáo doanh thu, EasyBooks | Không đổi: lịch không sinh chứng từ; doanh thu ghi trên đơn như hiện tại |
 | Zalo OA – Gửi tin tự động | Hành động 5 "Xác nhận đặt bàn / đặt chỗ" mở cho Nail & Spa: gửi xác nhận khi tạo lịch, nhắc trước giờ hẹn; thêm tham số dịch vụ, thợ (làm ở T2) |
 | Đặt bàn F&B | Không đổi |
 | Mobile | Ngoài phạm vi đợt này; làm T2 theo cùng nghiệp vụ |
-| Ngoài phạm vi | Thu cọc bằng phiếu thu; giữ chỗ theo phòng / giường; cảnh báo trùng lịch thợ giữa các chi nhánh |
+| Ngoài phạm vi | Tiền cọc; giữ chỗ theo phòng / giường; cảnh báo trùng lịch thợ giữa các chi nhánh |
 
 ## 4. Câu hỏi mở
 

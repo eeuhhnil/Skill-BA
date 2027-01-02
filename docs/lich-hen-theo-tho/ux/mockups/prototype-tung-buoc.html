@@ -289,7 +289,6 @@ function salesScreen(o){
 }
 function sales(o){
   return salesScreen({badge:o.badge,tab:'Chị Mai · LH000128',cust:'Chị Mai · 0912 345 678',code:'DH002',ref:'Từ lịch hẹn LH000128 · 14:00 · '+(o.done?'Xong':'Đang làm'),total:'200.000',done:o.done,
-    top:'<div class="alert" data-k="coc" style="margin-bottom:8px"><span>Khách đã cọc 100.000đ (Chuyển khoản).</span></div>',
     lines:[{n:'Sơn gel',emp:'Lan',min:45,price:'200.000',total:'200.000'},{n:'Đắp mặt nạ',emp:'Hoa',min:45,price:'250.000',disc:'250.000',total:'0',pk:'Trừ gói Đắp mặt nạ: còn 3/10 → 2/10',k:'goi'}],over:o.over});
 }
 function drawer(inner,foot){
@@ -341,14 +340,14 @@ var STEPS=[
   svcTable([{sv:'Sơn gel',th:'Lan',t:'14:00–14:45'},{sv:'Đắp mặt nạ <small class="ok">Gói · 3/10</small>',th:'Lan',t:'14:45–15:30',warn:1}])+
   '<div class="help" style="margin-top:-6px">Tổng 90 phút · giờ từng dịch vụ tự xếp nối tiếp</div>'+
   '<div class="alert" data-k="warn"><span>Thợ <b>Lan</b> bận 15:00–15:30.</span></div>')})}},
-{g:'Đặt lịch',t:'Thông tin thêm nằm gọn một chỗ',x:'Kênh đặt, tiền cọc, ghi chú nằm trong "Thêm thông tin" — không bắt buộc, mặc định kênh Gọi điện. Ô cọc ghi rõ chỉ để nhớ.',y:'Form chỉ bắt buộc khách + giờ, không bị dài.',k:'coc-help',tip:'Cọc chỉ ghi để nhớ',
+{g:'Đặt lịch',t:'Thông tin thêm nằm gọn một chỗ',x:'Kênh đặt, ghi chú nằm trong "Thêm thông tin" — không bắt buộc, mặc định kênh Gọi điện. Không có tiền cọc: tiệm nail, spa không nhận cọc khi đặt lịch.',y:'Form chỉ bắt buộc khách + giờ, không bị dài.',k:'more',tip:'Phần phụ thu gọn',
  s:function(){return cal({now:615,blocks:B_MORNING,over:drawer(
   '<div><div class="lbl">Khách hàng <i>*</i></div><div class="field v">Chị Mai · 0912 345 678</div></div>'+
   '<div class="r2"><div><div class="lbl">Ngày hẹn <i>*</i></div><div class="field v">05/01/2027</div></div><div><div class="lbl">Giờ hẹn <i>*</i></div><div class="field v">14:00</div></div></div>'+
   svcTable([{sv:'Sơn gel',th:'Lan',t:'14:00–14:45'},{sv:'Đắp mặt nạ <small class="ok">Gói · 3/10</small>',th:'Hoa',t:'14:45–15:30'}])+
-  '<div style="color:var(--brand);font-weight:600;font-size:13px">▾ Thêm thông tin (kênh đặt, tiền cọc, ghi chú)</div>'+
-  '<div class="r2"><div><div class="lbl">Kênh đặt</div><div class="field v">Gọi điện ▾</div></div><div><div class="lbl">Tiền cọc</div><div class="field v">100.000 · Chuyển khoản</div><div class="help" data-k="coc-help">Chỉ để đối chiếu, không tính vào tiền thu.</div></div></div>'+
-  '<div><div class="lbl">Ghi chú</div><div class="field v">Màu hồng nude</div></div>')})}},
+  '<div style="color:var(--brand);font-weight:600;font-size:13px">▾ Thêm thông tin (kênh đặt, ghi chú)</div>'+
+  '<div data-k="more"><div class="r2"><div><div class="lbl">Kênh đặt</div><div class="field v">Gọi điện ▾</div></div><div></div></div>'+
+  '<div><div class="lbl">Ghi chú</div><div class="field v">Màu hồng nude</div></div></div>')})}},
 {g:'Đặt lịch',t:'Lưu: lịch lên đúng dòng từng thợ',x:'Bấm Lưu. Lịch chị Mai hiện ở dòng Lan 14:00 và dòng Hoa 14:45 — cùng một mã lịch. Cả cuộc gọi chưa tới một phút.',y:'Nhìn lưới là biết chiều nay ai bận giờ nào.',k:'mai1',tip:'Lịch đã lên lưới',
  s:function(){return cal({now:617,blocks:withMai(),waits:[{t:1050,n:'Anh Quân',sv:'Gội dưỡng sinh'}],over:toast('Đã lưu lịch hẹn.')})}},
 {g:'Trong ngày',t:'Xếp thợ một chạm',x:'Anh Quân đặt 17:30 nhưng chưa chọn thợ nên nằm ở nhóm "Chưa có thợ". Bấm vào là hiện danh sách thợ — thợ trống lên đầu. Chạm một thợ là xong.',y:'Không phải mở form sửa.',k:'assign',tip:'Chạm Mai (đang trống)',
@@ -358,7 +357,7 @@ var STEPS=[
   '<div class="acts"><button class="btn">Khách đến</button><button class="btn" style="flex:none">⋮</button></div></div>'})}},
 {g:'Trong ngày',t:'Sắp đến giờ: nhắn Zalo nhắc khách',x:'13:05 lịch chị Mai chuyển màu vàng (Sắp đến), nút Lịch hẹn đếm 1. Chị Thảo mở lịch, bấm Zalo — Zalo mở ở tab mới, đúng cuộc trò chuyện với khách.',y:'Nhắc khách ngay trên lịch, không phải tìm số.',k:'call',tip:'Bấm Zalo để nhắc',
  s:function(){return cal({clock:'13:05',now:785,badge:1,blocks:withMai('soon'),over:'<div class="pop" style="left:560px;top:230px"><div class="hd"><b>Chị Mai</b><span class="st soon">Sắp đến</span><span class="x">✕</span></div>'+
-  '<dl class="kv"><dt>Giờ hẹn</dt><dd>14:00 · 90 phút</dd><dt>Dịch vụ</dt><dd>Sơn gel – Lan<br>Đắp mặt nạ (gói) – Hoa</dd><dt>Tiền cọc</dt><dd>100.000đ · Chuyển khoản</dd></dl>'+
+  '<dl class="kv"><dt>Giờ hẹn</dt><dd>14:00 · 90 phút</dd><dt>Dịch vụ</dt><dd>Sơn gel – Lan<br>Đắp mặt nạ (gói) – Hoa</dd></dl>'+
   '<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><button class="btn sm" data-k="call">Zalo</button><span style="margin-left:auto;font-size:13px"><span class="cb"></span> Đã nhắc khách</span></div>'+
   '<div class="acts"><button class="btn p">Khách đến</button><button class="btn">Sửa</button><button class="btn" style="flex:none">⋮</button></div></div>'})}},
 {g:'Trong ngày',t:'Nhắn xong: tích Đã nhắc khách',x:'Nhắn xong, quay lại tab Lịch hẹn, tích ô "Đã nhắc khách" ngay cạnh nút Zalo — lịch hiện "Đã nhắc 13:06", lưới có dấu ✓. Chỉ tích khi đã nhắn được, nên dấu này luôn đúng. Gọi điện nhắc thì cũng tích như vậy.',y:'Lọc "Chưa nhắc" để nhắn lần lượt những khách còn lại; ca sau khỏi nhắn trùng.',k:'rem',tip:'Tích Đã nhắc khách',
@@ -375,7 +374,7 @@ var STEPS=[
   '<dl class="kv"><dt>Giờ hẹn</dt><dd>14:00 · 90 phút</dd><dt>Dịch vụ</dt><dd>Sơn gel – Lan<br>Đắp mặt nạ (gói) – Hoa</dd></dl>'+
   '<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><button class="btn sm">Zalo</button><span style="margin-left:auto;font-size:13px"><span class="cb on"></span> Đã nhắc 13:06</span></div>'+
   '<div class="acts"><button class="btn p" data-k="checkin">Khách đến</button><button class="btn">Sửa</button><button class="btn" style="flex:none">⋮</button></div></div>'})}},
-{g:'Khách đến',t:'Đơn mở sẵn, không nhập lại',x:'Màn Bán hàng mở đơn có sẵn khách, từng dịch vụ kèm thợ thực hiện, gói chọn sẵn để trừ lượt. Dòng vàng nhắc khách đã cọc 100.000đ để thu ngân đối chiếu — tiền cọc không tự trừ vào tổng.',y:'Lễ tân không gõ lại bất cứ thứ gì.',k:'goi',tip:'Thợ và gói đã điền sẵn',
+{g:'Khách đến',t:'Đơn mở sẵn, không nhập lại',x:'Màn Bán hàng mở đơn có sẵn khách, từng dịch vụ kèm thợ thực hiện, gói chọn sẵn để trừ lượt.',y:'Lễ tân không gõ lại bất cứ thứ gì.',k:'goi',tip:'Thợ và gói đã điền sẵn',
  s:function(){return sales({})}},
 {g:'Khách đến',t:'Thanh toán như bán hàng thường',x:'Thu ngân thêm / bớt dịch vụ nếu cần rồi Thanh toán. Hệ thống trừ lượt gói (3/10 → 2/10), tính hoa hồng cho Lan và Hoa, lịch chuyển "Xong". Nếu khách đổi ý bỏ về trước khi trả tiền: hủy đơn, lịch tự quay về như trước.',y:'Không có bước nào mới cho thu ngân.',k:'pay',tip:'Thanh toán',
  s:function(){return sales({})}},

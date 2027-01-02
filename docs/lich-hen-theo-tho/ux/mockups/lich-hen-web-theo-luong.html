@@ -223,7 +223,7 @@ section.fl>p.cap{color:var(--t2);margin:0 0 12px}
 
   <section class="fl" id="fl02">
     <h2>FL-02 · Tạo / sửa lịch hẹn</h2>
-    <p class="cap">Mở từ + Đặt lịch, click ô trống trên lưới (điền sẵn giờ + thợ) hoặc Sửa. <b>Thử:</b> form đang mở sẵn ở ô 14:00 dòng Lan — gõ SĐT 0912 chọn Chị Mai, thêm dịch vụ Sơn gel (Lan, trùng giờ Chị Vy → cảnh báo không chặn) và gói Đắp mặt nạ (Hoa), đặt cọc rồi Lưu.</p>
+    <p class="cap">Mở từ + Đặt lịch, click ô trống trên lưới (điền sẵn giờ + thợ) hoặc Sửa. <b>Thử:</b> form đang mở sẵn ở ô 14:00 dòng Lan — gõ SĐT 0912 chọn Chị Mai, thêm dịch vụ Sơn gel (Lan, trùng giờ Chị Vy → cảnh báo không chặn) và gói Đắp mặt nạ (Hoa) rồi Lưu.</p>
     <div id="app-fl02"></div>
   </section>
 
@@ -235,7 +235,7 @@ section.fl>p.cap{color:var(--t2);margin:0 0 12px}
 
   <section class="fl" id="fl04">
     <h2>FL-04 · Khách đến → đơn Bán hàng</h2>
-    <p class="cap">Bấm Khách đến trên lịch Đã hẹn (kể cả Sắp đến / Quá giờ) hoặc Chưa có thợ (thợ chọn trên đơn). Lịch chuyển Đang làm, màn Bán hàng mở đơn mới có sẵn khách, dịch vụ, thợ, gói. Tiền cọc chỉ hiện để đối chiếu, <b>không trừ</b> vào đơn (như Đặt bàn F&amp;B). Gói đã hết lượt → dòng tính giá thường. <b>Thử:</b> bấm vào lịch Chị Mai 14:00 → Khách đến → Thanh toán, xem trừ gói và dòng thông tin cọc.</p>
+    <p class="cap">Bấm Khách đến trên lịch Đã hẹn (kể cả Sắp đến / Quá giờ) hoặc Chưa có thợ (thợ chọn trên đơn). Lịch chuyển Đang làm, màn Bán hàng mở đơn mới có sẵn khách, dịch vụ, thợ, gói. Gói đã hết lượt → dòng tính giá thường. <b>Thử:</b> bấm vào lịch Chị Mai 14:00 → Khách đến → Thanh toán, xem trừ gói.</p>
     <div id="app-fl04"></div>
   </section>
 
@@ -537,8 +537,8 @@ function mountCalendar(elId, seedFn, opts){
     '<div><div class="lbl">Dịch vụ đặt trước</div><div class="svc"><div class="r h"><span>Dịch vụ</span><span>Thợ</span><span>Giờ</span><span></span></div>'+svcRows+'</div><div class="svc" style="border:0"><div class="add" data-action="add-svc">+ Thêm dịch vụ</div></div></div>'+
     '<div class="help" style="margin-top:-6px">Tổng '+totalMin+' phút · giờ từng dịch vụ tự xếp nối tiếp</div>'+
     conflictAlerts+
-    '<div class="add" style="color:var(--brand);font-weight:600;font-size:13px;cursor:pointer" data-action="toggle-more">'+(d.more?'▾':'▸')+' Thêm thông tin (kênh đặt, tiền cọc, ghi chú)</div>'+
-    (d.more?'<div><div class="lbl">Tiền cọc</div><div class="field v num"><input type="number" min="0" data-field="deposit" value="'+d.deposit.amount+'"></div><div class="help">Chỉ để đối chiếu, không tính vào tiền thu.</div></div>'+
+    '<div class="add" style="color:var(--brand);font-weight:600;font-size:13px;cursor:pointer" data-action="toggle-more">'+(d.more?'▾':'▸')+' Thêm thông tin (kênh đặt, ghi chú)</div>'+
+    (d.more?''+
     '<div><div class="lbl">Kênh đặt lịch</div><div class="field v"><select data-field="channel">'+['Gọi điện','Zalo','Facebook','Đến trực tiếp','Khác'].map(function(k){return '<option'+(d.channel===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select></div></div>'+
     '<div><div class="lbl">Ghi chú</div><div class="field v" style="height:56px;align-items:flex-start;padding-top:8px"><textarea rows="2" data-field="note">'+esc(d.note)+'</textarea></div></div>':'')+
     '</div><div class="df"><button class="btn" data-action="try-close-drawer">Hủy bỏ</button><button class="btn" data-action="save-print">Lưu &amp; In</button><button class="btn primary" data-action="save-drawer">Lưu</button></div></div>';
@@ -743,7 +743,7 @@ mountCalendar('app-fl01', function(){ return {
   appointments:[
     {id:1,code:'LH000119',cust:{id:null,name:'Chị Ngọc',phone:'0909000001'},start:540,services:[svc('Cắt da','lan',20),svc('Sơn thường','lan',25)],deposit:null,note:'',status:'done'},
     {id:2,code:'LH000120',cust:{id:null,name:'Chị Linh',phone:'0909000002'},start:720,services:[svc('Đắp mặt nạ collagen','lan',60)],deposit:null,note:'',status:'booked'},
-    {id:3,code:'LH000121',cust:{id:'c1',name:'Chị Mai',phone:'0912345678'},start:840,services:[svc('Sơn gel','lan',45),svc('Đắp mặt nạ','hoa',45,'Đắp mặt nạ')],deposit:{amount:100000,method:'Chuyển khoản'},note:'Màu hồng nude',status:'booked'},
+    {id:3,code:'LH000121',cust:{id:'c1',name:'Chị Mai',phone:'0912345678'},start:840,services:[svc('Sơn gel','lan',45),svc('Đắp mặt nạ','hoa',45,'Đắp mặt nạ')],deposit:null,note:'Màu hồng nude',status:'booked'},
     {id:4,code:'LH000122',cust:{id:null,name:'Chị Vy',phone:'0909000003'},start:900,services:[svc('Gội đầu','lan',30)],deposit:null,note:'',status:'booked'},
     {id:5,code:'LH000123',cust:{id:null,name:'Anh Tuấn',phone:'0987111222'},start:600,services:[svc('Gội dưỡng sinh','hoa',60)],deposit:null,note:'',status:'booked'},
     {id:6,code:'LH000124',cust:{id:null,name:'Chị Phương',phone:'0909000004'},start:960,services:[svc('Nối mi','hoa',90)],deposit:null,note:'',status:'booked'},
@@ -784,7 +784,7 @@ mountCalendar('app-fl04', function(){ return {
   filterStatus:'all', filterStaff:'all', search:'',
   customers:[custMai()], nextSeq:130,
   appointments:[
-    {id:1,code:'LH000121',cust:{id:'c1',name:'Chị Mai',phone:'0912345678'},start:840,services:[svc('Sơn gel','lan',45),svc('Đắp mặt nạ','hoa',45,'Đắp mặt nạ')],deposit:{amount:100000,method:'Chuyển khoản'},note:'Màu hồng nude',status:'booked'}
+    {id:1,code:'LH000121',cust:{id:'c1',name:'Chị Mai',phone:'0912345678'},start:840,services:[svc('Sơn gel','lan',45),svc('Đắp mặt nạ','hoa',45,'Đắp mặt nạ')],deposit:null,note:'Màu hồng nude',status:'booked'}
   ]
 };}, {showAdvance:false, showCreate:false});
 
@@ -804,7 +804,7 @@ mountCalendar('app-fl06', function(){ return {
   filterStatus:'all', filterStaff:'all', search:'',
   customers:[custMai()], nextSeq:130,
   appointments:[
-    {id:1,code:'LH000121',cust:{id:'c1',name:'Chị Mai',phone:'0912345678'},start:840,services:[svc('Sơn gel','lan',45),svc('Đắp mặt nạ','hoa',45,'Đắp mặt nạ')],deposit:{amount:100000,method:'Chuyển khoản'},note:'',status:'booked'},
+    {id:1,code:'LH000121',cust:{id:'c1',name:'Chị Mai',phone:'0912345678'},start:840,services:[svc('Sơn gel','lan',45),svc('Đắp mặt nạ','hoa',45,'Đắp mặt nạ')],deposit:null,note:'',status:'booked'},
     {id:2,code:'LH000122',cust:{id:null,name:'Chị Thu',phone:'0909000005'},start:1020,services:[svc('Gội đầu','mai',30)],deposit:null,note:'',status:'booked'}
   ]
 };}, {showAdvance:true, showCreate:false, offboardId:'mai'});
