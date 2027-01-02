@@ -6,7 +6,7 @@
 | Ngày thay đổi | Vị trí thay đổi | Người viết | Mô tả thay đổi |
 | :---- | :---- | :---- | :---- |
 | 02/01/2027 | Toàn bộ | BA | Tạo mới từ giải pháp sơ bộ, luồng nghiệp vụ và UX đã chốt ngày 02/01/2027 |
-| 02/01/2027 | FR-01, 03, 05–12; BR-013, 019, 026, 028, 030, 034, 035, 037, 038; mục 5 | BA | Sửa theo review PO: nhãn Sắp đến / Quá giờ cho cả Chưa có thợ; tìm kiếm mọi ngày từ hôm nay; khách có sẵn chưa có SĐT vẫn chọn được; giờ bận luôn theo giờ hẹn, kể cả khách đến sớm / muộn; hủy đơn sau ngày hẹn → Đã hủy; cảnh báo ở Bán hàng so cả lịch Đang làm, không so giữa các dòng bán; thợ gỡ khỏi chi nhánh như ngừng làm việc; Excel cột Thời lượng để đợt sau; chặn xóa liệt kê đủ lịch; Zalo chỉ mở Zalo, nhắn xong tích tay đã nhắc; lịch đã hủy một nút theo ngày |
+| 02/01/2027 | 1.3, FR-01, 03, 05–12; BR-007, 013, 019, 020, 023, 026, 028, 030, 034, 035, 037, 038; mục 5 | BA | Sửa theo review PO: bỏ tiền cọc (tiệm không nhận cọc; BR-020 thành "không có tiền cọc"); Lịch sử có mốc bỏ thợ; nguồn khách trừ Khách lẻ; nhãn Sắp đến / Quá giờ cho cả Chưa có thợ; tìm kiếm mọi ngày từ hôm nay; khách có sẵn chưa có SĐT vẫn chọn được; giờ bận luôn theo giờ hẹn, kể cả khách đến sớm / muộn; hủy đơn sau ngày hẹn → Đã hủy; cảnh báo ở Bán hàng so cả lịch Đang làm, không so giữa các dòng bán; thợ gỡ khỏi chi nhánh như ngừng làm việc; Excel cột Thời lượng để đợt sau; chặn xóa liệt kê đủ lịch; Zalo chỉ mở Zalo, nhắn xong tích tay đã nhắc; lịch đã hủy một nút theo ngày |
 
 
 ## 1. Tổng Quan
@@ -503,7 +503,7 @@ Bổ sung cho bước chọn Nhân viên phục vụ của SRS Tính hoa hồng 
 | Bước | Điều kiện | Phản hồi hệ thống |
 | :---- | :---- | :---- |
 | 2a | Chọn nhân viên không có lịch hẹn chồng giờ | Không cảnh báo |
-| 2b | Dòng thuộc đơn mở từ Khách đến | Không cảnh báo |
+| 2b | Dòng thuộc đơn mở từ Khách đến | Không cảnh báo với chính lịch của đơn; dịch vụ thêm vào đơn giao cho thợ khác có lịch hẹn chồng giờ thì vẫn cảnh báo |
 | 2c | Đang bán offline | Không cảnh báo, bán như hiện tại |
 
 **Exception flow – Luồng lỗi**
