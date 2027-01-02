@@ -96,7 +96,6 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | | Trống | State Content: "Chưa có lịch hẹn trong ngày." + nút Đặt lịch |
 | | Không kết quả | No Result State + "Đặt lại bộ lọc" |
 | | Mất mạng / lỗi tải | Offline State / State Panel + Thử lại |
-| | Thiếu quyền tạo/sửa | Ẩn nút Đặt lịch, Sửa; vẫn xem được |
 | Khối lịch | Sắp đến / Quá giờ | Tone Warning / Error, tự đổi theo giờ, không cần tải lại |
 | S4 | Lỗi nhập | Lỗi tại trường, giữ dữ liệu; focus trường lỗi đầu tiên |
 | | Đang lưu | Nút Lưu Loading, khóa footer, form vẫn đọc được |

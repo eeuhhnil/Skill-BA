@@ -41,7 +41,7 @@ flowchart LR
 
 ### FL-01 — Xem lịch
 
-**Ai:** Thu ngân, lễ tân, thợ, quản lý (quyền Lịch hẹn › Xem) · **Mở từ:** nút **Lịch hẹn** trên header Bán hàng (Desktop/Tablet), lối tắt Trang chủ (Mobile). Luôn có sẵn cho loại hình Nail & Spa, không cần bật/tắt.
+**Ai:** mọi người dùng của chi nhánh (không phân quyền riêng, BR-LH-25) · **Mở từ:** nút **Lịch hẹn** trên header Bán hàng (Desktop/Tablet), lối tắt Trang chủ (Mobile). Luôn có sẵn cho loại hình Nail & Spa, không cần bật/tắt.
 
 1. Mở màn Lịch hẹn của **chi nhánh đang đăng nhập**, mặc định **hôm nay**.
    - Desktop/Tablet ngang: dạng **Lưới** (dòng = thợ, cột = giờ), cuộn tới giờ hiện tại; bên trái là **Lịch chờ xếp thợ**.
@@ -71,14 +71,13 @@ flowchart LR
 | Mã | Tình huống | Xử lý |
 |---|---|---|
 | EC-LH-01-01 | Tải lịch không thành công | "Chưa tải được lịch hẹn. Vui lòng thử lại." + nút Thử lại; không hiện dữ liệu cũ như dữ liệu mới |
-| EC-LH-01-02 | Người dùng không có quyền Lịch hẹn › Xem | Không hiện nút Lịch hẹn ở Bán hàng và lối tắt Trang chủ |
 | EC-LH-01-03 | Chi nhánh chưa có nhân viên đang hoạt động | Lưới không có dòng, hiện "Chi nhánh chưa có nhân viên đang hoạt động."; Danh sách và Đặt lịch vẫn dùng được, lịch mới vào Chờ xếp thợ |
 | EC-LH-01-04 | Bỏ hết tick Thợ hiện trên lịch rồi Lưu | "Vui lòng chọn ít nhất một thợ.", không lưu |
 | EC-LH-01-05 | Thao tác trên lịch (xem nhanh, tích Đã nhắc) trong khi người khác vừa đổi lịch đó | "Lịch hẹn đã được cập nhật. Vui lòng tải lại.", không ghi thao tác, tải lại lịch |
 
 ### FL-02 — Tạo / sửa lịch hẹn
 
-**Ai:** Thu ngân, lễ tân, quản lý (quyền Lịch hẹn › Tạo / sửa) · **Mở từ:** nút **Đặt lịch**, bấm ô trống trên lưới (điền sẵn giờ + thợ), hoặc **Sửa** trên một lịch
+**Ai:** mọi người dùng của chi nhánh · **Mở từ:** nút **Đặt lịch**, bấm ô trống trên lưới (điền sẵn giờ + thợ), hoặc **Sửa** trên một lịch
 
 1. Chọn **khách hàng**: tìm theo tên/SĐT; chưa có thì nhập tên + SĐT để tạo khách mới. SĐT trùng khách có sẵn → tự gắn khách đó.
 2. Chọn **ngày, giờ hẹn**.
@@ -127,7 +126,6 @@ flowchart LR
 | EC-LH-02-07 | Gói đã hết lượt / hết hạn khi mở sửa | Dòng hiện "Gói {tên gói} đã hết lượt."; người dùng đổi sang dịch vụ lẻ hoặc gói khác, không chặn lưu |
 | EC-LH-02-08 | Lịch bị người khác đổi trạng thái (Khách đến, Hủy) trong lúc đang sửa | Bấm Lưu → "Lịch hẹn đã được cập nhật. Vui lòng tải lại.", không lưu, đóng form |
 | EC-LH-02-09 | Lưu không thành công | "Chưa lưu được lịch hẹn. Vui lòng thử lại.", giữ form và dữ liệu |
-| EC-LH-02-10 | Không có quyền Tạo / sửa | Ẩn nút Đặt lịch, Sửa; ô trống trên Lưới không mở form |
 
 ### FL-03 — Xếp thợ / đổi thợ
 
@@ -192,7 +190,7 @@ flowchart LR
 
 ### FL-05 — Hủy lịch, khách không đến, khôi phục
 
-**Ai:** quyền Lịch hẹn › Hủy / khôi phục
+**Ai:** mọi người dùng của chi nhánh
 
 1. **Hủy:** áp dụng cho Chờ xếp thợ, Đã đặt (kể cả Sắp đến / Quá giờ). Bấm **Hủy lịch** → xác nhận "Hủy lịch hẹn?" / "Lịch của {khách} lúc {giờ} sẽ chuyển sang Đã hủy." → **Đã hủy**, báo "Đã hủy lịch hẹn." Lịch rời lưới, không còn tính vào trùng lịch thợ. Có thể nhập lý do (ghi vào ghi chú).
 2. **Khách không đến:** lịch hiện **Quá giờ** → nhân viên chọn **Khách đến** (khách tới muộn) hoặc **Khách không đến** → xác nhận "Ghi nhận khách không đến?" → **Đã hủy**, lý do kết thúc "Khách không đến", báo "Đã ghi nhận khách không đến." Hệ thống không tự hủy.
@@ -269,6 +267,7 @@ flowchart LR
 | BR-LH-22 | Thao tác trên lịch đã bị người khác đổi trạng thái → không ghi, yêu cầu tải lại; một lịch chỉ sinh một đơn |
 | BR-LH-23 | Lịch chuyển Hoàn tất khi đơn từ Khách đến hoàn thành theo luồng bán hàng (kể cả ghi nợ); trả hàng / thay thế sau đó không đổi trạng thái lịch |
 | BR-LH-24 | Đổi giờ lịch bỏ dấu Đã nhắc khách |
+| BR-LH-25 | Lịch hẹn không phân quyền riêng: mọi người dùng đăng nhập chi nhánh (loại hình Nail & Spa) đều xem, tạo, sửa, xếp thợ, Khách đến, hủy, khôi phục được |
 
 ## 4. Ảnh hưởng
 
@@ -277,7 +276,7 @@ flowchart LR
 | Danh mục dịch vụ | Thêm trường Thời lượng (phút), chỉ dùng xếp lịch; nhập / xuất Excel không thêm cột đợt này |
 | Khách hàng | Tạo khách mới từ lịch hẹn theo SĐT |
 | Bán hàng | Nút Lịch hẹn + badge; đơn từ Khách đến mang sẵn khách, dịch vụ, thợ, gói; cọc chỉ hiện thông tin |
-| Phân quyền | Thêm nhóm quyền Lịch hẹn: Xem · Tạo / sửa · Hủy / khôi phục |
+| Phân quyền | Không đổi: không thêm quyền; mọi người dùng chi nhánh dùng được Lịch hẹn (BR-LH-25). Người thao tác được ghi trên lịch để tra cứu |
 | Thiết lập in | Thêm mẫu in Phiếu lịch hẹn |
 | Tiền, sổ quỹ, kết ca, công nợ | Không đổi: cọc không lập phiếu thu |
 | Hóa đơn, thuế, báo cáo doanh thu, EasyBooks | Không đổi: lịch không sinh chứng từ |
