@@ -16,7 +16,7 @@ Nghiệp vụ theo `giai-phap-so-bo.md`. Tài liệu này chỉ nói **màn hìn
 
 ## Foundation
 
-- Loại hình Nail & Spa; luôn có sẵn, không có màn cấu hình. Thợ hiện trên lịch chọn ngay trên màn Lịch hẹn (nút 👥 cạnh bộ lọc thợ).
+- Loại hình Nail & Spa; luôn có sẵn, không có màn cấu hình. Thiết lập (thời gian cảnh báo, giữ lịch, thợ hiện trên lịch) nằm ở nút ⚙ Thiết lập trên màn Lịch hẹn.
 - Desktop (chuột, phím), Tablet (chạm, không hover), Mobile (chạm, một tay).
 - UI system: EasyDS; hình thức xem `DESIGN.md`.
 
@@ -63,6 +63,10 @@ Trang trọng, ngắn (≤ 15 chữ), gọi tên đối tượng cụ thể, kh�
 | Khôi phục lịch ngày đã qua | Chỉ khôi phục được lịch từ hôm nay trở đi. |
 | Cọc khi hủy (Alert) | Lịch có tiền cọc {số tiền}. Vui lòng đối chiếu với khách. |
 | Hủy đơn từ Khách đến | Lịch hẹn đã trở về trạng thái trước khi khách đến. |
+| Lưu thiết lập | Đã cập nhật thiết lập lịch hẹn. |
+| Thiếu thời gian cảnh báo | Vui lòng nhập thời gian cảnh báo. |
+| Thiếu thời gian giữ lịch | Vui lòng nhập thời gian giữ lịch. |
+| Thời gian sai | Thời gian phải là số nguyên dương. |
 | Hủy / khôi phục lỗi | Chưa cập nhật được lịch hẹn. Vui lòng thử lại. |
 | Thợ bị bỏ khỏi lịch | Thợ {tên} đã ngừng hiện trên lịch. {n} lịch chưa diễn ra đã chuyển về Chờ xếp thợ. |
 | Trùng lịch (Alert, không chặn) | Thợ **{tên}** đã có lịch {giờ bắt đầu}–{giờ kết thúc}. Vẫn có thể lưu. |

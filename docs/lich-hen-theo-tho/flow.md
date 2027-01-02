@@ -47,8 +47,11 @@ flowchart LR
 1. Mở màn Lịch hẹn của **chi nhánh đang đăng nhập**, mặc định **hôm nay**.
    - Desktop/Tablet ngang: dạng **Lưới** (dòng = thợ, cột = giờ), cuộn tới giờ hiện tại; bên trái là **Lịch chờ xếp thợ**.
    - Tablet dọc, Mobile: dạng **Danh sách** theo giờ, nhóm "Chờ xếp thợ" ở đầu.
-2. Bấm biểu tượng **Thợ hiện trên lịch** (cạnh bộ lọc thợ) → tick chọn nhân viên muốn hiện làm dòng trên Lưới, mặc định tất cả nhân viên đang hoạt động của chi nhánh được tích sẵn → **Lưu**.
-   - Bỏ hết tick → báo "Vui lòng chọn ít nhất một thợ.", không lưu.
+2. Bấm **⚙ Thiết lập** trên màn Lịch hẹn → chỉnh:
+   - **Cảnh báo khách sắp đến trước** (mặc định 60 phút) và **Giữ lịch sau giờ hẹn** (mặc định 15 phút), số nguyên dương, đơn vị phút.
+   - **Thợ hiện trên lịch**: tick nhân viên hiện làm dòng trên Lưới; mặc định tất cả nhân viên đang hoạt động của chi nhánh.
+   - Bấm **Lưu** → áp dụng ngay cho cả chi nhánh, báo "Đã cập nhật thiết lập lịch hẹn."
+   - Để trống thời gian → "Vui lòng nhập thời gian cảnh báo." / "Vui lòng nhập thời gian giữ lịch."; nhập 0, số âm, số lẻ → "Thời gian phải là số nguyên dương."; bỏ hết tick thợ → "Vui lòng chọn ít nhất một thợ." Có lỗi thì không lưu.
 3. Lọc theo ngày, thợ, trạng thái; tìm theo tên khách, SĐT, mã lịch. Đổi Lưới ↔ Danh sách giữ nguyên bộ lọc.
 4. Lịch Đã hủy chỉ hiện khi chọn lọc Đã hủy. Lọc **Không đến** hiện riêng các lịch hủy với lý do Khách không đến; lịch này mang nhãn "Không đến" thay cho "Đã hủy".
 5. Bấm vào một lịch → xem nhanh (khách, SĐT, giờ, dịch vụ – thợ, cọc, kênh đặt lịch, ghi chú) kèm thao tác theo trạng thái (bảng mục 1).
@@ -73,7 +76,7 @@ flowchart LR
 |---|---|---|
 | EC-LH-01-01 | Tải lịch không thành công | "Chưa tải được lịch hẹn. Vui lòng thử lại." + nút Thử lại; không hiện dữ liệu cũ như dữ liệu mới |
 | EC-LH-01-03 | Chi nhánh chưa có nhân viên đang hoạt động | Lưới không có dòng, hiện "Chi nhánh chưa có nhân viên đang hoạt động."; Danh sách và Đặt lịch vẫn dùng được, lịch mới vào Chờ xếp thợ |
-| EC-LH-01-04 | Bỏ hết tick Thợ hiện trên lịch rồi Lưu | "Vui lòng chọn ít nhất một thợ.", không lưu |
+| EC-LH-01-04 | Thiết lập: bỏ hết tick thợ / để trống hoặc nhập sai thời gian rồi Lưu | Báo lỗi tại từng trường (bước 2), giữ dữ liệu đang nhập, không lưu |
 | EC-LH-01-05 | Thao tác trên lịch (xem nhanh, tích Đã nhắc) trong khi người khác vừa đổi lịch đó | "Lịch hẹn đã được cập nhật. Vui lòng tải lại.", không ghi thao tác, tải lại lịch |
 
 ### FL-02 — Tạo / sửa lịch hẹn
@@ -228,7 +231,7 @@ flowchart LR
 | Thợ bị bỏ khỏi Thợ hiện trên lịch / ngừng làm việc | Lịch chưa diễn ra của thợ đó: dịch vụ bỏ thợ, lịch về **Chờ xếp thợ** |
 | Tới giờ nhắc (khi bật tin Zalo, T2) | Gửi tin nhắc lịch cho lịch còn Đã đặt; lịch Đã hủy / Đã đến không gửi |
 
-> Thời gian cảnh báo / giữ lịch dùng ở bảng trên không còn có màn cấu hình riêng (xem câu hỏi mở mục 5) — sẽ cấu hình chung với tính năng nhắc/gửi tin (chat, lộ trình T2).
+> Thời gian cảnh báo / giữ lịch lấy từ **⚙ Thiết lập** trên màn Lịch hẹn (FL-01 bước 2, BR-LH-13).
 
 #### Luồng thay thế / ngoại lệ
 
@@ -256,7 +259,7 @@ flowchart LR
 | BR-LH-10 | Khách đến không có lịch: bán hàng bình thường, không bắt buộc tạo lịch |
 | BR-LH-11 | Dịch vụ có trường Thời lượng (phút), không bắt buộc; trống tính 60 phút; chỉ dùng xếp lịch, không đổi giá |
 | BR-LH-12 | Trùng giờ nhân viên giữa Lịch hẹn và Bán hàng: khung giờ bận của 1 người = [giờ hẹn, giờ hẹn + thời lượng dịch vụ] (lịch hẹn, trừ Đã hủy) hoặc [giờ thêm dòng bán, giờ thêm dòng bán + thời lượng dịch vụ] (dòng bán không qua lịch hẹn, đơn chưa hủy/trả hết dòng đó). Hai khung giờ của cùng 1 người giao nhau — dù một bên là lịch hẹn, bên kia là dòng bán — đều **cảnh báo, không chặn**, cùng kiểu cảnh báo như BR-LH-03. Áp dụng cả khi xếp thợ cho lịch hẹn (FL-02/FL-03) lẫn khi chọn Nhân viên phục vụ trên dòng bán (màn Bán hàng, theo FR-06 Tính hoa hồng) |
-| BR-LH-13 | Thợ hiện trên lịch chọn trực tiếp trên màn Xem lịch (FL-01), không qua màn cấu hình riêng; mặc định tất cả nhân viên đang hoạt động của chi nhánh |
+| BR-LH-13 | Thiết lập lịch hẹn nằm ngay trên màn Lịch hẹn (nút ⚙ Thiết lập), không có màn cấu hình riêng: Cảnh báo sắp đến trước (mặc định 60 phút), Giữ lịch sau giờ hẹn (mặc định 15 phút), Thợ hiện trên lịch (mặc định tất cả nhân viên đang hoạt động). Lưu chung theo chi nhánh, ai cũng chỉnh được (BR-LH-25) |
 | BR-LH-14 | Tiền cọc chỉ là thông tin trên lịch và đơn: không lập phiếu thu, không tự trừ vào đơn; hoàn / giữ cọc xử lý ngoài hệ thống |
 | BR-LH-15 | Gói chọn khi đặt lịch mà lúc Khách đến đã hết lượt / hết hạn → vào đơn dạng dịch vụ lẻ, giá bán thường |
 | BR-LH-16 | Kết thúc lịch không thành đơn lưu lý do: Hủy lịch hoặc Khách không đến |
@@ -293,4 +296,4 @@ flowchart LR
 - [x] Đặt bàn F&B đã lên sản phẩm → dựng trên nghiệp vụ Đặt bàn đang chạy. (PO xác nhận 02/01/2027)
 - [x] Dịch vụ chưa có trường Thời lượng → thêm mới (BR-LH-11, mục 4). (PO xác nhận 02/01/2027)
 - [x] Đơn mở từ Khách đến bị hủy trước khi thanh toán → lịch trở về trạng thái trước khi khách đến (BR-LH-26). (PO chốt 02/01/2027; khác Đặt bàn F&B, làm trong phạm vi Lịch hẹn)
-- [ ] Cảnh báo khách sắp đến trước / Thời gian giữ lịch sau giờ hẹn (FL-06) không còn màn cấu hình riêng — giá trị lấy từ đâu: cố định cứng 60/15 phút, hay đọc chung từ cấu hình trigger của tính năng chat (đang làm sau)? (PO quyết, chưa chốt)
+- [x] Thời gian cảnh báo / giữ lịch → chỉnh trong ⚙ Thiết lập ngay trên màn Lịch hẹn, mặc định 60 / 15 phút (BR-LH-13). (PO chốt 02/01/2027)

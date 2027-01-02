@@ -217,7 +217,7 @@ section.fl>p.cap{color:var(--t2);margin:0 0 12px}
 
   <section class="fl" id="fl01">
     <h2>FL-01 · Xem lịch</h2>
-    <p class="cap">Mở từ nút Lịch hẹn trên header Bán hàng (badge = số lịch Sắp đến). Luôn có sẵn cho Nail &amp; Spa, không có màn cấu hình. Bấm 👥 cạnh bộ lọc thợ để chọn <b>Thợ hiện trên lịch</b> (bỏ hết → "Vui lòng chọn ít nhất một thợ."; bỏ một thợ → lịch chưa diễn ra của thợ đó về Chờ xếp thợ). <b>Thử:</b> lọc theo trạng thái/thợ, tìm theo tên/SĐT, bấm vào 1 khối hoặc dòng "Chờ xếp thợ" để xem nhanh.</p>
+    <p class="cap">Mở từ nút Lịch hẹn trên header Bán hàng (badge = số lịch Sắp đến). Luôn có sẵn cho Nail &amp; Spa, không có màn cấu hình. Bấm <b>⚙ Thiết lập</b> để chỉnh thời gian cảnh báo Sắp đến, thời gian giữ lịch (mặc định 60 / 15 phút) và <b>Thợ hiện trên lịch</b> (bỏ hết → "Vui lòng chọn ít nhất một thợ."; bỏ một thợ → lịch chưa diễn ra của thợ đó về Chờ xếp thợ). <b>Thử:</b> lọc theo trạng thái/thợ, tìm theo tên/SĐT, bấm vào 1 khối hoặc dòng "Chờ xếp thợ" để xem nhanh.</p>
     <div id="app-fl01"></div>
   </section>
 
@@ -374,7 +374,7 @@ function mountCalendar(elId, seedFn, opts){
     '<div class="ph"><h3>Lịch hẹn</h3><span class="sub">Thứ Ba, 05/01/2027 · giờ hiện tại <b class="num">'+fmt(state.clock)+'</b></span><div class="right">'+controlsBar()+(opts.showCreate!==false?'<button class="btn primary" data-action="open-create">+ Đặt lịch</button>':'')+'</div></div>'+
     '<div class="tb"><span class="field" style="width:240px"><input type="text" placeholder="⌕ Tìm tên khách, SĐT, mã lịch" value="'+esc(state.search||'')+'" data-field="search"></span>'+
     '<span class="field v" style="width:160px"><select data-field="filterStaff"><option value="all">Thợ: Tất cả</option>'+staffOpt+'</select></span>'+
-    '<span style="position:relative"><span class="ibtn" title="Thợ hiện trên lịch" data-action="open-picker">👥</span>'+(state.picker?renderPicker():'')+'</span>'+
+    '<span style="position:relative"><button class="btn sm" data-action="open-picker">⚙ Thiết lập</button>'+(state.picker?renderPicker():'')+'</span>'+
     ['all:Tất cả','wait:Chờ xếp thợ','booked:Đã đặt','soon:Sắp đến','late:Quá giờ','arrived:Đã đến','done:Hoàn tất','unremind:Chưa nhắc','noshow:Không đến','cancel:Đã hủy'].map(function(x){var p=x.split(':');return '<span class="chip'+(state.filterStatus===p[0]?' on':'')+'" data-action="set-filter" data-id="'+p[0]+'">'+p[1]+'</span>'}).join('')+
     '</div>'+
     '<div class="body"><div class="panel"><div class="hd">Lịch chờ xếp thợ <span class="badge" style="background:var(--neu)">'+waits.length+'</span></div>'+waitHtml+'</div>'+
@@ -383,11 +383,15 @@ function mountCalendar(elId, seedFn, opts){
     '</div>';
   }
   function renderPicker(){
-    var pk=state.picker;
-    return '<div class="menu" style="left:0;top:40px;width:240px;padding:10px 12px;z-index:8"><b style="display:block;margin-bottom:6px">Thợ hiện trên lịch</b>'+
-      STAFF_ALL.map(function(st){var on=pk.sel.indexOf(st.id)>-1;return '<label style="display:flex;gap:8px;align-items:center;padding:6px 0;cursor:pointer" data-action="pick-staff" data-id="'+st.id+'"><span class="cb'+(on?' on':'')+'"></span>'+st.name+'</label>';}).join('')+
-      (pk.err?'<div class="etext">Vui lòng chọn ít nhất một thợ.</div>':'')+
-      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn sm" data-action="close-picker">Hủy bỏ</button><button class="btn primary sm" data-action="save-picker">Lưu</button></div></div>';
+    var pk=state.picker, er=pk.err||{};
+    function num(f,label,help){ return '<div style="margin-bottom:10px"><div class="lbl">'+label+' <i>*</i></div><div style="display:flex;gap:6px;align-items:center"><span class="field'+(er[f]?' err':' v')+'" style="width:90px"><input type="number" min="1" data-field="pk-'+f+'" value="'+(pk[f]==null?'':pk[f])+'"></span><span>phút</span></div>'+(er[f]?'<div class="etext">'+er[f]+'</div>':'<div class="help">'+help+'</div>')+'</div>'; }
+    return '<div class="menu" style="left:0;top:40px;width:300px;padding:12px 14px;z-index:8"><b style="display:block;margin-bottom:10px">Thiết lập lịch hẹn</b>'+
+      num('warn','Cảnh báo khách sắp đến trước','Lịch hiện nhãn Sắp đến')+
+      num('hold','Giữ lịch sau giờ hẹn','Quá thời gian này lịch hiện nhãn Quá giờ')+
+      '<div class="lbl">Thợ hiện trên lịch <i>*</i></div>'+
+      STAFF_ALL.map(function(st){var on=pk.sel.indexOf(st.id)>-1;return '<label style="display:flex;gap:8px;align-items:center;padding:5px 0;cursor:pointer" data-action="pick-staff" data-id="'+st.id+'"><span class="cb'+(on?' on':'')+'"></span>'+st.name+'</label>';}).join('')+
+      (er.staff?'<div class="etext">Vui lòng chọn ít nhất một thợ.</div>':'')+
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn sm" data-action="close-picker">Hủy bỏ</button><button class="btn primary sm" data-action="save-picker">Lưu</button></div></div>';
   }
   function overlaysHtml(){
     var out='';
@@ -608,14 +612,19 @@ function mountCalendar(elId, seedFn, opts){
       case 'cancel-order': var ac=byId(+id); if(ac){ ac.status='booked'; ac.status=computeStatus(ac); } state.sales=null; state.view='calendar'; setToast('Lịch hẹn đã trở về trạng thái trước khi khách đến.'); render(); break;
       case 'advance-time': state.clock=Math.min(DAY_END,state.clock+15); render(); break;
       case 'offboard': offboardStaff(id); render(); break;
-      case 'open-picker': state.picker=state.picker?null:{sel:state.config.staff.slice(),err:false}; render(); break;
+      case 'open-picker': state.picker=state.picker?null:{sel:state.config.staff.slice(),warn:state.config.warn,hold:state.config.hold,err:{}}; render(); break;
       case 'close-picker': state.picker=null; render(); break;
-      case 'pick-staff': var ps=state.picker.sel, pi=ps.indexOf(id); if(pi>-1)ps.splice(pi,1); else ps.push(id); state.picker.err=false; render(); break;
+      case 'pick-staff': var ps=state.picker.sel, pi=ps.indexOf(id); if(pi>-1)ps.splice(pi,1); else ps.push(id); delete state.picker.err.staff; render(); break;
       case 'save-picker':
-        var sel=state.picker.sel; if(!sel.length){ state.picker.err=true; render(); break; }
+        var pk=state.picker, sel=pk.sel, e2={};
+        if(pk.warn==null) e2.warn='Vui lòng nhập thời gian cảnh báo.'; else if(pk.warn<1||pk.warn%1) e2.warn='Thời gian phải là số nguyên dương.';
+        if(pk.hold==null) e2.hold='Vui lòng nhập thời gian giữ lịch.'; else if(pk.hold<1||pk.hold%1) e2.hold='Thời gian phải là số nguyên dương.';
+        if(!sel.length) e2.staff=1;
+        pk.err=e2; if(Object.keys(e2).length){ render(); break; }
+        state.config.warn=pk.warn; state.config.hold=pk.hold;
         state.config.staff.filter(function(x){return sel.indexOf(x)===-1}).forEach(function(x){offboardStaff(x);});
         state.config.staff=STAFF_ALL.map(function(x){return x.id}).filter(function(x){return sel.indexOf(x)>-1});
-        state.picker=null; if(!state.toast) setToast('Đã cập nhật thợ hiện trên lịch.'); render(); break;
+        state.picker=null; if(!state.toast) setToast('Đã cập nhật thiết lập lịch hẹn.'); render(); break;
       case 'set-filter': state.filterStatus=id; render(); break;
       case 'try-close-drawer':
         if(state.drawer && state.drawer.dirty){ state.confirm={type:'exit'}; render(); } else { state.drawer=null; render(); }
@@ -636,6 +645,7 @@ function mountCalendar(elId, seedFn, opts){
     var f=e.target.getAttribute('data-field'); if(!f) return;
     var idx=e.target.getAttribute('data-idx');
     if(f==='search'){ state.search=e.target.value; render(); return; }
+    if(f==='pk-warn'||f==='pk-hold'){ if(state.picker) state.picker[f.slice(3)]=e.target.value===''?null:+e.target.value; return; }
     if(!state.drawer) return;
     var d=state.drawer; d.dirty=true;
     if(f==='custQuery'){ d.custQuery=e.target.value; render(); }
