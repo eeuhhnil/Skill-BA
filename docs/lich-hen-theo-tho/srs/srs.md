@@ -6,7 +6,7 @@
 | Ngày thay đổi | Vị trí thay đổi | Người viết | Mô tả thay đổi |
 | :---- | :---- | :---- | :---- |
 | 02/01/2027 | Toàn bộ | BA | Tạo mới từ giải pháp sơ bộ, luồng nghiệp vụ và UX đã chốt ngày 02/01/2027 |
-| 02/01/2027 | FR-01, 03, 05–12; BR-013, 019, 026, 028, 030, 034, 035, 037, 038; mục 5 | BA | Sửa theo review PO: nhãn Sắp đến / Quá giờ cho cả Chưa có thợ; tìm kiếm mọi ngày từ hôm nay; khách có sẵn chưa có SĐT vẫn chọn được; Khách đến tính lại giờ bận; hủy đơn sau ngày hẹn → Đã hủy; cảnh báo ở Bán hàng so cả lịch Đang làm và dòng bán khách vào thẳng khác (chưa hủy / chưa trả hết); thợ gỡ khỏi chi nhánh như ngừng làm việc; Excel có cột Thời lượng; chặn xóa liệt kê đủ lịch; Zalo tự đánh dấu đã nhắc; lịch đã hủy một nút theo ngày |
+| 02/01/2027 | FR-01, 03, 05–12; BR-013, 019, 026, 028, 030, 034, 035, 037, 038; mục 5 | BA | Sửa theo review PO: nhãn Sắp đến / Quá giờ cho cả Chưa có thợ; tìm kiếm mọi ngày từ hôm nay; khách có sẵn chưa có SĐT vẫn chọn được; Khách đến tính lại giờ bận; hủy đơn sau ngày hẹn → Đã hủy; cảnh báo ở Bán hàng so cả lịch Đang làm, không so giữa các dòng bán; thợ gỡ khỏi chi nhánh như ngừng làm việc; Excel có cột Thời lượng; chặn xóa liệt kê đủ lịch; Zalo tự đánh dấu đã nhắc; lịch đã hủy một nút theo ngày |
 
 
 ## 1. Tổng Quan
@@ -83,7 +83,7 @@ flowchart LR
 | FR-04 | Thu ngân, lễ tân | Lịch hẹn › Xem nhanh | Xếp thợ | Chạm chọn thợ cho lịch chưa có thợ |
 | FR-05 | Thu ngân, lễ tân | Lịch hẹn › Xem nhanh | Nhắc khách | Mở Zalo nhắn khách, đánh dấu đã nhắc kèm giờ |
 | FR-06 | Thu ngân | Lịch hẹn → Bán hàng | Khách đến | Mở đơn có sẵn khách, dịch vụ, thợ, gói, thông tin cọc |
-| FR-07 | Thu ngân | Bán hàng | Cảnh báo trùng giờ khi chọn nhân viên phục vụ ở Bán hàng | Khách vào thẳng: danh sách nhân viên ghi có lịch hẹn / đang phục vụ |
+| FR-07 | Thu ngân | Bán hàng | Cảnh báo trùng giờ khi chọn nhân viên phục vụ ở Bán hàng | Khách vào thẳng: danh sách nhân viên ghi ai có lịch hẹn sắp tới |
 | FR-08 | Thu ngân, lễ tân | Lịch hẹn › Xem nhanh | Hủy lịch, khôi phục | Hủy có lý do chọn sẵn; khôi phục lịch từ hôm nay |
 | FR-09 | Chủ tiệm, thu ngân | Lịch hẹn › Xem nhanh | Sửa kết quả lịch ngày cũ | Đổi lý do, hoặc ghi khách đã đến |
 | FR-10 | Hệ thống | Lịch hẹn | Xử lý tự động theo giờ | Nhãn Sắp đến / Quá giờ, 0h tự ghi không đến, thợ ngừng làm việc / bị gỡ khỏi chi nhánh / bị xóa |
@@ -316,7 +316,7 @@ Drawer bên phải màn Lịch hẹn; lưới vẫn thấy phía sau.
 | BR-lichhen-016 | Mỗi dòng dịch vụ có tối đa một thợ chính; thợ phụ chọn trên đơn lúc thanh toán (như Tính hoa hồng hiện tại) |
 | BR-lichhen-017 | Giờ bắt đầu dòng đầu = giờ hẹn; dòng sau = giờ kết thúc dòng trước. Giờ kết thúc dòng = giờ bắt đầu + thời lượng dịch vụ (BR-lichhen-037). Người dùng sửa được giờ bắt đầu từng dòng |
 | BR-lichhen-018 | Kênh đặt không bắt buộc, mặc định Gọi điện; danh sách cố định Gọi điện, Zalo, Facebook, Đến trực tiếp, Khác; dùng cho báo cáo lịch hẹn |
-| BR-lichhen-019 | Thợ bận = khoảng giờ dịch vụ của thợ chồng lên khoảng giờ dịch vụ khác của cùng thợ trong chi nhánh (trừ lịch Đã hủy), hoặc chồng lên dòng bán của khách vào thẳng (BR-lichhen-030). Chỉ cảnh báo, không chặn. Lịch chưa xử lý tính theo giờ hẹn; từ lúc bấm Khách đến, giờ bận tính lại từ thời điểm bấm + thời lượng dịch vụ (khối lịch trên lưới dời theo); chồng lịch hẹn khác của thợ thì cảnh báo trên đơn như FR-07. Hủy đơn mở lại lịch thì giờ bận quay về giờ hẹn cũ (BR-lichhen-028) |
+| BR-lichhen-019 | Thợ bận = khoảng giờ dịch vụ của thợ chồng lên khoảng giờ dịch vụ khác của cùng thợ trong chi nhánh (trừ lịch Đã hủy). Không tính dòng bán của khách vào thẳng vì thu ngân thêm dòng lúc nào cũng có (đầu, giữa hoặc cuối buổi làm). Chỉ cảnh báo, không chặn. Lịch chưa xử lý tính theo giờ hẹn; từ lúc bấm Khách đến, giờ bận tính lại từ thời điểm bấm + thời lượng dịch vụ (khối lịch trên lưới dời theo); chồng lịch hẹn khác của thợ thì cảnh báo trên đơn như FR-07. Hủy đơn mở lại lịch thì giờ bận quay về giờ hẹn cũ (BR-lichhen-028) |
 | BR-lichhen-020 | Tiền cọc chỉ là thông tin trên lịch và đơn: không lập phiếu thu, không tự trừ vào đơn; hoàn / giữ cọc xử lý ngoài hệ thống (như Đặt bàn trước hiện tại) |
 | BR-lichhen-021 | Gói chọn khi đặt lịch chỉ ghi nhớ, không trừ lượt; lượt trừ khi thanh toán đơn |
 
@@ -484,8 +484,8 @@ Bổ sung cho bước chọn Nhân viên phục vụ của SRS Tính hoa hồng 
 
 | STT | Thành phần | Tên trường | Loại control | Giá trị mặc định | Bắt buộc | Mô tả |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| 1 | Dòng bán (ô 👤 chọn nhanh) và drawer Chi tiết sản phẩm | Nhân viên phục vụ | Select | Như hiện tại | Như hiện tại | Nhân viên bận chồng giờ thì cạnh tên ghi "Có lịch hẹn {giờ}–{giờ}" (lịch hẹn) hoặc "Đang phục vụ đến {giờ}" (dòng bán khách vào thẳng khác) và xếp cuối; người khác giữ như hiện tại |
-| 2 | Dưới dòng bán | Cảnh báo | Alert | Ẩn | — | "{Tên} có lịch hẹn {giờ}–{giờ} với {khách}." hoặc "{Tên} đang phục vụ khách khác đến {giờ}." |
+| 1 | Dòng bán (ô 👤 chọn nhanh) và drawer Chi tiết sản phẩm | Nhân viên phục vụ | Select | Như hiện tại | Như hiện tại | Nhân viên có lịch hẹn chồng giờ thì cạnh tên ghi "Có lịch hẹn {giờ}–{giờ}" và xếp cuối; người khác giữ như hiện tại |
+| 2 | Dưới dòng bán | Cảnh báo | Alert | Ẩn | — | "{Tên} có lịch hẹn {giờ}–{giờ} với {khách}." |
 
 #### 4.7.2. Luồng xử lý
 
@@ -505,10 +505,9 @@ Bổ sung cho bước chọn Nhân viên phục vụ của SRS Tính hoa hồng 
 
 | Bước | Điều kiện | Phản hồi hệ thống |
 | :---- | :---- | :---- |
-| 2a | Chọn nhân viên không bận chồng giờ | Không cảnh báo |
+| 2a | Chọn nhân viên không có lịch hẹn chồng giờ | Không cảnh báo |
 | 2b | Dòng thuộc đơn mở từ Khách đến | Không cảnh báo với chính lịch của đơn; vẫn cảnh báo nếu chồng lịch hẹn khác của thợ (khách đến muộn) |
-| 2c | Nhân viên đang phục vụ dòng bán khách vào thẳng khác chồng giờ | Hiện "{Tên} đang phục vụ khách khác đến {giờ}."; không chặn (BR-lichhen-030) |
-| 2d | Đang bán offline | Không cảnh báo, bán như hiện tại |
+| 2c | Đang bán offline | Không cảnh báo, bán như hiện tại |
 
 **Exception flow – Luồng lỗi**
 
@@ -520,7 +519,7 @@ Bổ sung cho bước chọn Nhân viên phục vụ của SRS Tính hoa hồng 
 
 | BR-ID | Quy tắc nghiệp vụ |
 | :---- | :---- |
-| BR-lichhen-030 | Giờ bận của dòng bán không qua lịch hẹn = từ lúc thêm dòng + thời lượng dịch vụ (BR-lichhen-037), tính cho dòng chưa hủy / chưa trả hết. So với khoảng giờ dịch vụ của lịch chưa xử lý và lịch Đang làm trong ngày, và với giờ bận của các dòng bán khách vào thẳng khác của cùng nhân viên (chưa hủy / chưa trả hết, kể cả đơn đã thanh toán trước). Tính dòng bán của mọi thiết bị trong chi nhánh (Web, máy tính bảng, Mobile). Chồng giờ thì cảnh báo, không chặn. Chỉ ở Bán hàng Web / máy tính bảng khi có mạng |
+| BR-lichhen-030 | Khi chọn nhân viên cho dòng bán không qua lịch hẹn: lấy khoảng từ lúc chọn + thời lượng dịch vụ (BR-lichhen-037), so với khoảng giờ dịch vụ của lịch chưa xử lý và lịch Đang làm của nhân viên đó trong ngày. Chỉ so với lịch hẹn, không so giữa các dòng bán với nhau (thu ngân thêm dòng lúc nào cũng có nên giờ không tin được). Dòng bán không tính vào giờ bận của lịch hẹn. Chồng giờ thì cảnh báo, không chặn. Chỉ ở Bán hàng Web / máy tính bảng khi có mạng |
 
 ### 4.8. FR-08 – Hủy lịch, khôi phục
 
@@ -770,8 +769,8 @@ Chưa có tài liệu phân tích ảnh hưởng riêng; mục này đi theo dan
 | Dữ liệu nền | Khuyến mại, voucher, thẻ thành viên, điểm | Không đổi: áp trên đơn như hiện tại; lịch không có giá trị tiền |
 | Dữ liệu nền | Liệu trình | Hiện gói còn lượt khi đặt lịch; trừ lượt vẫn theo thanh toán |
 | Giao dịch bán | Bán hàng | Nút Lịch hẹn + số Sắp đến; đơn từ Khách đến (FR-06); cảnh báo chọn nhân viên phục vụ (FR-07); hủy đơn chưa thanh toán trả lịch về; gộp được, không tách |
-| Giao dịch bán | Tính hoa hồng | Không đổi cách tính; nhân viên phục vụ lấy từ thợ trên lịch; thêm trạng thái có lịch hẹn / đang phục vụ ở bước chọn nhân viên (FR-07) |
-| Giao dịch bán | Bán hàng offline, Mobile | Offline không cảnh báo trùng giờ; màn Lịch hẹn trên Mobile làm T2. Ngay đợt này: đơn từ lịch thanh toán hoặc hủy trên Mobile vẫn cập nhật trạng thái lịch (BR-lichhen-026); dòng bán trên Mobile được tính vào giờ bận (BR-lichhen-030). Dev xác nhận app Mobile hiện tại không phải sửa |
+| Giao dịch bán | Tính hoa hồng | Không đổi cách tính; nhân viên phục vụ lấy từ thợ trên lịch; thêm trạng thái có lịch hẹn ở bước chọn nhân viên (FR-07) |
+| Giao dịch bán | Bán hàng offline, Mobile | Offline không cảnh báo trùng giờ; màn Lịch hẹn trên Mobile làm T2. Ngay đợt này: đơn từ lịch thanh toán hoặc hủy trên Mobile vẫn cập nhật trạng thái lịch (BR-lichhen-026). Dev xác nhận app Mobile hiện tại không phải sửa |
 | Giao dịch bán | Mẫu in | Thêm mẫu Phiếu lịch hẹn (khách, giờ, dịch vụ – thợ, cọc, ghi chú), tạo sẵn cho mọi cửa hàng Nail & Spa hiện có |
 | Giao dịch bán | Phụ thu | Không đổi: phụ thu áp trên đơn như hiện tại; lịch không có phụ thu |
 | Giao dịch bán | Đặt món QR, nhập Excel đơn, máy POS | Không đổi: không tạo được đơn từ lịch qua các kênh này; lịch hẹn chỉ dùng trên Web và máy tính bảng |
